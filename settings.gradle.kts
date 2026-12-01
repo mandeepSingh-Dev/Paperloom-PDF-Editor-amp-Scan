@@ -1,4 +1,15 @@
+/**
+ * Root Gradle settings for Paperloom.
+ *
+ * - `includeBuild("build-logic")` makes the `paperloom.*` convention plugins available.
+ * - The typesafe project accessors preview lets modules write `projects.core.domain`
+ *   instead of the string `project(":core:domain")`, so a renamed module fails at compile time.
+ * - The `include(...)` list is the module graph from ADR-005. Feature modules are added in the
+ *   phase that needs them.
+ */
+
 pluginManagement {
+    includeBuild("build-logic")
     repositories {
         google {
             content {
@@ -22,6 +33,21 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "PDF Editor & Scan"
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+// Must match [a-zA-Z][A-Za-z0-9_-]* for typesafe project accessors (no spaces or "&").
+rootProject.name = "Paperloom"
 include(":app")
+
+// Core modules (ADR-005). Pure Kotlin: common, model, domain. Android: the rest.
+include(":core:common")
+include(":core:model")
+include(":core:domain")
+include(":core:ui")
+include(":core:data")
+include(":core:pdf")
+include(":core:work")
+include(":core:billing")
+include(":core:analytics")
+include(":core:testing")
  

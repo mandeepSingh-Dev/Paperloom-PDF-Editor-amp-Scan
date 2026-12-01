@@ -13,3 +13,7 @@
 .externalNativeBuild
 .cxx
 local.properties
+
+# Build outputs of every module and of build-logic
+build/
+.kotlin/

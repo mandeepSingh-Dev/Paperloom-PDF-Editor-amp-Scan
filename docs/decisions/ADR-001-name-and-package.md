@@ -13,4 +13,4 @@ The application ID can never change after the first Play upload. `com.paperloom.
 
 ## Consequences
 - Before the first upload, check that the name isn't taken on Play and doesn't clash with a trademark.
-- Root Gradle project name ("PDF Editor & Scan") is cosmetic and can stay.
+- Root Gradle project name changed to `Paperloom` in P1.1 (typesafe project accessors reject spaces and `&`). Cosmetic only.

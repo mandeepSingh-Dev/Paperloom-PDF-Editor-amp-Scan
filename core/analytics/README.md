@@ -1,0 +1,8 @@
+# :core:analytics
+
+Crash reporting and privacy-safe analytics behind an `Analytics` interface; no-op in debug and tests (ADR-007, ADR-008).
+
+- **Type:** `paperloom.android.library`
+- **May depend on:** `core:common`
+- **Used by:** `app`
+- **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.

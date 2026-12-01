@@ -33,6 +33,13 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 - All motion respects the system "Remove animations" setting.
 - Each component: stateless API, `Modifier` param, light + dark `@Preview`, gallery entry, screenshot test, 48 dp targets, content descriptions.
 
+## Code documentation (every file)
+- **File header:** every Kotlin / Gradle Kotlin file starts with a KDoc block saying what the file is for, which layer/module it belongs to, and how it's used.
+- **KDoc on every public or internal class, function and property:** what it does, parameters, return value, and errors/`AppError` codes it can produce.
+- **Comment complex logic inline:** explain *why* (not just what) for algorithms, coordinate math, threading, caching, edge cases and workarounds (include the Android version or bug it works around).
+- Each module has a `README.md`: purpose, what may depend on it, what it may depend on.
+- Keep comments accurate: when changing code, update its comments in the same change.
+
 ## Testing
 - Unit tests for every ViewModel, use case and repository function; PDF code against the golden corpus in `core:testing`.
 - Screenshot test for every component and screen (light/dark, font scale 1.0 and 2.0).
