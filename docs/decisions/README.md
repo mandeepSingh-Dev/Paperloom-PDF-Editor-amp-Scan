@@ -8,7 +8,7 @@ To change a decision, add a new ADR that supersedes the old one; don't rewrite h
 | ADR | Title | Status |
 |-----|-------|--------|
 | [001](ADR-001-name-and-package.md) | App name and package | Accepted |
-| [002](ADR-002-file-access-strategy.md) | File-access strategy | **Proposed** |
+| [002](ADR-002-file-access-strategy.md) | File-access strategy | Accepted (A + B fallback) |
 | [003](ADR-003-sdk-and-toolchain.md) | SDK levels and toolchain | Accepted |
 | [004](ADR-004-rendering-engine.md) | PDF rendering and editing engines | Accepted |
 | [005](ADR-005-architecture-and-modules.md) | Architecture and module graph | Accepted |

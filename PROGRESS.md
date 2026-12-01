@@ -4,19 +4,16 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 0 — Decisions & architecture blueprint
-- **Current step:** P0.2 waiting for the owner's decision (ADR-002 file access)
-- **Next step:** P1.1 Project & modules (can start now; ADR-002 only affects P4.4 onwards)
+- **Phase:** 0 — Decisions & architecture blueprint — **complete**
+- **Next step:** P1.1 Project & modules
 - **Branch:** `main`
 
 ## Open decisions
-| ID | Question | Recommendation | Status |
-|----|----------|----------------|--------|
-| ADR-002 | File access: All files access with fallback (A) or no broad permission (B)? | A with B fallback | Waiting for owner |
+None.
 
 ## Phase 0 checklist
 - [x] P0.1 Name & package — ADR-001 (`com.paperloom.pdf`)
-- [ ] P0.2 File-access strategy — ADR-002 (Proposed)
+- [x] P0.2 File-access strategy — ADR-002 (All files access + no-permission fallback)
 - [x] P0.3 Min SDK — ADR-003 (28; target 37)
 - [x] P0.4 Rendering engine — ADR-004 (PdfRenderer + PdfBox behind interfaces)
 - [x] P0.5 Error catalogue — ADR-006

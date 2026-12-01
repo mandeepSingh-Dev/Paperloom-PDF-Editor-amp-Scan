@@ -175,7 +175,7 @@ sealed interface AppError {
 Write the answers into `docs/decisions/` as short ADRs (Architecture Decision Records), one page each.
 
 - **P0.1 Name & package.** Confirm *Paperloom* and `com.paperloom.pdf` vs `app.paperloom.pdf`. The package can never change after publishing.
-- **P0.2 File-access strategy** (most important decision). Choose one:
+- **P0.2 File-access strategy** (most important decision). **Decided: A with B as fallback** (ADR-002). Options were:
   - **A. All files access** (`MANAGE_EXTERNAL_STORAGE`): Files screen shows every PDF on the phone, like most popular PDF apps. Requires a Play Console permission declaration (document-management use); approval is likely but not guaranteed, and you need a fallback.
   - **B. No broad permission:** library = files the user opened, shared to the app, scanned, created, or in folders they granted via the system folder picker. Simpler approval, weaker "find every PDF" experience.
   - Recommended: **A with B as the built-in fallback** (if the user refuses, or Play rejects, the app still fully works).

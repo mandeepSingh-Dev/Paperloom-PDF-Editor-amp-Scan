@@ -1,6 +1,6 @@
 # ADR-002 — File-access strategy
 
-**Status:** Proposed · 2026-12-01 · *waiting for the owner's decision*
+**Status:** Accepted · 2026-12-01 · **Decision: Option A (All files access) with Option B built in as the fallback.**
 
 ## Problem
 On Android 11+ (scoped storage), MediaStore only returns **media** from other apps. PDFs saved by WhatsApp, Gmail, browsers or Downloads are **not visible** through MediaStore unless the app holds *All files access* (`MANAGE_EXTERNAL_STORAGE`). This decides how the Files screen, Rename, Delete, Trash and Global search work.
@@ -21,7 +21,7 @@ On Android 11+ (scoped storage), MediaStore only returns **media** from other ap
 ## Recommendation
 **A, with B built in as the fallback.** The file layer exposes one `FileSource` interface with two implementations; the app picks one at runtime based on whether All files access is granted. If the user refuses, or Play rejects the declaration, the app still fully works with B and nothing else changes.
 
-## Consequences (if accepted)
+## Consequences
 - P4.4 builds both `FileSource` implementations.
 - P13.1 shows a rationale screen before sending the user to the system setting, and a "Continue without" path.
 - P14.6 includes the permission declaration form and a short demo video.
