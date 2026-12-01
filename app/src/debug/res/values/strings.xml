@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Debug-only resource overlay (P1.3). Gives the debug build its own launcher label so it can be
+    told apart from the Play Store build installed on the same device.
+-->
+<resources>
+    <string name="app_name">Paperloom Debug</string>
+</resources>

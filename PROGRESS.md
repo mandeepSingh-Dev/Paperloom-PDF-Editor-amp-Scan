@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 1 — Project skeleton, build & CI
-- **Last done:** P1.2 Dependencies — **not build-verified** (owner to build debug + release + tests in Android Studio)
-- **Next step:** P1.3 Build variants (debug suffix, release signing)
+- **Last done:** P1.3 Build variants — **not build-verified** (P1.2 also still unverified; owner to build debug + release + tests in Android Studio)
+- **Next step:** P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
 - **Branch:** `main`
 
 ## Open decisions
@@ -26,13 +26,23 @@ None.
 ## Phase 1 checklist
 - [x] P1.1 Project & modules
 - [x] P1.2 Dependencies (not build-verified)
-- [ ] P1.3 Build variants (debug suffix, release signing)
+- [x] P1.3 Build variants (not build-verified)
 - [ ] P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
 - [ ] P1.5 CI (GitHub Actions)
 - [ ] P1.6 Debug safety nets (StrictMode, LeakCanary)
 - [ ] P1.7 Logging (Logger facade with redaction)
 
 ## Log
+### 2026-12-01 — P1.3 Build variants
+- `debug`: `applicationIdSuffix = ".debug"`, `versionNameSuffix = "-debug"`, label "Paperloom Debug" via `app/src/debug/res/values/strings.xml`.
+- `release`: R8 via AGP 9 `optimization {}` (unchanged scope); new `app/src/main/keepRules/pdfbox.keep` (keep `com.tom_roush.**`, `-dontwarn com.gemalto.jp2.*`).
+- Signing: `app/build.gradle.kts` reads `keystore.properties` (root, git-ignored; template `keystore.properties.example`),
+  else env vars `PAPERLOOM_KEYSTORE_FILE / _KEYSTORE_PASSWORD / _KEY_ALIAS / _KEY_PASSWORD` (for CI in P1.5).
+  If neither is present, release is signed with the **debug key** (installable for smoke tests, rejected by Play) and Gradle prints a warning.
+- `.gitignore`: `keystore.properties`, `*.jks`, `*.keystore`, `/keystore/`.
+- **Owner TODO:** create the upload key (`keytool -genkeypair -v -keystore keystore/paperloom-upload.jks -alias paperloom-upload -keyalg RSA -keysize 4096 -validity 10000`), fill `keystore.properties`, back the key up outside the repo.
+- If the build fails, likely suspects: `props::load` overload resolution in the script, configuration-cache warning about reading `keystore.properties`.
+
 ### 2026-12-01 — P1.2 Dependencies
 - Version catalog rewritten with grouped sections; Kotlin 2.2.10 → **2.4.21** (current stable, so newer libraries' metadata is readable); KSP 2.3.14.
 - Added: Hilt 2.60.1 (+ androidx.hilt 1.4.0), Navigation Compose 2.10.2 + kotlinx-serialization, coroutines 1.11.0,

@@ -17,3 +17,9 @@ local.properties
 # Build outputs of every module and of build-logic
 build/
 .kotlin/
+
+# Release signing (P1.3) — never commit keys or their passwords
+keystore.properties
+*.jks
+*.keystore
+/keystore/

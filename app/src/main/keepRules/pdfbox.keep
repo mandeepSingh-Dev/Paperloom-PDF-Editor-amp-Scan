@@ -1,0 +1,15 @@
+# R8 rules for PdfBox-Android (com.tom_roush), used by :core:pdf (ADR-004, P1.3).
+# Lives in the app because the app is the only R8 consumer; AGP passes every file in
+# src/main/keepRules to R8.
+
+# PdfBox loads fonts, CMaps and glyph lists from its own resources and creates some classes
+# reflectively; keep its packages intact so resource paths and reflection keep working
+# (matters once optimization.packageScope is widened beyond androidx/kotlin).
+-keep class com.tom_roush.pdfbox.** { *; }
+-keep class com.tom_roush.fontbox.** { *; }
+-keep class com.tom_roush.harmony.** { *; }
+
+# Optional JPEG 2000 codec (separate artifact we don't ship). PdfBox only touches it when it
+# meets a JPX image, so the missing classes are expected; without these R8 fails on them.
+-dontwarn com.gemalto.jp2.JP2Decoder
+-dontwarn com.gemalto.jp2.JP2Encoder

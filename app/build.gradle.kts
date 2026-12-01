@@ -5,8 +5,17 @@
  * filters). Shared Android configuration (compile/min/target SDK, Java 17, test runner) comes
  * from the `paperloom.android.application` convention plugin; Compose is enabled by
  * `paperloom.android.application.compose`; Hilt from `paperloom.hilt`. Only app-specific settings
- * live here: application id, version, build types and app-level libraries.
+ * live here: application id, version, build types, signing and app-level libraries.
+ *
+ * Build variants (P1.3):
+ * - `debug`   — applicationId `com.paperloom.pdf.debug`, label "Paperloom Debug" (from
+ *               `src/debug/res`), so it installs next to the Play Store build.
+ * - `release` — R8 on, keep rules from `src/main/keepRules/` (incl. PdfBox), signed with the
+ *               upload key described by `keystore.properties` (never committed; see
+ *               `keystore.properties.example`) or `PAPERLOOM_*` environment variables on CI.
  */
+
+import java.util.Properties
 
 plugins {
     alias(libs.plugins.paperloom.android.application)
@@ -18,6 +27,31 @@ plugins {
     alias(libs.plugins.oss.licenses)
 }
 
+/**
+ * Release signing values, read at configuration time from `keystore.properties` in the project
+ * root, falling back to environment variables (for CI, P1.5). Every value is null when not set.
+ * Secrets are never printed or logged (ADR-007).
+ */
+val releaseSigning: Map<String, String?> = run {
+    val file = rootProject.file("keystore.properties")
+    val props = Properties()
+    if (file.isFile) file.inputStream().use(props::load)
+    // property key in keystore.properties -> environment variable used when the file is absent
+    mapOf(
+        "storeFile" to "PAPERLOOM_KEYSTORE_FILE",
+        "storePassword" to "PAPERLOOM_KEYSTORE_PASSWORD",
+        "keyAlias" to "PAPERLOOM_KEY_ALIAS",
+        "keyPassword" to "PAPERLOOM_KEY_PASSWORD",
+    ).mapValues { (key, env) ->
+        props.getProperty(key)?.takeIf { it.isNotBlank() }
+            ?: providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }
+    }
+}
+
+/** True when all four signing values are present and the keystore file exists. */
+val hasReleaseSigning: Boolean =
+    releaseSigning.values.all { it != null } && rootProject.file(releaseSigning.getValue("storeFile")!!).isFile
+
 android {
     namespace = "com.paperloom.pdf"
 
@@ -28,11 +62,38 @@ android {
         versionName = "1.0"
     }
 
+    signingConfigs {
+        // Only created when the upload key is available, so a fresh clone still configures.
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = rootProject.file(releaseSigning.getValue("storeFile")!!)
+                storePassword = releaseSigning.getValue("storePassword")
+                keyAlias = releaseSigning.getValue("keyAlias")
+                keyPassword = releaseSigning.getValue("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
+        debug {
+            // Installs side by side with the store build; the label comes from src/debug/res.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
         release {
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
+                // Rules are picked up from src/main/keepRules/ (rules.keep, pdfbox.keep).
+            }
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                // No upload key on this machine: sign with the local debug key so the release
+                // build can still be installed and smoke-tested. Play rejects debug-signed
+                // uploads, so this can never reach the store by accident.
+                logger.warn("Paperloom: keystore.properties not found - release is signed with the debug key.")
+                signingConfigs.getByName("debug")
             }
         }
     }
