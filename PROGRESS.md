@@ -5,7 +5,7 @@
 
 ## Current status
 - **Phase:** 1 — Project skeleton, build & CI
-- **Last done:** P1.3 Build variants — **not build-verified** (P1.2 also still unverified; owner to build debug + release + tests in Android Studio)
+- **Last done:** P1.3 Build variants — build-verified (`assembleDebug`, `assembleRelease`, `test` pass)
 - **Next step:** P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
 - **Branch:** `main`
 
@@ -25,8 +25,8 @@ None.
 
 ## Phase 1 checklist
 - [x] P1.1 Project & modules
-- [x] P1.2 Dependencies (not build-verified)
-- [x] P1.3 Build variants (not build-verified)
+- [x] P1.2 Dependencies
+- [x] P1.3 Build variants
 - [ ] P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
 - [ ] P1.5 CI (GitHub Actions)
 - [ ] P1.6 Debug safety nets (StrictMode, LeakCanary)
@@ -41,7 +41,11 @@ None.
   If neither is present, release is signed with the **debug key** (installable for smoke tests, rejected by Play) and Gradle prints a warning.
 - `.gitignore`: `keystore.properties`, `*.jks`, `*.keystore`, `/keystore/`.
 - **Owner TODO:** create the upload key (`keytool -genkeypair -v -keystore keystore/paperloom-upload.jks -alias paperloom-upload -keyalg RSA -keysize 4096 -validity 10000`), fill `keystore.properties`, back the key up outside the repo.
-- If the build fails, likely suspects: `props::load` overload resolution in the script, configuration-cache warning about reading `keystore.properties`.
+- **Verified 2026-12-01** (also verifies P1.2): `assembleDebug assembleRelease test` → BUILD SUCCESSFUL, configuration cache stored.
+  Debug APK = `com.paperloom.pdf.debug` / `1.0-debug`; release APK signed (debug-key fallback) as `com.paperloom.pdf`.
+- `gradlew` was missing its executable bit (would break CI in P1.5) — fixed.
+- Harmless warning: "Failed to collect Compose stack trace mapping" for oss-licenses classes during release; Google-side, no action.
+- Owner rule changed: Claude now builds + tests after every step (CLAUDE.md → Testing).
 
 ### 2026-12-01 — P1.2 Dependencies
 - Version catalog rewritten with grouped sections; Kotlin 2.2.10 → **2.4.21** (current stable, so newer libraries' metadata is readable); KSP 2.3.14.
