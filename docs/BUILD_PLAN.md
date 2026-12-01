@@ -1,0 +1,463 @@
+# Paperloom — Production Build Plan (Android) · Revision 2
+
+> Revised 1 Dec 2026. Supersedes "Paperloom — Phased Build Plan (Android)" (rev 1) and the earlier short phase list.
+> Every screen and feature from rev 1 is kept. What changed is the **order**, the **size of each phase**, and a set of
+> **engineering phases** (architecture, error handling, testing, CI, release hardening) that a product company would do
+> before and alongside the features.
+
+---
+
+## 0. What changed from rev 1, and why
+
+| # | Change | Why |
+|---|--------|-----|
+| 1 | New **Phase 0: Decisions & architecture blueprint** (no code) | Several rev 1 choices can't be changed later (package name, file-access strategy, min SDK, module graph). Decide them once, in writing. |
+| 2 | **File access strategy moved from Phase 5 to Phase 0** | Rev 1 Phase 1 lists *all PDFs on the phone* through MediaStore. On Android 11+ MediaStore **does not return PDFs created by other apps** (WhatsApp, Gmail, Downloads) unless the app has *All files access* (`MANAGE_EXTERNAL_STORAGE`). That decides how the Files screen, Rename, Delete and Trash work, so it must be settled before Phase 1, not at launch. |
+| 3 | Rev 1 Phase 0 split into **4 phases** (skeleton+CI, architecture contracts, design system, data & PDF core) | Each one is reusable by everything after it, and each one is big enough to deserve its own "Done when" gate. |
+| 4 | **Error-handling framework** is its own step, built before any feature | Rev 1 mentions error codes E01–E10 in Phase 1 but has no shared mechanism. Without one, every screen invents its own `try/catch` and messages. |
+| 5 | **CI, R8 release build, crash reporting, LeakCanary, StrictMode from day one** (rev 1 had them at the end of Phase 5) | PdfBox + R8 breaks in ways you only see in a release build. Finding it in week 10 is expensive; finding it in week 1 is free. |
+| 6 | **Golden PDF test corpus** in Phase 2 | WhatsApp-forwarded, government-form, scanned, encrypted, rotated, cropped, corrupt and 300-page PDFs, used by every tool's tests. |
+| 7 | Reader phase split into **Library** and **Viewer** | Rev 1 Phase 1 had 10 screens and 10 steps; too much for one gate. |
+| 8 | Top tools split into **3 smaller phases** (page structure, size & security, create & scan) | Smaller gates, and each group shares code (page structure tools all use the page-operation engine). |
+| 9 | Edit & sign split into **Annotation engine** and **Sign, forms & stamping** | Rev 1 itself calls this the hardest phase. The coordinate mapper and annotation writer must be rock solid before signing and forms are built on them. |
+| 10 | New **Release hardening & beta** phase before v1.0 | Performance budgets, accessibility audit, privacy review, baseline profiles, low-RAM testing and closed testing get real time instead of one bullet. |
+| 11 | Technical corrections (section 9) | `EncryptedSharedPreferences` is deprecated; soft-delete of other apps' files needs a system confirmation; foreground-service types on Android 14/15; AdMob needs a consent form; Play purchases must be acknowledged. |
+
+**Honest effort impact:** rev 1 estimated 6–8 weeks to v1.0. With the engineering phases, expect **10–12 weeks** for one developer working with Claude Code. The extra time is front-loaded and makes every later phase faster and much less buggy.
+
+---
+
+## 1. Phase overview
+
+| Phase | Name | Screens | Effort | Release |
+|-------|------|---------|--------|---------|
+| 0 | Decisions & architecture blueprint | 0 | 1–2 days | — |
+| 1 | Project skeleton, build & CI | 0 | 2–3 days | — |
+| 2 | Architecture contracts & error handling | 0 | 3–4 days | — |
+| 3 | Design system & component gallery | 0 | 4–5 days | — |
+| 4 | Data, file & PDF core | 0 | 4–5 days | — |
+| 5 | Library (find & manage PDFs) | 5 | 5–6 days | — |
+| 6 | Viewer (read any PDF) | 5 | 6–8 days | internal test |
+| 7 | Four-step tool framework | 5 | 4–5 days | — |
+| 8 | Tools A — page structure | 4 | 5–6 days | — |
+| 9 | Tools B — size & security | 3 | 4–5 days | — |
+| 10 | Tools C — create & scan | 3 | 4–5 days | — |
+| 11 | Annotation engine & Annotate | 3 | 8–10 days | — |
+| 12 | Sign, forms & stamping | 5 | 6–8 days | — |
+| 13 | First run, settings & monetisation | 8 | 5–7 days | — |
+| 14 | Release hardening, beta & launch | 0 | 6–8 days | **v1.0** |
+| 15 | Reading & library upgrades | 14 | 2–3 weeks | v1.1 |
+| 16 | Page, annotation & convert tools | 13 | 2–3 weeks | v1.2 |
+| 17 | Security & vault | 5 | 1–1.5 weeks | v1.3 |
+| 18 | Extra tools, settings pages & polish | 22 | 3–4 weeks | v1.4 (batches) |
+
+Every step below has an ID such as **P8.2**. Use these IDs in `PROGRESS.md` and to start sessions:
+*"Continue Paperloom. Read CLAUDE.md and PROGRESS.md. Do P8.2."*
+
+---
+
+## 2. Working method (how each session runs)
+
+1. **One step per session.** Start a fresh session for each step ID.
+2. **Give only the spec section you need**, plus the canvas screen name.
+3. **Point at existing code:** "Build Split like `MergeScreen`, using `ToolScaffold`."
+4. **The session isn't finished until the Step DoD (below) passes.** Then commit, update `PROGRESS.md`, push.
+5. **Phase gate:** don't start the next phase until the phase's *Done when* list passes **on a real phone**.
+
+### Step Definition of Done (applies to every feature step)
+
+- [ ] Builds in **debug and release (R8)**; CI is green
+- [ ] Uses only `core:ui` components and theme tokens; no hard-coded colours, sizes or strings
+- [ ] Any UI piece used on 2+ screens was extracted to `core:ui`; clicks debounced; motion from motion tokens
+- [ ] Every failure path shows a catalogue message (section 4); no raw exception text reaches the user
+- [ ] Loading, empty, error and success states all exist and have `@Preview`s
+- [ ] Unit tests for the ViewModel and any repository/use case functions it added; PDF code tested against the golden corpus
+- [ ] Screenshot test for each new screen (light + dark, font scale 1.0 and 2.0)
+- [ ] TalkBack labels on interactive elements; touch targets ≥ 48dp
+- [ ] No file names, file contents or passwords in logs
+- [ ] `PROGRESS.md` updated (done, next, open questions)
+
+---
+
+## 3. Target architecture
+
+### 3.1 Module graph
+
+```
+app                         → wires everything: DI graph, NavHost, Application, intent filters
+build-logic/                → Gradle convention plugins (android-library, compose, hilt, feature, test)
+
+core:common                 → AppResult, AppError, ErrorCode, UiText, DispatcherProvider, Logger (pure Kotlin + tiny Android)
+core:model                  → domain models: PdfDocumentRef, PageRange, Tool, ToolId, FileEntry … (pure Kotlin)
+core:domain                 → repository interfaces + shared use cases (pure Kotlin)
+core:ui                     → theme tokens, components, ErrorView/EmptyView, UiMessage rendering, previews
+core:data                   → Room, DataStore, MediaStore/SAF file layer, repository implementations
+core:pdf                    → PdfBox engine, page renderer, CoordinateMapper, TempFileManager, PageOps engine
+core:work                   → ToolWorker, progress reporting, foreground notifications
+core:billing                → Play Billing wrapper, EntitlementRepository
+core:analytics              → crash reporting + privacy-safe event tracking (no-op in debug)
+core:testing                → fakes, test dispatchers, golden PDF corpus, screenshot test rules
+
+feature:home  feature:files  feature:viewer  feature:tools (hub + framework)
+feature:tools-pages  feature:tools-security  feature:tools-create  feature:annotate
+feature:sign  feature:settings  feature:paywall  feature:onboarding  (later: feature:vault, feature:ocr …)
+```
+
+### 3.2 Dependency rules (enforced in code review and, later, with a Gradle check)
+
+- `feature:*` → may depend on `core:ui`, `core:domain`, `core:model`, `core:common`. **Never on another feature** and never directly on `core:data`/`core:pdf`.
+- `core:data` and `core:pdf` **implement** interfaces from `core:domain`. Hilt binds them in `app`.
+- `core:domain` and `core:model` are pure Kotlin (no Android imports), so they're fast to unit-test.
+- Navigation between features goes through route contracts declared in each feature's `api` package and assembled in `app`.
+
+### 3.3 Layer pattern inside a feature
+
+```
+Screen (Composable, stateless)  ←  UiState (immutable data class)
+        │ events                         ▲
+        ▼                                │ StateFlow
+ViewModel  ── calls ──▶  UseCase ── calls ──▶  Repository (interface)
+   │ one-off effects (navigate, snackbar) via Channel → collected once
+```
+
+- `UiState` is one immutable data class per screen; the screen renders it and sends events back. No logic in composables.
+- ViewModels never touch `Context`, files, PdfBox or `Dispatchers` directly; they use use cases and the injected `DispatcherProvider`.
+- All PDF and file work runs on the IO dispatcher **inside repositories**.
+- Pass **URIs / file references between screens and tools, never bytes or Bitmaps.**
+
+---
+
+## 4. Error-handling standard (built in P2.2, used everywhere)
+
+### 4.1 Types
+
+```kotlin
+sealed interface AppResult<out T> {
+    data class Success<T>(val value: T) : AppResult<T>
+    data class Failure(val error: AppError) : AppResult<Nothing>
+}
+
+sealed interface AppError {
+    val code: ErrorCode            // E01…E99, shown small to the user for support
+    val cause: Throwable?          // for logs/crash reports only, never shown
+    // examples:
+    data class FileNotFound(...)       : AppError   // moved or deleted
+    data class PermissionLost(...)     : AppError   // persisted URI permission revoked
+    data class Corrupt(...)            : AppError
+    data class PasswordRequired(...)   : AppError
+    data class WrongPassword(...)      : AppError
+    data class OutOfMemory(...)        : AppError
+    data class StorageFull(...)        : AppError
+    data class Unsupported(val reason: UnsupportedReason) : AppError  // XFA, signed-and-locked, etc.
+    data class FeatureUnavailable(...) : AppError   // e.g. scanner without Play services
+    data class Network(...)            : AppError   // model downloads, billing
+    data class Unknown(...)            : AppError
+}
+```
+
+### 4.2 Rules
+
+1. **Repositories never throw across a layer boundary.** They wrap work in one helper, e.g. `pdfCatching { … }`, which maps `IOException`, `FileNotFoundException`, `SecurityException`, `InvalidPasswordException`, `OutOfMemoryError`, `ENOSPC`, PdfBox parse errors and so on to `AppError`.
+2. **`CancellationException` is always rethrown**, never turned into an error.
+3. **One mapper** turns `AppError` into a `UiMessage(title, body, primaryAction, secondaryAction, code)` using string resources. Actions are typed: `Retry`, `ChooseAnotherFile`, `EnterPassword`, `OpenSettings`, `FreeUpSpace`, `Report`.
+4. Messages are plain language and say what the user can do next. Example (E05, storage full): *"Not enough space to save. Free up about 40 MB and try again."* — never *"IOException: ENOSPC"*.
+5. **Where errors appear:** whole-screen failures → `ErrorView`; failed actions on a working screen → snackbar with action; destructive or blocking choices → `AppDialog`. One component each, from `core:ui`.
+6. **Report** prepares app version, device model, Android version, error code and a sanitized stack trace. **Never the file, file name or password.**
+7. Every `AppError` is sent to crash reporting as a **non-fatal with its code only**, so you can see which errors users actually hit.
+8. The rev 1 catalogue **E01–E10 is kept** and extended in ranges: E01–E19 file & storage, E20–E39 PDF content, E40–E59 tools, E60–E69 scanner/OCR/ML, E70–E79 billing, E80–E89 security/vault, E90–E99 unknown/internal.
+
+---
+
+## 5. Engineering phases (0–4)
+
+### Phase 0 — Decisions & architecture blueprint (no code)
+
+Write the answers into `docs/decisions/` as short ADRs (Architecture Decision Records), one page each.
+
+- **P0.1 Name & package.** Confirm *Paperloom* and `com.paperloom.pdf` vs `app.paperloom.pdf`. The package can never change after publishing.
+- **P0.2 File-access strategy** (most important decision). Choose one:
+  - **A. All files access** (`MANAGE_EXTERNAL_STORAGE`): Files screen shows every PDF on the phone, like most popular PDF apps. Requires a Play Console permission declaration (document-management use); approval is likely but not guaranteed, and you need a fallback.
+  - **B. No broad permission:** library = files the user opened, shared to the app, scanned, created, or in folders they granted via the system folder picker. Simpler approval, weaker "find every PDF" experience.
+  - Recommended: **A with B as the built-in fallback** (if the user refuses, or Play rejects, the app still fully works).
+- **P0.3 Min SDK.** Decided: **28** (Android 9), as already set in the project; compile/target SDK 37. See ADR-003.
+- **P0.4 Rendering engine.** Platform `PdfRenderer` (rev 1) vs `androidx.pdf` vs a PDFium binding. Write down the choice and the limits (form-field and annotation rendering differ between engines and Android versions).
+- **P0.5 Error catalogue.** Fill section 4.2 rule 8 with every code and its message.
+- **P0.6 Privacy stance.** Files never leave the device. List every SDK that sends data (crash reporting, ML Kit, billing, ads) for the Data safety form.
+- **P0.7 Analytics events.** Short list, no personal data: `tool_started`, `tool_succeeded`, `tool_failed(code)`, `paywall_shown`, `purchase_completed`.
+- **P0.8 Repo setup.** Git repo, `CLAUDE.md` (rules + module map + component names), `PROGRESS.md`, this plan in `docs/`.
+
+**Done when:** all ADRs written and agreed; `CLAUDE.md` and `PROGRESS.md` pushed.
+
+### Phase 1 — Project skeleton, build & CI
+
+- **P1.1 Project & modules.** Compose project, all `core:*` modules from 3.1 (empty), `build-logic` convention plugins, version catalog.
+- **P1.2 Dependencies.** Compose BOM + Material 3, Navigation Compose (type-safe routes), Hilt, Coroutines/Flow, Room, DataStore, Coil, WorkManager, PdfBox-Android, ML Kit (document scanner, text recognition), oss-licenses plugin, Timber, LeakCanary (debug), crash reporting.
+- **P1.3 Build variants.** `debug` (applicationIdSuffix `.debug`, so it installs next to the store app), `release` (R8 on, PdfBox keep rules). Signing config read from local properties, never committed.
+- **P1.4 Code quality.** ktlint/Spotless + Detekt + Android Lint with a baseline; fail CI on new issues.
+- **P1.5 CI (GitHub Actions).** On every push: lint, unit tests, assemble debug **and release**. Cache Gradle.
+- **P1.6 Debug safety nets.** StrictMode (disk/network on main thread → log in debug), LeakCanary, a debug menu entry for the component gallery.
+- **P1.7 Logging.** `Logger` facade over Timber with a redaction rule: file names, URIs and passwords are never logged in release.
+
+**Done when:** empty app with four placeholder tabs runs; release build installs and launches; CI is green on a PR.
+
+### Phase 2 — Architecture contracts & error handling
+
+- **P2.1 Core types.** `AppResult`, `DispatcherProvider` (+ test version), `UiText` (string resource or raw), base patterns for `UiState` / events / one-off effects. Document the pattern in `CLAUDE.md` with one tiny example.
+- **P2.2 Error framework.** `AppError`, `ErrorCode`, `pdfCatching {}` exception mapper, `AppError → UiMessage` mapper, all catalogue strings in `strings.xml`. Unit-test every exception → code mapping.
+- **P2.3 Navigation contracts.** Typed routes per feature, back-stack rules (system back closes sheets/dialogs first), deep-link entry for "open PDF".
+- **P2.4 Test infrastructure.** `core:testing` with fakes for every repository interface, coroutine test rule, Robolectric setup, screenshot testing (Roborazzi or Paparazzi).
+- **P2.5 Golden PDF corpus.** `core:testing/src/main/assets/corpus/`: simple text PDF, 300-page PDF, scanned (image-only), encrypted (AES-256 and RC4), rotated pages, cropped pages, AcroForm, XFA form, WhatsApp-forwarded PDF, government form, Hindi-text PDF, corrupt/truncated file, 0-byte file. Only use files you are allowed to redistribute; generate the rest.
+
+**Done when:** a sample "error demo" screen shows each error type with the right message and action; mapper tests pass in CI.
+
+### Phase 3 — Design system & component gallery
+
+- **P3.1 Tokens.** Colours from the canvas (indigo #4F46E5, violet #7C3AED, coral #F43F5E, ink #0E0E16, muted #5B5B6E, background #F7F7FB), gradients (brand, indigo, per tool category, mesh hero), Inter + Space Grotesk bundled in `res/font`, type scale, spacing 4/8/12/16/24/32, radii 8/12/16/28. Light **and** dark schemes.
+- **P3.1b Motion & interaction system** (see ADR-009). Built before any component, so every component uses it:
+  - Motion tokens: durations (short 120 / medium 240 / long 400 ms), easings, spring specs; respects the system "Remove animations" setting.
+  - `debouncedClickable` / `rememberDebouncedOnClick` (default 500 ms) — **every** clickable component uses it, so double taps never open two screens or start two jobs.
+  - `Modifier.pressScale()` — press-down scale (≈0.96) with spring release; used by buttons, tiles, cards.
+  - `AnimatedMeshGradient` — animated multi-point mesh gradient background (hero headers, paywall, success screen); pauses when off-screen or when animations are disabled; static fallback for low-end devices.
+  - `Modifier.shimmer()` for skeletons, `Modifier.shake()` for errors (wrong password, invalid field).
+  - Shared enter/exit transitions: screen transitions for NavHost, sheet/dialog transitions, list item appear, `AnimatedCounter` for numbers (sizes, page counts).
+- **P3.2 Basic components.** `AppTopBar`, `PrimaryButton` (gradient, debounced, press-scale, loading state), `SecondaryButton`, `TextButton`, `IconButton` (debounced), `AppSwitch`, `ChipRow`, `SegmentedControl`, `SliderWithValue`, `PasswordField`, `PageRangeField` (with validation and error text).
+- **P3.3 Containers & feedback.** `AppBottomSheet`, `AppDialog`, `AppSnackbar` host, `StickyBottomCta` (with disabled-reason line), `ProgressRing`, `SkeletonLoader`.
+- **P3.4 Content components.** `ToolTile`, `FileRow`, `FileCard`, `OptionCard`, `EmptyView`, `ErrorView` (renders a `UiMessage` from P2.2).
+- **P3.5 Gallery & tests.** Debug component gallery; screenshot tests for every component in light/dark and font scale 2.0; content descriptions and 48dp targets checked.
+
+**Done when:** gallery matches the canvas on a real phone in both themes; screenshot tests in CI.
+
+### Phase 4 — Data, file & PDF core
+
+- **P4.1 PDF engine.** `PDFBoxResourceLoader.init()` in `Application` (before any PdfBox call); `PdfRepository` interface in `core:domain` with real implementations added per tool; `MemoryUsageSetting.setupTempFileOnly()` as the default for heavy operations.
+- **P4.2 Page renderer.** `PageRenderer` returning bitmaps at a requested size; bitmap LRU cache sized from available memory; thumbnail disk cache; encrypted files decrypted to a temp file first.
+- **P4.3 Temp files.** `TempFileManager`: per-job folders in cache, cleanup on job end, on app start (stale files), and on low storage.
+- **P4.4 File layer.** Implements the P0.2 decision: MediaStore / All files access listing, SAF open & save, persisted URI permissions (and recovery when they're revoked → `PermissionLost`), FileProvider for sharing, copying incoming content URIs to cache when needed.
+- **P4.5 Persistence.** Room (recent files, favourites, last page & zoom, saved signatures index, tool history) with migrations tested from version 1; DataStore for settings.
+- **P4.6 Page operations engine.** One `PageOps` model (rotate, delete, move, duplicate, insert, extract) applied in a single pass on save. Phases 8, 11 and 16 all reuse it.
+
+**Done when:** unit tests open every corpus file and return the expected page count or the expected `AppError` code; recent files survive app restart.
+
+---
+
+## 6. Feature phases to v1.0 (5–14)
+
+### Phase 5 — Library
+
+Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Empty state.
+
+- **P5.1 Files screen.** Library list from P4.4, cached first-page thumbnails, filter chips (All, Favourites, Scans, Downloads, WhatsApp), list/grid toggle, pull to refresh, skeleton loading, empty and permission states.
+- **P5.2 File actions sheet.** Header, quick row (Share, Favourite, Rename, Delete), tool rows (Annotate, Protect, Compress show "coming soon" until built), Share and Print working.
+- **P5.3 Rename & Delete.** Name validation (illegal characters, duplicates, length). Delete with Undo snackbar (5 s). **See section 9.2** for how this works on files the app doesn't own.
+- **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder.
+
+**Done when:** a WhatsApp PDF and a Downloads PDF both appear in Files (or, under strategy B, appear after being opened once); rename, delete and undo work; list scrolls smoothly with 500 files.
+
+### Phase 6 — Viewer
+
+Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error state.
+
+- **P6.1 Viewer core.** Pages in a `LazyColumn`, pinch zoom and double-tap, page indicator, fast-scroll handle, remember last page and zoom, immersive bars that hide on tap, renders only visible pages ± 2.
+- **P6.2 Open from other apps.** Intent filters for `application/pdf` (`ACTION_VIEW`, `ACTION_SEND`); Back returns to the calling app.
+- **P6.3 Password dialog.** Detect encryption, decrypt to temp file, render; wrong-password shake + message; temp file deleted on close. "Remember for this file" stores the password encrypted with a Keystore key (Tink), opt-in.
+- **P6.4 Thumbnails.** Page grid, current page outlined, tap to jump.
+- **P6.5 Search in document.** Text positions → page coordinates (rotation and crop box aware), highlights with current match emphasised, "2 of 6" counter, results sheet; image-only PDFs show the "Run OCR" prompt (wired in Phase 15).
+- **P6.6 Error states.** Corrupt, moved/deleted, permission lost, out of memory, unsupported — all through `ErrorView` with actions.
+
+**Done when:** a 300-page PDF shows page 1 in under 1 s and scrolls smoothly on a mid-range phone; WhatsApp → open lands in the viewer; every corrupt-corpus file shows a friendly error, never a crash. → **Start an internal test track now** so real phones test the reader early.
+
+### Phase 7 — Four-step tool framework
+
+Screens (5): Tools hub, File picker, Processing, Result, Save as sheet.
+
+- **P7.1 Tool registry.** `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon".
+- **P7.2 Tools hub.** Search, category chips, sections, "recently used", PRO badges from the registry.
+- **P7.3 File picker.** Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected").
+- **P7.4 ToolScaffold.** Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline.
+- **P7.5 Processing.** `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death.
+- **P7.6 Result.** Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results.
+- **P7.7 Save as sheet.** `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace).
+- **P7.8 Failure path.** Tool failures render the catalogue message + Retry / Report.
+
+**Done when:** a dummy "Copy PDF" tool passes all four steps; leaving the app mid-job still finishes with a notification; cancel leaves no partial file; "Continue with" passes the output to the next tool.
+
+### Phase 8 — Tools A: page structure
+
+Screens (4): Merge, Page organizer, Split, Extract pages. All use `PageOps` (P4.6).
+
+- **P8.1 Merge.** Reorderable list, per-file page ranges, bookmark per file, blank page between, make A4, size summary; temp-file memory mode.
+- **P8.2 Page organizer.** Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save.
+- **P8.3 Split.** Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP.
+- **P8.4 Extract pages.** Grid selection synced with range field ("1–3, 7"); one PDF or one per page.
+
+**Done when:** merge of 10 files / 300+ pages doesn't crash; every output opens in Chrome and another PDF app; corpus tests for each tool pass.
+
+### Phase 9 — Tools B: size & security
+
+Screens (3): Compress, Protect, Unlock.
+
+- **P9.1 Compress.** Light / Balanced / Extreme with size estimates from sampled images, target-size chips (<1, <2, <5 MB), before → after on Result; **keep the original if output isn't smaller**.
+- **P9.2 Protect.** Password + confirm, strength meter, AES-256 default, warning card, new copy vs replace.
+- **P9.3 Unlock.** Only encrypted files enabled in the picker; removes the password when the user knows it.
+
+**Done when:** a 25 MB scanned PDF gets meaningfully smaller and never larger; a protected file asks for its password in Chrome and Adobe Reader.
+
+### Phase 10 — Tools C: create & scan
+
+Screens (3): Images to PDF, Create sheet, Scan review.
+
+- **P10.1 Images to PDF.** Android Photo Picker (no permission), arrange grid with order badges, crop/rotate per image, page size, margin, quality; downscale huge photos before embedding.
+- **P10.2 Create sheet.** Home FAB sheet: Scan, Images to PDF, Text to PDF (Phase 18, "coming soon"), Blank PDF, Import.
+- **P10.3 Scan.** ML Kit Document Scanner (full mode, gallery import, page limit), then Scan review: rename, reorder, filters, page size, quality, save to Scans; OCR switch hidden until Phase 15; "Scanner unavailable" fallback without Play services (E6x).
+
+**Done when:** scanning 5 pages gives one clean PDF in under 30 s; a 40-photo Images to PDF doesn't run out of memory.
+
+### Phase 11 — Annotation engine & Annotate
+
+Screens (3): Annotate, Save options, Discard changes.
+
+- **P11.1 CoordinateMapper.** Screen ↔ PDF points handling zoom, scroll, rotation (0/90/180/270) and crop box. **Exhaustive unit tests before anything else.**
+- **P11.2 Annotation model & undo/redo.** In-memory annotation document, command-based undo/redo, selection model.
+- **P11.3 Drawing layer.** Canvas over each page: Pen, Highlighter, Eraser, Shapes; colour row, thickness slider; two fingers always pan/zoom.
+- **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete.
+- **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin.
+- **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash.
+
+**Done when:** ink and highlights saved in the app appear in the right place in Chrome on rotated and cropped pages at any zoom; killing the app mid-edit offers restore.
+
+### Phase 12 — Sign, forms & stamping
+
+Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Watermark, Page numbers.
+
+- **P12.1 Signature pad.** Velocity-based stroke width, ink colours, stored as transparent PNG + vector strokes (app-private storage), saved signatures with a default.
+- **P12.2 Signature placement.** Drop, drag, pinch-resize with locked ratio, "apply to all pages" for initials, flatten by default.
+- **P12.3 Form fill.** AcroForm fields tinted, previous/next bar above keyboard, text/checkbox/radio/dropdown/date, required-field check, flatten option; XFA detected → Unsupported error.
+- **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold).
+- **P12.5 Page numbers.** Formats, six positions, start number, skip cover page, live preview (ToolScaffold).
+
+**Done when:** a signed + flattened offer letter can't be edited in another app; a government form fills, saves and reopens with values intact. Text-writing features stay Latin-only for v1 (section 9.6).
+
+### Phase 13 — First run, settings & monetisation
+
+Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses, Paywall, Feature locked, Welcome to Pro.
+
+- **P13.1 Splash & first run.** SplashScreen API, onboarding page 1, Files-access rationale **before** any system prompt, fallback path when refused (P0.2).
+- **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About.
+- **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence).
+- **P13.4 Billing core.** `core:billing`: monthly, yearly with 7-day trial, lifetime; **acknowledge every purchase**; pending (UPI) state; entitlement cached and re-checked on launch; Restore purchases; refunds/revocations remove Pro.
+- **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall.
+- **P13.6 Ads (optional).** AdMob native on Home, interstitial only on Result; **UMP consent form** first; never in viewer or editor; no ads for Pro.
+
+**Done when:** a licence-tester purchase unlocks Pro, survives reinstall via Restore, and a refund removes it.
+
+### Phase 14 — Release hardening, beta & launch (v1.0)
+
+- **P14.1 Performance.** Baseline Profile + Macrobenchmark for cold start, open PDF and viewer scroll. Budgets: cold start < 1.5 s, first page < 1 s, viewer jank < 5 % frames on a mid-range phone.
+- **P14.2 Memory & low-end.** Test on a 2–3 GB RAM phone: 300-page file, 10-file merge, 40-image PDF. No OOM; OOM paths show E-codes, not crashes.
+- **P14.3 Accessibility audit.** TalkBack through Home → open → tool → result; font scale 200 %; contrast check on gradients.
+- **P14.4 Privacy & security review.** No file data in logs/crash reports; FileProvider paths minimal; exported components reviewed; Data safety form matches reality.
+- **P14.5 Release config.** R8 rules verified on every tool, crash-reporting mapping upload, version code scheme, in-app update prompt (optional).
+- **P14.6 Store & Play Console.** Name, icon, listing (title ≤ 30, short ≤ 80, full description, 6–8 screenshots, feature graphic), privacy policy URL, content rating, target audience, products with licence testers.
+- **P14.7 Closed testing.** Required for new personal developer accounts before production; check current tester count and duration in Play Console. Fix everything from the pre-launch report.
+
+**Done when:** a full day of closed testing has no crash; pre-launch report is clean; crash-free sessions ≥ 99.5 % in beta; **v1.0 live on production**.
+
+---
+
+## 7. Post-launch updates (15–18)
+
+These keep rev 1's content, now built on the Phase 2–4 foundations. Each step still follows the Step DoD.
+
+### Phase 15 (v1.1) — Reading & library upgrades · 14 screens
+
+OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Read aloud player, More menu, Link confirm, Multi-select, Sort & filter, Folder detail, Move to, File info.
+
+- P15.1 OCR (ML Kit Latin + Devanagari, invisible text layer, per-page progress; turns on Scan review switch and "Run OCR" prompts)
+- P15.2 Text selection (handles, magnifier, Copy / Highlight / Share)
+- P15.3 Reader settings (scroll direction, single page, night/sepia/dark grey, brightness, keep screen on)
+- P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen)
+- P15.5 Outline + My bookmarks
+- P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification)
+- P15.7 More menu + Link confirm (full URL shown before opening)
+- P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info
+- P15.9 Global search (names first; optional background text index)
+
+Done when: a scanned receipt becomes searchable and selectable in Chrome; dark mode has no white flashes; multi-select merge of 3 files opens Merge.
+
+### Phase 16 (v1.2) — Page, annotation & convert tools · 13 screens
+
+- P16.1 Annotation list, Stamp picker, Colour picker, Note editor
+- P16.2 Type signature (same signature library)
+- P16.3 Insert pages (blank, from PDF, from images, scan) — uses `PageOps`
+- P16.4 Crop (CropBox, auto-detect margins) and Resize (A4/Letter/Legal/custom)
+- P16.5 Header & footer, Metadata ("remove all details"), Bookmarks editor
+- P16.6 PDF to images (format, DPI, size estimate, Gallery/folder/ZIP) and PDF to text
+
+Done when: cropped/resized pages print correctly; bookmarks show in Adobe's outline; 300 DPI export of 50 pages doesn't OOM.
+
+### Phase 17 (v1.3) — Security & vault · 5 screens
+
+- P17.1 Encrypted storage (app-private, Keystore-held key via Tink)
+- P17.2 Set PIN + biometrics, growing cooldown, recovery code shown once
+- P17.3 Vault screen (add/move/copy, open, move out, share with warning, `FLAG_SECURE`, auto-lock)
+- P17.4 App lock (timeouts, hide content in Recents, lock screen from Splash)
+
+Done when: vault files unreadable via file manager/USB; recovery code restores access; screenshots show a blank vault; works after reboot and after a new fingerprint is added. **UI must state clearly that losing both PIN and recovery code means the files can't be recovered.**
+
+### Phase 18 (v1.4+) — Extra tools, settings pages & polish · 22 screens, in batches
+
+- Batch A: Translate (ML Kit on-device; ask before ~30 MB downloads on mobile data), Text to PDF, Clean up
+- Batch B: Extract images, Grayscale, Word count, Document info
+- Batch C (Pro): Digital signature (BouncyCastle + PdfBox, .p12 import; verify in Adobe's signature panel), Permissions, Bates numbering, N-up, Add link
+- Batch D: Language (per-app language API, Hindi strings + Hindi listing), Trash screen, Help & FAQ, Send feedback
+- Batch E: Onboarding 2 & 3, What's new, Notification pre-prompt, Rate prompt (In-App Review after 3rd success), Tool info
+
+Done when: every canvas screen is built or deliberately dropped; Hindi ships; crash-free sessions stay above 99 %.
+
+---
+
+## 8. Quality bars (checked at every phase gate)
+
+| Area | Bar |
+|------|-----|
+| Crashes | 0 known crashes on the golden corpus; ≥ 99.5 % crash-free in beta |
+| Errors | Every failure shows a catalogue message with a next action; no raw exception text |
+| Performance | Cold start < 1.5 s; first page < 1 s; smooth scroll on a mid-range phone |
+| Memory | 300-page file, 10-file merge and 40-image PDF all pass on a 2–3 GB RAM phone |
+| Compatibility | Every output opens correctly in Chrome and Adobe Reader |
+| Accessibility | TalkBack usable on core flows; font scale 200 % doesn't break layouts |
+| Privacy | No file names, contents or passwords in logs, analytics or crash reports |
+| Tests | Unit tests for every ViewModel/use case/repository function; screenshot tests for every screen; CI green |
+
+---
+
+## 9. Technical corrections & watch-outs (new in rev 2)
+
+1. **Android 11+ file visibility.** MediaStore only returns other apps' PDFs with All files access. Decide in P0.2; design the fallback either way.
+2. **Deleting or renaming files the app doesn't own** (scoped storage) needs `MediaStore.createDeleteRequest` / `createWriteRequest`, which shows a **system confirmation dialog**, unless you hold All files access. A silent "move to app trash + Undo" only works for files you own or with All files access. Plan the Delete/Undo UX around this.
+3. **Foreground work.** Android 14+ requires a declared foreground-service type for WorkManager foreground jobs (`dataSync` fits); Android 15 limits `dataSync` run time per day. Long tools must handle the timeout callback and save progress or fail gracefully.
+4. **`EncryptedSharedPreferences` / Jetpack Security Crypto is deprecated.** Use a Keystore-backed key with Tink and store encrypted values in DataStore (password memory, vault).
+5. **Play Billing.** Purchases must be **acknowledged within 3 days** or Google refunds them. Handle `PENDING` (UPI). With no backend, entitlement is device-verified; consider server verification later if piracy shows up.
+6. **Hindi text writing.** PdfBox doesn't shape Devanagari conjuncts. Keep text boxes, watermark, page numbers and header/footer Latin-only in v1 and show the spec's note. (Reading, search and OCR of Hindi are fine.)
+7. **AdMob** needs the UMP consent form (EEA/UK) before loading ads.
+8. **PdfRenderer** can't open encrypted files and renders forms/annotations differently across Android versions; always decrypt to a temp file and delete it on close.
+9. **PdfBox memory:** `PDFBoxResourceLoader.init()` before first use; `MemoryUsageSetting.setupTempFileOnly()` for big jobs; never hold more than the visible pages' bitmaps.
+10. **XFA forms** aren't supported: detect and show the Unsupported error.
+11. **Real-world files:** test every tool with a WhatsApp-forwarded PDF and a government-form PDF from the corpus.
+
+---
+
+## 10. CLAUDE.md rules (paste on day one, keep short)
+
+- Never delete or break existing code or functionality; only add or modify minimally.
+- Kotlin, Jetpack Compose, Material 3, MVVM + Clean Architecture, Hilt, Coroutines/Flow.
+- Follow the module rules in `docs/BUILD_PLAN.md` §3.2. Features never depend on other features.
+- All PDF/file work runs on the IO dispatcher inside repositories; never in a ViewModel or composable.
+- Repositories return `AppResult`; never throw across layers; always rethrow `CancellationException`.
+- Every user-facing error goes through `AppError → UiMessage`; no raw exception text in the UI.
+- UI uses only `core:ui` components and theme tokens; every string in `strings.xml`.
+- Anything used on 2+ screens becomes a reusable `core:ui` component. Every clickable is debounced; buttons/tiles/cards use `pressScale`; animations use motion tokens (ADR-009).
+- New tools follow `ToolScaffold`: pick → configure → process → result.
+- Pass URIs between screens and workers, never bytes or bitmaps.
+- Never log file names, URIs, contents or passwords.
+- A step is done only when the Step DoD (`docs/BUILD_PLAN.md` §2) passes; then update `PROGRESS.md` and commit.

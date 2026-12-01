@@ -1,0 +1,39 @@
+# Paperloom — PDF Editor & Scan (Android)
+
+Native Android app, package `com.paperloom.pdf`. Plan: `docs/BUILD_PLAN.md`. Decisions: `docs/decisions/`. Progress: `PROGRESS.md`.
+
+## Start of every session
+1. Read `PROGRESS.md` to see the current step ID (e.g. P3.2) and what's next.
+2. Read only the plan section and ADRs that step needs.
+3. Work on **one step**. Finish it to the Step DoD (`docs/BUILD_PLAN.md` §2), then update `PROGRESS.md` and commit.
+
+## Stack
+Kotlin · Jetpack Compose · Material 3 · MVVM + Clean Architecture · Hilt · Coroutines/Flow · Navigation Compose (type-safe) · Room · DataStore · WorkManager · PdfBox-Android · platform PdfRenderer · ML Kit.
+minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.toml`.
+
+## Rules
+- Never delete or break existing code or functionality; only add or modify minimally.
+- Module rules (ADR-005): features depend only on `core:ui`, `core:domain`, `core:model`, `core:common`; never on another feature.
+- All PDF/file work runs on the IO dispatcher inside repositories; never in a ViewModel or composable.
+- One immutable `UiState` per screen; events in, one-off effects out; no logic in composables.
+- Repositories return `AppResult`; never throw across layers; always rethrow `CancellationException`.
+- Every user-facing error goes through `AppError → UiMessage` with a catalogue code (ADR-006). No raw exception text in UI.
+- Pass URIs between screens and workers, never bytes or bitmaps.
+- Never log file names, URIs, contents, passwords or PINs (ADR-007). Use `Logger`, not `Log`.
+- Every user-facing string in `strings.xml`.
+- New tools follow `ToolScaffold`: pick → configure → process → result.
+
+## UI & components (ADR-009)
+- **Reuse first.** Anything used on 2+ screens is a component in `core:ui`. Check the component gallery before writing new UI.
+- Use only theme tokens (`PaperloomTheme.colors / spacing / gradients / motion`); no hard-coded colours, sizes or durations.
+- **Every clickable uses `debouncedClickable` / `rememberDebouncedOnClick`.**
+- Buttons, tiles, cards and chips use `Modifier.pressScale()`.
+- Hero headers, paywall and success screens use `AnimatedMeshGradient`.
+- Errors shake (`Modifier.shake`), loading uses `shimmer`/`SkeletonLoader`, state changes crossfade, screens use the shared NavHost transitions.
+- All motion respects the system "Remove animations" setting.
+- Each component: stateless API, `Modifier` param, light + dark `@Preview`, gallery entry, screenshot test, 48 dp targets, content descriptions.
+
+## Testing
+- Unit tests for every ViewModel, use case and repository function; PDF code against the golden corpus in `core:testing`.
+- Screenshot test for every component and screen (light/dark, font scale 1.0 and 2.0).
+- Build both debug and release (R8) before calling a step done.
