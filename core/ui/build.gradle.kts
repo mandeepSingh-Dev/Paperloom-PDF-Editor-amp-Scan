@@ -15,4 +15,7 @@ plugins {
 dependencies {
     api(projects.core.common)
     api(projects.core.model)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    // Coil loads cached page thumbnails into Compose images (FileRow, FileCard, ToolTile).
+    implementation(libs.coil.compose)
 }

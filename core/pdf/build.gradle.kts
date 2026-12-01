@@ -10,8 +10,12 @@
 
 plugins {
     alias(libs.plugins.paperloom.android.library)
+    alias(libs.plugins.paperloom.hilt)
 }
 
 dependencies {
     implementation(projects.core.domain)
+    // Apache-2.0 PDF engine for editing operations (ADR-004). Initialised in P4.1.
+    implementation(libs.pdfbox.android)
+    implementation(libs.kotlinx.coroutines.android)
 }

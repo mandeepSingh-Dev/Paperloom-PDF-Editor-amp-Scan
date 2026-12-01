@@ -10,8 +10,10 @@
 
 plugins {
     alias(libs.plugins.paperloom.android.library)
+    alias(libs.plugins.paperloom.hilt)
 }
 
 dependencies {
     implementation(projects.core.domain)
+    // Play Billing library is added in P13.4.
 }

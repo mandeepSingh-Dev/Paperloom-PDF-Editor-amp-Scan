@@ -15,4 +15,6 @@ plugins {
 dependencies {
     api(projects.core.domain)
     api(libs.junit)
+    // runTest, TestDispatcher and friends for coroutine-based tests.
+    api(libs.kotlinx.coroutines.test)
 }

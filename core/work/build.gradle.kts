@@ -10,8 +10,13 @@
 
 plugins {
     alias(libs.plugins.paperloom.android.library)
+    alias(libs.plugins.paperloom.hilt)
 }
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(libs.androidx.work.runtime.ktx)
+    // Lets workers receive @Inject dependencies (@HiltWorker); configured in P7.5.
+    implementation(libs.androidx.hilt.work)
+    ksp(libs.androidx.hilt.compiler)
 }

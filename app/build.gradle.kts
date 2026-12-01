@@ -4,13 +4,18 @@
  * `app` wires the modules together (DI graph, navigation host, `Application` class, intent
  * filters). Shared Android configuration (compile/min/target SDK, Java 17, test runner) comes
  * from the `paperloom.android.application` convention plugin; Compose is enabled by
- * `paperloom.android.application.compose`. Only app-specific settings live here: application
- * id, version and build types.
+ * `paperloom.android.application.compose`; Hilt from `paperloom.hilt`. Only app-specific settings
+ * live here: application id, version, build types and app-level libraries.
  */
 
 plugins {
     alias(libs.plugins.paperloom.android.application)
     alias(libs.plugins.paperloom.android.application.compose)
+    alias(libs.plugins.paperloom.hilt)
+    // Type-safe Navigation Compose routes are @Serializable classes.
+    alias(libs.plugins.kotlin.serialization)
+    // Generates the open-source licence list shown in About & licenses (P13.3; required for PdfBox).
+    alias(libs.plugins.oss.licenses)
 }
 
 android {
@@ -46,6 +51,21 @@ dependencies {
     implementation(projects.core.billing)
     implementation(projects.core.analytics)
     testImplementation(projects.core.testing)
+
+    // Navigation host, Hilt-aware ViewModels and lifecycle-aware state collection.
+    implementation(libs.androidx.navigation.compose)
+    implementation(libs.androidx.hilt.navigation.compose)
+    implementation(libs.androidx.hilt.lifecycle.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
+    implementation(libs.kotlinx.serialization.json)
+
+    // Logging backend behind the Logger facade (planted in P1.7).
+    implementation(libs.timber)
+    implementation(libs.play.services.oss.licenses)
+
+    // Debug-only memory leak detection; installs itself, never shipped in release (P1.6).
+    debugImplementation(libs.leakcanary.android)
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)

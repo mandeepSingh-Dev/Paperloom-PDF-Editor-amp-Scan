@@ -10,8 +10,10 @@
 
 plugins {
     alias(libs.plugins.paperloom.android.library)
+    alias(libs.plugins.paperloom.hilt)
 }
 
 dependencies {
     implementation(projects.core.common)
+    // Crash reporting SDK is added once the Firebase project exists (needs google-services.json).
 }

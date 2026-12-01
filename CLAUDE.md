@@ -43,4 +43,4 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 ## Testing
 - Unit tests for every ViewModel, use case and repository function; PDF code against the golden corpus in `core:testing`.
 - Screenshot test for every component and screen (light/dark, font scale 1.0 and 2.0).
-- Build both debug and release (R8) before calling a step done.
+- **Claude does not run Gradle builds or tests after finishing a step** (owner's instruction). The owner builds debug + release and runs tests in Android Studio. Claude runs a build only when asked, and marks a step "not build-verified" in `PROGRESS.md` until the owner confirms.

@@ -6,9 +6,12 @@
  * those dependencies, so feature build files never need to list them and never reach into
  * `core:data`, `core:pdf` or another feature by accident.
  *
- * Hilt, ViewModel and Navigation dependencies are added to this plugin in P1.2.
+ * It also sets up everything a screen needs: Hilt (via `paperloom.hilt`) for `@HiltViewModel`,
+ * lifecycle-aware state collection, type-safe Navigation Compose routes (which are
+ * `@Serializable` classes, hence the serialization plugin) and coroutines.
  */
 
+import com.paperloom.buildlogic.library
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.dependencies
@@ -16,16 +19,26 @@ import org.gradle.kotlin.dsl.project
 
 class AndroidFeatureConventionPlugin : Plugin<Project> {
 
-    /** Configures a feature module: Compose library + the allowed core dependencies. */
+    /** Configures a feature module: Compose library + Hilt + navigation + allowed core deps. */
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("paperloom.android.library.compose")
+            pluginManager.apply("paperloom.hilt")
+            pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
 
             dependencies {
                 add("implementation", project(":core:ui"))
                 add("implementation", project(":core:domain"))
                 add("implementation", project(":core:model"))
                 add("implementation", project(":core:common"))
+
+                add("implementation", library("androidx-lifecycle-runtime-compose"))
+                add("implementation", library("androidx-lifecycle-viewmodel-compose"))
+                add("implementation", library("androidx-hilt-lifecycle-viewmodel-compose"))
+                add("implementation", library("androidx-hilt-navigation-compose"))
+                add("implementation", library("androidx-navigation-compose"))
+                add("implementation", library("kotlinx-serialization-json"))
+
                 add("testImplementation", project(":core:testing"))
             }
         }

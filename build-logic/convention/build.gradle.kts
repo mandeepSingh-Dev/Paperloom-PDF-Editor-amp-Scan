@@ -5,7 +5,7 @@
  * `paperloom.*` plugin id. Modules apply them through the version catalog, for example
  * `alias(libs.plugins.paperloom.android.library)`.
  *
- * The Android, Kotlin and Compose Gradle plugins are `compileOnly`: the plugins only need
+ * The Android, Kotlin, Compose, KSP and Room Gradle plugins are `compileOnly`: the plugins only need
  * their APIs at compile time. At runtime the real plugin versions come from the root build
  * (declared with `apply false` in the root `build.gradle.kts`), so there is a single version
  * of each plugin on the build classpath.
@@ -34,6 +34,8 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.compose.gradlePlugin)
+    compileOnly(libs.ksp.gradlePlugin)
+    compileOnly(libs.room.gradlePlugin)
 }
 
 tasks {
@@ -65,6 +67,14 @@ gradlePlugin {
         register("androidFeature") {
             id = "paperloom.android.feature"
             implementationClass = "AndroidFeatureConventionPlugin"
+        }
+        register("hilt") {
+            id = "paperloom.hilt"
+            implementationClass = "HiltConventionPlugin"
+        }
+        register("androidRoom") {
+            id = "paperloom.android.room"
+            implementationClass = "AndroidRoomConventionPlugin"
         }
         register("jvmLibrary") {
             id = "paperloom.jvm.library"

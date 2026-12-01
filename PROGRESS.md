@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 1 — Project skeleton, build & CI
-- **Last done:** P1.1 Project & modules
-- **Next step:** P1.2 Dependencies (Hilt, Navigation, Room, DataStore, WorkManager, PdfBox, ML Kit, Timber, LeakCanary, crash reporting)
+- **Last done:** P1.2 Dependencies — **not build-verified** (owner to build debug + release + tests in Android Studio)
+- **Next step:** P1.3 Build variants (debug suffix, release signing)
 - **Branch:** `main`
 
 ## Open decisions
@@ -25,7 +25,7 @@ None.
 
 ## Phase 1 checklist
 - [x] P1.1 Project & modules
-- [ ] P1.2 Dependencies
+- [x] P1.2 Dependencies (not build-verified)
 - [ ] P1.3 Build variants (debug suffix, release signing)
 - [ ] P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
 - [ ] P1.5 CI (GitHub Actions)
@@ -33,6 +33,21 @@ None.
 - [ ] P1.7 Logging (Logger facade with redaction)
 
 ## Log
+### 2026-12-01 — P1.2 Dependencies
+- Version catalog rewritten with grouped sections; Kotlin 2.2.10 → **2.4.21** (current stable, so newer libraries' metadata is readable); KSP 2.3.14.
+- Added: Hilt 2.60.1 (+ androidx.hilt 1.4.0), Navigation Compose 2.10.2 + kotlinx-serialization, coroutines 1.11.0,
+  Room 2.8.5, DataStore 1.3.0, WorkManager 2.12.0, Coil 3.6.3, PdfBox-Android 2.0.27.0, Timber 5.0.1, LeakCanary 2.14 (debug),
+  oss-licenses plugin 0.13.0 + library.
+- New convention plugins: `paperloom.hilt` (KSP + Hilt, Android modules only) and `paperloom.android.room` (KSP + Room, schemas in `schemas/`).
+  `paperloom.android.feature` now also applies Hilt, serialization, navigation and lifecycle-compose.
+- Module wiring: common→coroutines (api); ui→Coil; data→Hilt, Room, DataStore; pdf→Hilt, PdfBox; work→Hilt, WorkManager, hilt-work;
+  billing/analytics→Hilt; testing→coroutines-test; app→Hilt, navigation, Timber, oss-licenses, LeakCanary.
+- `PaperloomApplication` (@HiltAndroidApp) registered in the manifest; `MainActivity` is @AndroidEntryPoint.
+- **Deferred:** ML Kit is in the catalog only — attached to modules in P10.3 (scanner) and P15.1 (OCR).
+  Crash reporting (Crashlytics) needs a Firebase project + `google-services.json` from the owner; add when available.
+- Owner rule from now on: Claude doesn't run builds after a step (see CLAUDE.md → Testing).
+- If the build fails, likely suspects: KSP 2.3.14 with AGP 9 built-in Kotlin, oss-licenses plugin with AGP 9, R8 missing-class warnings from PdfBox.
+
 ### 2026-12-01 — P1.1 Project & modules
 - `build-logic/` included build with convention plugins: `paperloom.android.application`,
   `.android.application.compose`, `.android.library`, `.android.library.compose`,

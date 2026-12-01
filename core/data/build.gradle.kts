@@ -5,13 +5,18 @@
  *
  * Shared configuration (SDK levels, Java 17, namespace, test setup) comes from the
  * `paperloom.android.library` convention plugin in `build-logic`; this file only lists dependencies.
+ * Hilt provides repository bindings; Room stores recents/favourites (schemas exported to `schemas/`).
  * Module rules: see `README.md` in this folder and ADR-005.
  */
 
 plugins {
     alias(libs.plugins.paperloom.android.library)
+    alias(libs.plugins.paperloom.hilt)
+    alias(libs.plugins.paperloom.android.room)
 }
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(libs.androidx.datastore.preferences)
+    implementation(libs.kotlinx.coroutines.android)
 }
