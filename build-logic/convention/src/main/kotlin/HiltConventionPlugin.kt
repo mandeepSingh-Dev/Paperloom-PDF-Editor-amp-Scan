@@ -31,7 +31,7 @@ class HiltConventionPlugin : Plugin<Project> {
             if (!isAndroid) {
                 throw GradleException(
                     "paperloom.hilt must be applied after an Android plugin " +
-                        "(paperloom.android.application / .android.library) in $path",
+                        "(paperloom.android.application / .android.library) in $path"
                 )
             }
 

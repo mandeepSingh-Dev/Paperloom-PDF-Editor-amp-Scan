@@ -7,6 +7,7 @@
  */
 
 import com.paperloom.buildlogic.ProjectConfig
+import com.paperloom.buildlogic.configureDetekt
 import com.paperloom.buildlogic.configureKotlinJvmTarget
 import com.paperloom.buildlogic.library
 import org.gradle.api.Plugin
@@ -29,6 +30,7 @@ class JvmLibraryConventionPlugin : Plugin<Project> {
                 targetCompatibility = ProjectConfig.JAVA_VERSION
             }
             configureKotlinJvmTarget()
+            configureDetekt()
 
             dependencies {
                 add("testImplementation", library("junit"))

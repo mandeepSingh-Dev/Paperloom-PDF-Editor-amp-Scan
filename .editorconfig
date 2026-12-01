@@ -1,0 +1,30 @@
+# Formatting rules for ktlint (run through Spotless, P1.4) and the IDE.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+indent_style = space
+indent_size = 4
+trim_trailing_whitespace = true
+
+[*.{kt,kts}]
+ktlint_code_style = android_studio
+max_line_length = 120
+# Composables are PascalCase functions.
+ktlint_function_naming_ignore_when_annotated_with = Composable
+# CLAUDE.md requires a KDoc file header at the top of every Kotlin file and script; ktlint's kdoc
+# rule rejects KDoc that isn't attached to a declaration, so it is off.
+ktlint_standard_kdoc = disabled
+# Wildcard imports are allowed for these packages only (Compose convention).
+ij_kotlin_packages_to_use_import_on_demand = java.util.*,kotlinx.android.synthetic.**
+# Compose rules (io.nlopez.compose.rules): theme objects may be used as composition locals.
+compose_allowed_composition_locals = LocalPaperloomColors,LocalPaperloomSpacing,LocalPaperloomGradients,LocalPaperloomMotion
+
+[*.{xml,yml,yaml,toml,json}]
+indent_size = 2
+
+[*.md]
+trim_trailing_whitespace = false
+

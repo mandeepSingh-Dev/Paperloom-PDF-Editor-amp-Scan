@@ -43,4 +43,5 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 ## Testing
 - Unit tests for every ViewModel, use case and repository function; PDF code against the golden corpus in `core:testing`.
 - Screenshot test for every component and screen (light/dark, font scale 1.0 and 2.0).
-- **Claude builds and tests after every step** (owner's instruction, 2026-12-01): run `assembleDebug`, `assembleRelease` and `test`, fix failures, and only then mark the step done in `PROGRESS.md`. If a build can't be run, mark the step "not build-verified".
+- **Code quality (P1.4):** run `./gradlew spotlessApply` before committing; `spotlessCheck detekt lint` must pass. Existing findings live in `lint-baseline.xml` / `detekt-baseline.xml` per module; never add new entries to hide a fresh issue — fix it.
+- **Claude builds and tests after every step** (owner's instruction, 2026-12-01): run `spotlessCheck detekt lint assembleDebug assembleRelease test`, fix failures, and only then mark the step done in `PROGRESS.md`. If a build can't be run, mark the step "not build-verified".

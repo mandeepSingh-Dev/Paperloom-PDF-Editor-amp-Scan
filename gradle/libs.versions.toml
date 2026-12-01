@@ -28,6 +28,11 @@ ossLicensesPlugin = "0.13.0"
 ossLicenses = "17.5.3"
 timber = "5.0.1"
 leakcanary = "2.14"
+# --- Code quality (P1.4) ---
+spotless = "8.12.0"
+ktlint = "1.8.0"
+composeRules = "0.6.10"
+detekt = "2.0.0-alpha.7"
 
 [libraries]
 # --- AndroidX core & Compose (template) ---
@@ -98,6 +103,10 @@ kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-pl
 compose-gradlePlugin = { group = "org.jetbrains.kotlin", name = "compose-compiler-gradle-plugin", version.ref = "kotlin" }
 ksp-gradlePlugin = { group = "com.google.devtools.ksp", name = "com.google.devtools.ksp.gradle.plugin", version.ref = "ksp" }
 room-gradlePlugin = { group = "androidx.room", name = "room-gradle-plugin", version.ref = "room" }
+detekt-gradlePlugin = { group = "dev.detekt", name = "detekt-gradle-plugin", version.ref = "detekt" }
+
+# --- Code quality: ktlint rule sets loaded by Spotless (P1.4) ---
+compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
 
 [plugins]
 android-application = { id = "com.android.application", version.ref = "agp" }
@@ -109,6 +118,8 @@ ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 room = { id = "androidx.room", version.ref = "room" }
 oss-licenses = { id = "com.google.android.gms.oss-licenses-plugin", version.ref = "ossLicensesPlugin" }
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
+detekt = { id = "dev.detekt", version.ref = "detekt" }
 
 # Paperloom convention plugins (defined in build-logic/convention, no version needed).
 paperloom-android-application = { id = "paperloom.android.application" }

@@ -1,0 +1,53 @@
+# Paperloom Detekt rules (P1.4). Only differences from Detekt's defaults
+# (buildUponDefaultConfig = true), so new upstream rules apply automatically.
+# Accept existing findings per module with `./gradlew detektBaseline`.
+
+naming:
+  FunctionNaming:
+    # Composables are PascalCase by convention.
+    ignoreAnnotated: ['Composable']
+  TopLevelPropertyNaming:
+    # Compose theme tokens and previews use PascalCase constants.
+    constantPattern: '[A-Z][A-Za-z0-9]*'
+
+complexity:
+  LongParameterList:
+    # Composables take many optional parameters (modifier, colours, slots) by design.
+    ignoreAnnotated: ['Composable']
+    ignoreDefaultParameters: true
+
+style:
+  MagicNumber:
+    # Previews and tests may use literal sizes/values freely.
+    ignoreAnnotated: ['Preview']
+    excludes: ['**/test/**', '**/androidTest/**', '**/*.kts']
+  UnusedPrivateFunction:
+    # @Preview functions are private and only used by the IDE.
+    ignoreAnnotated: ['Preview']
+  ForbiddenImport:
+    active: true
+    # ADR-007: works in the plain `detekt` task (no type resolution needed).
+    forbiddenImports:
+      - value: 'android.util.Log'
+        reason: 'Use Logger (ADR-007)'
+  ForbiddenMethodCall:
+    active: true
+    # Needs type resolution: enforced by `detektMain` / `detektDebug` (catches fully-qualified calls).
+    # ADR-007: never call android.util.Log directly — use Logger (P1.7), which redacts.
+    methods:
+      - value: 'android.util.Log.v'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'android.util.Log.d'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'android.util.Log.i'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'android.util.Log.w'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'android.util.Log.e'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'android.util.Log.wtf'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'kotlin.io.println'
+        reason: 'Use Logger (ADR-007)'
+      - value: 'kotlin.io.print'
+        reason: 'Use Logger (ADR-007)'

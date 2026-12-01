@@ -41,7 +41,7 @@ val releaseSigning: Map<String, String?> = run {
         "storeFile" to "PAPERLOOM_KEYSTORE_FILE",
         "storePassword" to "PAPERLOOM_KEYSTORE_PASSWORD",
         "keyAlias" to "PAPERLOOM_KEY_ALIAS",
-        "keyPassword" to "PAPERLOOM_KEY_PASSWORD",
+        "keyPassword" to "PAPERLOOM_KEY_PASSWORD"
     ).mapValues { (key, env) ->
         props.getProperty(key)?.takeIf { it.isNotBlank() }
             ?: providers.environmentVariable(env).orNull?.takeIf { it.isNotBlank() }

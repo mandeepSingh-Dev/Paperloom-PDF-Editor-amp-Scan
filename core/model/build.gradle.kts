@@ -11,4 +11,3 @@
 plugins {
     alias(libs.plugins.paperloom.jvm.library)
 }
-

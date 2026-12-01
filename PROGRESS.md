@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 1 — Project skeleton, build & CI
-- **Last done:** P1.3 Build variants — build-verified (`assembleDebug`, `assembleRelease`, `test` pass)
-- **Next step:** P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
+- **Last done:** P1.4 Code quality — build-verified (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
+- **Next step:** P1.5 CI (GitHub Actions)
 - **Branch:** `main`
 
 ## Open decisions
@@ -27,12 +27,28 @@ None.
 - [x] P1.1 Project & modules
 - [x] P1.2 Dependencies
 - [x] P1.3 Build variants
-- [ ] P1.4 Code quality (ktlint/Spotless, Detekt, Lint)
+- [x] P1.4 Code quality
 - [ ] P1.5 CI (GitHub Actions)
 - [ ] P1.6 Debug safety nets (StrictMode, LeakCanary)
 - [ ] P1.7 Logging (Logger facade with redaction)
 
 ## Log
+### 2026-12-01 — P1.4 Code quality
+- **Spotless 8.12.0 + ktlint 1.8.0** (android_studio style, max line 120) + Compose rules 0.6.10, applied once in the root
+  `build.gradle.kts` for all `*.kt` / `*.gradle.kts` incl. `build-logic`. Rules in `.editorconfig`.
+  ktlint's `kdoc` rule is **off** (it rejects the file-header KDoc CLAUDE.md requires).
+  `spotlessApply` reformatted the template theme files, MainActivity (preview now private), example tests (no wildcard imports).
+- **Detekt 2.0.0-alpha.7** (`dev.detekt`; 1.23.x can't read Kotlin 2.4) on every module via `configureDetekt()` in
+  `build-logic/.../CodeQuality.kt`. Config `config/detekt/detekt.yml` = defaults + Compose exceptions +
+  ADR-007 bans (`ForbiddenImport android.util.Log` — verified it fails the build; `ForbiddenMethodCall` for Log/println under type-resolution tasks).
+  Zero findings today, so no `detekt-baseline.xml` yet (`./gradlew detektBaseline` creates them).
+- **Android Lint** via `configureAndroidLint()`: `warningsAsErrors`, `abortOnError`, per-module `lint-baseline.xml`,
+  version-freshness checks off; app has `checkDependencies = true` and `LogNotTimber` as error.
+  App baseline: 7 × UnusedResources + 1 × RedundantLabel (template leftovers, go away in P3). Library baselines are empty.
+- Fixed a P1.3 regression: `ExampleInstrumentedTest` asserted package `com.paperloom.pdf`, but debug is now `.debug` — asserts the prefix.
+- Commands: `./gradlew spotlessApply` (format) · `spotlessCheck detekt lint` (checks CI will run in P1.5) · `updateLintBaseline` / `detektBaseline`.
+- Note: while generating baselines, lint printed `TrustAllX509TrustManager` for Bouncy Castle 1.72 (pulled in by PdfBox-Android); it doesn't fail `lint`. Revisit in P14 hardening.
+
 ### 2026-12-01 — P1.3 Build variants
 - `debug`: `applicationIdSuffix = ".debug"`, `versionNameSuffix = "-debug"`, label "Paperloom Debug" via `app/src/debug/res/values/strings.xml`.
 - `release`: R8 via AGP 9 `optimization {}` (unchanged scope); new `app/src/main/keepRules/pdfbox.keep` (keep `com.tom_roush.**`, `-dontwarn com.gemalto.jp2.*`).
