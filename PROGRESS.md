@@ -4,9 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 1 — Project skeleton, build & CI
-- **Last done:** P1.5 CI — verified locally (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass); first GitHub run happens on push
-- **Next step:** P1.6 Debug safety nets (StrictMode, LeakCanary)
+- **Phase:** 1 — Project skeleton, build & CI — **complete**
+- **Last done:** P1.6 + P1.7 (done together) — build-verified
+- **Next step:** P2.1 Core types (`AppResult`, `DispatcherProvider`, `UiText`, UiState/event/effect pattern)
 - **Branch:** `main`
 
 ## Open decisions
@@ -29,10 +29,21 @@ None.
 - [x] P1.3 Build variants
 - [x] P1.4 Code quality
 - [x] P1.5 CI (GitHub Actions)
-- [ ] P1.6 Debug safety nets (StrictMode, LeakCanary)
-- [ ] P1.7 Logging (Logger facade with redaction)
+- [x] P1.6 Debug safety nets (gallery menu entry moved to P3.5)
+- [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — P1.6 + P1.7 Debug safety nets & logging
+- `core:common/logging`: `Logger` interface (lazy message lambdas, `LogLevel`), `NoOpLogger`, `LogRedactor`
+  (URIs, absolute paths, media/PDF file names, e-mails) + 7 unit tests.
+- `:app`: `TimberLogger` (bound by `di/LoggingModule`), `ReleaseTree` (WARN+ only, redacted; extends `DebugTree` so no
+  `android.util.Log` import). `PaperloomApplication` plants DebugTree/ReleaseTree and enables StrictMode (penaltyLog) in debug.
+  `buildConfig = true` in app. LeakCanary needs no code.
+- Deferred: component-gallery debug menu entry → P3.5 (gallery doesn't exist yet). Crash-reporting hook in `ReleaseTree` → when Firebase exists.
+- Gotchas: our package `com.paperloom.pdf` looks like a "*.pdf" file name — redactor uses `(?!\.?\w)` so stack frames survive;
+  Timber lint `TimberExceptionLogging` flags `d/i/w/e(throwable, msg)` in adapters → use `Timber.log(priority, t, msg)`.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
 ### 2026-12-02 — P1.5 CI
 - `.github/workflows/ci.yml`: on push to main, every PR, and manual run. ubuntu-latest, JDK 25 (matches
   `gradle-daemon-jvm.properties`), `gradle/actions/setup-gradle@v6` caching (PRs read-only).

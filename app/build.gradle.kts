@@ -62,6 +62,11 @@ android {
         versionName = "1.0"
     }
 
+    buildFeatures {
+        // BuildConfig.DEBUG decides StrictMode and the Timber tree at startup (P1.6, P1.7).
+        buildConfig = true
+    }
+
     signingConfigs {
         // Only created when the upload key is available, so a fresh clone still configures.
         if (hasReleaseSigning) {
