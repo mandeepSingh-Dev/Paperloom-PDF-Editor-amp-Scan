@@ -135,6 +135,17 @@ object PaperloomSizes {
     /** Height of the "text lines" drawn on placeholder pages. */
     val pageLineHeight = 3.dp
 
+    // --- Added in P4K.4. ---
+
+    /** Height of an action row in sheets (canvas `Files` sheet: 50). */
+    val actionRowHeight = 50.dp
+
+    /** Height of the soft colour glow behind a tool screen's title (canvas `Merge`, `Compress`). */
+    val toolGlowHeight = 240.dp
+
+    /** Height of the selected-file card on tool screens (canvas `Compress`). */
+    val selectedFileCardHeight = 76.dp
+
     /** Vertical section bar beside a Tools hub section title. */
     val sectionBarWidth = 6.dp
     val sectionBarHeight = 16.dp

@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 4K — Canvas UI kit
-- **Last done:** P4K.3 Library pieces — build-verified 2026-12-02 (full check passes)
-- **Next step:** P4K.4 Sheets, lists & forms (sheet quick actions, action rows, settings rows, search field, tool grid card). Canvas: `Files`, `Tools`, `Settings`, `Merge`, `Compress`, `Protect`.
+- **Last done:** P4K.4 Sheets, lists & forms — build-verified 2026-12-03 (full check passes)
+- **Next step:** P4K.5 Gallery & app shell (gallery already has every kit piece; remaining: side-by-side check against the canvas, then close Phase 4K). After that Phase 5 (P5.1 Files).
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -28,7 +28,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P4K.1 Token check & tool groups
 - [x] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
 - [x] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
-- [ ] P4K.4 Sheets, lists & forms
+- [x] P4K.4 Sheets, lists & forms
 - [ ] P4K.5 Gallery & app shell (app shell already uses the canvas bottom bar since P4K.2)
 
 ## Phase 4 checklist
@@ -75,6 +75,25 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P4K.4 Sheets, lists & forms
+- New in `core:ui/component`: `SheetQuickActions` + `SheetQuickAction` (pastel tone tiles, 72 dp), `ActionListRow` (muted
+  icon, label, soft PRO tag, chevron), `SettingsGroup` (upper-case title + white bordered card) and `SettingsRow`
+  (gradient icon square, title, value, chevron or custom trailing, divider), `SearchField` (rounded, search icon,
+  placeholder doubles as TalkBack label, clear button, IME search), `ToolGridCard` + `ToolGridItem` (Tools hub section:
+  coloured bar header, 4-column grid of tinted tiles with group ink and PRO tag), `ToolScreenHeader` (back row + actions,
+  soft radial glow in the tool group's colours, `toolTitle`, hint), `SelectedFileCard` (thumbnail, name, details, big size
+  value or "Change"). Merge's switch options = `SettingsGroup` + existing `AppSwitch` rows.
+- Tokens: new `PaperloomTheme.tones` (`Tone` Indigo/Amber/Green/Rose → container + ink; dark tones are my own),
+  `neutral` slate gradient, sizes `actionRowHeight` 50, `toolGlowHeight` 240, `selectedFileCardHeight` 76, text style
+  `value` (display 18 bold). String `cd_clear_search`.
+- `LocalPaperloomTones` added to the Compose-rules CompositionLocal allowlist — in `.editorconfig` **and** the Spotless
+  override map in root `build.gradle.kts` (Spotless didn't pick up the `.editorconfig` change, same as the kdoc rule).
+- Not built (left for the tool steps): dark hero header of `Protect`, amber warning card, per-tool gradient CTA (P7.4 will
+  give `PrimaryButton`/`StickyBottomCta` a gradient parameter), Compress-style option cards (P9.1 restyles `OptionCard`).
+- Gallery: "Sheets, lists & tools (canvas)" section. Not looked at on a phone yet.
+- Check fixes: detekt LongMethod (`SettingsRow` split into helpers), MatchingDeclarationName (model classes to own files),
+  MaxLineLength; ktlint compose multiple-emitters (helper wrapped in one Row).
+
 ### 2026-12-02 — P4K.3 Library pieces
 - New in `core:ui/component`: `PdfThumbnail` (public; real Coil thumbnail over a drawn placeholder page — paper, pastel
   accent line picked from `tintKey`, grey lines — plus a red "PDF" tag hanging off the corner), `ProBadge` +

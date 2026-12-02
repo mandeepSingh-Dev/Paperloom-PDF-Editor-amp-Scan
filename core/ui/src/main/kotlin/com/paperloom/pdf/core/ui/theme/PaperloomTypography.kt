@@ -60,6 +60,9 @@ object PaperloomTextStyles {
     /** Small upper-case labels ("CONTINUE READING", settings group names): 11/600, wide tracking. */
     val overline = style(PaperloomFonts.body, FontWeight.SemiBold, 11, 16, 1.2)
 
+    /** Prominent numbers beside content ("24.6 MB", prices): display 18/700. */
+    val value = style(PaperloomFonts.display, FontWeight.Bold, 18, 24)
+
     /** Bottom-bar labels: 11/600. */
     val navLabel = style(PaperloomFonts.body, FontWeight.SemiBold, 11, 14)
 

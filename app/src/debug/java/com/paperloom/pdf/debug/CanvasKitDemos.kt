@@ -14,13 +14,16 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import com.paperloom.pdf.core.ui.R
+import com.paperloom.pdf.core.ui.component.ActionListRow
 import com.paperloom.pdf.core.ui.component.AppIconButton
+import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.ui.component.BottomBarItem
 import com.paperloom.pdf.core.ui.component.ChipRow
 import com.paperloom.pdf.core.ui.component.ContinueReadingCard
@@ -34,9 +37,19 @@ import com.paperloom.pdf.core.ui.component.ProBadgeStyle
 import com.paperloom.pdf.core.ui.component.ProUpgradeButton
 import com.paperloom.pdf.core.ui.component.QuickActionTile
 import com.paperloom.pdf.core.ui.component.ScreenTitleBar
+import com.paperloom.pdf.core.ui.component.SearchField
 import com.paperloom.pdf.core.ui.component.SectionHeader
+import com.paperloom.pdf.core.ui.component.SelectedFileCard
+import com.paperloom.pdf.core.ui.component.SettingsGroup
+import com.paperloom.pdf.core.ui.component.SettingsRow
+import com.paperloom.pdf.core.ui.component.SheetQuickAction
+import com.paperloom.pdf.core.ui.component.SheetQuickActions
+import com.paperloom.pdf.core.ui.component.ToolGridCard
+import com.paperloom.pdf.core.ui.component.ToolGridItem
+import com.paperloom.pdf.core.ui.component.ToolScreenHeader
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.QuickAction
+import com.paperloom.pdf.core.ui.theme.Tone
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 
 /** P4K.2: title bar with outlined actions, both section header looks, create button, bottom bar. */
@@ -137,4 +150,57 @@ internal fun LibraryPiecesDemo() {
 /** Demo values for [LibraryPiecesDemo]. */
 private object Library {
     const val DEMO_PROGRESS = 0.35f
+}
+
+/** P4K.4: tool header, selected file, search, tool grid, sheet quick actions + rows, settings group. */
+@Composable
+internal fun SheetsListsDemo() {
+    var query by remember { mutableStateOf("") }
+    var bookmarks by remember { mutableStateOf(true) }
+    val icon = painterResource(R.drawable.ic_description)
+    val gradients = PaperloomTheme.gradients
+    Column(verticalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.md)) {
+        ToolScreenHeader(
+            title = "Merge PDFs",
+            subtitle = "Drag to set the order. Tap a file to pick pages.",
+            onBack = {},
+            glow = gradients.forCategory(ToolCategory.MergeSplit)
+        )
+        SelectedFileCard(name = "Project_Proposal_v3.pdf", details = "24 pages", value = "24.6 MB")
+        SearchField(query = query, onQueryChange = { query = it }, placeholder = "Search 60+ tools")
+        ToolGridCard(
+            title = "Merge & Split",
+            category = ToolCategory.MergeSplit,
+            tools = listOf(
+                ToolGridItem("Merge", icon) {},
+                ToolGridItem("Split", icon) {},
+                ToolGridItem("Extract", icon) {},
+                ToolGridItem("Odd / even", icon, pro = true) {}
+            )
+        )
+        SheetQuickActions(
+            actions = listOf(
+                SheetQuickAction("Share", icon, Tone.Indigo) {},
+                SheetQuickAction("Favourite", icon, Tone.Amber) {},
+                SheetQuickAction("Rename", icon, Tone.Green) {},
+                SheetQuickAction("Delete", icon, Tone.Rose) {}
+            )
+        )
+        Column {
+            ActionListRow(label = "Annotate", icon = icon, onClick = {})
+            ActionListRow(label = "Move to Vault", icon = icon, onClick = {}, pro = true)
+        }
+        SettingsGroup(title = "General") {
+            SettingsRow(title = "Appearance", icon = icon, value = "System", onClick = {}, showDivider = true)
+            SettingsRow(
+                title = "Private vault",
+                icon = icon,
+                iconGradient = gradients.neutral,
+                value = "4 files",
+                onClick = {},
+                showDivider = true
+            )
+            AppSwitch(checked = bookmarks, onCheckedChange = { bookmarks = it }, label = "Bookmark each file by name")
+        }
+    }
 }

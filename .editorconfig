@@ -20,7 +20,7 @@ ktlint_standard_kdoc = disabled
 # Wildcard imports are allowed for these packages only (Compose convention).
 ij_kotlin_packages_to_use_import_on_demand = java.util.*,kotlinx.android.synthetic.**
 # Compose rules (io.nlopez.compose.rules): theme objects may be used as composition locals.
-compose_allowed_composition_locals = LocalPaperloomColors,LocalPaperloomSpacing,LocalPaperloomGradients,LocalPaperloomMotion
+compose_allowed_composition_locals = LocalPaperloomColors,LocalPaperloomSpacing,LocalPaperloomGradients,LocalPaperloomMotion,LocalPaperloomTones
 
 [*.{xml,yml,yaml,toml,json}]
 indent_size = 2

@@ -29,6 +29,9 @@ val LocalPaperloomColors = staticCompositionLocalOf { LightPaperloomColors }
 /** Current gradient tokens. */
 val LocalPaperloomGradients = staticCompositionLocalOf { LightPaperloomGradients }
 
+/** Current tone tokens (pastel containers + ink). */
+val LocalPaperloomTones = staticCompositionLocalOf { LightTones }
+
 /** Current motion tokens ([PaperloomMotion.Reduced] when system animations are off). */
 val LocalPaperloomMotion = staticCompositionLocalOf { PaperloomMotion.Default }
 
@@ -47,12 +50,14 @@ fun PaperloomTheme(
 ) {
     val colors = if (darkTheme) DarkPaperloomColors else LightPaperloomColors
     val gradients = if (darkTheme) DarkPaperloomGradients else LightPaperloomGradients
+    val tones = if (darkTheme) DarkTones else LightTones
     val motion = if (reduceMotion) PaperloomMotion.Reduced else PaperloomMotion.Default
     val colorScheme = remember(colors) { colors.toMaterialColorScheme() }
 
     CompositionLocalProvider(
         LocalPaperloomColors provides colors,
         LocalPaperloomGradients provides gradients,
+        LocalPaperloomTones provides tones,
         LocalPaperloomMotion provides motion
     ) {
         MaterialTheme(
@@ -75,6 +80,11 @@ object PaperloomTheme {
     val gradients: PaperloomGradients
         @Composable @ReadOnlyComposable
         get() = LocalPaperloomGradients.current
+
+    /** Pastel tones of the current theme (`tones.getValue(Tone.Rose)`). */
+    val tones: Map<Tone, ToneColors>
+        @Composable @ReadOnlyComposable
+        get() = LocalPaperloomTones.current
 
     /** Motion tokens (durations are 0 when system animations are off). */
     val motion: PaperloomMotion

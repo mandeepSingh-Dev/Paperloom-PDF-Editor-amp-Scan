@@ -30,7 +30,13 @@ spotless {
     // CLAUDE.md requires a KDoc file header at the top of every Kotlin file and script; ktlint's
     // kdoc rule rejects KDoc not attached to a declaration, so it is off (also in .editorconfig,
     // repeated here because Spotless doesn't apply every editorconfig section to *.kts).
-    val overrides = mapOf<String, Any>("ktlint_standard_kdoc" to "disabled")
+    // The Compose-rules allowlist is repeated here for the same reason: theme CompositionLocals
+    // (P3.1, P4K.4) must pass the compositionlocal-allowlist rule.
+    val overrides = mapOf<String, Any>(
+        "ktlint_standard_kdoc" to "disabled",
+        "compose_allowed_composition_locals" to
+            "LocalPaperloomColors,LocalPaperloomSpacing,LocalPaperloomGradients,LocalPaperloomMotion,LocalPaperloomTones"
+    )
     kotlin {
         target("**/*.kt")
         targetExclude("**/build/**", "**/.gradle/**")

@@ -28,4 +28,6 @@
     <!-- Canvas UI kit (P4K.3) -->
     <string name="badge_pro">PRO</string>
     <string name="badge_pdf">PDF</string>
+    <!-- P4K.4 -->
+    <string name="cd_clear_search">Clear search</string>
 </resources>
