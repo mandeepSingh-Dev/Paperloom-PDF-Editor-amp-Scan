@@ -8,6 +8,8 @@
     <string name="cd_navigate_back">Back</string>
     <!-- Close button on sheets (TalkBack). -->
     <string name="cd_close">Close</string>
+    <!-- Overflow ("three dots") button on file rows and cards (TalkBack). -->
+    <string name="cd_more_options">More options</string>
     <!-- Announced while a button or list is busy. -->
     <string name="state_loading">Loading</string>
     <!-- PasswordField eye button (TalkBack). -->

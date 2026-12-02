@@ -5,4 +5,7 @@
 -->
 <resources>
     <string name="app_name">Paperloom Debug</string>
+    <!-- Component gallery (P3.5): Settings-tab entry and screen title. Debug builds only. -->
+    <string name="debug_gallery_entry">Component gallery</string>
+    <string name="debug_gallery_title">Component gallery</string>
 </resources>

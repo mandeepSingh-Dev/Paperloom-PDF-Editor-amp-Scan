@@ -1,0 +1,55 @@
+/**
+ * Debug menu (`:app`, debug source set, P3.5; completes the P1.6 "gallery menu entry").
+ *
+ * Two hooks used by the main navigation code, with no-op twins in `src/release`:
+ * - [DebugMenuEntries]: buttons shown on the Settings tab (today: "Component gallery").
+ * - [debugDestinations]: registers the debug-only routes in the NavHost.
+ * Because the release twin is empty, release builds contain neither the entry nor the gallery.
+ */
+package com.paperloom.pdf.debug
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import com.paperloom.pdf.R
+import com.paperloom.pdf.core.ui.component.AppTextButton
+import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
+import com.paperloom.pdf.core.ui.theme.PaperloomMotion
+
+/**
+ * Debug entries for the Settings tab.
+ *
+ * @param onNavigate navigates to a debug route (`navController.navigate(route)`).
+ * @param modifier position.
+ */
+@Composable
+fun DebugMenuEntries(onNavigate: (Any) -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        AppTextButton(
+            text = stringResource(R.string.debug_gallery_entry),
+            onClick = { onNavigate(ComponentGalleryRoute) }
+        )
+    }
+}
+
+/**
+ * Registers debug-only screens. Pushed screens slide in like every stack screen.
+ *
+ * @param navController pops the gallery on back.
+ * @param motion motion tokens for the transitions (read from `PaperloomTheme.motion`).
+ */
+fun NavGraphBuilder.debugDestinations(navController: NavController, motion: PaperloomMotion) {
+    composable<ComponentGalleryRoute>(
+        enterTransition = { PaperloomTransitions.screenEnter(motion) },
+        exitTransition = { PaperloomTransitions.screenExit(motion) },
+        popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
+        popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
+    ) {
+        ComponentGalleryScreen(onBack = { navController.popBackStack() })
+    }
+}

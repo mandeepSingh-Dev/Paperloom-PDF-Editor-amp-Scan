@@ -17,7 +17,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.BottomSheetDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
@@ -42,7 +41,6 @@ import kotlinx.coroutines.launch
  *   taps the close button.
  * @param modifier applied to the sheet.
  * @param title optional heading; when set, a close button is shown next to it.
- * @param sheetState sheet state; fully expanded by default (our sheets are short).
  * @param content sheet body, laid out in a column with screen-edge padding.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -51,11 +49,13 @@ fun AppBottomSheet(
     onDismissRequest: () -> Unit,
     modifier: Modifier = Modifier,
     title: String? = null,
-    sheetState: SheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
     content: @Composable ColumnScope.() -> Unit
 ) {
     val colors = PaperloomTheme.colors
     val scope = rememberCoroutineScope()
+    // Created here rather than taken as a parameter so callers don't need to opt in to the
+    // experimental SheetState API. Fully expanded: our sheets are short.
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
         modifier = modifier,

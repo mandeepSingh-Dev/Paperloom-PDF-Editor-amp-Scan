@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 3 — Design system & component gallery
-- **Last done:** Session 3B (P3.2 + P3.3) — build-verified
-- **Next step:** Session 3C (P3.4 Content components + P3.5 Gallery). Drafts exist outside the repo — see the 3B log entry.
+- **Last done:** Session 3C (P3.4 + P3.5) — build-verified
+- **Next step:** Session 4A (P4.1 + P4.2 + P4.3). Open from 3C: record screenshot baselines on CI (see the 3C log entry).
 - **Branch:** `main`
 
 ## Open decisions
@@ -14,7 +14,7 @@ None.
 
 ## Session plan (steps grouped to save usage; one full check per session)
 - 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
-- 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5
+- 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5 ✅
 - 4A: P4.1 + P4.2 + P4.3 · 4B: P4.4 alone · 4C: P4.5 + P4.6
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
 
@@ -23,8 +23,8 @@ None.
 - [x] P3.1b Motion & interaction system
 - [x] P3.2 Basic components
 - [x] P3.3 Containers & feedback
-- [ ] P3.4 Content components
-- [ ] P3.5 Gallery & screenshot tests (+ record baselines on CI, error demo)
+- [x] P3.4 Content components
+- [x] P3.5 Gallery & screenshot tests, error demo (**open:** record baselines on CI)
 
 ## Phase 2 checklist
 - [x] P2.1 Core types
@@ -54,6 +54,23 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Session 3C (P3.4 + P3.5)
+- `core:ui/component`: ToolTile (category gradient icon, optional PRO badge), FileRow (thumbnail via Coil or document-icon
+  placeholder, details line, selected state, overflow button), FileCard (grid variant), OptionCard (radio-style, `selected`
+  semantics, badge), EmptyView, ErrorView (renders a `UiMessage`: title as polite live-region heading, body, "Code Exx",
+  primary/secondary actions as buttons; crossfades on change, shakes on `shakeTrigger`). Shared internals in `ContentParts.kt`.
+- `core:ui/error/ErrorSamples`: one sample `AppError` per `ErrorCode`, in catalogue order (gallery + tests).
+- `AppBottomSheet`: `sheetState` parameter removed (created inside) so callers don't need the experimental opt-in.
+- `:app` debug only: `debug/ComponentGalleryScreen` + `GalleryDemos` (every component, with live state) and an error demo
+  (every `AppError` through `ErrorView`); `DebugMenuEntries` + `debugDestinations` in `app/src/debug`, empty twins in
+  `app/src/release`. Entry point: "Component gallery" button on the Settings placeholder (debug builds only).
+- Tests: ContentComponentsScreenshotTest, ErrorViewScreenshotTest, ErrorViewTest (samples cover every code, buttons report
+  their actions). `UiMessageScreenshotTest` replaced by the ErrorView tests.
+- Verified: full check `spotlessCheck detekt lint assembleDebug assembleRelease test` passed. Screenshots recorded locally
+  with `recordRoborazziDebug` and spot-checked (ErrorView dark, SegmentedControl dark at 200 %: "Medium" ellipsizes).
+- **Open:** record baselines on CI (change `.github/workflows/ci.yml` to record/verify on Linux and un-ignore
+  `**/src/test/screenshots/`). Gallery not yet tried on a real phone.
+
 ### 2026-12-02 — Session 3B (P3.2 + P3.3)
 - `core:ui/component`: AppTopBar, PrimaryButton (brand gradient, loading keeps width + "Loading" state, disabled), SecondaryButton,
   AppTextButton, AppIconButton (48 dp, required content description), AppSwitch (whole row toggles), ChipRow, SegmentedControl,
@@ -69,9 +86,7 @@ None.
   since Robolectric doesn't capture popup windows), BasicComponentsBehaviorTest, PageRangeParserTest.
 - Verified: full check passed except one detekt ReturnCount finding in PageRangeParser; fixed and re-ran
   `spotlessApply :core:common:detekt :core:common:test` (pass). The full check wasn't re-run after that fix.
-- **3C drafts** (not in the repo): `%TEMP%\claude\c22c881f176a5aafŁ54d57-0de9-4c67-80a0-7314ce909482\scratchpad\park3c\`
-  (P3.4 components, ErrorSamples, gallery + DebugMenu for app debug/release, tests). Temp folder: may be cleared; the steps
-  are also in the side-session note. Still to do: debug strings, NavHost wiring, full check, commit. CI baselines open.
+- 3C drafts were parked outside the repo during this check; they landed in Session 3C.
 
 ### 2026-12-02 — Session 3A (P3.1 + P3.1b)
 - `core:ui/theme`: `PaperloomColors` (light/dark, + `onGradient` = white on gradients in both themes), `PaperloomGradients`

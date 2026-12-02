@@ -4,6 +4,8 @@
  * Tabs show placeholder screens until their features arrive (Home/Files: Phase 5, Tools: Phase 7,
  * Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
  * crossfade; screens pushed later (viewer, tools) slide in, via the per-destination overrides.
+ * Debug builds also get the component gallery (P3.5) through `DebugMenuEntries` /
+ * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
  * Back-stack rules:
  * - Switching tabs keeps one entry per tab and restores each tab's own back stack and scroll
@@ -15,7 +17,8 @@
  */
 package com.paperloom.pdf.navigation
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +35,8 @@ import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import com.paperloom.pdf.debug.DebugMenuEntries
+import com.paperloom.pdf.debug.debugDestinations
 
 /**
  * Hosts every destination. Home is the start destination.
@@ -56,7 +61,14 @@ fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modi
         composable<HomeRoute> { PlaceholderScreen(R.string.nav_home) }
         composable<FilesRoute> { PlaceholderScreen(R.string.nav_files) }
         composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools) }
-        composable<SettingsRoute> { PlaceholderScreen(R.string.nav_settings) }
+        composable<SettingsRoute> {
+            // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.
+            PlaceholderScreen(R.string.nav_settings) {
+                DebugMenuEntries(onNavigate = { route -> navController.navigate(route) })
+            }
+        }
+        // Debug-only routes (component gallery); a no-op in release builds.
+        debugDestinations(navController, motion)
     }
 }
 
@@ -77,10 +89,19 @@ fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
 fun NavDestination?.isInTab(tab: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
 
-/** Temporary tab content until the feature exists. Text only; replaced, not reused. */
+/**
+ * Temporary tab content until the feature exists. Text only; replaced, not reused.
+ *
+ * @param extra optional content under the text (the debug menu on the Settings tab).
+ */
 @Composable
-private fun PlaceholderScreen(titleRes: Int, modifier: Modifier = Modifier) {
-    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+private fun PlaceholderScreen(titleRes: Int, modifier: Modifier = Modifier, extra: @Composable () -> Unit = {}) {
+    Column(
+        modifier = modifier.fillMaxSize(),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(text = stringResource(R.string.placeholder_coming_soon, stringResource(titleRes)))
+        extra()
     }
 }
