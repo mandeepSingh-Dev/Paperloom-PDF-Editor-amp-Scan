@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 4 — Data, file & PDF core
-- **Last done:** Session 4A (P4.1 + P4.2 + P4.3) — code written, **not build-verified** (see 4A log → Pending)
-- **Next step:** finish 4A's pending items (4A log → Pending: run the full check, fix, commit, push), then Session 4B (P4.4 File layer). Open: 3D screenshot baselines on CI (see Session plan).
+- **Last done:** Session 4A (P4.1 + P4.2 + P4.3) — build-verified 2026-12-02 (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
+- **Next step:** Session 4B (P4.4 File layer). Open: 3D screenshot baselines on CI (see Session plan).
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -95,7 +95,8 @@ None.
   PlatformPageRenderer.openViaPdfBoxCopy, PlatformRenderSession.renderThumbnail) and lint `UseKtx`
   (`Uri.parse` → `toUri`, `Bitmap.createBitmap` → `createBitmap`). All were fixed in code (refactors + `core-ktx`
   dependency in core:pdf), but the session stopped before re-checking.
-- **Pending (do at home, then mark 4A ✅):**
+- **Done 2026-12-02:** `spotlessApply` changed nothing; full check `spotlessCheck detekt lint assembleDebug assembleRelease test` → BUILD SUCCESSFUL (4m 14s). The pending items below are closed.
+- **Pending (closed):**
   1. `./gradlew spotlessApply`, then `spotlessCheck detekt lint assembleDebug assembleRelease test`; fix anything left.
      Most likely spots: `PlatformPageRenderer.openViaPdfBoxCopy/openCopy` (just refactored) and spotless formatting.
   2. If green: change "Last done" above to build-verified, tick nothing else (Phase 4 checklist is already ticked).
