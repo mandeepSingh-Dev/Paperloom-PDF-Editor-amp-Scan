@@ -22,7 +22,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5 ✅
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
-- Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
+- 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
+- Next: 5A: P5.1 · 5B: P5.2 + P5.3 · 5C: P5.4
+- Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
@@ -75,6 +77,15 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — Docs sync at end of day
+- BUILD_PLAN rev 2.2: Phase 4K marked done with an "As built" component list; P5.1–P5.4, P7.2–P7.4, P13.2 and P15.8 now
+  name their kit components (`*Kit:*`); the no-new-tests owner rule is noted under the Step DoD.
+- CLAUDE.md: kit pointer under "Reuse first", the no-new-tests owner rule under Testing, and the Spotless override-map
+  gotcha under Code quality.
+- Still open for the owner: Inter + Space Grotesk font files, upload key + `keystore.properties` + 4 GitHub secrets,
+  real-world test PDFs, Firebase project (crash reporting). Still open for Claude: 3D screenshot baselines on CI; try the
+  app on a phone once Phase 5 screens exist.
+
 ### 2026-12-03 — P4K.5 Gallery & app shell (Phase 4K done)
 - Visual check: rendered mock Home, Files, Tools and a tool/Settings screen from the kit in light and dark (a temporary
   Roborazzi capture, deleted afterwards — no test added) and compared them with canvas `Main`, `Files`, `Tools`,

@@ -1,6 +1,7 @@
 # Paperloom — Production Build Plan (Android) · Revision 2
 
 > Revised 1 Dec 2026; **rev 2.1 (2 Dec 2026):** screens mapped to the design canvas (§1a), new Phase 4K (canvas UI kit), canvas items in the Step DoD.
+> **rev 2.2 (3 Dec 2026):** Phase 4K done; "as built" component list in Phase 4K; feature steps name the kit components they use (`*Kit:*`); owner's no-new-tests rule noted in the Step DoD.
 > Supersedes "Paperloom — Phased Build Plan (Android)" (rev 1) and the earlier short phase list.
 > Every screen and feature from rev 1 is kept. What changed is the **order**, the **size of each phase**, and a set of
 > **engineering phases** (architecture, error handling, testing, CI, release hardening) that a product company would do
@@ -38,7 +39,7 @@
 | 2 | Architecture contracts & error handling | 0 | 3–4 days | — |
 | 3 | Design system & component gallery | 0 | 4–5 days | — |
 | 4 | Data, file & PDF core | 0 | 4–5 days | — |
-| 4K | Canvas UI kit (shared screen pieces) | 0 | 2–3 days | — |
+| 4K | Canvas UI kit (shared screen pieces) — **done 3 Dec 2026** | 0 | 2–3 days | — |
 | 5 | Library (find & manage PDFs) | 5 | 5–6 days | — |
 | 6 | Viewer (read any PDF) | 5 | 6–8 days | internal test |
 | 7 | Four-step tool framework | 5 | 4–5 days | — |
@@ -91,6 +92,7 @@ Every step below has an ID such as **P8.2**. Use these IDs in `PROGRESS.md` and 
 - [ ] Loading, empty, error and success states all exist and have `@Preview`s
 - [ ] Unit tests for the ViewModel and any repository/use case functions it added; PDF code tested against the golden corpus
 - [ ] Screenshot test for each new screen (light + dark, font scale 1.0 and 2.0)
+  - **Owner rule (2 Dec 2026): no new tests in any phase** — skip the two test items above, but still run the full check (`spotlessCheck detekt lint assembleDebug assembleRelease test`). See `PROGRESS.md`.
 - [ ] TalkBack labels on interactive elements; touch targets ≥ 48dp
 - [ ] No file names, file contents or passwords in logs
 - [ ] `PROGRESS.md` updated (done, next, open questions)
@@ -287,16 +289,33 @@ gallery entry, 48 dp targets, content descriptions.
   for the four top-level tabs (placeholder content stays until each phase fills it).
 
 **Done when:** the gallery shows every piece in light and dark next to the canvas screenshots and they match; the app shell
-shows the canvas bottom bar.
+shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
+
+**As built (use these names in later steps; all in `core:ui/component`, previews + gallery entries):**
+- Chrome: `PaperloomBottomBar` + `BottomBarItem`, `CreateFab`, `ScreenTitleBar` (tab-screen large title + actions),
+  `SectionHeader` (plain "See all" or coloured-bar look), `AppIconButton(style = IconButtonStyle.Outlined)`.
+- Library: `PdfThumbnail` (public; replaces the old internal thumbnail), `FileRow` (canvas restyle + `selectionMode`),
+  `FileCard`, `FolderRow`, `ChipRow` (restyled: selected = ink; no separate FilterChipRow), `QuickActionTile`,
+  `ContinueReadingCard`, `ProBadge` + `ProBadgeStyle`, `ProUpgradeButton`.
+- Sheets, lists, tools: `SheetQuickActions` + `SheetQuickAction`, `ActionListRow`, `SettingsGroup` (has `contentPadding`)
+  + `SettingsRow`, `SearchField`, `ToolGridCard` + `ToolGridItem`, `ToolScreenHeader` (the planned "StepHeader"),
+  `SelectedFileCard`.
+- Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
+  page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
+  `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
+  `ToolCategory` = canvas groups (Organize, MergeSplit, SecurityOptimize, CreateConvert, Edit); tool→group mapping in its KDoc.
+- Deliberately left for their feature steps: Protect's dark hero header and warning card (P9.2), per-tool gradient CTA on
+  `PrimaryButton`/`StickyBottomCta` (P7.4), Compress-style option cards (`OptionCard` restyle, P9.1), Home's greeting
+  header (P5.4, single screen).
 
 ### Phase 5 — Library
 
 Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Empty state.
 
-- **P5.1 Files screen.** Library list from P4.4, cached first-page thumbnails, filter chips (All, Favourites, Scans, Downloads, WhatsApp), list/grid toggle, pull to refresh, skeleton loading, empty and permission states. *Canvas:* `Files` (list part), `EmptyState`
-- **P5.2 File actions sheet.** Header, quick row (Share, Favourite, Rename, Delete), tool rows (Annotate, Protect, Compress show "coming soon" until built), Share and Print working. *Canvas:* `Files` (actions sheet)
-- **P5.3 Rename & Delete.** Name validation (illegal characters, duplicates, length). Delete with Undo snackbar (5 s). **See section 9.2** for how this works on files the app doesn't own. *Canvas:* `RenameDialog`, `DeleteDialog`
-- **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder. *Canvas:* `Main` (dark: `HomeDark`)
+- **P5.1 Files screen.** Library list from P4.4, cached first-page thumbnails, filter chips (All, Favourites, Scans, Downloads, WhatsApp), list/grid toggle, pull to refresh, skeleton loading, empty and permission states. *Canvas:* `Files` (list part), `EmptyState` *Kit:* `ScreenTitleBar` + outlined `AppIconButton`s, `ChipRow`, `FileRow`/`FileCard`, `FolderRow`, `SkeletonLoader`, `EmptyView`
+- **P5.2 File actions sheet.** Header, quick row (Share, Favourite, Rename, Delete), tool rows (Annotate, Protect, Compress show "coming soon" until built), Share and Print working. *Canvas:* `Files` (actions sheet) *Kit:* `AppBottomSheet`, `PdfThumbnail`, `SheetQuickActions`, `ActionListRow` (+ soft `ProBadge`)
+- **P5.3 Rename & Delete.** Name validation (illegal characters, duplicates, length). Delete with Undo snackbar (5 s). **See section 9.2** for how this works on files the app doesn't own. *Canvas:* `RenameDialog`, `DeleteDialog` *Kit:* `AppDialog`, `AppSnackbarHost`, `FileNameValidator` (core:common)
+- **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder. *Canvas:* `Main` (dark: `HomeDark`) *Kit:* `ContinueReadingCard`, `QuickActionTile`, `SectionHeader`, `SettingsGroup(contentPadding = 0.dp)` + `FileRow`, `CreateFab`, `ProUpgradeButton`
 
 **Done when:** a WhatsApp PDF and a Downloads PDF both appear in Files (or, under strategy B, appear after being opened once); rename, delete and undo work; list scrolls smoothly with 500 files.
 
@@ -318,9 +337,9 @@ Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error 
 Screens (5): Tools hub, File picker, Processing, Result, Save as sheet.
 
 - **P7.1 Tool registry.** `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon". *Canvas:* — (data; tool names/icons/groups from `Tools`)
-- **P7.2 Tools hub.** Search, category chips, sections, "recently used", PRO badges from the registry. *Canvas:* `Tools`
-- **P7.3 File picker.** Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected"). *Canvas:* `FilePicker`
-- **P7.4 ToolScaffold.** Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline. *Canvas:* configure layout shared by `Merge`, `Compress`, `Protect`
+- **P7.2 Tools hub.** Search, category chips, sections, "recently used", PRO badges from the registry. *Canvas:* `Tools` *Kit:* `ScreenTitleBar`, `SearchField`, `ChipRow`, `ToolGridCard`
+- **P7.3 File picker.** Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected"). *Canvas:* `FilePicker` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `ChipRow`/`SegmentedControl` for tabs
+- **P7.4 ToolScaffold.** Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline. *Canvas:* configure layout shared by `Merge`, `Compress`, `Protect` *Kit:* `ToolScreenHeader` (glow = tool group gradient), `SelectedFileCard`, `SettingsGroup` + `AppSwitch`, `StickyBottomCta`
 - **P7.5 Processing.** `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death. *Canvas:* `Processing`
 - **P7.6 Result.** Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
 - **P7.7 Save as sheet.** `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
@@ -389,7 +408,7 @@ Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Waterm
 Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses, Paywall, Feature locked, Welcome to Pro.
 
 - **P13.1 Splash & first run.** SplashScreen API, onboarding page 1, Files-access rationale **before** any system prompt, fallback path when refused (P0.2). *Canvas:* `Splash`, `Onboarding`, `FilesAccess`
-- **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About. *Canvas:* `Settings`
+- **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About. *Canvas:* `Settings` *Kit:* `ScreenTitleBar`, `SettingsGroup` + `SettingsRow`
 - **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence). *Canvas:* `Licenses`
 - **P13.4 Billing core.** `core:billing`: monthly, yearly with 7-day trial, lifetime; **acknowledge every purchase**; pending (UPI) state; entitlement cached and re-checked on launch; Restore purchases; refunds/revocations remove Pro. *Canvas:* —
 - **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall. *Canvas:* `Paywall`, `FeatureLocked`, `ProWelcome`
@@ -426,7 +445,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.5 Outline + My bookmarks — *Canvas:* `Outline`
 - P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification) — *Canvas:* `ReadAloud`
 - P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`
-- P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo`
+- P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `SettingsGroup`
 - P15.9 Global search (names first; optional background text index) — *Canvas:* `Search`
 
 Done when: a scanned receipt becomes searchable and selectable in Chrome; dark mode has no white flashes; multi-select merge of 3 files opens Merge.

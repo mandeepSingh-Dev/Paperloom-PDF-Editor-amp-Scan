@@ -26,6 +26,9 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 ## UI & components (ADR-009)
 - **Screens follow the design canvas** (`docs/BUILD_PLAN.md` §1a): each step names its canvas screens; read only those `.dc.html` files; looks from the canvas, behaviour from the plan.
 - **Reuse first.** Anything used on 2+ screens is a component in `core:ui`. Check the component gallery before writing new UI.
+  The canvas UI kit (Phase 4K, list under "As built" in `docs/BUILD_PLAN.md`) already covers the bottom bar, title bars,
+  section headers, file/folder rows, PDF thumbnails, chips, quick-action tiles, the continue-reading hero, PRO badges,
+  sheet actions, settings rows, search field, tool grid, tool header and selected-file card. Feature steps list theirs as `*Kit:*`.
 - Use only theme tokens (`PaperloomTheme.colors / spacing / gradients / motion`); no hard-coded colours, sizes or durations.
 - **Every clickable uses `debouncedClickable` / `rememberDebouncedOnClick`.**
 - Buttons, tiles, cards and chips use `Modifier.pressScale()`.
@@ -44,5 +47,6 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 ## Testing
 - Unit tests for every ViewModel, use case and repository function; PDF code against the golden corpus in `core:testing`.
 - Screenshot test for every component and screen (light/dark, font scale 1.0 and 2.0).
-- **Code quality (P1.4):** run `./gradlew spotlessApply` before committing; `spotlessCheck detekt lint` must pass. Existing findings live in `lint-baseline.xml` / `detekt-baseline.xml` per module; never add new entries to hide a fresh issue — fix it.
+- **Owner rule (2026-12-02): don't write new tests** (unit, screenshot, instrumented) in any phase; this overrides the two test bullets above and the Step DoD. Still run the full check below.
+- **Code quality (P1.4):** run `./gradlew spotlessApply` before committing; `spotlessCheck detekt lint` must pass. Existing findings live in `lint-baseline.xml` / `detekt-baseline.xml` per module; never add new entries to hide a fresh issue — fix it. Spotless ignores some `.editorconfig` changes: rule overrides (kdoc off, Compose CompositionLocal allowlist) also live in the `overrides` map in the root `build.gradle.kts` — change both.
 - **Claude builds and tests after every step** (owner's instruction, 2026-12-01): run `spotlessCheck detekt lint assembleDebug assembleRelease test`, fix failures, and only then mark the step done in `PROGRESS.md`. If a build can't be run, mark the step "not build-verified".
