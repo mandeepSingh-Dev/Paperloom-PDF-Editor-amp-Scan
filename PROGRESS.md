@@ -4,16 +4,16 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 2 — Architecture contracts & error handling
-- **Last done:** Session 2A (P2.1 + P2.2 + P2.3) — build-verified
-- **Next step:** Session 2B (P2.4 Test infrastructure + P2.5 Test PDF collection)
+- **Phase:** 2 — Architecture contracts & error handling — **complete**
+- **Last done:** Session 2B (P2.4 + P2.5) — build-verified
+- **Next step:** Session 3A (P3.1 Tokens + P3.1b Motion system)
 - **Branch:** `main`
 
 ## Open decisions
 None.
 
 ## Session plan (steps grouped to save usage; one full check per session)
-- 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5
+- 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
 - 3A: P3.1 + P3.1b · 3B: P3.2 + P3.3 · 3C: P3.4 + P3.5
 - 4A: P4.1 + P4.2 + P4.3 · 4B: P4.4 alone · 4C: P4.5 + P4.6
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
@@ -22,8 +22,8 @@ None.
 - [x] P2.1 Core types
 - [x] P2.2 Error framework (error demo screen → shown in the component gallery, P3.5)
 - [x] P2.3 Navigation contracts
-- [ ] P2.4 Test infrastructure
-- [ ] P2.5 Test PDF collection
+- [x] P2.4 Test infrastructure
+- [x] P2.5 Test PDF collection (real-world samples still owed, see log)
 
 ## Phase 0 checklist
 - [x] P0.1 Name & package — ADR-001 (`com.paperloom.pdf`)
@@ -46,6 +46,27 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Session 2B (P2.4 + P2.5)
+- Catalog: Robolectric 4.18.1, Roborazzi 1.80.0 (+ plugin), androidx.test core-ktx 1.7.0.
+- New convention `paperloom.android.screenshot` (Roborazzi plugin, native graphics, Android resources in unit tests,
+  adds core:testing + Robolectric/Roborazzi to tests). Applied by `core:ui`; the feature plugin applies it too.
+- `core:testing` (now Compose-enabled): `screenshot/captureVariants(name) { }` → light/dark × font 1.0/2.0;
+  `fake/RecordingLogger`; `robolectric.properties` pins **SDK 36** for every module's tests; README documents usage.
+- First screenshot test `core:ui/UiMessageScreenshotTest` (recorded locally and checked: dark + 200% font render correctly).
+  **Baselines are git-ignored** (`**/src/test/screenshots/`) until P3.5 records them on CI (Windows vs Linux pixels differ);
+  plain `test` renders without comparing.
+- Golden corpus: 14 generated files in `core/testing/src/main/resources/corpus/` (~240 KB): simple text, 300 pages, scanned
+  image-only, rotated, cropped, mixed sizes, AcroForm, XFA, AES-256, RC4-128, owner-restricted, corrupt, zero bytes, not-a-PDF.
+  Catalogue `CorpusFile` (+ `Corpus` constants, password "paperloom"); `CorpusTest` checks every file; generator
+  `GenerateCorpusTest` runs only with `PAPERLOOM_GENERATE_CORPUS=1`. PdfBox is `testImplementation` in core:testing.
+- **Important for P4.1:** PdfBox-Android's lenient parser opens files cut short and even "header + garbage" as a document
+  with 0 pages instead of throwing. The repository must map a 0-page result to E20 Corrupt (or E27 if structurally valid).
+- **Owner TODO:** real-world samples (WhatsApp-forwarded, government form, Hindi text) need files you're allowed to share.
+  Add them to the corpus folder + `CorpusFile`, or keep them local and untracked if they can't be shared.
+- Lint: Bouncy Castle `TrustAllX509TrustManager` (via PdfBox) appeared when PdfBox was on core:testing's main classpath;
+  fixed by test scope, no baseline change.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
 ### 2026-12-02 — Session 2A (P2.1 + P2.2 + P2.3)
 - `core:common`: `AppResult` (+ map/flatMap/fold/onSuccess/onFailure), `DispatcherProvider` + `DefaultDispatcherProvider`,
   `UiText` (Resource/Plural/Raw/FileSize), `ErrorCode` (all ADR-006 codes), sealed `AppError` (one subtype per code),

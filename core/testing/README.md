@@ -6,3 +6,12 @@ Test helpers shared by all modules: fakes for repository interfaces, coroutine t
 - **May depend on:** `core:domain` (exposed as `api` so tests see models and interfaces)
 - **Used by:** test source sets only (`testImplementation` / `androidTestImplementation`)
 - **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.
+
+## What's here (Session 2B)
+- `MainDispatcherRule`, `TestDispatcherProvider` — coroutine test setup.
+- `fake/RecordingLogger` — fake `Logger`; future repository fakes go in `fake/` as `Fake<Name>`.
+- `screenshot/captureVariants(name) { ... }` — Roborazzi screenshots in light/dark × font 1.0/2.0.
+  Record: `./gradlew :<module>:recordRoborazziDebug`. Modules apply `paperloom.android.screenshot`.
+- `corpus/CorpusFile` — golden PDF corpus in `src/main/resources/corpus/` (generated, committed).
+  Regenerate: `PAPERLOOM_GENERATE_CORPUS=1 ./gradlew :core:testing:testDebugUnitTest --tests "*GenerateCorpusTest"`.
+- `robolectric.properties` pins Robolectric to SDK 36 for every module's tests.

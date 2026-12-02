@@ -23,3 +23,6 @@ keystore.properties
 *.jks
 *.keystore
 /keystore/
+
+# Screenshot baselines: not committed until P3.5 records them on CI (Windows vs Linux rendering differs).
+**/src/test/screenshots/

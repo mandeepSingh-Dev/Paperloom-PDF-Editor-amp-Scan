@@ -10,6 +10,7 @@
 
 plugins {
     alias(libs.plugins.paperloom.android.library.compose)
+    alias(libs.plugins.paperloom.android.screenshot)
 }
 
 dependencies {
@@ -20,6 +21,4 @@ dependencies {
     api(libs.androidx.lifecycle.viewmodel.compose)
     // Coil loads cached page thumbnails into Compose images (FileRow, FileCard, ToolTile).
     implementation(libs.coil.compose)
-
-    testImplementation(projects.core.testing)
 }

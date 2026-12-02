@@ -77,6 +77,10 @@ gradlePlugin {
             id = "paperloom.android.room"
             implementationClass = "AndroidRoomConventionPlugin"
         }
+        register("androidScreenshot") {
+            id = "paperloom.android.screenshot"
+            implementationClass = "AndroidScreenshotConventionPlugin"
+        }
         register("jvmLibrary") {
             id = "paperloom.jvm.library"
             implementationClass = "JvmLibraryConventionPlugin"

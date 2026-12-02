@@ -8,7 +8,8 @@
  *
  * It also sets up everything a screen needs: Hilt (via `paperloom.hilt`) for `@HiltViewModel`,
  * lifecycle-aware state collection, type-safe Navigation Compose routes (which are
- * `@Serializable` classes, hence the serialization plugin) and coroutines.
+ * `@Serializable` classes, hence the serialization plugin), coroutines, and Robolectric/Roborazzi
+ * screenshot tests (`paperloom.android.screenshot`, which also adds `core:testing` to tests).
  */
 
 import com.paperloom.buildlogic.library
@@ -23,6 +24,7 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply("paperloom.android.library.compose")
+            pluginManager.apply("paperloom.android.screenshot")
             pluginManager.apply("paperloom.hilt")
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
 
@@ -38,8 +40,6 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
                 add("implementation", library("androidx-hilt-navigation-compose"))
                 add("implementation", library("androidx-navigation-compose"))
                 add("implementation", library("kotlinx-serialization-json"))
-
-                add("testImplementation", project(":core:testing"))
             }
         }
     }

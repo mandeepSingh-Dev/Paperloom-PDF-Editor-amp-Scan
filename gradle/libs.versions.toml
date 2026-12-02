@@ -28,6 +28,9 @@ ossLicensesPlugin = "0.13.0"
 ossLicenses = "17.5.3"
 timber = "5.0.1"
 leakcanary = "2.14"
+robolectric = "4.18.1"
+roborazzi = "1.80.0"
+androidxTestCore = "1.7.0"
 # --- Code quality (P1.4) ---
 spotless = "8.12.0"
 ktlint = "1.8.0"
@@ -93,6 +96,11 @@ timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "tim
 leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
 
 # --- Testing ---
+robolectric = { group = "org.robolectric", name = "robolectric", version.ref = "robolectric" }
+roborazzi = { group = "io.github.takahirom.roborazzi", name = "roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { group = "io.github.takahirom.roborazzi", name = "roborazzi-compose", version.ref = "roborazzi" }
+roborazzi-junit-rule = { group = "io.github.takahirom.roborazzi", name = "roborazzi-junit-rule", version.ref = "roborazzi" }
+androidx-test-core-ktx = { group = "androidx.test", name = "core-ktx", version.ref = "androidxTestCore" }
 junit = { group = "junit", name = "junit", version.ref = "junit" }
 androidx-junit = { group = "androidx.test.ext", name = "junit", version.ref = "junitVersion" }
 androidx-espresso-core = { group = "androidx.test.espresso", name = "espresso-core", version.ref = "espressoCore" }
@@ -117,6 +125,7 @@ kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", versi
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 hilt = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 room = { id = "androidx.room", version.ref = "room" }
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 oss-licenses = { id = "com.google.android.gms.oss-licenses-plugin", version.ref = "ossLicensesPlugin" }
 spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }
 detekt = { id = "dev.detekt", version.ref = "detekt" }
@@ -130,3 +139,4 @@ paperloom-android-feature = { id = "paperloom.android.feature" }
 paperloom-jvm-library = { id = "paperloom.jvm.library" }
 paperloom-hilt = { id = "paperloom.hilt" }
 paperloom-android-room = { id = "paperloom.android.room" }
+paperloom-android-screenshot = { id = "paperloom.android.screenshot" }
