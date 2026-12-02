@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 3 — Design system & component gallery
-- **Last done:** Session 3A (P3.1 + P3.1b) — build-verified
-- **Next step:** Session 3B (P3.2 Basic components + P3.3 Sheets, dialogs, feedback)
+- **Last done:** Session 3B (P3.2 + P3.3) — build-verified
+- **Next step:** Session 3C (P3.4 Content components + P3.5 Gallery). Drafts exist outside the repo — see the 3B log entry.
 - **Branch:** `main`
 
 ## Open decisions
@@ -14,15 +14,15 @@ None.
 
 ## Session plan (steps grouped to save usage; one full check per session)
 - 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
-- 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 · 3C: P3.4 + P3.5
+- 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5
 - 4A: P4.1 + P4.2 + P4.3 · 4B: P4.4 alone · 4C: P4.5 + P4.6
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
 
 ## Phase 3 checklist
 - [x] P3.1 Tokens (fonts still system fallback — see log)
 - [x] P3.1b Motion & interaction system
-- [ ] P3.2 Basic components
-- [ ] P3.3 Containers & feedback
+- [x] P3.2 Basic components
+- [x] P3.3 Containers & feedback
 - [ ] P3.4 Content components
 - [ ] P3.5 Gallery & screenshot tests (+ record baselines on CI, error demo)
 
@@ -54,6 +54,25 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Session 3B (P3.2 + P3.3)
+- `core:ui/component`: AppTopBar, PrimaryButton (brand gradient, loading keeps width + "Loading" state, disabled), SecondaryButton,
+  AppTextButton, AppIconButton (48 dp, required content description), AppSwitch (whole row toggles), ChipRow, SegmentedControl,
+  SliderWithValue, PasswordField (eye toggle, shake, no autocorrect), PageRangeField (display only; error comes from the VM),
+  AppBottomSheet, AppDialog (texts or `UiMessage`), AppSnackbarHost, StickyBottomCta (disabled-reason line), ProgressRing
+  (gradient arc; static arc when animations are off), SkeletonBox/SkeletonLoader. Shared internals in `ComponentDefaults.kt`.
+  All clickables use debouncedClickable/rememberDebouncedOnClick; buttons/chips use pressScale.
+- `core:common/pagerange/PageRangeParser`: "1-3, 7" → sorted pages, or `AppError.InvalidRange` (E43). Unit-tested.
+- Theme: `PaperloomSizes` (`PaperloomTheme.sizes`); `inverseSurface/onInverseSurface/inversePrimary` colours (snackbars).
+- Icons: Material vector drawables in core:ui `res/drawable` (no icons library dependency).
+- detekt.yml: `PreviewLightDark` added to MagicNumber / UnusedPrivateFunction `ignoreAnnotated` (same intent as `Preview`).
+- Tests: Basic/FeedbackComponentsScreenshotTest (sheet/dialog/snackbar captured via their internal content composables,
+  since Robolectric doesn't capture popup windows), BasicComponentsBehaviorTest, PageRangeParserTest.
+- Verified: full check passed except one detekt ReturnCount finding in PageRangeParser; fixed and re-ran
+  `spotlessApply :core:common:detekt :core:common:test` (pass). The full check wasn't re-run after that fix.
+- **3C drafts** (not in the repo): `%TEMP%\claude\c22c881f176a5aafŁ54d57-0de9-4c67-80a0-7314ce909482\scratchpad\park3c\`
+  (P3.4 components, ErrorSamples, gallery + DebugMenu for app debug/release, tests). Temp folder: may be cleared; the steps
+  are also in the side-session note. Still to do: debug strings, NavHost wiring, full check, commit. CI baselines open.
+
 ### 2026-12-02 — Session 3A (P3.1 + P3.1b)
 - `core:ui/theme`: `PaperloomColors` (light/dark, + `onGradient` = white on gradients in both themes), `PaperloomGradients`
   (brand, indigo, accent, 6 `ToolCategory` gradients — check vs canvas in Phase 7, `meshHero`), `PaperloomSpacing/Radii/Elevation`,

@@ -31,6 +31,9 @@ import androidx.compose.ui.graphics.Color
  *   themes because the gradients stay saturated in dark mode.
  * @property success, warning, error status colours (e.g. "saved", "large file", errors).
  * @property scrim dim layer behind sheets and dialogs.
+ * @property inverseSurface background of snackbars (dark in light theme, light in dark theme).
+ * @property onInverseSurface text on [inverseSurface].
+ * @property inversePrimary action colour on [inverseSurface] (snackbar "Undo").
  */
 @Immutable
 data class PaperloomColors(
@@ -49,6 +52,9 @@ data class PaperloomColors(
     val warning: Color,
     val error: Color,
     val scrim: Color,
+    val inverseSurface: Color,
+    val onInverseSurface: Color,
+    val inversePrimary: Color,
     val isDark: Boolean
 ) {
     /** Material 3 colour scheme derived from these tokens, so stock M3 widgets match the brand. */
@@ -71,7 +77,10 @@ data class PaperloomColors(
             outlineVariant = outline,
             error = error,
             onError = onPrimary,
-            scrim = scrim
+            scrim = scrim,
+            inverseSurface = inverseSurface,
+            inverseOnSurface = onInverseSurface,
+            inversePrimary = inversePrimary
         )
     }
 }
@@ -115,6 +124,9 @@ val LightPaperloomColors = PaperloomColors(
     warning = Color(0xFFB45309),
     error = Color(0xFFDC2626),
     scrim = Color(0x990E0E16),
+    inverseSurface = BrandPalette.Ink,
+    onInverseSurface = Color(0xFFF2F2F8),
+    inversePrimary = BrandPalette.IndigoLight,
     isDark = false
 )
 
@@ -135,5 +147,8 @@ val DarkPaperloomColors = PaperloomColors(
     warning = Color(0xFFFBBF24),
     error = Color(0xFFF87171),
     scrim = Color(0xB3000000),
+    inverseSurface = Color(0xFFF2F2F8),
+    onInverseSurface = BrandPalette.Ink,
+    inversePrimary = BrandPalette.Indigo,
     isDark = true
 )

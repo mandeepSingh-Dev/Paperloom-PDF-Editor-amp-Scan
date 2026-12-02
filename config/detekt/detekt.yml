@@ -19,11 +19,11 @@ complexity:
 style:
   MagicNumber:
     # Previews and tests may use literal sizes/values freely.
-    ignoreAnnotated: ['Preview']
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
     excludes: ['**/test/**', '**/androidTest/**', '**/*.kts']
   UnusedPrivateFunction:
     # @Preview functions are private and only used by the IDE.
-    ignoreAnnotated: ['Preview']
+    ignoreAnnotated: ['Preview', 'PreviewLightDark']
   ForbiddenImport:
     active: true
     # ADR-007: works in the plain `detekt` task (no type resolution needed).

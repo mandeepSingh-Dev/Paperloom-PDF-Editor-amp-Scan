@@ -89,6 +89,9 @@ object PaperloomTheme {
     /** Spacing scale (same in light and dark). */
     val spacing: PaperloomSpacing get() = PaperloomSpacing
 
+    /** Fixed component sizes (icons, buttons, thumbnails). */
+    val sizes: PaperloomSizes get() = PaperloomSizes
+
     /** Corner radii. */
     val radii: PaperloomRadii get() = PaperloomRadii
 
