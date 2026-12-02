@@ -14,8 +14,10 @@
  */
 package com.paperloom.pdf.navigation
 
+import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.paperloom.pdf.R
+import com.paperloom.pdf.core.ui.R as UiR
 import kotlinx.serialization.Serializable
 
 /** Home tab: continue reading, recent files, popular tools (Phase 5). */
@@ -39,10 +41,15 @@ data object SettingsRoute
  *
  * @property route the tab's start route.
  * @property labelRes tab label, also used as its accessibility label.
+ * @property iconRes tab icon from `core:ui` (canvas bottom bar, P4K.2).
  */
-enum class TopLevelDestination(val route: Any, @param:StringRes val labelRes: Int) {
-    Home(HomeRoute, R.string.nav_home),
-    Files(FilesRoute, R.string.nav_files),
-    Tools(ToolsRoute, R.string.nav_tools),
-    Settings(SettingsRoute, R.string.nav_settings)
+enum class TopLevelDestination(
+    val route: Any,
+    @param:StringRes val labelRes: Int,
+    @param:DrawableRes val iconRes: Int
+) {
+    Home(HomeRoute, R.string.nav_home, UiR.drawable.ic_nav_home),
+    Files(FilesRoute, R.string.nav_files, UiR.drawable.ic_nav_files),
+    Tools(ToolsRoute, R.string.nav_tools, UiR.drawable.ic_nav_tools),
+    Settings(SettingsRoute, R.string.nav_settings, UiR.drawable.ic_nav_settings)
 }

@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 4K — Canvas UI kit
-- **Last done:** P4K.1 Token check & tool groups — build-verified 2026-12-02 (full check passes)
-- **Next step:** P4K.2 App chrome (bottom bar, create button, title bar, section header). Canvas: `Main`, `Files`, `Tools`, `Settings`.
+- **Last done:** P4K.2 App chrome — build-verified 2026-12-02 (full check passes)
+- **Next step:** P4K.3 Library pieces (PDF thumbnail, file row/card restyle, filter chips, quick-action tile, continue-reading card, PRO badge). Canvas: `Main`, `Files`, `FolderDetail`, `MultiSelect`.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -26,10 +26,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
-- [ ] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
+- [x] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
 - [ ] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
 - [ ] P4K.4 Sheets, lists & forms
-- [ ] P4K.5 Gallery & app shell
+- [ ] P4K.5 Gallery & app shell (app shell already uses the canvas bottom bar since P4K.2)
 
 ## Phase 4 checklist
 - [x] P4.1 PDF engine
@@ -75,6 +75,23 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — P4K.2 App chrome
+- `core:ui/component`: `PaperloomBottomBar` + `BottomBarItem` (4 tabs, brand-gradient pill fades in on the selected tab,
+  white icon, `primaryStrong` label, hairline top border, `selectableGroup` + `Role.Tab`, debounced, press-scale,
+  navigation-bar insets), `CreateFab` (60 dp, `brandVivid` gradient, violet glow, white plus), `ScreenTitleBar`
+  (headlineLarge title as heading + trailing actions), `SectionHeader` (plain display "Recent" + "See all" link, or Tools-hub
+  look with a vertical gradient bar), `AppIconButton(style = IconButtonStyle.Outlined)` (white rounded square + border;
+  existing callers unchanged, default `Plain`).
+- Icons traced from canvas strokes: `ic_nav_home/files/tools/settings`, `ic_add`, `ic_search`, `ic_sort` (chevron left for
+  P4K.4, when a component uses it — lint flags unused drawables).
+- **App shell** now uses `PaperloomBottomBar` (`PaperloomApp`); `TopLevelDestination` gained `iconRes`. This pulls the
+  bottom-bar part of P4K.5 forward.
+- Gallery: new "App chrome (canvas)" section (`app/src/debug/.../CanvasKitDemos.kt`, one function per kit step).
+- Not done: bar is solid `surface` (the canvas uses a translucent blur; Compose blur behind content isn't cheap — revisit
+  in P14 if wanted). Not looked at on a phone yet.
+- Check fixes: detekt MatchingDeclarationName (moved `IconButtonStyle` and `BottomBarItem` to their own files), lint
+  UnusedResources (dropped the unused chevron icon).
+
 ### 2026-12-02 — P4K.1 Token check & tool groups
 - Compared theme tokens with canvas `Main`, `Files`, `Tools`, `Settings`, `Paywall`, `Merge`, `HomeDark`. Brand colours, background,
   ink and muted already matched.

@@ -77,6 +77,7 @@ fun ComponentGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             ),
             verticalArrangement = Arrangement.spacedBy(spacing.lg)
         ) {
+            item { GallerySection("App chrome (canvas)") { AppChromeDemo() } }
             item { GallerySection("Hero") { HeroDemo() } }
             item { GallerySection("Buttons") { ButtonsDemo() } }
             item {
