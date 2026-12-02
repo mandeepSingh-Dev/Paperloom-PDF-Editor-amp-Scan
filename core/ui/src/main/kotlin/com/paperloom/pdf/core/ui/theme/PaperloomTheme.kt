@@ -86,6 +86,9 @@ object PaperloomTheme {
         @Composable @ReadOnlyComposable
         get() = MaterialTheme.typography
 
+    /** Canvas text styles without a Material slot (tool titles, section titles, overlines). */
+    val textStyles: PaperloomTextStyles get() = PaperloomTextStyles
+
     /** Spacing scale (same in light and dark). */
     val spacing: PaperloomSpacing get() = PaperloomSpacing
 

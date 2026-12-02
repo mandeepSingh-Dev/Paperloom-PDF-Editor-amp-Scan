@@ -134,7 +134,7 @@ private fun ToolTilePreview() {
                 ToolTile(
                     title = "Protect",
                     icon = painterResource(R.drawable.ic_description),
-                    category = ToolCategory.Security,
+                    category = ToolCategory.SecurityOptimize,
                     onClick = {},
                     modifier = Modifier.weight(1f),
                     badge = "PRO"

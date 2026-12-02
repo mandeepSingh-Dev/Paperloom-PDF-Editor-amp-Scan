@@ -4,9 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 4 — Data, file & PDF core (code complete) → 5 next
-- **Last done:** Sessions 4B + 4C (P4.4, P4.5, P4.6) — Phase 4 code complete, build-verified 2026-12-02 (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
-- **Next step:** Phase 4K — canvas UI kit (P4K.1 token check & tool groups → P4K.5), then Phase 5. Plan rev 2.1: screens come from the design canvas (BUILD_PLAN §1a). Optional: 3D screenshot baselines on CI.
+- **Phase:** 4K — Canvas UI kit
+- **Last done:** P4K.1 Token check & tool groups — build-verified 2026-12-02 (full check passes)
+- **Next step:** P4K.2 App chrome (bottom bar, create button, title bar, section header). Canvas: `Main`, `Files`, `Tools`, `Settings`.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -25,7 +25,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
 
 ## Phase 4K checklist (canvas UI kit)
-- [ ] P4K.1 Token check & tool groups
+- [x] P4K.1 Token check & tool groups
 - [ ] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
 - [ ] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
 - [ ] P4K.4 Sheets, lists & forms
@@ -75,6 +75,30 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — P4K.1 Token check & tool groups
+- Compared theme tokens with canvas `Main`, `Files`, `Tools`, `Settings`, `Paywall`, `Merge`, `HomeDark`. Brand colours, background,
+  ink and muted already matched.
+- **Colours** (`PaperloomColors`): new `outlineSubtle` (cards `#EEEEF4`), `divider` (`#F0F0F5`), `contentSubtle` (`#9A9AAE`,
+  decorative only — below 3:1), `primaryStrong` (`#3730A3` / dark `#C7D2FE`, selected tab label), `heroBase` (`#1E1B4B`),
+  `pdfBadge` (`#E5483B`), `proContainer`/`onProContainer`. `outline` `#E2E2EC` → `#E8E8F0` (controls). Dark palette moved to
+  `HomeDark`: background `#0A0A12`, surface `#13131D`, surfaceVariant `#1E1E2C`, outline `#2A2A3C`, muted `#A3A3B8`.
+  Selected filter chip = `inverseSurface`/`onInverseSurface` (ink in light, light in dark) — no new token.
+- **Gradients**: `pro` (amber → coral), `brandVivid` (indigo → violet → coral: app mark, create button), `quickActions`
+  (Scan, Images, Merge, Compress), `categoryTints` (pale tile + ink per tool group; dark tints are my own, the canvas has no
+  dark Tools hub), section-bar `categories`, `GradientPair.vertical()`. Dark `brand` now stays saturated indigo → violet
+  (canvas). `meshHero` = canvas hero: base `#1E1B4B` + indigo, coral, purple, sky.
+- **ToolCategory** now matches the canvas groups: `Organize`, `MergeSplit`, `SecurityOptimize`, `CreateConvert`, `Edit`
+  (was Organize/Optimize/Security/Convert/Edit/Create). Tool → group mapping for P7.1 is in its KDoc. `Edit` colours
+  (emerald) are an assumption — the canvas has an Edit chip but no Edit section. Callers updated (ToolTile previews,
+  ContentComponentsScreenshotTest, gallery).
+- **Radii**: `iconButton` 14, `button` 18, `tile` 20, `card` 22, `hero` 26, `pill` (50 %). **Sizes**: `ctaHeight` 58,
+  `quickActionTile` 62, `sheetActionTile` 72, `settingsIcon` 32, nav pill 56×30, `bottomBarHeight` 66, `fab` 60,
+  `heroCardHeight` 172, `listRowHeight` 56, `chipHeight` 36, `searchFieldHeight` 50, section bar 6×16; tool icon 44 → 50,
+  sheet handle 32×4 → 40×5. **Type**: headlines get the canvas letter-spacing, `headlineSmall` Medium → SemiBold; new
+  `PaperloomTheme.textStyles` (`toolTitle`, `sectionTitle`, `overline`, `navLabel`, `badge`).
+- Existing components pick up the new border/dark values automatically; their canvas restyle is P4K.2–P4K.4.
+- Fonts are still the system fallback (owner TODO from P3.1: add Inter + Space Grotesk files).
+
 ### 2026-12-02 — Plan rev 2.1 (design canvas)
 - Design canvas "PDF App — Premium UI Screens (v1)" (95 screens, 390×844) adopted as the visual source: BUILD_PLAN §1a has
   the link, how to read one screen (`project/<Name>.dc.html`) and what to take from it (not sample data or prototype links).

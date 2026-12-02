@@ -197,7 +197,7 @@ internal fun ToolTilesDemo() {
                     category = category,
                     onClick = {},
                     modifier = Modifier.weight(1f),
-                    badge = if (category == ToolCategory.Security) "PRO" else null
+                    badge = if (category == ToolCategory.SecurityOptimize) "PRO" else null
                 )
             }
         }

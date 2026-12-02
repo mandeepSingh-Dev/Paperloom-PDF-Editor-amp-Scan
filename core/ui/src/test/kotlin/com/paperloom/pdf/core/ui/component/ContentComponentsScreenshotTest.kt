@@ -34,7 +34,7 @@ class ContentComponentsScreenshotTest {
             ToolTile(
                 title = "Protect",
                 icon = icon,
-                category = ToolCategory.Security,
+                category = ToolCategory.SecurityOptimize,
                 onClick = {},
                 modifier = Modifier.weight(1f),
                 badge = "PRO"
@@ -42,7 +42,7 @@ class ContentComponentsScreenshotTest {
             ToolTile(
                 title = "Compress",
                 icon = icon,
-                category = ToolCategory.Optimize,
+                category = ToolCategory.MergeSplit,
                 onClick = {},
                 modifier = Modifier.weight(1f),
                 enabled = false

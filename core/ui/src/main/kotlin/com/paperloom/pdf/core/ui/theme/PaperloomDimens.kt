@@ -43,11 +43,14 @@ object PaperloomSizes {
     /** Round backdrop behind [iconXl] in `EmptyView` and `ErrorView`. */
     val illustration = 104.dp
 
-    /** Gradient icon square on a tool tile. */
-    val toolIconContainer = 44.dp
+    /** Icon square on a tool tile (canvas `Tools`: 50 dp). */
+    val toolIconContainer = 50.dp
 
     /** Height of primary and secondary buttons (above the 48 dp minimum touch target). */
     val buttonHeight = 52.dp
+
+    /** Height of the big bottom call-to-action on tool screens and the paywall (canvas: 58 dp). */
+    val ctaHeight = 58.dp
 
     /** Spinner shown inside a loading button. */
     val buttonSpinner = 20.dp
@@ -74,17 +77,79 @@ object PaperloomSizes {
     /** Height of one text line placeholder in `SkeletonLoader`. */
     val skeletonLine = 14.dp
 
-    /** Width of the grab handle at the top of bottom sheets. */
-    val sheetHandleWidth = 32.dp
-    val sheetHandleHeight = 4.dp
+    /** Width of the grab handle at the top of bottom sheets (canvas: 40 × 5). */
+    val sheetHandleWidth = 40.dp
+    val sheetHandleHeight = 5.dp
+
+    // --- Added in P4K.1 from the canvas (`Main`, `Files`, `Tools`, `Settings`). ---
+
+    /** Gradient square of a Home quick action. */
+    val quickActionTile = 62.dp
+
+    /** Square of a quick action inside a bottom sheet (Share, Favourite, Rename, Delete). */
+    val sheetActionTile = 72.dp
+
+    /** Gradient icon square at the start of a settings row. */
+    val settingsIcon = 32.dp
+
+    /** Icon inside [settingsIcon]. */
+    val settingsIconGlyph = 17.dp
+
+    /** Selected-tab pill in the bottom bar. */
+    val navPillWidth = 56.dp
+    val navPillHeight = 30.dp
+
+    /** Bottom bar height above the system navigation inset. */
+    val bottomBarHeight = 66.dp
+
+    /** The gradient "create" button above the bottom bar. */
+    val fab = 60.dp
+
+    /** Height of the "Continue reading" hero card on Home. */
+    val heroCardHeight = 172.dp
+
+    /** Height of a settings row or a sheet action row. */
+    val listRowHeight = 56.dp
+
+    /** Height of filter chips and small pill buttons. */
+    val chipHeight = 36.dp
+
+    /** Height of the rounded search field. */
+    val searchFieldHeight = 50.dp
+
+    /** Vertical section bar beside a Tools hub section title. */
+    val sectionBarWidth = 6.dp
+    val sectionBarHeight = 16.dp
 }
 
-/** Corner radii 8/12/16/28 dp. */
+/**
+ * Corner radii. Scale 8/12/16/28 dp from P3.1, plus the named radii the canvas uses (P4K.1).
+ */
 object PaperloomRadii {
     val sm = 8.dp
     val md = 12.dp
     val lg = 16.dp
+
+    /** Bottom sheets and dialogs (canvas: 28). */
     val xl = 28.dp
+
+    /** Outlined icon buttons (canvas: 14). */
+    val iconButton = 14.dp
+
+    /** Big call-to-action buttons (canvas: 18–19). */
+    val button = 18.dp
+
+    /** Quick-action and tool tiles, small cards (canvas: 20). */
+    val tile = 20.dp
+
+    /** List cards and grouped containers (canvas: 22). */
+    val card = 22.dp
+
+    /** Hero and promo cards (canvas: 24–26). */
+    val hero = 26.dp
+
+    /** Fully rounded ends: chips, pills, badges. */
+    val pill = RoundedCornerShape(percent = 50)
 
     /** Material shapes built from the radii, so stock M3 widgets use the same corners. */
     val materialShapes = Shapes(

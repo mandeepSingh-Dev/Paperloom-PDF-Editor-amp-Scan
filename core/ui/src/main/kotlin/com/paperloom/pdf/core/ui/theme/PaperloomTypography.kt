@@ -31,9 +31,10 @@ val PaperloomTypography = Typography(
     displayLarge = style(PaperloomFonts.display, FontWeight.SemiBold, 48, 56, -0.5),
     displayMedium = style(PaperloomFonts.display, FontWeight.SemiBold, 40, 48, -0.25),
     displaySmall = style(PaperloomFonts.display, FontWeight.SemiBold, 32, 40),
-    headlineLarge = style(PaperloomFonts.display, FontWeight.SemiBold, 28, 36),
-    headlineMedium = style(PaperloomFonts.display, FontWeight.SemiBold, 24, 32),
-    headlineSmall = style(PaperloomFonts.display, FontWeight.Medium, 20, 28),
+    // Canvas: screen titles 28/600 at -0.5; greeting title 20/600 at -0.3.
+    headlineLarge = style(PaperloomFonts.display, FontWeight.SemiBold, 28, 36, -0.5),
+    headlineMedium = style(PaperloomFonts.display, FontWeight.SemiBold, 24, 32, -0.3),
+    headlineSmall = style(PaperloomFonts.display, FontWeight.SemiBold, 20, 28, -0.3),
     titleLarge = style(PaperloomFonts.body, FontWeight.SemiBold, 20, 28),
     titleMedium = style(PaperloomFonts.body, FontWeight.SemiBold, 16, 24, 0.1),
     titleSmall = style(PaperloomFonts.body, FontWeight.Medium, 14, 20, 0.1),
@@ -44,3 +45,24 @@ val PaperloomTypography = Typography(
     labelMedium = style(PaperloomFonts.body, FontWeight.Medium, 12, 16, 0.2),
     labelSmall = style(PaperloomFonts.body, FontWeight.Medium, 11, 16, 0.3)
 )
+
+/**
+ * Canvas text styles that have no Material 3 slot (P4K.1). Read through
+ * `PaperloomTheme.textStyles`.
+ */
+object PaperloomTextStyles {
+    /** Tool screen titles ("Merge PDFs"): display 30/600 at -0.6. */
+    val toolTitle = style(PaperloomFonts.display, FontWeight.SemiBold, 30, 36, -0.6)
+
+    /** Section headings inside a screen ("Recent"): display 17/600. */
+    val sectionTitle = style(PaperloomFonts.display, FontWeight.SemiBold, 17, 24)
+
+    /** Small upper-case labels ("CONTINUE READING", settings group names): 11/600, wide tracking. */
+    val overline = style(PaperloomFonts.body, FontWeight.SemiBold, 11, 16, 1.2)
+
+    /** Bottom-bar labels: 11/600. */
+    val navLabel = style(PaperloomFonts.body, FontWeight.SemiBold, 11, 14)
+
+    /** Tiny badge text (PRO, PDF): 9/800. */
+    val badge = style(PaperloomFonts.body, FontWeight.ExtraBold, 9, 12, 0.3)
+}

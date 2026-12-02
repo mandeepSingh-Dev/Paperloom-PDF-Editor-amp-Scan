@@ -4,7 +4,8 @@
  * Screens and components read colours only through `PaperloomTheme.colors` (or the Material
  * `colorScheme` built from it); hard-coded colours are not allowed (CLAUDE.md). Brand values come
  * from the design canvas: indigo #4F46E5, violet #7C3AED, coral #F43F5E, ink #0E0E16,
- * muted #5B5B6E, background #F7F7FB. Dark values are derived for contrast on dark surfaces.
+ * muted #5B5B6E, background #F7F7FB. Borders, dividers, subtle text and the dark palette were
+ * matched to the canvas in P4K.1 (`Main`, `Files`, `Tools`, `Settings`, `HomeDark`).
  */
 package com.paperloom.pdf.core.ui.theme
 
@@ -25,7 +26,17 @@ import androidx.compose.ui.graphics.Color
  * @property surfaceVariant subtle containers (chips, inputs, skeletons).
  * @property content primary text and icons ("ink").
  * @property contentMuted secondary text and icons.
- * @property outline borders and dividers.
+ * @property outline borders of controls: chips, outlined icon buttons, inputs (canvas `#E8E8F0`).
+ * @property outlineSubtle borders of cards and list containers (canvas `#EEEEF4`).
+ * @property divider hairlines between rows inside a card (canvas `#F0F0F5`).
+ * @property contentSubtle decorative icons only: drag handles, row chevrons (canvas `#9A9AAE`, below
+ *   3:1 on white). Icons that act (⋮, close, remove) use [contentMuted] to stay readable.
+ * @property primaryStrong deeper brand ink for text on light tints: selected bottom-bar label,
+ *   pressed links (canvas `#3730A3`; light indigo in dark).
+ * @property heroBase deep indigo under mesh hero cards and promo banners, both themes (canvas `#1E1B4B`).
+ * @property pdfBadge red "PDF" tag on page thumbnails (canvas `#E5483B`).
+ * @property proContainer soft background of the small PRO tag in list rows.
+ * @property onProContainer text of that tag.
  * @property onPrimary text/icons drawn on solid [primary].
  * @property onGradient text/icons drawn on brand gradients and the mesh gradient; white in both
  *   themes because the gradients stay saturated in dark mode.
@@ -46,6 +57,14 @@ data class PaperloomColors(
     val content: Color,
     val contentMuted: Color,
     val outline: Color,
+    val outlineSubtle: Color,
+    val divider: Color,
+    val contentSubtle: Color,
+    val primaryStrong: Color,
+    val heroBase: Color,
+    val pdfBadge: Color,
+    val proContainer: Color,
+    val onProContainer: Color,
     val onPrimary: Color,
     val onGradient: Color,
     val success: Color,
@@ -105,6 +124,19 @@ internal object BrandPalette {
     val Emerald = Color(0xFF10B981)
     val Pink = Color(0xFFEC4899)
     val Sky = Color(0xFF38BDF8)
+
+    // Added in P4K.1 from the canvas.
+    val IndigoDeep = Color(0xFF3730A3)
+    val IndigoPale = Color(0xFFC7D2FE)
+    val IndigoBright = Color(0xFF6366F1)
+    val IndigoDark = Color(0xFF4338CA)
+    val HeroBase = Color(0xFF1E1B4B)
+    val Purple = Color(0xFFA855F7)
+    val Magenta = Color(0xFFDB2777)
+    val OrangeSoft = Color(0xFFFB923C)
+    val Blue = Color(0xFF2563EB)
+    val SkyDeep = Color(0xFF0EA5E9)
+    val PdfRed = Color(0xFFE5483B)
 }
 
 /** Light theme palette. */
@@ -117,7 +149,15 @@ val LightPaperloomColors = PaperloomColors(
     surfaceVariant = Color(0xFFEEEEF6),
     content = BrandPalette.Ink,
     contentMuted = BrandPalette.Muted,
-    outline = Color(0xFFE2E2EC),
+    outline = Color(0xFFE8E8F0),
+    outlineSubtle = Color(0xFFEEEEF4),
+    divider = Color(0xFFF0F0F5),
+    contentSubtle = Color(0xFF9A9AAE),
+    primaryStrong = BrandPalette.IndigoDeep,
+    heroBase = BrandPalette.HeroBase,
+    pdfBadge = BrandPalette.PdfRed,
+    proContainer = Color(0xFFFEF3C7),
+    onProContainer = Color(0xFFB45309),
     onPrimary = BrandPalette.White,
     onGradient = BrandPalette.White,
     success = Color(0xFF15803D),
@@ -130,17 +170,28 @@ val LightPaperloomColors = PaperloomColors(
     isDark = false
 )
 
-/** Dark theme palette. Brand colours are lightened so text on them keeps enough contrast. */
+/**
+ * Dark theme palette. Brand colours are lightened so text on them keeps enough contrast; grounds,
+ * surfaces, borders and muted text follow the canvas `HomeDark` screen.
+ */
 val DarkPaperloomColors = PaperloomColors(
     primary = BrandPalette.IndigoLight,
     secondary = BrandPalette.VioletLight,
     accent = BrandPalette.CoralLight,
-    background = BrandPalette.Ink,
-    surface = Color(0xFF17172A),
-    surfaceVariant = Color(0xFF23233A),
+    background = Color(0xFF0A0A12),
+    surface = Color(0xFF13131D),
+    surfaceVariant = Color(0xFF1E1E2C),
     content = Color(0xFFF2F2F8),
-    contentMuted = Color(0xFFA0A0B8),
-    outline = Color(0xFF2E2E48),
+    contentMuted = Color(0xFFA3A3B8),
+    outline = Color(0xFF2A2A3C),
+    outlineSubtle = Color(0xFF23233A),
+    divider = Color(0xFF1E1E2C),
+    contentSubtle = Color(0xFF7C7C94),
+    primaryStrong = BrandPalette.IndigoPale,
+    heroBase = BrandPalette.HeroBase,
+    pdfBadge = BrandPalette.PdfRed,
+    proContainer = Color(0xFF3A2A0A),
+    onProContainer = Color(0xFFFBBF24),
     onPrimary = BrandPalette.Ink,
     onGradient = BrandPalette.White,
     success = Color(0xFF4ADE80),

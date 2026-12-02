@@ -1,9 +1,9 @@
 /**
- * Gradient tokens (`core:ui`, design system, P3.1, ADR-009).
+ * Gradient tokens (`core:ui`, design system, P3.1, ADR-009; matched to the canvas in P4K.1).
  *
  * Read through `PaperloomTheme.gradients`. Linear brushes are created lazily from colour pairs so
- * one token works at any size; [meshHero] is the colour set for `AnimatedMeshGradient`.
- * Category colours are a first pass; check them against the design canvas in Phase 7.
+ * one token works at any size; [PaperloomGradients.meshHero] is the colour set for
+ * `AnimatedMeshGradient` (first colour = base fill).
  */
 package com.paperloom.pdf.core.ui.theme
 
@@ -11,8 +11,24 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
-/** Tool categories that each get their own tile gradient (Tools hub, Phase 7). */
-enum class ToolCategory { Organize, Optimize, Security, Convert, Edit, Create }
+/**
+ * Tool groups, as the canvas Tools hub (`Tools`) sections them. Each group has its own section
+ * bar, tile tint and icon ink ([PaperloomGradients.tintFor]) and its own gradient
+ * ([PaperloomGradients.forCategory]).
+ *
+ * Mapping for the tool registry (P7.1), from the canvas:
+ * - [Organize]: Organize pages, Rotate, Crop, Resize, N-up, Insert pages.
+ * - [MergeSplit]: Merge, Split, Extract pages, Odd/even.
+ * - [SecurityOptimize]: Protect, Unlock, Compress, Digital ID, Permissions, Grayscale, Clean up.
+ * - [CreateConvert]: Scan, OCR, Images to PDF, Text to PDF, PDF to images/text, Translate, Watermark.
+ * - [Edit]: Annotate, Fill & sign, Form fill, Page numbers, Header & footer, Bates, Add link,
+ *   Metadata, Bookmarks. (The canvas shows an "Edit" filter chip but no Edit section; its
+ *   colours are an assumption: emerald, also used for "App lock" in `Settings`.)
+ */
+enum class ToolCategory { Organize, MergeSplit, SecurityOptimize, CreateConvert, Edit }
+
+/** The four Home quick actions (`Main`), each with its own tile gradient. */
+enum class QuickAction { Scan, Images, Merge, Compress }
 
 /**
  * A two-colour gradient, drawn top-left → bottom-right.
@@ -27,52 +43,138 @@ data class GradientPair(val start: Color, val end: Color) {
 
     /** Left-to-right brush, for buttons and progress bars. */
     fun horizontal(): Brush = Brush.horizontalGradient(listOf(start, end))
+
+    /** Top-to-bottom brush, for thin vertical section bars. */
+    fun vertical(): Brush = Brush.verticalGradient(listOf(start, end))
 }
+
+/**
+ * Light tile and icon colours of one tool group (canvas `Tools`: pale tile, saturated icon).
+ *
+ * @property container pale gradient behind a tool icon.
+ * @property ink icon colour on [container].
+ */
+@Immutable
+data class CategoryTint(val container: GradientPair, val ink: Color)
 
 /**
  * All gradients of one theme.
  *
- * @property brand primary buttons, selected states, hero accents (indigo → violet).
+ * @property brand primary buttons, selected states, bottom-bar pill (indigo → violet; kept
+ *   saturated in dark mode, as on the canvas).
+ * @property brandVivid three-stop brand gradient for the app mark and the create button
+ *   (indigo → violet → coral).
  * @property indigo calmer single-hue gradient (indigo → light indigo).
- * @property accent coral gradient for PRO and attention moments.
- * @property categories one gradient per [ToolCategory].
- * @property meshHero 4 colours blended by `AnimatedMeshGradient` (hero headers, paywall, success).
+ * @property accent coral gradient for attention moments.
+ * @property pro amber → coral, for PRO badges and the "Upgrade" pill.
+ * @property categories one gradient per [ToolCategory]: section bars and solid tool tiles.
+ * @property categoryTints pale tile + ink per [ToolCategory] (Tools hub grid).
+ * @property quickActions one gradient per [QuickAction].
+ * @property meshHero colours for `AnimatedMeshGradient`; the first is the base fill
+ *   (hero cards, paywall, success).
  */
 @Immutable
 data class PaperloomGradients(
     val brand: GradientPair,
+    val brandVivid: List<Color>,
     val indigo: GradientPair,
     val accent: GradientPair,
+    val pro: GradientPair,
     val categories: Map<ToolCategory, GradientPair>,
+    val categoryTints: Map<ToolCategory, CategoryTint>,
+    val quickActions: Map<QuickAction, GradientPair>,
     val meshHero: List<Color>
 ) {
-    /** Gradient for a tool category; falls back to [brand] if a category has none. */
+    /** Gradient for a tool group; falls back to [brand] if a group has none. */
     fun forCategory(category: ToolCategory): GradientPair = categories[category] ?: brand
+
+    /** Pale tile + ink for a tool group; falls back to the Organize tint. */
+    fun tintFor(category: ToolCategory): CategoryTint =
+        categoryTints[category] ?: categoryTints.getValue(ToolCategory.Organize)
+
+    /** Gradient for a Home quick action; falls back to [brand]. */
+    fun forQuickAction(action: QuickAction): GradientPair = quickActions[action] ?: brand
+
+    /** [brandVivid] as a diagonal brush. */
+    fun brandVividLinear(): Brush = Brush.linearGradient(brandVivid)
 }
 
+// Section bars on the canvas `Tools` screen.
 private val categoryGradients = mapOf(
-    ToolCategory.Organize to GradientPair(BrandPalette.Indigo, BrandPalette.Violet),
-    ToolCategory.Optimize to GradientPair(BrandPalette.Teal, BrandPalette.Cyan),
-    ToolCategory.Security to GradientPair(BrandPalette.Coral, BrandPalette.Pink),
-    ToolCategory.Convert to GradientPair(BrandPalette.Amber, BrandPalette.Orange),
-    ToolCategory.Edit to GradientPair(BrandPalette.Violet, BrandPalette.Fuchsia),
-    ToolCategory.Create to GradientPair(BrandPalette.Emerald, BrandPalette.Teal)
+    ToolCategory.Organize to GradientPair(BrandPalette.IndigoBright, BrandPalette.Purple),
+    ToolCategory.MergeSplit to GradientPair(BrandPalette.Purple, BrandPalette.Magenta),
+    ToolCategory.SecurityOptimize to GradientPair(BrandPalette.OrangeSoft, BrandPalette.Coral),
+    ToolCategory.CreateConvert to GradientPair(BrandPalette.Sky, BrandPalette.Blue),
+    ToolCategory.Edit to GradientPair(BrandPalette.Emerald, BrandPalette.Teal)
+)
+
+private val lightTints = mapOf(
+    ToolCategory.Organize to CategoryTint(GradientPair(Color(0xFFEEF2FF), Color(0xFFF5F3FF)), BrandPalette.IndigoDark),
+    ToolCategory.MergeSplit to CategoryTint(GradientPair(Color(0xFFFDF4FF), Color(0xFFFDF2F8)), Color(0xFFA21CAF)),
+    ToolCategory.SecurityOptimize to CategoryTint(
+        GradientPair(Color(0xFFFFF7ED), Color(0xFFFFF1F2)),
+        Color(0xFFC2410C)
+    ),
+    ToolCategory.CreateConvert to CategoryTint(GradientPair(Color(0xFFF0F9FF), Color(0xFFEFF6FF)), Color(0xFF1D4ED8)),
+    ToolCategory.Edit to CategoryTint(GradientPair(Color(0xFFECFDF5), Color(0xFFF0FDFA)), Color(0xFF047857))
+)
+
+// The canvas has no dark Tools hub; these keep the same hue as deep tiles with light ink, so
+// icons stay at least 4.5:1 against the tile.
+private val darkTints = mapOf(
+    ToolCategory.Organize to CategoryTint(GradientPair(Color(0xFF1E1B4B), Color(0xFF2E1065)), Color(0xFFA5B4FC)),
+    ToolCategory.MergeSplit to CategoryTint(GradientPair(Color(0xFF3B0764), Color(0xFF500724)), Color(0xFFF0ABFC)),
+    ToolCategory.SecurityOptimize to CategoryTint(
+        GradientPair(Color(0xFF431407), Color(0xFF4C0519)),
+        Color(0xFFFDBA74)
+    ),
+    ToolCategory.CreateConvert to CategoryTint(GradientPair(Color(0xFF082F49), Color(0xFF172554)), Color(0xFF93C5FD)),
+    ToolCategory.Edit to CategoryTint(GradientPair(Color(0xFF022C22), Color(0xFF042F2E)), Color(0xFF6EE7B7))
+)
+
+// Home quick actions on the canvas `Main` screen.
+private val quickActionGradients = mapOf(
+    QuickAction.Scan to GradientPair(BrandPalette.IndigoBright, BrandPalette.IndigoDark),
+    QuickAction.Images to GradientPair(BrandPalette.Sky, BrandPalette.Blue),
+    QuickAction.Merge to GradientPair(BrandPalette.Purple, BrandPalette.Magenta),
+    QuickAction.Compress to GradientPair(BrandPalette.OrangeSoft, BrandPalette.Coral)
+)
+
+private val brandGradient = GradientPair(BrandPalette.Indigo, BrandPalette.Violet)
+private val brandVividStops = listOf(BrandPalette.Indigo, BrandPalette.Violet, BrandPalette.Coral)
+private val proGradient = GradientPair(BrandPalette.Amber, BrandPalette.Coral)
+
+// Canvas "Continue reading" hero: deep indigo base with indigo, coral, purple and sky blobs.
+private val meshHeroColors = listOf(
+    BrandPalette.HeroBase,
+    BrandPalette.IndigoBright,
+    BrandPalette.Coral,
+    BrandPalette.Purple,
+    BrandPalette.SkyDeep
 )
 
 /** Light theme gradients. */
 val LightPaperloomGradients = PaperloomGradients(
-    brand = GradientPair(BrandPalette.Indigo, BrandPalette.Violet),
+    brand = brandGradient,
+    brandVivid = brandVividStops,
     indigo = GradientPair(BrandPalette.Indigo, BrandPalette.IndigoLight),
     accent = GradientPair(BrandPalette.Coral, BrandPalette.Pink),
+    pro = proGradient,
     categories = categoryGradients,
-    meshHero = listOf(BrandPalette.Indigo, BrandPalette.Violet, BrandPalette.Sky, BrandPalette.Coral)
+    categoryTints = lightTints,
+    quickActions = quickActionGradients,
+    meshHero = meshHeroColors
 )
 
-/** Dark theme gradients: same hues, lighter starts so they read on dark backgrounds. */
+/** Dark theme gradients: the canvas keeps brand, PRO, quick-action and hero gradients saturated. */
 val DarkPaperloomGradients = PaperloomGradients(
-    brand = GradientPair(BrandPalette.IndigoLight, BrandPalette.VioletLight),
+    brand = brandGradient,
+    brandVivid = brandVividStops,
     indigo = GradientPair(BrandPalette.Indigo, BrandPalette.IndigoLight),
     accent = GradientPair(BrandPalette.CoralLight, BrandPalette.Pink),
+    pro = proGradient,
     categories = categoryGradients,
-    meshHero = listOf(BrandPalette.Indigo, BrandPalette.Violet, Color(0xFF1E3A8A), BrandPalette.Coral)
+    categoryTints = darkTints,
+    quickActions = quickActionGradients,
+    meshHero = meshHeroColors
 )
