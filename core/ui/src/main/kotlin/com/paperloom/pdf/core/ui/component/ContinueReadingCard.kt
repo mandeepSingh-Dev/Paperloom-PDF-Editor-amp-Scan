@@ -188,7 +188,11 @@ private fun BoxScope.DecorativePages() {
             .offset(x = -(spacing.xl + spacing.xxs + spacing.xxs / 2), y = spacing.lg + spacing.xxs + spacing.xxs / 2)
             .size(sizes.heroPageWidth, sizes.heroPageHeight)
     ) {
-        PdfThumbnail(model = null, modifier = Modifier.matchParentSize(), showPdfTag = false)
+        // The canvas keeps this page white in dark mode too (`HomeDark`): it sits on the saturated
+        // hero, not on the dark screen, so it's drawn with the light palette.
+        PaperloomTheme(darkTheme = false, reduceMotion = PaperloomTheme.motion.reduced) {
+            PdfThumbnail(model = null, modifier = Modifier.matchParentSize(), showPdfTag = false)
+        }
     }
 }
 

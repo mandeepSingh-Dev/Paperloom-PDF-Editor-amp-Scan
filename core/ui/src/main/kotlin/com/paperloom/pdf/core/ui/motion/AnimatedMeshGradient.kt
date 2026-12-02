@@ -81,7 +81,9 @@ fun AnimatedMeshGradient(
 }
 
 /**
- * Draws the base colour, then one radial blob per colour.
+ * Draws the first colour as the base, then one radial blob for each other colour (P4K.5: the base
+ * is no longer also a blob, and blobs are smaller and sit further out, so the deep base shows
+ * between them like the canvas hero and paywall).
  *
  * Each blob moves on its own ellipse (a Lissajous path: x and y use different speeds), offset
  * by its index so blobs never line up. `phase` runs 0 → 1 once per cycle and `sin`/`cos` of a
@@ -90,9 +92,10 @@ fun AnimatedMeshGradient(
 private fun DrawScope.drawMesh(colors: List<Color>, phase: Float) {
     if (colors.isEmpty()) return
     drawRect(colors.first())
+    val blobs = if (colors.size > 1) colors.drop(1) else colors
     val radius = max(size.width, size.height) * Mesh.BLOB_RADIUS_FACTOR
-    colors.forEachIndexed { index, color ->
-        val turn = 2 * PI * (phase + index.toFloat() / colors.size)
+    blobs.forEachIndexed { index, color ->
+        val turn = 2 * PI * (phase + index.toFloat() / blobs.size)
         val center = Offset(
             x = size.width * (0.5f + Mesh.ORBIT * sin(turn).toFloat()),
             y = size.height * (0.5f + Mesh.ORBIT * cos(turn * Mesh.Y_SPEED).toFloat())
@@ -115,13 +118,13 @@ private object Mesh {
     const val STATIC_PHASE = 0.15f
 
     /** Blob radius relative to the longer side; large so neighbouring blobs overlap and blend. */
-    const val BLOB_RADIUS_FACTOR = 0.75f
+    const val BLOB_RADIUS_FACTOR = 0.55f
 
     /** Blob opacity at its centre. */
-    const val BLOB_ALPHA = 0.85f
+    const val BLOB_ALPHA = 0.8f
 
     /** Fraction of the size each blob travels from the centre. */
-    const val ORBIT = 0.35f
+    const val ORBIT = 0.42f
 
     /** Vertical speed relative to horizontal; 2 gives a figure-eight path instead of a circle. */
     const val Y_SPEED = 2.0

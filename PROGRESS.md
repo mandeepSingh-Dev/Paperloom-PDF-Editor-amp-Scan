@@ -4,9 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 4K — Canvas UI kit
-- **Last done:** P4K.4 Sheets, lists & forms — build-verified 2026-12-03 (full check passes)
-- **Next step:** P4K.5 Gallery & app shell (gallery already has every kit piece; remaining: side-by-side check against the canvas, then close Phase 4K). After that Phase 5 (P5.1 Files).
+- **Phase:** 4K complete → 5 — Library next
+- **Last done:** P4K.5 Gallery & app shell — Phase 4K complete, build-verified 2026-12-03 (full check passes)
+- **Next step:** Phase 5 — P5.1 Files screen. Canvas: `Files` (list part), `EmptyState`. Optional first: 3D screenshot baselines on CI.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -29,7 +29,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
 - [x] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
 - [x] P4K.4 Sheets, lists & forms
-- [ ] P4K.5 Gallery & app shell (app shell already uses the canvas bottom bar since P4K.2)
+- [x] P4K.5 Gallery & app shell
 
 ## Phase 4 checklist
 - [x] P4.1 PDF engine
@@ -75,6 +75,21 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P4K.5 Gallery & app shell (Phase 4K done)
+- Visual check: rendered mock Home, Files, Tools and a tool/Settings screen from the kit in light and dark (a temporary
+  Roborazzi capture, deleted afterwards — no test added) and compared them with canvas `Main`, `Files`, `Tools`,
+  `Settings`, `Compress`, `HomeDark`. Bottom bar, chips, file/folder rows, sheet tiles, action rows, tool grid, settings
+  rows, PRO badges and thumbnails match.
+- Fixed from the check: `ToolScreenHeader` glow ended in a hard edge (radius 0.75 → 0.55 × width); file rows inside a card
+  were indented twice (new `SettingsGroup(contentPadding = 0.dp)` for self-padded rows such as Home's Recent card);
+  `AnimatedMeshGradient` washed out the hero (base colour no longer also a blob; blobs smaller, softer, further out — affects
+  every mesh: hero, paywall, success); the hero's decorative page stays white in dark mode like `HomeDark`.
+- Known small differences (accepted): `AppSwitch` rows inside a `SettingsGroup` are inset a little more than `SettingsRow`;
+  hero mesh is still a touch brighter than the canvas; bottom bar is solid, not frosted; fonts are system fallback until
+  Inter / Space Grotesk files are added.
+- App shell uses `PaperloomBottomBar` (since P4K.2); gallery has three canvas sections (App chrome, Library pieces,
+  Sheets/lists/tools). Nothing tried on a phone yet.
+
 ### 2026-12-03 — P4K.4 Sheets, lists & forms
 - New in `core:ui/component`: `SheetQuickActions` + `SheetQuickAction` (pastel tone tiles, 72 dp), `ActionListRow` (muted
   icon, label, soft PRO tag, chevron), `SettingsGroup` (upper-case title + white bordered card) and `SettingsRow`

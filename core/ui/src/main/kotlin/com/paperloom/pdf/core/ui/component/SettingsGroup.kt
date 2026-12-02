@@ -22,6 +22,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.compose.ui.unit.Dp
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
@@ -29,10 +30,17 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  *
  * @param modifier position; fills the width.
  * @param title optional group name shown above the card in small capitals ("General").
+ * @param contentPadding horizontal inset of the rows inside the card. Use 0 for rows that pad
+ *   themselves, such as `FileRow` (Home's Recent card), so they aren't indented twice.
  * @param content the rows.
  */
 @Composable
-fun SettingsGroup(modifier: Modifier = Modifier, title: String? = null, content: @Composable ColumnScope.() -> Unit) {
+fun SettingsGroup(
+    modifier: Modifier = Modifier,
+    title: String? = null,
+    contentPadding: Dp = PaperloomTheme.spacing.sm + PaperloomTheme.spacing.xxs / 2,
+    content: @Composable ColumnScope.() -> Unit
+) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
     val shape = RoundedCornerShape(PaperloomTheme.radii.tile)
@@ -52,7 +60,7 @@ fun SettingsGroup(modifier: Modifier = Modifier, title: String? = null, content:
                 .fillMaxWidth()
                 .background(colors.surface, shape)
                 .border(PaperloomTheme.sizes.border, colors.outlineSubtle, shape)
-                .padding(horizontal = spacing.sm + spacing.xxs / 2),
+                .padding(horizontal = contentPadding),
             content = content
         )
     }

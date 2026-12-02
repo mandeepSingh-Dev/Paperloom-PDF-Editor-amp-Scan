@@ -105,8 +105,8 @@ fun ToolScreenHeader(
 }
 
 /**
- * A radial glow anchored at the top-left or top-right corner, fading out by about 55 % of the
- * header width, like the canvas `radial-gradient(at 0% 0%, …)` backgrounds.
+ * A radial glow anchored at the top-left or top-right corner, fading out at 55 % of the header
+ * width, like the canvas `radial-gradient(at 0% 0%, …)` backgrounds.
  */
 private fun glowBrush(color: Color, alpha: Float, atStart: Boolean): Brush = object : ShaderBrush() {
     override fun createShader(size: Size): Shader {
@@ -123,7 +123,10 @@ private fun glowBrush(color: Color, alpha: Float, atStart: Boolean): Brush = obj
 private object Glow {
     const val START_ALPHA = 0.22f
     const val END_ALPHA = 0.18f
-    const val RADIUS_FRACTION = 0.75f
+
+    // 0.55 × width ends the fade inside the 240 dp box on phones (canvas "transparent 55%"); a
+    // larger radius left a hard edge at the bottom of the glow (seen in the P4K.5 check).
+    const val RADIUS_FRACTION = 0.55f
 }
 
 @PreviewLightDark
