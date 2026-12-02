@@ -6,7 +6,7 @@
 ## Current status
 - **Phase:** 4 — Data, file & PDF core
 - **Last done:** Session 4A (P4.1 + P4.2 + P4.3) — code written, **not build-verified** (see 4A log → Pending)
-- **Next step:** finish 4A's pending items (below), then Session 4B (P4.4 File layer). Open: 3D screenshot baselines on CI (see Session plan).
+- **Next step:** finish 4A's pending items (4A log → Pending: run the full check, fix, commit, push), then Session 4B (P4.4 File layer). Open: 3D screenshot baselines on CI (see Session plan).
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -99,7 +99,11 @@ None.
   1. `./gradlew spotlessApply`, then `spotlessCheck detekt lint assembleDebug assembleRelease test`; fix anything left.
      Most likely spots: `PlatformPageRenderer.openViaPdfBoxCopy/openCopy` (just refactored) and spotless formatting.
   2. If green: change "Last done" above to build-verified, tick nothing else (Phase 4 checklist is already ticked).
-  3. Push to origin when you're ready (3B, 3C and 4A commits are local only).
+  3. Commit the fixes and push. (3B, 3C and 4A were pushed on 2026-12-02 before the check was green, so CI on
+     that push is expected to fail on the detekt/lint items until step 1 is done.)
+- **Where I stopped exactly:** the last command (re-run of `spotlessApply :core:pdf:detekt :core:pdf:lintDebug
+  :app:compileDebugKotlin` after restoring the `android.net.Uri` import in `DocumentSourceResolver.kt`) was
+  interrupted, so it's unknown whether those three pass. Start with step 1.
 
 ### 2026-12-02 — Session 3C (P3.4 + P3.5)
 - `core:ui/component`: ToolTile (category gradient icon, optional PRO badge), FileRow (thumbnail via Coil or document-icon
