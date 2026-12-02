@@ -4,9 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 2 — Architecture contracts & error handling — **complete**
-- **Last done:** Session 2B (P2.4 + P2.5) — build-verified
-- **Next step:** Session 3A (P3.1 Tokens + P3.1b Motion system)
+- **Phase:** 3 — Design system & component gallery
+- **Last done:** Session 3A (P3.1 + P3.1b) — build-verified
+- **Next step:** Session 3B (P3.2 Basic components + P3.3 Sheets, dialogs, feedback)
 - **Branch:** `main`
 
 ## Open decisions
@@ -14,9 +14,17 @@ None.
 
 ## Session plan (steps grouped to save usage; one full check per session)
 - 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
-- 3A: P3.1 + P3.1b · 3B: P3.2 + P3.3 · 3C: P3.4 + P3.5
+- 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 · 3C: P3.4 + P3.5
 - 4A: P4.1 + P4.2 + P4.3 · 4B: P4.4 alone · 4C: P4.5 + P4.6
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
+
+## Phase 3 checklist
+- [x] P3.1 Tokens (fonts still system fallback — see log)
+- [x] P3.1b Motion & interaction system
+- [ ] P3.2 Basic components
+- [ ] P3.3 Containers & feedback
+- [ ] P3.4 Content components
+- [ ] P3.5 Gallery & screenshot tests (+ record baselines on CI, error demo)
 
 ## Phase 2 checklist
 - [x] P2.1 Core types
@@ -46,6 +54,24 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Session 3A (P3.1 + P3.1b)
+- `core:ui/theme`: `PaperloomColors` (light/dark, + `onGradient` = white on gradients in both themes), `PaperloomGradients`
+  (brand, indigo, accent, 6 `ToolCategory` gradients — check vs canvas in Phase 7, `meshHero`), `PaperloomSpacing/Radii/Elevation`,
+  `PaperloomTypography` + `PaperloomFonts`, `PaperloomMotion` (120/240/400 ms, shimmer 1.2 s, ambient 12 s, `PRESSED_SCALE`,
+  `Reduced` = all 0), `PaperloomTheme` (+ accessor object; reduce motion read from ANIMATOR_DURATION_SCALE; dynamic colour off).
+- `core:ui/motion`: `ClickDebouncer` (500 ms), `rememberDebouncedOnClick`, `Modifier.debouncedClickable` (composed, suppression
+  explained), `Modifier.pressScale` / `shake(trigger)` / `shimmer()` (Modifier.Node, no recomposition), `AnimatedMeshGradient`
+  (one drawBehind pass; static if reduced/low-RAM/animate=false), `PaperloomTransitions` (screen slide, tab fade),
+  `PaperloomCrossfade`, `AnimatedCounter`. Previews use Compose's `@PreviewLightDark`.
+- `:app`: template theme deleted; MainActivity uses `PaperloomTheme`; NavHost uses tab crossfade.
+- Tests: ClickDebouncerTest, DebouncedClickableTest (Robolectric double-tap → 1 click), ThemeScreenshotTest (checked visually).
+- **Owner TODO (fonts):** Inter + Space Grotesk (OFL) files aren't in `core/ui/src/main/res/font/` yet; typography uses system
+  sans until then. Downloading them needs your OK (or add them yourself), then edit `PaperloomFonts.kt`.
+- Gotchas: Detekt here wants PascalCase for *top-level* consts and file name = single class → keep consts inside objects/companions;
+  ktlint compose rule: multi-preview annotations must start with "Preview"; lint `SuspiciousCompositionLocalModifierRead` →
+  read CompositionLocals in draw/measure, not `onAttach`.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
 ### 2026-12-02 — Session 2B (P2.4 + P2.5)
 - Catalog: Robolectric 4.18.1, Roborazzi 1.80.0 (+ plugin), androidx.test core-ktx 1.7.0.
 - New convention `paperloom.android.screenshot` (Roborazzi plugin, native graphics, Android resources in unit tests,

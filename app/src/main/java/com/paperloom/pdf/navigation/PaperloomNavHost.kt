@@ -2,7 +2,8 @@
  * The app's navigation graph and tab-switching rules (`:app`, navigation, P2.3).
  *
  * Tabs show placeholder screens until their features arrive (Home/Files: Phase 5, Tools: Phase 7,
- * Settings: Phase 13). Shared enter/exit transitions are added with the motion system (P3.1b).
+ * Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
+ * crossfade; screens pushed later (viewer, tools) slide in, via the per-destination overrides.
  *
  * Back-stack rules:
  * - Switching tabs keeps one entry per tab and restores each tab's own back stack and scroll
@@ -29,6 +30,8 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
+import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
+import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
  * Hosts every destination. Home is the start destination.
@@ -38,7 +41,18 @@ import com.paperloom.pdf.R
  */
 @Composable
 fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
-    NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
+    val motion = PaperloomTheme.motion
+    NavHost(
+        navController = navController,
+        startDestination = HomeRoute,
+        modifier = modifier,
+        // Default = tab crossfade. Stack screens added later pass screenEnter/screenExit etc. to
+        // their own composable<Route>(enterTransition = …) so pushes slide and tabs don't.
+        enterTransition = { PaperloomTransitions.tabEnter(motion) },
+        exitTransition = { PaperloomTransitions.tabExit(motion) },
+        popEnterTransition = { PaperloomTransitions.tabEnter(motion) },
+        popExitTransition = { PaperloomTransitions.tabExit(motion) }
+    ) {
         composable<HomeRoute> { PlaceholderScreen(R.string.nav_home) }
         composable<FilesRoute> { PlaceholderScreen(R.string.nav_files) }
         composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools) }
