@@ -16,6 +16,10 @@ dependencies {
     api(projects.core.common)
     api(projects.core.model)
     implementation(libs.androidx.lifecycle.runtime.compose)
+    // api: BaseViewModel extends ViewModel, so features see the ViewModel type through core:ui.
+    api(libs.androidx.lifecycle.viewmodel.compose)
     // Coil loads cached page thumbnails into Compose images (FileRow, FileCard, ToolTile).
     implementation(libs.coil.compose)
+
+    testImplementation(projects.core.testing)
 }

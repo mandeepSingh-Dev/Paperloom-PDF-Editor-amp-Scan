@@ -4,13 +4,26 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 1 — Project skeleton, build & CI — **complete**
-- **Last done:** P1.6 + P1.7 (done together) — build-verified
-- **Next step:** P2.1 Core types (`AppResult`, `DispatcherProvider`, `UiText`, UiState/event/effect pattern)
+- **Phase:** 2 — Architecture contracts & error handling
+- **Last done:** Session 2A (P2.1 + P2.2 + P2.3) — build-verified
+- **Next step:** Session 2B (P2.4 Test infrastructure + P2.5 Test PDF collection)
 - **Branch:** `main`
 
 ## Open decisions
 None.
+
+## Session plan (steps grouped to save usage; one full check per session)
+- 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5
+- 3A: P3.1 + P3.1b · 3B: P3.2 + P3.3 · 3C: P3.4 + P3.5
+- 4A: P4.1 + P4.2 + P4.3 · 4B: P4.4 alone · 4C: P4.5 + P4.6
+- Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
+
+## Phase 2 checklist
+- [x] P2.1 Core types
+- [x] P2.2 Error framework (error demo screen → shown in the component gallery, P3.5)
+- [x] P2.3 Navigation contracts
+- [ ] P2.4 Test infrastructure
+- [ ] P2.5 Test PDF collection
 
 ## Phase 0 checklist
 - [x] P0.1 Name & package — ADR-001 (`com.paperloom.pdf`)
@@ -33,6 +46,20 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Session 2A (P2.1 + P2.2 + P2.3)
+- `core:common`: `AppResult` (+ map/flatMap/fold/onSuccess/onFailure), `DispatcherProvider` + `DefaultDispatcherProvider`,
+  `UiText` (Resource/Plural/Raw/FileSize), `ErrorCode` (all ADR-006 codes), sealed `AppError` (one subtype per code),
+  `ThrowableMapper` + `DefaultThrowableMapper` (FNF, Security, OOM, ENOSPC, IO), `runCatchingApp {}` (rethrows cancellation).
+- `core:ui`: `strings_errors.xml` (all titles/bodies/actions), `UiMessage` + `UiAction`, `AppError.toUiMessage()` (exhaustive),
+  `UiText.asString()`, `BaseViewModel<State, Event, Effect>` (StateFlow + Channel effects), `CollectEffects` (STARTED-aware).
+- `core:testing`: `MainDispatcherRule`, `TestDispatcherProvider`.
+- `:app`: `di/CoroutinesModule`; `navigation/` typed routes (Home/Files/Tools/Settings), `TopLevelDestination`, `PaperloomNavHost`
+  (tab save/restore rules), `PaperloomApp` (plain M3 bottom bar, labels only). Template greeting removed from MainActivity.
+- Tests: AppResultTest, ErrorMappingTest, ErrorMessageMapperTest (every code covered), BaseViewModelTest.
+- For P4.1: add `pdfCatching {}` in core:pdf = `runCatchingApp(mapper = PdfBox mapping ?: DefaultThrowableMapper)`.
+- Gotcha: lint `TypographyDashes` wanted an en dash in "1-3, 7"; kept the hyphen (what users type) with `tools:ignore`.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
 ### 2026-12-02 — P1.6 + P1.7 Debug safety nets & logging
 - `core:common/logging`: `Logger` interface (lazy message lambdas, `LogLevel`), `NoOpLogger`, `LogRedactor`
   (URIs, absolute paths, media/PDF file names, e-mails) + 7 unit tests.

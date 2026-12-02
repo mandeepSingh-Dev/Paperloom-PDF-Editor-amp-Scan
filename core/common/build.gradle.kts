@@ -15,4 +15,5 @@ plugins {
 dependencies {
     // Exposed as api: Flow and suspend types appear in every layer's public signatures.
     api(libs.kotlinx.coroutines.core)
+    testImplementation(libs.kotlinx.coroutines.test)
 }

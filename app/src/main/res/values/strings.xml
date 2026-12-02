@@ -1,3 +1,10 @@
 <resources>
     <string name="app_name">PDF Editor &amp; Scan</string>
+    <!-- Bottom navigation tabs (P2.3). -->
+    <string name="nav_home">Home</string>
+    <string name="nav_files">Files</string>
+    <string name="nav_tools">Tools</string>
+    <string name="nav_settings">Settings</string>
+    <!-- Temporary text on tabs whose feature isn't built yet; %1$s is the tab name. -->
+    <string name="placeholder_coming_soon">%1$s is coming soon</string>
 </resources>

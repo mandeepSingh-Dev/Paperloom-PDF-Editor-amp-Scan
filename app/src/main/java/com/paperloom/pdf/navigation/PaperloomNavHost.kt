@@ -1,0 +1,72 @@
+/**
+ * The app's navigation graph and tab-switching rules (`:app`, navigation, P2.3).
+ *
+ * Tabs show placeholder screens until their features arrive (Home/Files: Phase 5, Tools: Phase 7,
+ * Settings: Phase 13). Shared enter/exit transitions are added with the motion system (P3.1b).
+ *
+ * Back-stack rules:
+ * - Switching tabs keeps one entry per tab and restores each tab's own back stack and scroll
+ *   position (`saveState` / `restoreState`), like most Android apps.
+ * - System back inside a tab pops that tab's stack; from a tab's root it goes to Home, and from
+ *   Home it leaves the app.
+ * - Sheets and dialogs close before the screen behind them (Material 3 sheets and dialogs handle
+ *   back themselves; custom overlays must add a `BackHandler`).
+ */
+package com.paperloom.pdf.navigation
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.navigation.NavDestination
+import androidx.navigation.NavDestination.Companion.hasRoute
+import androidx.navigation.NavDestination.Companion.hierarchy
+import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import com.paperloom.pdf.R
+
+/**
+ * Hosts every destination. Home is the start destination.
+ *
+ * @param navController the app's single controller, created in `PaperloomApp`.
+ * @param modifier applied to the NavHost (carries the Scaffold's insets padding).
+ */
+@Composable
+fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+    NavHost(navController = navController, startDestination = HomeRoute, modifier = modifier) {
+        composable<HomeRoute> { PlaceholderScreen(R.string.nav_home) }
+        composable<FilesRoute> { PlaceholderScreen(R.string.nav_files) }
+        composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools) }
+        composable<SettingsRoute> { PlaceholderScreen(R.string.nav_settings) }
+    }
+}
+
+/**
+ * Switches to [destination] following the tab back-stack rules above. Re-selecting the current
+ * tab does nothing (`launchSingleTop`).
+ */
+fun NavHostController.navigateToTopLevel(destination: TopLevelDestination) {
+    navigate(destination.route) {
+        // Pop to the graph's start so tabs don't pile up; save the popped tab's state.
+        popUpTo(graph.findStartDestination().id) { saveState = true }
+        launchSingleTop = true
+        restoreState = true
+    }
+}
+
+/** True if this destination belongs to [tab] (checks nested destinations too). */
+fun NavDestination?.isInTab(tab: TopLevelDestination): Boolean =
+    this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
+
+/** Temporary tab content until the feature exists. Text only; replaced, not reused. */
+@Composable
+private fun PlaceholderScreen(titleRes: Int, modifier: Modifier = Modifier) {
+    Box(modifier = modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+        Text(text = stringResource(R.string.placeholder_coming_soon, stringResource(titleRes)))
+    }
+}
