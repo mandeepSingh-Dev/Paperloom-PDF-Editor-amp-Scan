@@ -24,6 +24,7 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 - New tools follow `ToolScaffold`: pick → configure → process → result.
 
 ## UI & components (ADR-009)
+- **Screens follow the design canvas** (`docs/BUILD_PLAN.md` §1a): each step names its canvas screens; read only those `.dc.html` files; looks from the canvas, behaviour from the plan.
 - **Reuse first.** Anything used on 2+ screens is a component in `core:ui`. Check the component gallery before writing new UI.
 - Use only theme tokens (`PaperloomTheme.colors / spacing / gradients / motion`); no hard-coded colours, sizes or durations.
 - **Every clickable uses `debouncedClickable` / `rememberDebouncedOnClick`.**

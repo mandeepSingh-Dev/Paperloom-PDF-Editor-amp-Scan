@@ -6,7 +6,7 @@
 ## Current status
 - **Phase:** 4 — Data, file & PDF core (code complete) → 5 next
 - **Last done:** Sessions 4B + 4C (P4.4, P4.5, P4.6) — Phase 4 code complete, build-verified 2026-12-02 (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
-- **Next step:** Phase 5 — P5.1 Files screen (then P5.2 + P5.3 together, P5.4). Before that, optional: 3D screenshot baselines on CI. Phase gate: Phase 4 "Done when" is not verified by tests or on a phone (see 4B/4C log).
+- **Next step:** Phase 4K — canvas UI kit (P4K.1 token check & tool groups → P4K.5), then Phase 5. Plan rev 2.1: screens come from the design canvas (BUILD_PLAN §1a). Optional: 3D screenshot baselines on CI.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -14,12 +14,22 @@
 ## Open decisions
 None.
 
+## Dropped screens
+None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any screen dropped on purpose, with the reason.)
+
 ## Session plan (steps grouped to save usage; one full check per session)
 - 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
 - 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5 ✅
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
+
+## Phase 4K checklist (canvas UI kit)
+- [ ] P4K.1 Token check & tool groups
+- [ ] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
+- [ ] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
+- [ ] P4K.4 Sheets, lists & forms
+- [ ] P4K.5 Gallery & app shell
 
 ## Phase 4 checklist
 - [x] P4.1 PDF engine
@@ -65,6 +75,18 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Plan rev 2.1 (design canvas)
+- Design canvas "PDF App — Premium UI Screens (v1)" (95 screens, 390×844) adopted as the visual source: BUILD_PLAN §1a has
+  the link, how to read one screen (`project/<Name>.dc.html`) and what to take from it (not sample data or prototype links).
+- Every step in Phases 5–13 and 15–18 now ends with `*Canvas:* ...`; checked by script: all 95 canvas screens assigned,
+  no unknown names. `HomeDark` stays in P15.4 and is the dark reference for P5.4.
+- New **Phase 4K — Canvas UI kit** (P4K.1–P4K.5) before Phase 5: the pieces the canvas repeats (bottom bar, FAB, title
+  bar, section header, PDF thumbnail, file row, filter chips, quick-action tile, continue-reading card, PRO badge, sheet
+  quick actions, action rows, settings rows, search field, tool grid). Extend existing `core:ui` components first.
+- Step DoD gained "matches its canvas screens" and "light and dark look right".
+- Noticed in the canvas: tool groups (Organize · Merge & Split · Security & Optimize · Create & Convert) differ from
+  `ToolCategory` (6 values) → resolve in P4K.1.
+
 ### 2026-12-02 — Sessions 4B + 4C (P4.4 + P4.5 + P4.6)
 - **P4.4 File layer** (ADR-002). `core:model/file`: `FileEntry` (redacted `toString`), `FileAccessMode`, `SaveTarget`
   (`Downloads(name)` / `Document(ref)`). `core:common/file/FileNameValidator` (E06; 255 UTF-8 bytes; adds `.pdf`) — reuse in P5.3 Rename.

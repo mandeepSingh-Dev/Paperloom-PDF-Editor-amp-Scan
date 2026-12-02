@@ -1,6 +1,7 @@
 # Paperloom — Production Build Plan (Android) · Revision 2
 
-> Revised 1 Dec 2026. Supersedes "Paperloom — Phased Build Plan (Android)" (rev 1) and the earlier short phase list.
+> Revised 1 Dec 2026; **rev 2.1 (2 Dec 2026):** screens mapped to the design canvas (§1a), new Phase 4K (canvas UI kit), canvas items in the Step DoD.
+> Supersedes "Paperloom — Phased Build Plan (Android)" (rev 1) and the earlier short phase list.
 > Every screen and feature from rev 1 is kept. What changed is the **order**, the **size of each phase**, and a set of
 > **engineering phases** (architecture, error handling, testing, CI, release hardening) that a product company would do
 > before and alongside the features.
@@ -21,6 +22,7 @@
 | 8 | Top tools split into **3 smaller phases** (page structure, size & security, create & scan) | Smaller gates, and each group shares code (page structure tools all use the page-operation engine). |
 | 9 | Edit & sign split into **Annotation engine** and **Sign, forms & stamping** | Rev 1 itself calls this the hardest phase. The coordinate mapper and annotation writer must be rock solid before signing and forms are built on them. |
 | 10 | New **Release hardening & beta** phase before v1.0 | Performance budgets, accessibility audit, privacy review, baseline profiles, low-RAM testing and closed testing get real time instead of one bullet. |
+| 12 | **Rev 2.1:** design canvas as visual source (§1a), **Phase 4K canvas UI kit** before Phase 5, every feature step names its canvas screens | 95 canvas screens share a small set of pieces (bottom bar, file rows, tiles, sheets). Building those once makes each screen mostly assembly and keeps them identical. |
 | 11 | Technical corrections (section 9) | `EncryptedSharedPreferences` is deprecated; soft-delete of other apps' files needs a system confirmation; foreground-service types on Android 14/15; AdMob needs a consent form; Play purchases must be acknowledged. |
 
 **Honest effort impact:** rev 1 estimated 6–8 weeks to v1.0. With the engineering phases, expect **10–12 weeks** for one developer working with Claude Code. The extra time is front-loaded and makes every later phase faster and much less buggy.
@@ -36,6 +38,7 @@
 | 2 | Architecture contracts & error handling | 0 | 3–4 days | — |
 | 3 | Design system & component gallery | 0 | 4–5 days | — |
 | 4 | Data, file & PDF core | 0 | 4–5 days | — |
+| 4K | Canvas UI kit (shared screen pieces) | 0 | 2–3 days | — |
 | 5 | Library (find & manage PDFs) | 5 | 5–6 days | — |
 | 6 | Viewer (read any PDF) | 5 | 6–8 days | internal test |
 | 7 | Four-step tool framework | 5 | 4–5 days | — |
@@ -54,12 +57,25 @@
 Every step below has an ID such as **P8.2**. Use these IDs in `PROGRESS.md` and to start sessions:
 *"Continue Paperloom. Read CLAUDE.md and PROGRESS.md. Do P8.2."*
 
+## 1a. Design canvas (visual source of truth)
+
+- **Canvas:** "PDF App — Premium UI Screens (v1)", https://claude.ai/code/artifact/5866ed11-691d-4ede-b42c-4595f5295e64
+  — 95 phone screens (390×844), one file per screen: `project/<Name>.dc.html` (index: `project/canvas.json`).
+- **How a session reads a screen:** Artifact tool, `action: "read"`, `path: "project/<Name>.dc.html"` (several at once with
+  `paths`). Each step below lists its screens as `Name` = that file without `.dc.html`, e.g. `Files` → `project/Files.dc.html`.
+- **What to take from it:** layout, hierarchy, copy, which component goes where, colours/gradients (already tokens in P3.1),
+  states shown. **What not to take:** sample data (file names, sizes, counts), prototype links (some point at stand-in
+  screens, e.g. Split → Merge), HTML/CSS mechanics. Build with `core:ui` components and theme tokens, never hard-coded values.
+- **If the canvas and this plan disagree** on behaviour, the plan wins; on looks, the canvas wins. Note the difference in `PROGRESS.md`.
+- **Every canvas screen is assigned below.** All 95: 41 in Phases 5–13 (v1.0), 54 in Phases 15–18. A screen dropped on
+  purpose is recorded in `PROGRESS.md` under "Dropped screens".
+
 ---
 
 ## 2. Working method (how each session runs)
 
 1. **One step per session.** Start a fresh session for each step ID.
-2. **Give only the spec section you need**, plus the canvas screen name.
+2. **Give only the spec section you need**, plus the step's canvas screens (§1a); read only those `.dc.html` files.
 3. **Point at existing code:** "Build Split like `MergeScreen`, using `ToolScaffold`."
 4. **The session isn't finished until the Step DoD (below) passes.** Then commit, update `PROGRESS.md`, push.
 5. **Phase gate:** don't start the next phase until the phase's *Done when* list passes **on a real phone**.
@@ -67,6 +83,8 @@ Every step below has an ID such as **P8.2**. Use these IDs in `PROGRESS.md` and 
 ### Step Definition of Done (applies to every feature step)
 
 - [ ] Builds in **debug and release (R8)**; CI is green
+- [ ] **Matches its canvas screens** (listed in the step, §1a): same layout, hierarchy and copy, built from `core:ui` + tokens; differences written in `PROGRESS.md`
+- [ ] Light **and** dark versions look right (the canvas shows light; dark uses the P3.1 dark scheme, reference `HomeDark`)
 - [ ] Uses only `core:ui` components and theme tokens; no hard-coded colours, sizes or strings
 - [ ] Any UI piece used on 2+ screens was extracted to `core:ui`; clicks debounced; motion from motion tokens
 - [ ] Every failure path shows a catalogue message (section 4); no raw exception text reaches the user
@@ -242,14 +260,43 @@ Write the answers into `docs/decisions/` as short ADRs (Architecture Decision Re
 
 ## 6. Feature phases to v1.0 (5–14)
 
+### Phase 4K — Canvas UI kit (shared screen pieces)
+
+Built once in `core:ui`, before any feature screen, from the pieces the canvas repeats. **Extend existing components
+first** (e.g. give `ChipRow` the canvas "selected = solid ink" style, restyle `FileRow`); add new ones only where nothing
+fits. Each piece: stateless, `Modifier` param, tokens only, debounced clicks + `pressScale`, light/dark `@Preview`,
+gallery entry, 48 dp targets, content descriptions.
+
+- **P4K.1 Token check & tool groups.** Compare `PaperloomTheme` with the canvas (`Main`, `Files`, `Tools`, `Paywall`):
+  card radius 22, sheet radius 28, tile radii 16–20, borders `#EEEEF4`/`#E8E8F0`, soft shadows, PRO gradient
+  (amber `#F59E0B` → coral `#F43F5E`), quick-action gradients (Scan, Images, Merge, Compress), per-group tool tints
+  (chip background, icon ink, section bar). Align `ToolCategory` with the canvas groups (Organize · Merge & Split ·
+  Security & Optimize · Create & Convert, plus Edit for annotate/sign) and record the mapping for P7.1. Canvas: `Main`, `Files`, `Tools`.
+- **P4K.2 App chrome.** `PaperloomBottomBar` (Home · Files · Tools · Settings; active tab = gradient pill + white icon),
+  `CreateFab` (gradient rounded square), `ScreenTitleBar` (large Space Grotesk title + up to two outlined icon buttons),
+  `SectionHeader` (title + "See all" link, or coloured bar variant). Canvas: `Main`, `Files`, `Tools`, `Settings`.
+- **P4K.3 Library pieces.** `PdfThumbnail` (real first-page thumbnail when available, else mini page lines + red "PDF"
+  tag), `FileRow`/`FileCard` restyled to the canvas, `FilterChipRow` (selected = ink fill), `QuickActionTile`
+  (gradient square + label), `ContinueReadingCard` (mesh hero, title, "Page 14 of 40", progress, Continue button),
+  `ProBadge` (small and pill sizes). Canvas: `Main`, `Files`, `FolderDetail`, `MultiSelect`.
+- **P4K.4 Sheets, lists & forms.** `SheetQuickActions` (row of pastel tiles: Share, Favourite, Rename, Delete),
+  `ActionListRow` (icon + label + optional PRO + chevron), `SettingsRow`/`SettingsGroup` (icon, title, value or switch),
+  `SearchField` (rounded, leading icon), `ToolGridCard` (category section with 4-column tool tiles), `StepHeader`
+  for tool screens if the tool screens share one. Canvas: `Files`, `Tools`, `Settings`, `Merge`, `Compress`, `Protect`.
+- **P4K.5 Gallery & app shell.** All pieces in the debug component gallery; the app's NavHost uses `PaperloomBottomBar`
+  for the four top-level tabs (placeholder content stays until each phase fills it).
+
+**Done when:** the gallery shows every piece in light and dark next to the canvas screenshots and they match; the app shell
+shows the canvas bottom bar.
+
 ### Phase 5 — Library
 
 Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Empty state.
 
-- **P5.1 Files screen.** Library list from P4.4, cached first-page thumbnails, filter chips (All, Favourites, Scans, Downloads, WhatsApp), list/grid toggle, pull to refresh, skeleton loading, empty and permission states.
-- **P5.2 File actions sheet.** Header, quick row (Share, Favourite, Rename, Delete), tool rows (Annotate, Protect, Compress show "coming soon" until built), Share and Print working.
-- **P5.3 Rename & Delete.** Name validation (illegal characters, duplicates, length). Delete with Undo snackbar (5 s). **See section 9.2** for how this works on files the app doesn't own.
-- **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder.
+- **P5.1 Files screen.** Library list from P4.4, cached first-page thumbnails, filter chips (All, Favourites, Scans, Downloads, WhatsApp), list/grid toggle, pull to refresh, skeleton loading, empty and permission states. *Canvas:* `Files` (list part), `EmptyState`
+- **P5.2 File actions sheet.** Header, quick row (Share, Favourite, Rename, Delete), tool rows (Annotate, Protect, Compress show "coming soon" until built), Share and Print working. *Canvas:* `Files` (actions sheet)
+- **P5.3 Rename & Delete.** Name validation (illegal characters, duplicates, length). Delete with Undo snackbar (5 s). **See section 9.2** for how this works on files the app doesn't own. *Canvas:* `RenameDialog`, `DeleteDialog`
+- **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder. *Canvas:* `Main` (dark: `HomeDark`)
 
 **Done when:** a WhatsApp PDF and a Downloads PDF both appear in Files (or, under strategy B, appear after being opened once); rename, delete and undo work; list scrolls smoothly with 500 files.
 
@@ -257,12 +304,12 @@ Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Emp
 
 Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error state.
 
-- **P6.1 Viewer core.** Pages in a `LazyColumn`, pinch zoom and double-tap, page indicator, fast-scroll handle, remember last page and zoom, immersive bars that hide on tap, renders only visible pages ± 2.
-- **P6.2 Open from other apps.** Intent filters for `application/pdf` (`ACTION_VIEW`, `ACTION_SEND`); Back returns to the calling app.
-- **P6.3 Password dialog.** Detect encryption, decrypt to temp file, render; wrong-password shake + message; temp file deleted on close. "Remember for this file" stores the password encrypted with a Keystore key (Tink), opt-in.
-- **P6.4 Thumbnails.** Page grid, current page outlined, tap to jump.
-- **P6.5 Search in document.** Text positions → page coordinates (rotation and crop box aware), highlights with current match emphasised, "2 of 6" counter, results sheet; image-only PDFs show the "Run OCR" prompt (wired in Phase 15).
-- **P6.6 Error states.** Corrupt, moved/deleted, permission lost, out of memory, unsupported — all through `ErrorView` with actions.
+- **P6.1 Viewer core.** Pages in a `LazyColumn`, pinch zoom and double-tap, page indicator, fast-scroll handle, remember last page and zoom, immersive bars that hide on tap, renders only visible pages ± 2. *Canvas:* `Viewer`
+- **P6.2 Open from other apps.** Intent filters for `application/pdf` (`ACTION_VIEW`, `ACTION_SEND`); Back returns to the calling app. *Canvas:* — (no screen; lands in `Viewer`)
+- **P6.3 Password dialog.** Detect encryption, decrypt to temp file, render; wrong-password shake + message; temp file deleted on close. "Remember for this file" stores the password encrypted with a Keystore key (Tink), opt-in. *Canvas:* `Password`
+- **P6.4 Thumbnails.** Page grid, current page outlined, tap to jump. *Canvas:* `Thumbnails`
+- **P6.5 Search in document.** Text positions → page coordinates (rotation and crop box aware), highlights with current match emphasised, "2 of 6" counter, results sheet; image-only PDFs show the "Run OCR" prompt (wired in Phase 15). *Canvas:* `ViewerSearch`
+- **P6.6 Error states.** Corrupt, moved/deleted, permission lost, out of memory, unsupported — all through `ErrorView` with actions. *Canvas:* `ErrorState`
 
 **Done when:** a 300-page PDF shows page 1 in under 1 s and scrolls smoothly on a mid-range phone; WhatsApp → open lands in the viewer; every corrupt-corpus file shows a friendly error, never a crash. → **Start an internal test track now** so real phones test the reader early.
 
@@ -270,14 +317,14 @@ Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error 
 
 Screens (5): Tools hub, File picker, Processing, Result, Save as sheet.
 
-- **P7.1 Tool registry.** `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon".
-- **P7.2 Tools hub.** Search, category chips, sections, "recently used", PRO badges from the registry.
-- **P7.3 File picker.** Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected").
-- **P7.4 ToolScaffold.** Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline.
-- **P7.5 Processing.** `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death.
-- **P7.6 Result.** Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results.
-- **P7.7 Save as sheet.** `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace).
-- **P7.8 Failure path.** Tool failures render the catalogue message + Retry / Report.
+- **P7.1 Tool registry.** `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon". *Canvas:* — (data; tool names/icons/groups from `Tools`)
+- **P7.2 Tools hub.** Search, category chips, sections, "recently used", PRO badges from the registry. *Canvas:* `Tools`
+- **P7.3 File picker.** Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected"). *Canvas:* `FilePicker`
+- **P7.4 ToolScaffold.** Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline. *Canvas:* configure layout shared by `Merge`, `Compress`, `Protect`
+- **P7.5 Processing.** `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death. *Canvas:* `Processing`
+- **P7.6 Result.** Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
+- **P7.7 Save as sheet.** `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
+- **P7.8 Failure path.** Tool failures render the catalogue message + Retry / Report. *Canvas:* `ErrorState` (tool variant)
 
 **Done when:** a dummy "Copy PDF" tool passes all four steps; leaving the app mid-job still finishes with a notification; cancel leaves no partial file; "Continue with" passes the output to the next tool.
 
@@ -285,10 +332,10 @@ Screens (5): Tools hub, File picker, Processing, Result, Save as sheet.
 
 Screens (4): Merge, Page organizer, Split, Extract pages. All use `PageOps` (P4.6).
 
-- **P8.1 Merge.** Reorderable list, per-file page ranges, bookmark per file, blank page between, make A4, size summary; temp-file memory mode.
-- **P8.2 Page organizer.** Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save.
-- **P8.3 Split.** Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP.
-- **P8.4 Extract pages.** Grid selection synced with range field ("1–3, 7"); one PDF or one per page.
+- **P8.1 Merge.** Reorderable list, per-file page ranges, bookmark per file, blank page between, make A4, size summary; temp-file memory mode. *Canvas:* `Merge`
+- **P8.2 Page organizer.** Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save. *Canvas:* `Organize`
+- **P8.3 Split.** Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
+- **P8.4 Extract pages.** Grid selection synced with range field ("1–3, 7"); one PDF or one per page. *Canvas:* `Extract`
 
 **Done when:** merge of 10 files / 300+ pages doesn't crash; every output opens in Chrome and another PDF app; corpus tests for each tool pass.
 
@@ -296,9 +343,9 @@ Screens (4): Merge, Page organizer, Split, Extract pages. All use `PageOps` (P4.
 
 Screens (3): Compress, Protect, Unlock.
 
-- **P9.1 Compress.** Light / Balanced / Extreme with size estimates from sampled images, target-size chips (<1, <2, <5 MB), before → after on Result; **keep the original if output isn't smaller**.
-- **P9.2 Protect.** Password + confirm, strength meter, AES-256 default, warning card, new copy vs replace.
-- **P9.3 Unlock.** Only encrypted files enabled in the picker; removes the password when the user knows it.
+- **P9.1 Compress.** Light / Balanced / Extreme with size estimates from sampled images, target-size chips (<1, <2, <5 MB), before → after on Result; **keep the original if output isn't smaller**. *Canvas:* `Compress`
+- **P9.2 Protect.** Password + confirm, strength meter, AES-256 default, warning card, new copy vs replace. *Canvas:* `Protect`
+- **P9.3 Unlock.** Only encrypted files enabled in the picker; removes the password when the user knows it. *Canvas:* `Unlock`
 
 **Done when:** a 25 MB scanned PDF gets meaningfully smaller and never larger; a protected file asks for its password in Chrome and Adobe Reader.
 
@@ -306,9 +353,9 @@ Screens (3): Compress, Protect, Unlock.
 
 Screens (3): Images to PDF, Create sheet, Scan review.
 
-- **P10.1 Images to PDF.** Android Photo Picker (no permission), arrange grid with order badges, crop/rotate per image, page size, margin, quality; downscale huge photos before embedding.
-- **P10.2 Create sheet.** Home FAB sheet: Scan, Images to PDF, Text to PDF (Phase 18, "coming soon"), Blank PDF, Import.
-- **P10.3 Scan.** ML Kit Document Scanner (full mode, gallery import, page limit), then Scan review: rename, reorder, filters, page size, quality, save to Scans; OCR switch hidden until Phase 15; "Scanner unavailable" fallback without Play services (E6x).
+- **P10.1 Images to PDF.** Android Photo Picker (no permission), arrange grid with order badges, crop/rotate per image, page size, margin, quality; downscale huge photos before embedding. *Canvas:* `ImagesToPdf`
+- **P10.2 Create sheet.** Home FAB sheet: Scan, Images to PDF, Text to PDF (Phase 18, "coming soon"), Blank PDF, Import. *Canvas:* `CreateSheet`
+- **P10.3 Scan.** ML Kit Document Scanner (full mode, gallery import, page limit), then Scan review: rename, reorder, filters, page size, quality, save to Scans; OCR switch hidden until Phase 15; "Scanner unavailable" fallback without Play services (E6x). *Canvas:* `Scan`
 
 **Done when:** scanning 5 pages gives one clean PDF in under 30 s; a 40-photo Images to PDF doesn't run out of memory.
 
@@ -316,12 +363,12 @@ Screens (3): Images to PDF, Create sheet, Scan review.
 
 Screens (3): Annotate, Save options, Discard changes.
 
-- **P11.1 CoordinateMapper.** Screen ↔ PDF points handling zoom, scroll, rotation (0/90/180/270) and crop box. **Exhaustive unit tests before anything else.**
-- **P11.2 Annotation model & undo/redo.** In-memory annotation document, command-based undo/redo, selection model.
-- **P11.3 Drawing layer.** Canvas over each page: Pen, Highlighter, Eraser, Shapes; colour row, thickness slider; two fingers always pan/zoom.
-- **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete.
-- **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin.
-- **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash.
+- **P11.1 CoordinateMapper.** Screen ↔ PDF points handling zoom, scroll, rotation (0/90/180/270) and crop box. **Exhaustive unit tests before anything else.** *Canvas:* —
+- **P11.2 Annotation model & undo/redo.** In-memory annotation document, command-based undo/redo, selection model. *Canvas:* —
+- **P11.3 Drawing layer.** Canvas over each page: Pen, Highlighter, Eraser, Shapes; colour row, thickness slider; two fingers always pan/zoom. *Canvas:* `Annotate`
+- **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete. *Canvas:* `Annotate`
+- **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin. *Canvas:* —
+- **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash. *Canvas:* `SaveOptions`, `DiscardDialog`
 
 **Done when:** ink and highlights saved in the app appear in the right place in Chrome on rotated and cropped pages at any zoom; killing the app mid-edit offers restore.
 
@@ -329,11 +376,11 @@ Screens (3): Annotate, Save options, Discard changes.
 
 Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Watermark, Page numbers.
 
-- **P12.1 Signature pad.** Velocity-based stroke width, ink colours, stored as transparent PNG + vector strokes (app-private storage), saved signatures with a default.
-- **P12.2 Signature placement.** Drop, drag, pinch-resize with locked ratio, "apply to all pages" for initials, flatten by default.
-- **P12.3 Form fill.** AcroForm fields tinted, previous/next bar above keyboard, text/checkbox/radio/dropdown/date, required-field check, flatten option; XFA detected → Unsupported error.
-- **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold).
-- **P12.5 Page numbers.** Formats, six positions, start number, skip cover page, live preview (ToolScaffold).
+- **P12.1 Signature pad.** Velocity-based stroke width, ink colours, stored as transparent PNG + vector strokes (app-private storage), saved signatures with a default. *Canvas:* `Sign`
+- **P12.2 Signature placement.** Drop, drag, pinch-resize with locked ratio, "apply to all pages" for initials, flatten by default. *Canvas:* `SignPlacement`
+- **P12.3 Form fill.** AcroForm fields tinted, previous/next bar above keyboard, text/checkbox/radio/dropdown/date, required-field check, flatten option; XFA detected → Unsupported error. *Canvas:* `FormFill`
+- **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold). *Canvas:* `Watermark`
+- **P12.5 Page numbers.** Formats, six positions, start number, skip cover page, live preview (ToolScaffold). *Canvas:* `PageNumbers`
 
 **Done when:** a signed + flattened offer letter can't be edited in another app; a government form fills, saves and reopens with values intact. Text-writing features stay Latin-only for v1 (section 9.6).
 
@@ -341,12 +388,12 @@ Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Waterm
 
 Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses, Paywall, Feature locked, Welcome to Pro.
 
-- **P13.1 Splash & first run.** SplashScreen API, onboarding page 1, Files-access rationale **before** any system prompt, fallback path when refused (P0.2).
-- **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About.
-- **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence).
-- **P13.4 Billing core.** `core:billing`: monthly, yearly with 7-day trial, lifetime; **acknowledge every purchase**; pending (UPI) state; entitlement cached and re-checked on launch; Restore purchases; refunds/revocations remove Pro.
-- **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall.
-- **P13.6 Ads (optional).** AdMob native on Home, interstitial only on Result; **UMP consent form** first; never in viewer or editor; no ads for Pro.
+- **P13.1 Splash & first run.** SplashScreen API, onboarding page 1, Files-access rationale **before** any system prompt, fallback path when refused (P0.2). *Canvas:* `Splash`, `Onboarding`, `FilesAccess`
+- **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About. *Canvas:* `Settings`
+- **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence). *Canvas:* `Licenses`
+- **P13.4 Billing core.** `core:billing`: monthly, yearly with 7-day trial, lifetime; **acknowledge every purchase**; pending (UPI) state; entitlement cached and re-checked on launch; Restore purchases; refunds/revocations remove Pro. *Canvas:* —
+- **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall. *Canvas:* `Paywall`, `FeatureLocked`, `ProWelcome`
+- **P13.6 Ads (optional).** AdMob native on Home, interstitial only on Result; **UMP consent form** first; never in viewer or editor; no ads for Pro. *Canvas:* —
 
 **Done when:** a licence-tester purchase unlocks Pro, survives reinstall via Restore, and a refund removes it.
 
@@ -372,45 +419,45 @@ These keep rev 1's content, now built on the Phase 2–4 foundations. Each step 
 
 OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Read aloud player, More menu, Link confirm, Multi-select, Sort & filter, Folder detail, Move to, File info.
 
-- P15.1 OCR (ML Kit Latin + Devanagari, invisible text layer, per-page progress; turns on Scan review switch and "Run OCR" prompts)
-- P15.2 Text selection (handles, magnifier, Copy / Highlight / Share)
-- P15.3 Reader settings (scroll direction, single page, night/sepia/dark grey, brightness, keep screen on)
-- P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen)
-- P15.5 Outline + My bookmarks
-- P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification)
-- P15.7 More menu + Link confirm (full URL shown before opening)
-- P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info
-- P15.9 Global search (names first; optional background text index)
+- P15.1 OCR (ML Kit Latin + Devanagari, invisible text layer, per-page progress; turns on Scan review switch and "Run OCR" prompts) — *Canvas:* `OCR`
+- P15.2 Text selection (handles, magnifier, Copy / Highlight / Share) — *Canvas:* `TextSelection`
+- P15.3 Reader settings (scroll direction, single page, night/sepia/dark grey, brightness, keep screen on) — *Canvas:* `ReaderSettings`
+- P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen) — *Canvas:* `HomeDark` (+ dark check of every screen)
+- P15.5 Outline + My bookmarks — *Canvas:* `Outline`
+- P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification) — *Canvas:* `ReadAloud`
+- P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`
+- P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo`
+- P15.9 Global search (names first; optional background text index) — *Canvas:* `Search`
 
 Done when: a scanned receipt becomes searchable and selectable in Chrome; dark mode has no white flashes; multi-select merge of 3 files opens Merge.
 
 ### Phase 16 (v1.2) — Page, annotation & convert tools · 13 screens
 
-- P16.1 Annotation list, Stamp picker, Colour picker, Note editor
-- P16.2 Type signature (same signature library)
-- P16.3 Insert pages (blank, from PDF, from images, scan) — uses `PageOps`
-- P16.4 Crop (CropBox, auto-detect margins) and Resize (A4/Letter/Legal/custom)
-- P16.5 Header & footer, Metadata ("remove all details"), Bookmarks editor
-- P16.6 PDF to images (format, DPI, size estimate, Gallery/folder/ZIP) and PDF to text
+- P16.1 Annotation list, Stamp picker, Colour picker, Note editor — *Canvas:* `AnnotationList`, `StampPicker`, `ColorPicker`, `NoteEditor`
+- P16.2 Type signature (same signature library) — *Canvas:* `TypeSignature`
+- P16.3 Insert pages (blank, from PDF, from images, scan) — uses `PageOps` — *Canvas:* `InsertPages`
+- P16.4 Crop (CropBox, auto-detect margins) and Resize (A4/Letter/Legal/custom) — *Canvas:* `Crop`, `Resize`
+- P16.5 Header & footer, Metadata ("remove all details"), Bookmarks editor — *Canvas:* `HeaderFooter`, `Metadata`, `Bookmarks`
+- P16.6 PDF to images (format, DPI, size estimate, Gallery/folder/ZIP) and PDF to text — *Canvas:* `PdfToImages`, `PdfToTxt`
 
 Done when: cropped/resized pages print correctly; bookmarks show in Adobe's outline; 300 DPI export of 50 pages doesn't OOM.
 
 ### Phase 17 (v1.3) — Security & vault · 5 screens
 
-- P17.1 Encrypted storage (app-private, Keystore-held key via Tink)
-- P17.2 Set PIN + biometrics, growing cooldown, recovery code shown once
-- P17.3 Vault screen (add/move/copy, open, move out, share with warning, `FLAG_SECURE`, auto-lock)
-- P17.4 App lock (timeouts, hide content in Recents, lock screen from Splash)
+- P17.1 Encrypted storage (app-private, Keystore-held key via Tink) — *Canvas:* `VaultIntro`
+- P17.2 Set PIN + biometrics, growing cooldown, recovery code shown once — *Canvas:* `SetPin`
+- P17.3 Vault screen (add/move/copy, open, move out, share with warning, `FLAG_SECURE`, auto-lock) — *Canvas:* `Vault`
+- P17.4 App lock (timeouts, hide content in Recents, lock screen from Splash) — *Canvas:* `Lock`, `AppLockSettings`
 
 Done when: vault files unreadable via file manager/USB; recovery code restores access; screenshots show a blank vault; works after reboot and after a new fingerprint is added. **UI must state clearly that losing both PIN and recovery code means the files can't be recovered.**
 
 ### Phase 18 (v1.4+) — Extra tools, settings pages & polish · 22 screens, in batches
 
-- Batch A: Translate (ML Kit on-device; ask before ~30 MB downloads on mobile data), Text to PDF, Clean up
-- Batch B: Extract images, Grayscale, Word count, Document info
-- Batch C (Pro): Digital signature (BouncyCastle + PdfBox, .p12 import; verify in Adobe's signature panel), Permissions, Bates numbering, N-up, Add link
-- Batch D: Language (per-app language API, Hindi strings + Hindi listing), Trash screen, Help & FAQ, Send feedback
-- Batch E: Onboarding 2 & 3, What's new, Notification pre-prompt, Rate prompt (In-App Review after 3rd success), Tool info
+- Batch A: Translate (ML Kit on-device; ask before ~30 MB downloads on mobile data), Text to PDF, Clean up — *Canvas:* `Translate`, `TextToPdf`, `CleanUp`
+- Batch B: Extract images, Grayscale, Word count, Document info — *Canvas:* `ExtractImages`, `Grayscale`, `WordCount`, `DocInfo`
+- Batch C (Pro): Digital signature (BouncyCastle + PdfBox, .p12 import; verify in Adobe's signature panel), Permissions, Bates numbering, N-up, Add link — *Canvas:* `DigitalSign`, `Permissions`, `Bates`, `Nup`, `AddLink`
+- Batch D: Language (per-app language API, Hindi strings + Hindi listing), Trash screen, Help & FAQ, Send feedback — *Canvas:* `Language`, `Trash`, `FAQ`, `Feedback`
+- Batch E: Onboarding 2 & 3, What's new, Notification pre-prompt, Rate prompt (In-App Review after 3rd success), Tool info — *Canvas:* `Onboarding2`, `Onboarding3`, `WhatsNew`, `NotifPrompt`, `RatePrompt`, `ToolInfo`
 
 Done when: every canvas screen is built or deliberately dropped; Hindi ships; crash-free sessions stay above 99 %.
 
