@@ -2,7 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
-    <!-- android:name registers the Hilt application class (PaperloomApplication). -->
+    <!-- android:name registers the Hilt application class (PaperloomApplication).
+         requestLegacyExternalStorage: Android 10 only, lets option A (ADR-002) list other apps' PDFs
+         with READ_EXTERNAL_STORAGE; ignored on 11+, which uses All files access instead. -->
     <application
         android:name=".PaperloomApplication"
         android:allowBackup="true"
@@ -11,6 +13,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:roundIcon="@mipmap/ic_launcher_round"
+        android:requestLegacyExternalStorage="true"
         android:supportsRtl="true"
         android:theme="@style/Theme.PDFEditorScan">
         <activity

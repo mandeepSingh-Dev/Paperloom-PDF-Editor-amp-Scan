@@ -5,4 +5,4 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Type:** `paperloom.jvm.library`
 - **May depend on:** `core:model`, `core:common`
 - **Used by:** features, `core:data`, `core:pdf`, `core:work`, `core:billing`
-- **Status:** `pdf/PdfRepository` (P4.1), `file/TempFileManager` (P4.3). Fakes in `core:testing/fake`.
+- **Status:** `pdf/PdfRepository` (P4.1), `file/TempFileManager` (P4.3), `file/FileRepository` (P4.4), `library/*Repository` + `settings/SettingsRepository` (P4.5), `pages/PagePlanner` + `pages/PageOpsRepository` (P4.6). Fakes in `core:testing/fake` exist only for P4.1/P4.3 contracts.

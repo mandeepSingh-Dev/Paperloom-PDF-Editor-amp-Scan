@@ -19,4 +19,6 @@ dependencies {
     implementation(projects.core.domain)
     implementation(libs.androidx.datastore.preferences)
     implementation(libs.kotlinx.coroutines.android)
+    // FileProvider, ContextCompat, String.toUri (P4.4).
+    implementation(libs.androidx.core.ktx)
 }

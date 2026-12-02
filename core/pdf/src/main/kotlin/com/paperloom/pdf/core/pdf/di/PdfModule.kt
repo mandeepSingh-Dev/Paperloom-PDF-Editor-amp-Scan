@@ -1,5 +1,5 @@
 /**
- * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3).
+ * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3, P4.6).
  *
  * Installed in the singleton component: one repository, renderer, temp-file manager and cache
  * pair per process. `DispatcherProvider` and `Logger` come from the app's modules.
@@ -11,10 +11,12 @@ import android.content.Context
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.domain.file.TempFileManager
+import com.paperloom.pdf.core.domain.pages.PageOpsRepository
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
 import com.paperloom.pdf.core.pdf.PdfBoxRepository
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
 import com.paperloom.pdf.core.pdf.cache.ThumbnailDiskCache
+import com.paperloom.pdf.core.pdf.pages.PdfBoxPageOpsRepository
 import com.paperloom.pdf.core.pdf.render.PageRenderer
 import com.paperloom.pdf.core.pdf.render.PlatformPageRenderer
 import com.paperloom.pdf.core.pdf.temp.CacheTempFileManager
@@ -37,6 +39,11 @@ internal abstract class PdfModule {
     @Binds
     @Singleton
     abstract fun bindPdfRepository(impl: PdfBoxRepository): PdfRepository
+
+    /** PdfBox-backed page operations (P4.6). */
+    @Binds
+    @Singleton
+    abstract fun bindPageOpsRepository(impl: PdfBoxPageOpsRepository): PageOpsRepository
 
     /** Platform `PdfRenderer`-backed page rendering. */
     @Binds

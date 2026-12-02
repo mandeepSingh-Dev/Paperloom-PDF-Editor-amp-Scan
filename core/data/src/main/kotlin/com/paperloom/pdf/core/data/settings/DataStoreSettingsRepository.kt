@@ -1,0 +1,96 @@
+/**
+ * Preferences DataStore implementation of [SettingsRepository] (`core:data`, P4.5).
+ *
+ * One preferences file (`settings.preferences_pb`). Enum values are stored by name, so reordering
+ * enum constants never changes a user's setting; unknown names (e.g. after a downgrade) fall back
+ * to the default. Bound by Hilt in `di/DataModule`.
+ */
+package com.paperloom.pdf.core.data.settings
+
+import androidx.datastore.core.DataStore
+import androidx.datastore.preferences.core.MutablePreferences
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.stringPreferencesKey
+import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
+import com.paperloom.pdf.core.common.logging.Logger
+import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.common.result.onFailure
+import com.paperloom.pdf.core.common.result.runCatchingApp
+import com.paperloom.pdf.core.data.file.WriteThrowableMapper
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
+import com.paperloom.pdf.core.model.settings.AppSettings
+import java.io.IOException
+import javax.inject.Inject
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
+
+/** Settings stored in Preferences DataStore. */
+internal class DataStoreSettingsRepository @Inject constructor(
+    private val dataStore: DataStore<Preferences>,
+    private val dispatchers: DispatcherProvider,
+    private val logger: Logger
+) : SettingsRepository {
+
+    override val settings: Flow<AppSettings> = dataStore.data
+        // DataStore reports an unreadable file as IOException; start with defaults rather than
+        // crash at launch. Other exceptions are bugs and should surface.
+        .catch { e ->
+            if (e !is IOException) throw e
+            logger.w(TAG) { "Settings read failed (${e.javaClass.simpleName}); using defaults" }
+            emit(emptyPreferences())
+        }
+        .map { it.toSettings() }
+        .distinctUntilChanged()
+
+    override suspend fun update(transform: (AppSettings) -> AppSettings): AppResult<Unit> =
+        withContext(dispatchers.io) {
+            runCatchingApp(WriteThrowableMapper) {
+                dataStore.edit { prefs -> prefs.write(transform(prefs.toSettings())) }
+                Unit
+            }
+        }.onFailure { logger.w(TAG) { "Settings write failed: ${it.code}" } }
+
+    private fun Preferences.toSettings(): AppSettings {
+        val defaults = AppSettings()
+        return AppSettings(
+            themeMode = enumOr(this[Keys.THEME], defaults.themeMode),
+            saveLocation = enumOr(this[Keys.SAVE_LOCATION], defaults.saveLocation),
+            libraryLayout = enumOr(this[Keys.LIBRARY_LAYOUT], defaults.libraryLayout),
+            keepScreenOn = this[Keys.KEEP_SCREEN_ON] ?: defaults.keepScreenOn,
+            onboardingCompleted = this[Keys.ONBOARDING_DONE] ?: defaults.onboardingCompleted,
+            filesAccessPromptShown = this[Keys.FILES_PROMPT_SHOWN] ?: defaults.filesAccessPromptShown
+        )
+    }
+
+    private fun MutablePreferences.write(settings: AppSettings) {
+        this[Keys.THEME] = settings.themeMode.name
+        this[Keys.SAVE_LOCATION] = settings.saveLocation.name
+        this[Keys.LIBRARY_LAYOUT] = settings.libraryLayout.name
+        this[Keys.KEEP_SCREEN_ON] = settings.keepScreenOn
+        this[Keys.ONBOARDING_DONE] = settings.onboardingCompleted
+        this[Keys.FILES_PROMPT_SHOWN] = settings.filesAccessPromptShown
+    }
+
+    private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
+        name?.let { stored -> enumValues<E>().firstOrNull { it.name == stored } } ?: default
+
+    /** Preference keys. Never rename a key: existing users' values would be lost. */
+    private object Keys {
+        val THEME = stringPreferencesKey("theme_mode")
+        val SAVE_LOCATION = stringPreferencesKey("save_location")
+        val LIBRARY_LAYOUT = stringPreferencesKey("library_layout")
+        val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
+        val ONBOARDING_DONE = booleanPreferencesKey("onboarding_completed")
+        val FILES_PROMPT_SHOWN = booleanPreferencesKey("files_access_prompt_shown")
+    }
+
+    private companion object {
+        const val TAG = "Settings"
+    }
+}

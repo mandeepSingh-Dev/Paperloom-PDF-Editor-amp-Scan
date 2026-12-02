@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Folders the app may share with other apps through FileProvider (P4.4).
+    Keep this list minimal (P14.4 privacy review): only temp-job outputs, finished app outputs and
+    the API 28 Downloads/Paperloom folder. Everything else stays private; FileRepository.shareableUri
+    returns E08 for files outside these paths.
+-->
+<paths>
+    <!-- CacheTempFileManager job folders (P4.3): tool outputs before "Save as". -->
+    <cache-path name="temp" path="paperloom-temp/" />
+    <!-- App-owned finished documents (scans, created PDFs). -->
+    <files-path name="outputs" path="outputs/" />
+    <!-- Android 9 only: DownloadsWriter writes plain files here. -->
+    <external-path name="downloads" path="Download/Paperloom/" />
+</paths>

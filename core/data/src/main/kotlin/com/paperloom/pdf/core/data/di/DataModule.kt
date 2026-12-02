@@ -1,0 +1,126 @@
+/**
+ * Hilt bindings for the file layer and persistence (`core:data`, P4.4–P4.5).
+ *
+ * Installed in the singleton component: one database, one DataStore and one instance of each
+ * repository per process. `DispatcherProvider` and `Logger` come from the app's modules.
+ */
+package com.paperloom.pdf.core.data.di
+
+import android.content.Context
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.preferencesDataStoreFile
+import androidx.room.Room
+import com.paperloom.pdf.core.common.time.SystemTimeSource
+import com.paperloom.pdf.core.common.time.TimeSource
+import com.paperloom.pdf.core.data.db.FavoriteDao
+import com.paperloom.pdf.core.data.db.PaperloomDatabase
+import com.paperloom.pdf.core.data.db.ReadingPositionDao
+import com.paperloom.pdf.core.data.db.RecentFileDao
+import com.paperloom.pdf.core.data.file.ContentFileRepository
+import com.paperloom.pdf.core.data.library.RoomFavoritesRepository
+import com.paperloom.pdf.core.data.library.RoomReadingPositionRepository
+import com.paperloom.pdf.core.data.library.RoomRecentFilesRepository
+import com.paperloom.pdf.core.data.library.RoomSignatureIndexRepository
+import com.paperloom.pdf.core.data.library.RoomToolHistoryRepository
+import com.paperloom.pdf.core.data.settings.DataStoreSettingsRepository
+import com.paperloom.pdf.core.domain.file.FileRepository
+import com.paperloom.pdf.core.domain.library.FavoritesRepository
+import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
+import com.paperloom.pdf.core.domain.library.RecentFilesRepository
+import com.paperloom.pdf.core.domain.library.SignatureIndexRepository
+import com.paperloom.pdf.core.domain.library.ToolHistoryRepository
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
+import dagger.Binds
+import dagger.Module
+import dagger.Provides
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+import javax.inject.Singleton
+
+/** Binds `core:domain` contracts to their `core:data` implementations. */
+@Module
+@InstallIn(SingletonComponent::class)
+internal abstract class DataModule {
+
+    /** Shared-storage file layer (ADR-002). */
+    @Binds
+    @Singleton
+    abstract fun bindFileRepository(impl: ContentFileRepository): FileRepository
+
+    /** Recents. */
+    @Binds
+    @Singleton
+    abstract fun bindRecentFiles(impl: RoomRecentFilesRepository): RecentFilesRepository
+
+    /** Favourites. */
+    @Binds
+    @Singleton
+    abstract fun bindFavorites(impl: RoomFavoritesRepository): FavoritesRepository
+
+    /** Viewer positions. */
+    @Binds
+    @Singleton
+    abstract fun bindReadingPositions(impl: RoomReadingPositionRepository): ReadingPositionRepository
+
+    /** Signature index. */
+    @Binds
+    @Singleton
+    abstract fun bindSignatureIndex(impl: RoomSignatureIndexRepository): SignatureIndexRepository
+
+    /** Tool history. */
+    @Binds
+    @Singleton
+    abstract fun bindToolHistory(impl: RoomToolHistoryRepository): ToolHistoryRepository
+
+    /** Settings. */
+    @Binds
+    @Singleton
+    abstract fun bindSettings(impl: DataStoreSettingsRepository): SettingsRepository
+
+    /** Providers for framework-built objects. */
+    companion object {
+
+        /** The real wall clock. */
+        @Provides
+        fun provideTimeSource(): TimeSource = SystemTimeSource
+
+        /** The Room database; no destructive fallback (see `PaperloomDatabase` migration policy). */
+        @Provides
+        @Singleton
+        fun provideDatabase(@ApplicationContext context: Context): PaperloomDatabase =
+            Room.databaseBuilder(context, PaperloomDatabase::class.java, PaperloomDatabase.NAME)
+                .addMigrations(*PaperloomDatabase.MIGRATIONS)
+                .build()
+
+        /** Recents DAO. */
+        @Provides
+        fun provideRecentFileDao(db: PaperloomDatabase): RecentFileDao = db.recentFileDao()
+
+        /** Favourites DAO. */
+        @Provides
+        fun provideFavoriteDao(db: PaperloomDatabase): FavoriteDao = db.favoriteDao()
+
+        /** Positions DAO. */
+        @Provides
+        fun provideReadingPositionDao(db: PaperloomDatabase): ReadingPositionDao = db.readingPositionDao()
+
+        /**
+         * The single settings DataStore. A corrupt file is replaced with empty preferences
+         * (= defaults) instead of failing every read.
+         */
+        @Provides
+        @Singleton
+        fun provideSettingsDataStore(@ApplicationContext context: Context): DataStore<Preferences> =
+            PreferenceDataStoreFactory.create(
+                corruptionHandler = ReplaceFileCorruptionHandler { emptyPreferences() },
+                produceFile = { context.preferencesDataStoreFile(SETTINGS_FILE) }
+            )
+
+        private const val SETTINGS_FILE = "settings"
+    }
+}

@@ -5,4 +5,4 @@ Pure-Kotlin building blocks shared by every layer: `AppResult`, `AppError`, `Err
 - **Type:** `paperloom.jvm.library`
 - **May depend on:** nothing (Kotlin stdlib and coroutines only)
 - **Used by:** every other module
-- **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.
+- **Status:** result/error framework, dispatchers, `UiText`, logging (P1.7–P2.2), `pagerange/PageRangeParser` (P3.2), `file/FileNameValidator` (P4.4), `time/TimeSource` (P4.5).

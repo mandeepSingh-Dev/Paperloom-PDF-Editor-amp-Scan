@@ -4,9 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 4 — Data, file & PDF core
-- **Last done:** Session 4A (P4.1 + P4.2 + P4.3) — build-verified 2026-12-02 (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
-- **Next step:** Session 4B (P4.4 File layer). Open: 3D screenshot baselines on CI (see Session plan).
+- **Phase:** 4 — Data, file & PDF core (code complete) → 5 next
+- **Last done:** Sessions 4B + 4C (P4.4, P4.5, P4.6) — Phase 4 code complete, build-verified 2026-12-02 (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
+- **Next step:** Phase 5 — P5.1 Files screen (then P5.2 + P5.3 together, P5.4). Before that, optional: 3D screenshot baselines on CI. Phase gate: Phase 4 "Done when" is not verified by tests or on a phone (see 4B/4C log).
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -18,16 +18,16 @@ None.
 - 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
 - 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5 ✅
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
-- 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 alone · 4C: P4.5 + P4.6
+- 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
 
 ## Phase 4 checklist
 - [x] P4.1 PDF engine
 - [x] P4.2 Page renderer (real rendering not run on a device yet)
 - [x] P4.3 Temp files
-- [ ] P4.4 File layer
-- [ ] P4.5 Persistence
-- [ ] P4.6 Page operations engine
+- [x] P4.4 File layer (not tried on a phone)
+- [x] P4.5 Persistence (migration tests not written — owner rule)
+- [x] P4.6 Page operations engine (output not yet checked in Chrome/other apps)
 
 ## Phase 3 checklist
 - [x] P3.1 Tokens (fonts still system fallback — see log)
@@ -65,6 +65,46 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Sessions 4B + 4C (P4.4 + P4.5 + P4.6)
+- **P4.4 File layer** (ADR-002). `core:model/file`: `FileEntry` (redacted `toString`), `FileAccessMode`, `SaveTarget`
+  (`Downloads(name)` / `Document(ref)`). `core:common/file/FileNameValidator` (E06; 255 UTF-8 bytes; adds `.pdf`) — reuse in P5.3 Rename.
+  `core:domain/file/FileRepository`: `accessMode`, `listPdfs`, `describe`, `keepAccess` (→ Boolean, never fails),
+  `keepFolderAccess`, `releaseAccess`, `checkAccess` (E01/E02 for PermissionLost recovery), `copyToLocal` (into a temp job, neutral
+  name `source.pdf`), `saveCopy`, `shareableUri`.
+  `core:data/file`: `AccessModeChecker` (API 30+ `isExternalStorageManager`, API 28–29 READ permission), `MediaStorePdfSource`
+  (MIME or `%.pdf`, newest first, folder from RELATIVE_PATH / DATA on 28), `ScopedPdfSource` (persisted doc grants + BFS of tree
+  grants, depth 6, max 5 000), `ContentMetadata`, `DownloadsWriter` (pending MediaStore row on 29+, `Download/Paperloom`;
+  plain file + media scan on 28), `WriteThrowableMapper` (generic IOException → E05). Manifest (core:data): MANAGE_EXTERNAL_STORAGE
+  (`tools:ignore="ScopedStorage"`), READ_EXTERNAL_STORAGE ≤29, WRITE_EXTERNAL_STORAGE ≤28, FileProvider
+  `${applicationId}.fileprovider` with `file_paths.xml` (temp jobs, `files/outputs/`, API 28 Downloads/Paperloom).
+  App manifest: `requestLegacyExternalStorage="true"` (Android 10).
+- **P4.5 Persistence.** Room `PaperloomDatabase` v1 (`paperloom.db`; tables recent_files, favorites, reading_positions,
+  signatures, tool_history); schema `core/data/schemas/.../1.json` committed; `MIGRATIONS` empty, no destructive fallback.
+  Contracts in `core:domain/library` (Recent files, Favourites, Reading position, Signature index, Tool history) +
+  `settings/SettingsRepository`; models in `core:model/library` + `settings/AppSettings` (theme, save location, layout,
+  keep screen on, onboarding done, files-access prompt shown). Writes → `AppResult` (E03 disk full / E05), flows fall back to
+  empty values on DB errors (`DbCalls.kt`). DataStore `settings.preferences_pb`, enums stored by name, corrupt file → defaults.
+  `core:common/time/TimeSource` (bound to `SystemTimeSource` in `DataModule`).
+- **P4.6 PageOps.** `core:model/pages`: `PageOp` (Rotate, Delete, Move, Duplicate, InsertBlank, InsertFrom, Keep, Reverse;
+  0-based positions), `PagePlan`/`PlannedPage`/`PageSource`, `PageOpsResult`. `core:domain/pages/PagePlanner` (pure; validation
+  → E43; undo = re-plan without the last op). `PageOpsRepository.write(doc, password, plan, output)` implemented by
+  `core:pdf/pages/PdfBoxPageOpsRepository` + `PageTreeRebuilder`: rebuilds the page tree **in place** (keeps metadata/outline/
+  form), materialises inherited MediaBox/CropBox/Rotate/Resources, shallow-copies duplicates and imported pages (non-widget
+  annotations cloned, widgets dropped), refuses E25 if assembly isn't permitted and E41 if the page count changed since planning.
+  Encrypted input → output re-protected with the typed password, same permissions, AES-256, random owner password.
+- **Not done / open:**
+  - No tests (owner rule) → Phase 4 "Done when" (every corpus file → page count or error; recents survive restart) is unverified.
+  - No fakes in `core:testing` for the new contracts (P2.4 standard); add when a ViewModel needs them.
+  - Nothing tried on a device: All files access listing, scoped listing, saving to Downloads (API 28 needs a runtime
+    WRITE permission request from the UI), FileProvider sharing, PageOps output in Chrome/another reader.
+  - PageOps limits (documented in `PageTreeRebuilder`): outline/destinations to deleted pages keep those objects; `/PageLabels`
+    not renumbered; copied pages lose form widgets.
+  - Rename/delete of files the app doesn't own (createWriteRequest/createDeleteRequest) is P5.3, not here.
+  - The renderer still uses its own PdfBox-copy fallback for non-seekable URIs; switching it to `FileRepository.copyToLocal`
+    is left for Phase 6 (core:pdf would need the FileRepository binding).
+- Fixes during the check: detekt StringShouldBeRawString, ThrowsCount, CyclomaticComplexMethod, LoopWithTooManyJumpStatements,
+  ReturnCount, ForEachOnRange; a ktlint/detekt naming clash on a top-level const (moved into `DbLog`). No baseline entries added.
+
 ### 2026-12-02 — Session 4A (P4.1 + P4.2 + P4.3)
 - `core:model`: `PdfDocumentRef` (URI string, `toString` redacted), `PdfDocumentInfo` + `PdfPermissions`, `PageSize`, `TempJob`.
 - `core:domain`: `PdfRepository.inspect(ref, password)`, `TempFileManager` (createJob / endJob / cleanStaleFiles / freeSpaceIfLow).

@@ -5,7 +5,7 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Type:** `paperloom.android.library`
 - **May depend on:** `core:domain`
 - **Used by:** `app`, `core:work`; features never depend on it
-- **Status (P4.1–P4.3):**
+- **Status (P4.1–P4.3, P4.6):** P4.6 adds `pages/PdfBoxPageOpsRepository` + `PageTreeRebuilder` (in-place page-tree rebuild, re-protects encrypted output).
   - `PdfEngine.initialize()` (PdfBox resources; called from `PaperloomApplication`).
   - `PdfBoxRepository` → `PdfRepository.inspect` (page count, encryption, permissions, XFA, signed). Header sniff (E10, empty → E20), zero-page check (damaged → E20, valid empty → E27).
   - `error/pdfCatching {}` + `PdfThrowableMapper` (InvalidPassword → E21/E22, PdfBox-thrown parse errors → E20, else default mapping).
