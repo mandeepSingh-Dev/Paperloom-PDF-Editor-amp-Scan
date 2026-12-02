@@ -18,4 +18,6 @@ dependencies {
     // Apache-2.0 PDF engine for editing operations (ADR-004). Initialised in P4.1.
     implementation(libs.pdfbox.android)
     implementation(libs.kotlinx.coroutines.android)
+    // String.toUri, createBitmap (lint UseKtx).
+    implementation(libs.androidx.core.ktx)
 }

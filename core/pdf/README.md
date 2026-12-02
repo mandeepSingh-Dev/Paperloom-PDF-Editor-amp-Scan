@@ -5,5 +5,12 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Type:** `paperloom.android.library`
 - **May depend on:** `core:domain`
 - **Used by:** `app`, `core:work`; features never depend on it
-- **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.
+- **Status (P4.1–P4.3):**
+  - `PdfEngine.initialize()` (PdfBox resources; called from `PaperloomApplication`).
+  - `PdfBoxRepository` → `PdfRepository.inspect` (page count, encryption, permissions, XFA, signed). Header sniff (E10, empty → E20), zero-page check (damaged → E20, valid empty → E27).
+  - `error/pdfCatching {}` + `PdfThrowableMapper` (InvalidPassword → E21/E22, PdfBox-thrown parse errors → E20, else default mapping).
+  - `render/PageRenderer` + `PlatformPageRenderer` (platform `PdfRenderer`; encrypted/unreadable files go through a PdfBox-decrypted temp copy, deleted on close), `RenderSizeCalculator` (64 MB pixel cap).
+  - `cache/BitmapMemoryCache` (1/8 heap, 4–96 MB, `onTrimMemory`), `cache/ThumbnailDiskCache` (SHA-256 names, 50 MB LRU).
+  - `temp/CacheTempFileManager` (`<cacheDir>/paperloom-temp/job-*`; stale cleanup on start, low-storage purge < 256 MB).
+  - Hilt: `di/PdfModule`. `PageRenderer` lives here (Android `Bitmap`); how features reach it is decided in Phase 6.
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.

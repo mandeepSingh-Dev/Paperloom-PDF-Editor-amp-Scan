@@ -4,9 +4,11 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 3 — Design system & component gallery
-- **Last done:** Session 3C (P3.4 + P3.5) — build-verified
-- **Next step:** Session 4A (P4.1 + P4.2 + P4.3). Open from 3C: record screenshot baselines on CI (see the 3C log entry).
+- **Phase:** 4 — Data, file & PDF core
+- **Last done:** Session 4A (P4.1 + P4.2 + P4.3) — code written, **not build-verified** (see 4A log → Pending)
+- **Next step:** finish 4A's pending items (below), then Session 4B (P4.4 File layer). Open: 3D screenshot baselines on CI (see Session plan).
+- **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
+  build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
 
 ## Open decisions
@@ -15,8 +17,17 @@ None.
 ## Session plan (steps grouped to save usage; one full check per session)
 - 2A: P2.1 + P2.2 + P2.3 ✅ · 2B: P2.4 + P2.5 ✅
 - 3A: P3.1 + P3.1b ✅ · 3B: P3.2 + P3.3 ✅ · 3C: P3.4 + P3.5 ✅
-- 4A: P4.1 + P4.2 + P4.3 · 4B: P4.4 alone · 4C: P4.5 + P4.6
+- 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
+- 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 alone · 4C: P4.5 + P4.6
 - Later: P5.2 + P5.3 together; Phase 9 in one session; P4.4 and Phase 11 stay one step per session.
+
+## Phase 4 checklist
+- [x] P4.1 PDF engine
+- [x] P4.2 Page renderer (real rendering not run on a device yet)
+- [x] P4.3 Temp files
+- [ ] P4.4 File layer
+- [ ] P4.5 Persistence
+- [ ] P4.6 Page operations engine
 
 ## Phase 3 checklist
 - [x] P3.1 Tokens (fonts still system fallback — see log)
@@ -54,6 +65,42 @@ None.
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — Session 4A (P4.1 + P4.2 + P4.3)
+- `core:model`: `PdfDocumentRef` (URI string, `toString` redacted), `PdfDocumentInfo` + `PdfPermissions`, `PageSize`, `TempJob`.
+- `core:domain`: `PdfRepository.inspect(ref, password)`, `TempFileManager` (createJob / endJob / cleanStaleFiles / freeSpaceIfLow).
+- `core:pdf`: `PdfEngine.initialize` (PdfBox resources, called in `PaperloomApplication.onCreate`); `pdfCatching {}` +
+  `PdfThrowableMapper` (InvalidPassword → E21 without / E22 with password; IOException/RuntimeException whose top frame
+  is in `com.tom_roush.` → E20; else `DefaultThrowableMapper`); `PdfBoxDocumentLoader` (header sniff in first 1024 bytes:
+  empty → E20, no `%PDF-` → E10; load from File or stream; zero pages → E20 unless the trailer has a real `/Root → /Pages
+  /Kids` tree → E27 — checked *before* touching the catalog, because PdfBox creates an empty catalog on first access);
+  `PdfMemory.light` (mixed 8 MB) / `heavy` (`setupTempFileOnly`), scratch always in a temp job folder;
+  `PdfBoxRepository`; `PlatformPageRenderer` + `PlatformRenderSession` (mutex, one page at a time, white background,
+  memory cache, thumbnails via disk cache; if `PdfRenderer` refuses a file — encrypted or unreadable — PdfBox decrypts/
+  repairs it into a temp job, deleted on close); `RenderSizeCalculator` (aspect fit, 4096² pixel cap);
+  `BitmapMemoryCache` (1/8 heap, 1/16 low-RAM, 4–96 MB; `onTrimMemory`); `ThumbnailDiskCache` (SHA-256 file names,
+  JPEG, 50 MB LRU); `CacheTempFileManager` (`<cacheDir>/paperloom-temp/job-<uuid>`; any folder no live job owns is
+  stale; low storage < 256 MB purges stale jobs + thumbnails; checked on start and before each job); `di/PdfModule`.
+- `:app`: `@ApplicationScope` CoroutineScope (SupervisorJob + default); Application runs stale cleanup + low-storage
+  check in the background on start and forwards `onTrimMemory` to the bitmap cache.
+- `core:testing/fake`: `FakePdfRepository`, `FakeTempFileManager`. No fake for `PageRenderer` (it's in `core:pdf`;
+  core:testing must not depend on it).
+- **Tests:** none added — owner asked mid-session to stop writing tests (this and later phases). So the Phase 4
+  "Done when" (every corpus file → page count or error code) is **not verified by a test**; the logic was written
+  against the corpus expectations in `CorpusFile`. Real `PdfRenderer` rendering has not been run (Robolectric has no
+  shadow; no instrumented run). Try it on a phone when the viewer exists.
+- Notes for later: `PageRenderer` returns `Bitmap`, so features (ADR-005) can't reach it yet — decide the bridge in
+  Phase 6. Non-seekable content URIs fall back to the PdfBox-copy path; P4.4 should copy such URIs to cache instead.
+- Verified so far: `:app:compileDebugKotlin` passed (incl. Hilt/KSP) before the lint/detekt fixes. One full check
+  ran and failed only on: detekt `ReturnCount` (ThumbnailDiskCache.get, PdfBoxDocumentLoader.hasPageTree,
+  PlatformPageRenderer.openViaPdfBoxCopy, PlatformRenderSession.renderThumbnail) and lint `UseKtx`
+  (`Uri.parse` → `toUri`, `Bitmap.createBitmap` → `createBitmap`). All were fixed in code (refactors + `core-ktx`
+  dependency in core:pdf), but the session stopped before re-checking.
+- **Pending (do at home, then mark 4A ✅):**
+  1. `./gradlew spotlessApply`, then `spotlessCheck detekt lint assembleDebug assembleRelease test`; fix anything left.
+     Most likely spots: `PlatformPageRenderer.openViaPdfBoxCopy/openCopy` (just refactored) and spotless formatting.
+  2. If green: change "Last done" above to build-verified, tick nothing else (Phase 4 checklist is already ticked).
+  3. Push to origin when you're ready (3B, 3C and 4A commits are local only).
+
 ### 2026-12-02 — Session 3C (P3.4 + P3.5)
 - `core:ui/component`: ToolTile (category gradient icon, optional PRO badge), FileRow (thumbnail via Coil or document-icon
   placeholder, details line, selected state, overflow button), FileCard (grid variant), OptionCard (radio-style, `selected`
