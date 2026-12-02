@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 4K — Canvas UI kit
-- **Last done:** P4K.2 App chrome — build-verified 2026-12-02 (full check passes)
-- **Next step:** P4K.3 Library pieces (PDF thumbnail, file row/card restyle, filter chips, quick-action tile, continue-reading card, PRO badge). Canvas: `Main`, `Files`, `FolderDetail`, `MultiSelect`.
+- **Last done:** P4K.3 Library pieces — build-verified 2026-12-02 (full check passes)
+- **Next step:** P4K.4 Sheets, lists & forms (sheet quick actions, action rows, settings rows, search field, tool grid card). Canvas: `Files`, `Tools`, `Settings`, `Merge`, `Compress`, `Protect`.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -27,7 +27,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
 - [x] P4K.2 App chrome (bottom bar, FAB, title bar, section header)
-- [ ] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
+- [x] P4K.3 Library pieces (PDF thumbnail, file row/card, filter chips, quick-action tile, continue-reading card, PRO badge)
 - [ ] P4K.4 Sheets, lists & forms
 - [ ] P4K.5 Gallery & app shell (app shell already uses the canvas bottom bar since P4K.2)
 
@@ -75,6 +75,24 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-02 — P4K.3 Library pieces
+- New in `core:ui/component`: `PdfThumbnail` (public; real Coil thumbnail over a drawn placeholder page — paper, pastel
+  accent line picked from `tintKey`, grey lines — plus a red "PDF" tag hanging off the corner), `ProBadge` +
+  `ProBadgeStyle` (Gradient / Soft) and `ProUpgradeButton` (gradient pill with crown), `QuickActionTile` (62 dp gradient
+  square, coloured glow, label), `ContinueReadingCard` (172 dp hero on `AnimatedMeshGradient`, overline, title, "Page x of
+  y", progress bar with TalkBack range info, white pill; decorative tilted pages), `FolderRow` (amber folder icon, name,
+  count, chevron).
+- Restyled to the canvas: `FileRow` (PdfThumbnail, semibold name, new `selectionMode` with a leading rounded check box —
+  defaults to `selected`, so old callers still show selection; ⋮ hidden in selection mode; selected background removed),
+  `FileCard` (PdfThumbnail, tile radius, subtle border), `ChipRow` (selected = solid ink via `inverseSurface`, pill shape,
+  36 dp height). `PillBadge` uses the PRO gradient. The old internal `FileThumbnail` was replaced by `PdfThumbnail`.
+- Tokens: `pagePaper`, `pageLine`, `pageTints` (colours); `folder` gradient; sizes `checkbox`, `folderIcon`, hero page
+  78×104, hero progress 4, page line 3; row thumbnail 44×56 → 40×50 (canvas). Strings `badge_pro`, `badge_pdf`. Icons
+  `ic_crown`, `ic_chevron_right`, `ic_folder`.
+- Gallery: "Library pieces (canvas)" section. Not looked at on a phone yet.
+- Check fixes: detekt MaxLineLength (KDoc rewrap), MatchingDeclarationName (`ProBadgeStyle` own file),
+  TopLevelPropertyNaming (constant moved into an object).
+
 ### 2026-12-02 — P4K.2 App chrome
 - `core:ui/component`: `PaperloomBottomBar` + `BottomBarItem` (4 tabs, brand-gradient pill fades in on the selected tab,
   white icon, `primaryStrong` label, hairline top border, `selectableGroup` + `Role.Tab`, debounced, press-scale,

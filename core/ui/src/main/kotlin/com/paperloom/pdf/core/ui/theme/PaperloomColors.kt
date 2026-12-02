@@ -37,6 +37,10 @@ import androidx.compose.ui.graphics.Color
  * @property pdfBadge red "PDF" tag on page thumbnails (canvas `#E5483B`).
  * @property proContainer soft background of the small PRO tag in list rows.
  * @property onProContainer text of that tag.
+ * @property pagePaper paper colour of placeholder page thumbnails (white in light, deep grey in dark).
+ * @property pageLine the grey "text lines" drawn on placeholder pages.
+ * @property pageTints pastel accent colours for the first line of placeholder pages; a file's tint
+ *   is picked from its name so the same file always looks the same (canvas `Files`, `Main`).
  * @property onPrimary text/icons drawn on solid [primary].
  * @property onGradient text/icons drawn on brand gradients and the mesh gradient; white in both
  *   themes because the gradients stay saturated in dark mode.
@@ -65,6 +69,9 @@ data class PaperloomColors(
     val pdfBadge: Color,
     val proContainer: Color,
     val onProContainer: Color,
+    val pagePaper: Color,
+    val pageLine: Color,
+    val pageTints: List<Color>,
     val onPrimary: Color,
     val onGradient: Color,
     val success: Color,
@@ -139,6 +146,16 @@ internal object BrandPalette {
     val PdfRed = Color(0xFFE5483B)
 }
 
+/** Pastel first-line tints of placeholder pages, same in both themes (canvas `Files`, `HomeDark`). */
+private val PageTints = listOf(
+    Color(0xFFC7D2FE),
+    Color(0xFFFBCFE8),
+    Color(0xFFBAE6FD),
+    Color(0xFFFDE68A),
+    Color(0xFFA7F3D0),
+    Color(0xFFDDD6FE)
+)
+
 /** Light theme palette. */
 val LightPaperloomColors = PaperloomColors(
     primary = BrandPalette.Indigo,
@@ -158,6 +175,9 @@ val LightPaperloomColors = PaperloomColors(
     pdfBadge = BrandPalette.PdfRed,
     proContainer = Color(0xFFFEF3C7),
     onProContainer = Color(0xFFB45309),
+    pagePaper = BrandPalette.White,
+    pageLine = Color(0xFFECECF3),
+    pageTints = PageTints,
     onPrimary = BrandPalette.White,
     onGradient = BrandPalette.White,
     success = Color(0xFF15803D),
@@ -192,6 +212,9 @@ val DarkPaperloomColors = PaperloomColors(
     pdfBadge = BrandPalette.PdfRed,
     proContainer = Color(0xFF3A2A0A),
     onProContainer = Color(0xFFFBBF24),
+    pagePaper = Color(0xFF1E1E2C),
+    pageLine = Color(0xFF34344A),
+    pageTints = PageTints,
     onPrimary = BrandPalette.Ink,
     onGradient = BrandPalette.White,
     success = Color(0xFF4ADE80),

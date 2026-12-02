@@ -4,10 +4,16 @@
  * Library, recents, search results and file pickers. Thumbnail, name, a details line the caller
  * formats ("2.4 MB · 12 pages · Today"), optional overflow button, and a selected state for
  * multi-select. The row is a debounced touch target; the overflow button is its own target.
+ *
+ * Canvas look (P4K.3, `Files`, `Main`, `MultiSelect`): page thumbnail with "PDF" tag, semibold
+ * name, muted details, muted ⋮; in selection mode a rounded-square check box leads the row.
  */
 package com.paperloom.pdf.core.ui.component
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -16,7 +22,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -42,9 +48,11 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param onClick opens (or, in selection mode, toggles) the file; debounced.
  * @param modifier position; fills the width.
  * @param thumbnail Coil model for the cached first-page thumbnail (a content URI), or null for
- *   the document-icon placeholder.
- * @param selected shows the selected background and check mark (multi-select).
- * @param onMoreClick shows a "More options" button calling this when set.
+ *   the drawn placeholder page.
+ * @param selected whether the row is checked (multi-select).
+ * @param onMoreClick shows a "More options" button calling this when set (hidden in selection mode).
+ * @param selectionMode shows the leading check box (checked or not); defaults to on when the row
+ *   is [selected], so existing callers keep a visible selection.
  */
 @Composable
 fun FileRow(
@@ -54,7 +62,8 @@ fun FileRow(
     modifier: Modifier = Modifier,
     thumbnail: Any? = null,
     selected: Boolean = false,
-    onMoreClick: (() -> Unit)? = null
+    onMoreClick: (() -> Unit)? = null,
+    selectionMode: Boolean = selected
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -62,22 +71,33 @@ fun FileRow(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .background(if (selected) colors.surfaceVariant else colors.background)
-            .debouncedClickable(role = Role.Button, onClick = onClick)
+            .debouncedClickable(
+                role = if (selectionMode) Role.Checkbox else Role.Button,
+                onClick = onClick
+            )
             .semantics { this.selected = selected }
             .heightIn(min = spacing.minTouchTarget)
-            .padding(start = spacing.screenHorizontal, end = spacing.xxs, top = spacing.xs, bottom = spacing.xs),
+            .padding(start = spacing.screenHorizontal, end = spacing.xxs, top = spacing.sm, bottom = spacing.sm),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        FileThumbnail(model = thumbnail, modifier = Modifier.size(sizes.rowThumbnailWidth, sizes.rowThumbnailHeight))
+        if (selectionMode) {
+            SelectionBox(checked = selected)
+            Spacer(modifier = Modifier.width(spacing.sm))
+        }
+        PdfThumbnail(
+            model = thumbnail,
+            tintKey = name,
+            modifier = Modifier.size(sizes.rowThumbnailWidth, sizes.rowThumbnailHeight)
+        )
         Column(
             modifier = Modifier
                 .weight(1f)
-                .padding(horizontal = spacing.md)
+                .padding(horizontal = spacing.md),
+            verticalArrangement = Arrangement.spacedBy(spacing.xxs / 2)
         ) {
             Text(
                 text = name,
-                style = PaperloomTheme.typography.bodyLarge,
+                style = PaperloomTheme.typography.labelLarge,
                 color = colors.content,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -90,19 +110,7 @@ fun FileRow(
                 overflow = TextOverflow.Ellipsis
             )
         }
-        if (selected) {
-            Icon(
-                painter = painterResource(R.drawable.ic_check),
-                contentDescription = null,
-                modifier = Modifier
-                    .background(colors.primary, CircleShape)
-                    .padding(spacing.xxs)
-                    .size(sizes.iconSm),
-                tint = colors.onPrimary
-            )
-            Spacer(modifier = Modifier.width(spacing.sm))
-        }
-        if (onMoreClick != null) {
+        if (onMoreClick != null && !selectionMode) {
             AppIconButton(
                 icon = painterResource(R.drawable.ic_more_vert),
                 contentDescription = stringResource(R.string.cd_more_options),
@@ -110,6 +118,27 @@ fun FileRow(
                 tint = colors.contentMuted
             )
         }
+    }
+}
+
+/** Rounded-square check box of selection mode: filled brand colour with a check, or an empty outline. */
+@Composable
+private fun SelectionBox(checked: Boolean) {
+    val colors = PaperloomTheme.colors
+    val sizes = PaperloomTheme.sizes
+    val shape = RoundedCornerShape(PaperloomTheme.radii.sm)
+    val box = Modifier.size(sizes.checkbox)
+    if (checked) {
+        Box(modifier = box.background(colors.primary, shape), contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_check),
+                contentDescription = null,
+                modifier = Modifier.size(sizes.iconSm - PaperloomTheme.spacing.xxs),
+                tint = colors.onPrimary
+            )
+        }
+    } else {
+        Box(modifier = box.border(sizes.borderSelected, colors.contentSubtle, shape))
     }
 }
 
@@ -122,6 +151,7 @@ private fun FileRowPreview() {
                 FileRow(name = "Invoice-March.pdf", details = "2.4 MB · 12 pages · Today", onClick = {
                 }, onMoreClick = {})
                 FileRow(name = "Lease agreement.pdf", details = "880 KB · 4 pages", onClick = {}, selected = true)
+                FileRow(name = "Aadhaar_Scan.pdf", details = "1.1 MB · 2 pages", onClick = {}, selectionMode = true)
             }
         }
     }

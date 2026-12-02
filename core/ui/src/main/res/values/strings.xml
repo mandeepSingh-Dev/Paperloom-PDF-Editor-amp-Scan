@@ -25,4 +25,7 @@
     </plurals>
     <!-- ProgressRing centre label; %1$d is 0–100. -->
     <string name="progress_percent">%1$d%%</string>
+    <!-- Canvas UI kit (P4K.3) -->
+    <string name="badge_pro">PRO</string>
+    <string name="badge_pdf">PDF</string>
 </resources>

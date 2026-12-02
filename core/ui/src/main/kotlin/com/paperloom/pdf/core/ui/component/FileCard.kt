@@ -55,14 +55,14 @@ fun FileCard(
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
-    val shape = RoundedCornerShape(PaperloomTheme.radii.lg)
+    val shape = RoundedCornerShape(PaperloomTheme.radii.tile)
     val interaction = remember { MutableInteractionSource() }
     Column(
         modifier = modifier
             .pressScale(interaction)
             .clip(shape)
             .background(colors.surface, shape)
-            .border(PaperloomTheme.sizes.border, colors.outline, shape)
+            .border(PaperloomTheme.sizes.border, colors.outlineSubtle, shape)
             .debouncedClickable(
                 role = Role.Button,
                 interactionSource = interaction,
@@ -71,8 +71,9 @@ fun FileCard(
             )
             .padding(spacing.xs)
     ) {
-        FileThumbnail(
+        PdfThumbnail(
             model = thumbnail,
+            tintKey = name,
             modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(Card.THUMBNAIL_ASPECT)

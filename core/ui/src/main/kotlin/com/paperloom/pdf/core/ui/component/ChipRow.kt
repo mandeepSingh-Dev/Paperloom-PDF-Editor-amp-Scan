@@ -14,10 +14,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.minimumInteractiveComponentSize
@@ -71,24 +71,27 @@ fun ChipRow(
     }
 }
 
-/** One chip: filled brand colour when selected, outlined otherwise. */
+/**
+ * One chip. Canvas look (P4K.3, `Files`, `Tools`): solid ink with light text when selected
+ * (`inverseSurface`, so it flips to light-on-dark in dark mode), white with a hairline otherwise.
+ */
 @Composable
 private fun SelectChip(label: String, selected: Boolean, enabled: Boolean, onClick: () -> Unit) {
     val colors = PaperloomTheme.colors
     val motion = PaperloomTheme.motion
-    val shape = RoundedCornerShape(PaperloomTheme.radii.xl)
+    val shape = PaperloomTheme.radii.pill
     val interaction = remember { MutableInteractionSource() }
     val container by animateColorAsState(
-        targetValue = if (selected) colors.primary else colors.surface,
+        targetValue = if (selected) colors.inverseSurface else colors.surface,
         animationSpec = motion.standard(),
         label = "chipContainer"
     )
     val content by animateColorAsState(
-        targetValue = if (selected) colors.onPrimary else colors.content,
+        targetValue = if (selected) colors.onInverseSurface else colors.content,
         animationSpec = motion.standard(),
         label = "chipContent"
     )
-    val border = if (selected) colors.primary else colors.outline
+    val border = if (selected) colors.inverseSurface else colors.outline
     val alpha = if (enabled) 1f else ComponentDefaults.DISABLED_ALPHA
 
     // minimumInteractiveComponentSize keeps the touch target at 48 dp while the chip itself
@@ -108,7 +111,8 @@ private fun SelectChip(label: String, selected: Boolean, enabled: Boolean, onCli
                 onClick = onClick
             )
             .semantics { this.selected = selected }
-            .padding(horizontal = PaperloomTheme.spacing.md, vertical = PaperloomTheme.spacing.xs),
+            .height(PaperloomTheme.sizes.chipHeight)
+            .padding(horizontal = PaperloomTheme.spacing.md),
         contentAlignment = Alignment.Center
     ) {
         Text(

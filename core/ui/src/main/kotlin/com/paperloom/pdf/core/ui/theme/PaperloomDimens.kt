@@ -70,9 +70,9 @@ object PaperloomSizes {
     /** Stroke of `ProgressRing`. */
     val progressRingStroke = 10.dp
 
-    /** Page thumbnail in a `FileRow` (portrait, A4-ish). */
-    val rowThumbnailWidth = 44.dp
-    val rowThumbnailHeight = 56.dp
+    /** Page thumbnail in a `FileRow` (portrait, A4-ish; canvas 40 × 50). */
+    val rowThumbnailWidth = 40.dp
+    val rowThumbnailHeight = 50.dp
 
     /** Height of one text line placeholder in `SkeletonLoader`. */
     val skeletonLine = 14.dp
@@ -116,6 +116,24 @@ object PaperloomSizes {
 
     /** Height of the rounded search field. */
     val searchFieldHeight = 50.dp
+
+    // --- Added in P4K.3. ---
+
+    /** Rounded-square selection box in multi-select rows (canvas `MultiSelect`). */
+    val checkbox = 22.dp
+
+    /** Gradient folder icon in folder rows (canvas `FolderDetail`). */
+    val folderIcon = 44.dp
+
+    /** The two decorative pages on the "Continue reading" card. */
+    val heroPageWidth = 78.dp
+    val heroPageHeight = 104.dp
+
+    /** Height of the progress track on the "Continue reading" card. */
+    val heroProgressHeight = 4.dp
+
+    /** Height of the "text lines" drawn on placeholder pages. */
+    val pageLineHeight = 3.dp
 
     /** Vertical section bar beside a Tools hub section title. */
     val sectionBarWidth = 6.dp

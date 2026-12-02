@@ -9,6 +9,7 @@ package com.paperloom.pdf.debug
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,12 +22,21 @@ import androidx.compose.ui.res.painterResource
 import com.paperloom.pdf.core.ui.R
 import com.paperloom.pdf.core.ui.component.AppIconButton
 import com.paperloom.pdf.core.ui.component.BottomBarItem
+import com.paperloom.pdf.core.ui.component.ChipRow
+import com.paperloom.pdf.core.ui.component.ContinueReadingCard
 import com.paperloom.pdf.core.ui.component.CreateFab
+import com.paperloom.pdf.core.ui.component.FileRow
+import com.paperloom.pdf.core.ui.component.FolderRow
 import com.paperloom.pdf.core.ui.component.IconButtonStyle
 import com.paperloom.pdf.core.ui.component.PaperloomBottomBar
+import com.paperloom.pdf.core.ui.component.ProBadge
+import com.paperloom.pdf.core.ui.component.ProBadgeStyle
+import com.paperloom.pdf.core.ui.component.ProUpgradeButton
+import com.paperloom.pdf.core.ui.component.QuickActionTile
 import com.paperloom.pdf.core.ui.component.ScreenTitleBar
 import com.paperloom.pdf.core.ui.component.SectionHeader
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import com.paperloom.pdf.core.ui.theme.QuickAction
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 
 /** P4K.2: title bar with outlined actions, both section header looks, create button, bottom bar. */
@@ -66,4 +76,65 @@ internal fun AppChromeDemo() {
             onSelect = { tab = it }
         )
     }
+}
+
+/** P4K.3: hero card, quick actions, filter chips, PRO markers, folder and file rows (normal + selection). */
+@Composable
+internal fun LibraryPiecesDemo() {
+    var filter by remember { mutableIntStateOf(0) }
+    var checked by remember { mutableIntStateOf(0) }
+    val icon = painterResource(R.drawable.ic_description)
+    Column(verticalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.md)) {
+        ContinueReadingCard(
+            overline = "Continue reading",
+            title = "Rental_Agreement_2026.pdf",
+            progressText = "Page 14 of 40",
+            progress = Library.DEMO_PROGRESS,
+            actionLabel = "Continue",
+            onContinue = {}
+        )
+        Row {
+            QuickAction.entries.forEach { action ->
+                QuickActionTile(
+                    label = action.name,
+                    icon = icon,
+                    gradient = PaperloomTheme.gradients.forQuickAction(action),
+                    onClick = {},
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        ChipRow(
+            labels = listOf("All", "Favourites", "Scans", "Downloads", "WhatsApp"),
+            selectedIndex = filter,
+            onSelect = { filter = it }
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.md),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            ProBadge()
+            ProBadge(style = ProBadgeStyle.Soft)
+            ProUpgradeButton(contentDescription = "Upgrade to Pro", onClick = {})
+        }
+        Column {
+            FolderRow(name = "Bills", details = "12 items", onClick = {})
+            FileRow(name = "Invoice_March_2026.pdf", details = "2.4 MB · 3 pages · Today", onClick = {
+            }, onMoreClick = {})
+            listOf("Offer_Letter_Signed.pdf", "Aadhaar_Scan.pdf").forEachIndexed { index, name ->
+                FileRow(
+                    name = name,
+                    details = "1.1 MB · 2 pages · 27 Nov",
+                    onClick = { checked = checked xor (1 shl index) },
+                    selected = checked and (1 shl index) != 0,
+                    selectionMode = true
+                )
+            }
+        }
+    }
+}
+
+/** Demo values for [LibraryPiecesDemo]. */
+private object Library {
+    const val DEMO_PROGRESS = 0.35f
 }

@@ -70,6 +70,7 @@ data class CategoryTint(val container: GradientPair, val ink: Color)
  * @property categories one gradient per [ToolCategory]: section bars and solid tool tiles.
  * @property categoryTints pale tile + ink per [ToolCategory] (Tools hub grid).
  * @property quickActions one gradient per [QuickAction].
+ * @property folder amber gradient of folder icons (canvas `FolderDetail`).
  * @property meshHero colours for `AnimatedMeshGradient`; the first is the base fill
  *   (hero cards, paywall, success).
  */
@@ -83,6 +84,7 @@ data class PaperloomGradients(
     val categories: Map<ToolCategory, GradientPair>,
     val categoryTints: Map<ToolCategory, CategoryTint>,
     val quickActions: Map<QuickAction, GradientPair>,
+    val folder: GradientPair,
     val meshHero: List<Color>
 ) {
     /** Gradient for a tool group; falls back to [brand] if a group has none. */
@@ -143,6 +145,7 @@ private val quickActionGradients = mapOf(
 private val brandGradient = GradientPair(BrandPalette.Indigo, BrandPalette.Violet)
 private val brandVividStops = listOf(BrandPalette.Indigo, BrandPalette.Violet, BrandPalette.Coral)
 private val proGradient = GradientPair(BrandPalette.Amber, BrandPalette.Coral)
+private val folderGradient = GradientPair(Color(0xFFFDE68A), BrandPalette.Amber)
 
 // Canvas "Continue reading" hero: deep indigo base with indigo, coral, purple and sky blobs.
 private val meshHeroColors = listOf(
@@ -163,6 +166,7 @@ val LightPaperloomGradients = PaperloomGradients(
     categories = categoryGradients,
     categoryTints = lightTints,
     quickActions = quickActionGradients,
+    folder = folderGradient,
     meshHero = meshHeroColors
 )
 
@@ -176,5 +180,6 @@ val DarkPaperloomGradients = PaperloomGradients(
     categories = categoryGradients,
     categoryTints = darkTints,
     quickActions = quickActionGradients,
+    folder = folderGradient,
     meshHero = meshHeroColors
 )
