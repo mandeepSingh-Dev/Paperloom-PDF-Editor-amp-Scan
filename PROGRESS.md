@@ -82,7 +82,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   (headlineLarge title as heading + trailing actions), `SectionHeader` (plain display "Recent" + "See all" link, or Tools-hub
   look with a vertical gradient bar), `AppIconButton(style = IconButtonStyle.Outlined)` (white rounded square + border;
   existing callers unchanged, default `Plain`).
-- Icons traced from canvas strokes: `ic_nav_home/files/tools/settings`, `ic_add`, `ic_search`, `ic_sort` (chevron left for
+- Icons traced from canvas strokes: `ic_nav_home/files/tools/settings`, `ic_add`, `ic_search`, `ic_sort` (the row chevron icon is deferred to
   P4K.4, when a component uses it — lint flags unused drawables).
 - **App shell** now uses `PaperloomBottomBar` (`PaperloomApp`); `TopLevelDestination` gained `iconRes`. This pulls the
   bottom-bar part of P4K.5 forward.
