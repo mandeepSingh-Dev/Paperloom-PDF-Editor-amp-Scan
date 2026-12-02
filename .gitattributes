@@ -1,0 +1,23 @@
+# Line endings (P1.5): every text file is stored and checked out with LF on every machine,
+# matching `.editorconfig` (end_of_line = lf) and the Linux CI runner. Without this, Windows
+# checkouts with core.autocrlf=true get CRLF and `spotlessCheck` fails on otherwise clean code.
+* text=auto eol=lf
+
+# Windows scripts must keep CRLF to run in cmd.exe.
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Binary files: never touch.
+*.jar binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ttf binary
+*.otf binary
+*.pdf binary
+*.jks binary
+*.keystore binary
+*.apk binary
+*.aab binary

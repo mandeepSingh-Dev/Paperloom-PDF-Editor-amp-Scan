@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 1 — Project skeleton, build & CI
-- **Last done:** P1.4 Code quality — build-verified (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass)
-- **Next step:** P1.5 CI (GitHub Actions)
+- **Last done:** P1.5 CI — verified locally (`spotlessCheck detekt lint assembleDebug assembleRelease test` pass); first GitHub run happens on push
+- **Next step:** P1.6 Debug safety nets (StrictMode, LeakCanary)
 - **Branch:** `main`
 
 ## Open decisions
@@ -28,11 +28,25 @@ None.
 - [x] P1.2 Dependencies
 - [x] P1.3 Build variants
 - [x] P1.4 Code quality
-- [ ] P1.5 CI (GitHub Actions)
+- [x] P1.5 CI (GitHub Actions)
 - [ ] P1.6 Debug safety nets (StrictMode, LeakCanary)
 - [ ] P1.7 Logging (Logger facade with redaction)
 
 ## Log
+### 2026-12-02 — P1.5 CI
+- `.github/workflows/ci.yml`: on push to main, every PR, and manual run. ubuntu-latest, JDK 25 (matches
+  `gradle-daemon-jvm.properties`), `gradle/actions/setup-gradle@v6` caching (PRs read-only).
+  Steps: `spotlessCheck detekt lint` → `assembleDebug assembleRelease` → `test`. Reports uploaded on failure (14 days);
+  debug APK uploaded on main (7 days). Concurrency cancels superseded runs; `permissions: contents: read`.
+- Release signing on CI: optional secrets `PAPERLOOM_KEYSTORE_BASE64`, `PAPERLOOM_KEYSTORE_PASSWORD`, `PAPERLOOM_KEY_ALIAS`,
+  `PAPERLOOM_KEY_PASSWORD`. Keystore decoded to `$RUNNER_TEMP`; without secrets the debug-key fallback from P1.3 is used.
+  **Owner TODO (when the upload key exists):** add those 4 secrets in GitHub → Settings → Secrets and variables → Actions
+  (`base64 -w0 keystore/paperloom-upload.jks` gives the first one).
+- Added `.gitattributes` (`* text=auto eol=lf`, `.bat` CRLF, binaries untouched). Reason: on this laptop `core.autocrlf=true`
+  checked files out as CRLF and `spotlessCheck` failed on files with no real change. Line endings renormalized
+  (only `.idea/*`, `gradle-wrapper.properties`, `gradlew.bat` changed in git).
+- Pulled P1.3/P1.4 from the home laptop first; synced the build-after-every-step rule.
+
 ### 2026-12-01 — P1.4 Code quality
 - **Spotless 8.12.0 + ktlint 1.8.0** (android_studio style, max line 120) + Compose rules 0.6.10, applied once in the root
   `build.gradle.kts` for all `*.kt` / `*.gradle.kts` incl. `build-logic`. Rules in `.editorconfig`.
