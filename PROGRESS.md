@@ -5,10 +5,11 @@
 
 ## Current status
 - **Phase:** 7 — Four-step tool framework
-- **Last done:** session 7A: P7.1 Tool registry + P7.3 File picker + P7.4 ToolScaffold — written 2026-12-03,
-  **not build-verified** (owner builds in Android Studio).
-- **Next step:** owner builds 7A and pastes any error lines; then 7B (Claude): P7.5 + P7.8 + dummy Copy PDF, and the
-  agent sessions 7C-1 (P7.2) / 7C-2 (P7.6 + P7.7). Owner still owes the Phase 6 phone test.
+- **Last done:** session 7B: P7.5 Processing + P7.8 Failure path + developer Copy PDF tool — written 2026-12-03,
+  **build-verified and run on a phone 2026-12-03** (owner: build passed, app works on the phone).
+  Session 7A (P7.1 + P7.3 + P7.4) build-verified and phone-tested 2026-12-03.
+- **Next step:** the agent sessions 7C-1 (P7.2) / 7C-2 (P7.6 + P7.7), then 7D. Owner still owes
+  the Phase 6 phone test.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -30,19 +31,20 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
 - 6A: P6.1 ✅ · P6.2 ✅ (Android Studio agent) — build-verified 2026-12-03
 - 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · 6C: P6.4 ✅ (Android Studio agent) + P6.5 ✅ (build-verified 2026-12-03)
-- 7A (Claude): P7.1 + P7.3 + P7.4 · 7B (Claude): P7.5 + P7.8 + dummy Copy PDF · 7C-1 (agent): P7.2 · 7C-2 (agent):
+- 7A (Claude): P7.1 + P7.3 + P7.4 ✅ (build-verified 2026-12-03) · 7B (Claude): P7.5 + P7.8 + dummy Copy PDF ✅ (build-verified
+  2026-12-03) · 7C-1 (agent): P7.2 · 7C-2 (agent):
   P7.6 + P7.7 · 7D (Claude): review + Phase 7 "Done when". Agent steps follow `docs/AGENT_MODE_RULES.md`.
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 7 checklist
-- [x] P7.1 Tool registry (Claude, 7A) — written 2026-12-03, not build-verified
+- [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [ ] P7.2 Tools hub (Android Studio agent, 7C-1)
-- [x] P7.3 File picker (Claude, 7A) — written 2026-12-03, not build-verified
-- [x] P7.4 ToolScaffold (Claude, 7A) — written 2026-12-03, not build-verified
-- [ ] P7.5 Processing (Claude, 7B)
+- [x] P7.3 File picker (Claude, 7A) — build-verified and phone-tested 2026-12-03
+- [x] P7.4 ToolScaffold (Claude, 7A) — build-verified and phone-tested 2026-12-03
+- [x] P7.5 Processing (Claude, 7B) — build-verified and run on a phone 2026-12-03
 - [ ] P7.6 Result (Android Studio agent, 7C-2)
 - [ ] P7.7 Save as sheet (Android Studio agent, 7C-2)
-- [ ] P7.8 Failure path (Claude, 7B)
+- [x] P7.8 Failure path (Claude, 7B) — build-verified and run on a phone 2026-12-03
 
 ## Phase 6 checklist
 - [x] P6.1 Viewer core (build-verified 2026-12-03; not tried on a phone)
@@ -110,9 +112,86 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-03 — P7.5 Processing + P7.8 Failure path + developer Copy PDF (session 7B)
+- **Status:** written; **build-verified 2026-12-03** by the owner in Android Studio (`spotlessApply`, then
+  `spotlessCheck detekt lint assembleDebug assembleRelease test`) and run on a phone ("working fine"). No tests
+  (owner rule). No Gradle run and no commit by Claude (owner rule).
+- **What was built:**
+  - `core:model/tool/`: `ToolProgress` + `ToolStep` (Reading / Processing / Saving). Developer tools `ToolId.CopyPdf`
+    (`copy_pdf`) and `ToolId.CopyPdfFails` (`copy_pdf_fails`) in `ToolRegistry.devTools` (Built): `get`/`find` know
+    them, `all`/`search`/`popular` don't, `recentlyUsed` drops them, so the hub (P7.2) never shows them.
+  - `core:domain/tool/`: `ToolJobRepository` (start → job id, observe → `ToolJobState` Queued / Running(progress) /
+    Succeeded(outputs) / Failed(AppError) / Cancelled, cancel), `ToolJobRequest`; `ToolProcessor` (one per tool,
+    `tools: Set<ToolId>`, `process(ToolRunInput, onProgress) → AppResult<List<ProcessedFile>>`).
+  - `core:work` (was empty): `ToolWorker` (@HiltWorker CoroutineWorker; expedited with
+    `RUN_AS_NON_EXPEDITED_WORK_REQUEST` fallback; `setForeground` with `dataSync` type, refused-from-background
+    caught; temp job ended in `finally` under `NonCancellable`; E44 `TimedOut` from the 4th attempt; E41 for unknown
+    tools), `ToolJobReporter` (history record, "finished" notification only if no activity is visible via
+    `ActivityManager.getMyMemoryState`, logs with tool key + code only), `ToolNotifications` (channels "Tools in
+    progress" low / "Finished tools" default, progress bar + step text + Cancel action =
+    `WorkManager.createCancelPendingIntent`, tap opens the app's task, POST_NOTIFICATIONS checked), `ToolOutputStore`
+    (`filesDir/outputs/tool-results/<job id>/<name>.pdf`, rename-or-copy move, names cleaned + de-duplicated,
+    results older than 7 days deleted when a new job starts), `ToolWorkData` (all `Data` keys; errors travel as
+    codes), `WorkManagerToolJobRepository`, `copy/CopyPdfProcessor` (copies via the job folder in one step per page,
+    ~10 s total, min 50 ms/step, max 300 steps; the "fails" variant stops halfway with E41), `di/WorkModule`.
+    Manifest: FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC, POST_NOTIFICATIONS, `SystemForegroundService`
+    `foregroundServiceType="dataSync"`. Depends on `core:ui` now (tool names + step texts for notifications); README
+    updated.
+  - `:app`: `PaperloomApplication` implements `Configuration.Provider` with `HiltWorkerFactory`; manifest removes
+    `WorkManagerInitializer`; app depends on `work-runtime-ktx` + `hilt-work`. `toolDestinations`: configure
+    `onStart` → `navigateToToolProcessing`; Processing `onFinished` → `popToolFlow()` + open the first output in the
+    viewer (**stand-in until P7.6 Result**); `onLeave` → back to configure; `onChangeFiles` → picker. Debug Settings
+    tab: "Try tool: Copy PDF" and "Try tool: Copy PDF (fails)" (keep these after P7.2).
+  - `feature:tools/processing/`: `ToolProcessingRoute(toolKey, documentUris)`, `ProcessingViewModel` (starts the job
+    once, job id in `SavedStateHandle`, re-attaches after process death; cancel confirmation; a cancel during queueing
+    cancels the queued job; Retry = new job), `ProcessingUiState` (Working / Failed / Leaving, step list statuses),
+    `ProcessingScreen` + previews (mesh background, 220 dp ring with %, tool name, live step text, step list,
+    glass tip card, outlined Cancel in `onGradient`; failure = `ErrorView` with ✕ that shakes; system back = ✕;
+    asks for POST_NOTIFICATIONS once on Android 13+). `ToolsNavigation`: `navigateToToolProcessing`, `popToolFlow`,
+    `toolProcessingScreen`.
+  - `core:ui`: `ToolUi.kt` `ToolProgress?.stepText` / `ToolStep.labelRes` (shared by screen and notification),
+    Copy PDF names (reuse `ic_tool_extract`); strings `tool_step_*`, `tool_copy_pdf*`; sizes `processingRing`,
+    `processingStepMarker`, `processingTipIcon`; `SecondaryButton` got an optional `color` (default unchanged).
+  - Docs: BUILD_PLAN "As built" for P7.5 / P7.8; READMEs of `core:work` and `feature:tools`.
+- **Differences from the canvas:** Processing title is the tool name ("Copy PDF"), not "Compressing your PDF" (would
+  need one string per tool); steps are the generic Read file / Work on pages / Save file; the ring has no tool icon
+  above the %. Failure view is the kit `ErrorView` (icon, title, body, code, catalogue buttons) without the torn-page
+  illustration, the file name in the body and the "Things to try" card; E41's body stays generic ("This action
+  couldn't finish…"). "Report" when no app can receive it does nothing (no snackbar on this screen).
+- **Notes / watch-outs for the build:** detekt may flag `CopyPdfProcessor.copySlowly` (5 params) or
+  `ToolWorkData.errorsByCode` size — fix rather than baseline. Hilt needs `ksp(androidx.hilt.compiler)` only in
+  `core:work` (already there). The viewer stand-in adds the app-private output to Recents; P7.6 should open a Result
+  screen instead and may deep-link the notification to it.
+- **For 7C-2 (P7.6 / P7.7, agent):** Result receives `(ToolId, List<PdfDocumentRef>)` from `toolProcessingScreen`'s
+  `onFinished` — replace the viewer stand-in in `PaperloomNavHost.toolDestinations`. Outputs are `file://` refs in
+  `ToolOutputStore` (names via `FileRepository.describe`, share via `shareableUri`, save via `saveCopy`). Default
+  Save-as name = `{name}_{tool}`; Copy PDF already names its output `{name}_copy.pdf`.
+- **Phone test plan (debug build, use a PDF with 10+ pages):**
+  1. Settings → "Try tool: Copy PDF" → pick a PDF → configure shows "Copy PDF" with an enabled button → tap it.
+     Android 13+: notification permission prompt (once). Processing: mesh background, ring fills, "Working on page
+     7 of 24", steps tick from Read file → Work on pages → Save file. When done the copy opens in the viewer named
+     "<name>_copy.pdf"; Back returns to Settings.
+  2. Start again, press Home mid-job: the notification shows progress; it finishes and "Copy PDF finished" appears;
+     tap it → app opens (viewer with the copy).
+  3. Start again, tap Cancel → "Stop Copy PDF?" → Keep going (continues) → Cancel → Stop: back on configure. Device
+     File Explorer: `/data/data/com.paperloom.pdf.debug/cache/paperloom-temp/` has no job folder left and
+     `files/outputs/tool-results/` has no new folder. Also cancel from the notification's Cancel action, and with ✕
+     and system back.
+  4. "Try tool: Copy PDF (fails)": stops about halfway → "Something went wrong · Code E41" with Retry / Report; the
+     error shakes; Retry runs again (fails again); Report opens the share sheet (code, version, device only); ✕ goes
+     back to configure. No partial files (as in 3). In the background it posts "Copy PDF (fails) couldn't finish".
+  5. Process death: start Copy PDF, press Home, run `adb shell am kill com.paperloom.pdf.debug` (or "Stop" via
+     Android Studio's Terminate on the app process only after the notification shows), reopen the app: Processing
+     comes back and shows progress or the result (the job restarts from the beginning).
+  6. Delete the source file between configure and Start (or revoke access): inline "File not found"-type error on
+     configure (7A check, now reachable).
+  7. Dark mode and "Remove animations" (mesh still, ring jumps) on Processing and the failure view; TalkBack reads
+     the step text and "Read file, done".
+
 ### 2026-12-03 — P7.1 Tool registry + P7.3 File picker + P7.4 ToolScaffold (session 7A)
-- **Status:** written; **not build-verified** (owner rule: Claude runs no Gradle, makes no commit). No tests (owner
-  rule). Nothing tried on a phone.
+- **Status:** written; **build-verified 2026-12-03** by the owner in Android Studio (spotlessApply, then spotlessCheck
+  detekt lint assembleDebug assembleRelease test). No tests (owner rule). Phone test plan below passed (owner,
+  2026-12-03).
 - **What was built:**
   - P7.1 `core:model/tool/`: `Tool` (group, min/max files, `AcceptedFiles` Any / EncryptedOnly / NotEncrypted, isPro,
     `ToolStatus` Built / ComingSoon, keywords, `takesFiles` / `isMultiSelect` / `checksFiles` / `isAvailable`,

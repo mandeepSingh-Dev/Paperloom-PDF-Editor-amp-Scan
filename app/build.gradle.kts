@@ -122,6 +122,9 @@ dependencies {
     implementation(projects.feature.viewer)
     implementation(projects.feature.tools)
     testImplementation(projects.core.testing)
+    // P7.5: the Application supplies WorkManager's configuration with Hilt's worker factory.
+    implementation(libs.androidx.work.runtime.ktx)
+    implementation(libs.androidx.hilt.work)
 
     // Navigation host, Hilt-aware ViewModels and lifecycle-aware state collection.
     implementation(libs.androidx.navigation.compose)

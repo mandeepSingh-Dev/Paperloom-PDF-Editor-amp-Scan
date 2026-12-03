@@ -104,7 +104,17 @@ object ToolRegistry {
     /** Home's popular-tool chips (canvas `Main`), in order. */
     val popular: List<ToolId> = listOf(ToolId.FillSign, ToolId.Protect, ToolId.Split, ToolId.Ocr, ToolId.Rotate)
 
-    private val byId: Map<ToolId, Tool> = all.associateBy { it.id }
+    /**
+     * Developer tools (session 7B): built, but never listed in [all], so the hub, search and
+     * popular chips don't show them. [get] and [find] know them, so the picker, configure and
+     * Processing screens work for them like for any tool. Opened from the debug menu only.
+     */
+    val devTools: List<Tool> = listOf(
+        Tool(ToolId.CopyPdf, ToolGroup.Organize, status = ToolStatus.Built, keywords = listOf("copy")),
+        Tool(ToolId.CopyPdfFails, ToolGroup.SecurityOptimize, status = ToolStatus.Built, keywords = listOf("copy"))
+    )
+
+    private val byId: Map<ToolId, Tool> = (all + devTools).associateBy { it.id }
 
     /**
      * @return the tool for [id]. Every [ToolId] is registered, so this never fails; the fallback
@@ -132,7 +142,7 @@ object ToolRegistry {
 
     /**
      * Maps tool-history keys (`ToolHistoryRepository.observeRecentlyUsedTools`, most recent
-     * first) to tools, dropping unknown keys.
+     * first) to tools, dropping unknown keys and [devTools] (the hub never shows those).
      */
-    fun recentlyUsed(keys: List<String>): List<Tool> = keys.mapNotNull(::find)
+    fun recentlyUsed(keys: List<String>): List<Tool> = keys.mapNotNull(::find).filterNot { it in devTools }
 }

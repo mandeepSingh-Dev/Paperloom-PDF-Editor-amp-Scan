@@ -4,7 +4,9 @@
  * Two hooks used by the main navigation code, with no-op twins in `src/release`:
  * - [DebugMenuEntries]: buttons shown on the Settings tab: "Component gallery" and, until the
  *   Tools hub (P7.2) exists, shortcuts into the tool file picker (P7.3) for a multi-select tool
- *   (Merge), a single-select tool (Compress) and a tool with file rules (Unlock).
+ *   (Merge), a single-select tool (Compress) and a tool with file rules (Unlock); plus the
+ *   developer Copy PDF tools (session 7B) that run the whole flow: picker → configure →
+ *   Processing → output (or the failure view for "Copy PDF (fails)").
  * - [debugDestinations]: registers the debug-only routes in the NavHost.
  * Because the release twin is empty, release builds contain neither the entry nor the gallery.
  */
@@ -46,11 +48,16 @@ fun DebugMenuEntries(onNavigate: (Any) -> Unit, modifier: Modifier = Modifier) {
     }
 }
 
-/** Picker shortcuts (P7.3): label → tool. Remove once the Tools hub (P7.2) opens tools. */
+/**
+ * Picker shortcuts (P7.3): label → tool. Remove the first three once the Tools hub (P7.2) opens
+ * tools; the Copy PDF entries (session 7B) stay, since developer tools are never in the hub.
+ */
 private val DebugToolEntries = listOf(
     R.string.debug_picker_merge to ToolId.Merge,
     R.string.debug_picker_compress to ToolId.Compress,
-    R.string.debug_picker_unlock to ToolId.Unlock
+    R.string.debug_picker_unlock to ToolId.Unlock,
+    R.string.debug_tool_copy_pdf to ToolId.CopyPdf,
+    R.string.debug_tool_copy_pdf_fails to ToolId.CopyPdfFails
 )
 
 /**

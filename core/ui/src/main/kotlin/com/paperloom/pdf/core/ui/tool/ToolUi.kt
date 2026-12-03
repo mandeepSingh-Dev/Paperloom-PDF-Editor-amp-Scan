@@ -9,6 +9,8 @@
  * - [ToolId.labelRes] / [ToolId.iconRes] → string and stroke icon (canvas `Tools` paths where the
  *   canvas has the tool; a shared icon for related tools otherwise).
  * - [ToolGroup.labelRes] → section title; [FileRejection.labelRes] → the picker's grey reason line.
+ * - [stepText] / [ToolStep.labelRes] → Processing texts (P7.5), shared by the Processing screen and
+ *   the progress notification (`core:work`).
  *
  * Tables are maps rather than `when` blocks so 40 tools don't make one huge branchy function.
  */
@@ -18,9 +20,12 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
+import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.tool.FileRejection
 import com.paperloom.pdf.core.model.tool.ToolGroup
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolProgress
+import com.paperloom.pdf.core.model.tool.ToolStep
 import com.paperloom.pdf.core.ui.R
 import com.paperloom.pdf.core.ui.theme.GradientPair
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -113,5 +118,31 @@ private val ToolVisuals: Map<ToolId, ToolVisual> = mapOf(
     ToolId.Metadata to ToolVisual(R.string.tool_metadata, R.drawable.ic_tool_info),
     ToolId.Bookmarks to ToolVisual(R.string.tool_bookmarks, R.drawable.ic_tool_bookmark),
     ToolId.WordCount to ToolVisual(R.string.tool_word_count, R.drawable.ic_tool_text),
-    ToolId.DocumentInfo to ToolVisual(R.string.tool_document_info, R.drawable.ic_tool_info)
+    ToolId.DocumentInfo to ToolVisual(R.string.tool_document_info, R.drawable.ic_tool_info),
+    // Developer tools (session 7B, debug menu only).
+    ToolId.CopyPdf to ToolVisual(R.string.tool_copy_pdf, R.drawable.ic_tool_extract),
+    ToolId.CopyPdfFails to ToolVisual(R.string.tool_copy_pdf_fails, R.drawable.ic_tool_extract)
 )
+
+/**
+ * The line under the Processing title and the progress notification's text (P7.5):
+ * "Waiting to start…" (null = not started yet), "Reading your file…", "Working on page 7 of 24"
+ * (or "Working on it…" when pages aren't counted), "Saving file…".
+ */
+val ToolProgress?.stepText: UiText
+    get() = when {
+        this == null -> UiText.Resource(R.string.tool_step_queued)
+        step == ToolStep.Reading -> UiText.Resource(R.string.tool_step_reading)
+        step == ToolStep.Saving -> UiText.Resource(R.string.tool_step_saving)
+        pageCount > 0 && page > 0 -> UiText.Resource(R.string.tool_step_processing_page, listOf(page, pageCount))
+        else -> UiText.Resource(R.string.tool_step_processing)
+    }
+
+/** Label of a step in the Processing screen's step list ("Read file", "Work on pages", "Save file"). */
+@get:StringRes
+val ToolStep.labelRes: Int
+    get() = when (this) {
+        ToolStep.Reading -> R.string.tool_step_label_read
+        ToolStep.Processing -> R.string.tool_step_label_process
+        ToolStep.Saving -> R.string.tool_step_label_save
+    }

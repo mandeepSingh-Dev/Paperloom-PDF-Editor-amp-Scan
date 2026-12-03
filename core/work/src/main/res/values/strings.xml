@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Notification strings of background tool jobs (core:work, P7.5). Tool names and step texts come
+  from core:ui strings_tools.xml, shared with the Processing screen.
+-->
+<resources>
+    <!-- Notification channels (Android settings → Notifications). -->
+    <string name="work_channel_progress">Tools in progress</string>
+    <string name="work_channel_progress_description">Shows progress while a tool works on your file.</string>
+    <string name="work_channel_done">Finished tools</string>
+    <string name="work_channel_done_description">Tells you when a file is ready or a tool couldn\'t finish.</string>
+
+    <!-- Progress notification action. -->
+    <string name="work_action_cancel">Cancel</string>
+
+    <!-- Finished notification; %1$s = tool name ("Compress"). -->
+    <string name="work_done_title">%1$s finished</string>
+    <string name="work_done_body">Your file is ready. Tap to open Paperloom.</string>
+    <string name="work_failed_title">%1$s couldn\'t finish</string>
+    <string name="work_failed_body">Your original file is unchanged. Tap to see why.</string>
+</resources>

@@ -219,6 +219,17 @@ object PaperloomSizes {
 
     /** Height of a file-picker row (canvas `FilePicker`: 70). */
     val pickerRowHeight = 70.dp
+
+    // --- Added in P7.5 (Processing, canvas `Processing`). ---
+
+    /** The big progress ring on the Processing screen (canvas: 240). */
+    val processingRing = 220.dp
+
+    /** Done / current / pending marker in the Processing step list (canvas: 20). */
+    val processingStepMarker = 20.dp
+
+    /** Icon tile of the Processing tip card (canvas: 36). */
+    val processingTipIcon = 36.dp
 }
 
 /**

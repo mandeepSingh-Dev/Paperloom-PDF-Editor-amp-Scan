@@ -15,15 +15,25 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
   disabled with "… comes in a later update.". Meant for tools without options (7B's dummy Copy PDF) and as the
   stand-in until a tool's own screen exists.
 
+- **Processing (P7.5 + P7.8, canvas `Processing`, `ErrorState`):** `ToolProcessingRoute(toolKey, documentUris)`.
+  `ProcessingViewModel` starts the job through `ToolJobRepository` (core:domain; WorkManager in core:work) and keeps
+  its id in saved state, so rotation and process death find the same job. Mesh background, progress ring with %,
+  step text, step list, "you can leave the app" tip, Cancel / ✕ with a "Stop …?" confirmation. Failures show the
+  catalogue message in `ErrorView` (Retry = new job, Report = code-only share, Choose another file = picker). Asks for
+  the Android 13+ notification permission once. Success → `onFinished(tool, outputs)` (`:app` opens the viewer until
+  P7.6's Result screen exists).
+
 - **Type:** `paperloom.android.feature`
 - **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature, `core:data` or `core:pdf`.
 - **Used by:** `app` (`toolPickerScreen` / `toolConfigureScreen` destinations, `navigateToToolPicker`,
-  `navigateToToolConfigure`, `returnToToolPicker`). Debug builds have "Try file picker: Merge / Compress / Unlock" on
+  `navigateToToolConfigure`, `returnToToolPicker`, `toolProcessingScreen`, `navigateToToolProcessing`, `popToolFlow`). Debug builds have "Try file picker: Merge / Compress / Unlock" on
   the Settings tab until the hub exists.
-- **Reads:** `RecentFilesRepository`, `FileRepository` (listPdfs, describe, keepAccess, checkAccess), `PdfRepository.inspect`.
+- **Reads:** `RecentFilesRepository`, `FileRepository` (listPdfs, describe, keepAccess, checkAccess), `PdfRepository.inspect`,
+  `ToolJobRepository` (P7.5).
 - **Hooks for later steps:** P7.2 Tools hub goes in this module (read `ToolRegistry.all / inGroup / search /
   recentlyUsed`, `ToolHistoryRepository.observeRecentlyUsedTools`, `ToolUi.kt` for names/icons/colours; open a tool
   with the app's `navigateToToolPicker`, show "coming soon" for `!tool.isAvailable`). P7.5 Processing: `:app`'s
   `onStart` in `PaperloomNavHost.toolDestinations`. Tool features (`feature:tools-pages` …) build their own configure
   screens on `ToolScaffold` and `:app` routes picked files to them by `ToolId`.
-- **Status:** P7.3 + P7.4 written 2026-12-03 (session 7A); not build-verified.
+- **Status:** P7.3 + P7.4 written 2026-12-03 (session 7A), build-verified 2026-12-03. P7.5 + P7.8 written
+  2026-12-03 (session 7B); not build-verified.

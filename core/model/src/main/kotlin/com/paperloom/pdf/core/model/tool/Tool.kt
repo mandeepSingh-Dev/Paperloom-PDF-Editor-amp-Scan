@@ -62,7 +62,15 @@ enum class ToolId(val key: String) {
     Metadata("metadata"),
     Bookmarks("bookmarks"),
     WordCount("word_count"),
-    DocumentInfo("document_info");
+    DocumentInfo("document_info"),
+
+    // Developer tools (P7.5 / P7.8, session 7B): not in the hub (`ToolRegistry.all`); reached
+    // from the debug menu to test the four-step framework end to end.
+    /** Copies a PDF, slowly on purpose, so cancel and "leave the app" can be tried. */
+    CopyPdf("copy_pdf"),
+
+    /** Like [CopyPdf] but fails halfway with E41, to try the failure path (P7.8). */
+    CopyPdfFails("copy_pdf_fails");
 
     /** Lookup by persisted key. */
     companion object {

@@ -406,9 +406,22 @@ diff before the owner commits.
   (`ToolConfigureRoute(toolKey, documentUris)`) for option-less tools; `:app` chains picker → configure, "Change" →
   `returnToToolPicker`, `onStart` = P7.5 hook. Bottom bar now shows on the four tab roots only.
 - **P7.5 Processing.** *Owner: Claude Code (7B).* `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death. *Canvas:* `Processing`
+  *As built:* `core:domain/tool/`: `ToolJobRepository` (start/observe/cancel, `ToolJobState`), `ToolProcessor` (one per
+  tool, Hilt `@IntoSet`); `core:model/tool/ToolProgress` (`ToolStep` Reading/Processing/Saving). `core:work`:
+  `ToolWorker` (@HiltWorker, expedited, `dataSync` foreground service, temp job ended in `finally`, E44 after 3
+  interrupted attempts), `ToolJobReporter` + `ToolNotifications` (progress + Cancel; "finished" only when the app isn't
+  visible; tool history), `ToolOutputStore` (`filesDir/outputs/tool-results/<job>/`, 7-day expiry),
+  `WorkManagerToolJobRepository`, dev `CopyPdfProcessor`. `PaperloomApplication` is a `Configuration.Provider` with
+  `HiltWorkerFactory`. `feature:tools` `ToolProcessingRoute` + `ProcessingViewModel` (job id in saved state) +
+  `ProcessingScreen`. Dev tools `ToolId.CopyPdf` / `CopyPdfFails` live in `ToolRegistry.devTools` (not in the hub),
+  opened from the debug menu. Step texts shared in `ToolUi.kt` (`stepText`).
 - **P7.6 Result.** *Owner: Android Studio agent (7C-2).* Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
 - **P7.7 Save as sheet.** *Owner: Android Studio agent (7C-2).* `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
 - **P7.8 Failure path.** *Owner: Claude Code (7B).* Tool failures render the catalogue message + Retry / Report. *Canvas:* `ErrorState` (tool variant)
+  *As built:* the Processing screen's failed phase: kit `ErrorView` (title, body, code, catalogue actions) on the
+  background with ✕, shakes on arrival; Retry queues a new job, Report shares the code-only report
+  (`shareErrorReport`), Choose another file / Open again go back to the picker. Errors cross WorkManager as codes only
+  (`ToolWorkData`).
 
 **Done when:** a dummy "Copy PDF" tool passes all four steps; leaving the app mid-job still finishes with a notification; cancel leaves no partial file; "Continue with" passes the output to the next tool.
 

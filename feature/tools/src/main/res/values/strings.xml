@@ -62,4 +62,20 @@
         <item quantity="other">%1$d pages</item>
     </plurals>
     <string name="configure_hint">Check the file, then tap the button below.</string>
+
+    <!-- Processing (P7.5, canvas Processing). -->
+    <string name="processing_cd_close">Cancel and close</string>
+    <string name="processing_cancel">Cancel</string>
+    <string name="processing_tip">Tip: you can leave the app. We\'ll let you know when it\'s ready.</string>
+    <!-- Cancel confirmation; %1$s = tool name. -->
+    <string name="processing_cancel_title">Stop %1$s?</string>
+    <string name="processing_cancel_body">Nothing will be saved. Your original file is unchanged.</string>
+    <string name="processing_cancel_confirm">Stop</string>
+    <string name="processing_cancel_dismiss">Keep going</string>
+    <!-- Step list (TalkBack): "Read file, done". -->
+    <string name="processing_cd_step_done">%1$s, done</string>
+    <string name="processing_cd_step_current">%1$s, in progress</string>
+    <string name="processing_cd_step_pending">%1$s, not started</string>
+    <!-- Failure view (P7.8): close button. -->
+    <string name="processing_cd_close_error">Close</string>
 </resources>

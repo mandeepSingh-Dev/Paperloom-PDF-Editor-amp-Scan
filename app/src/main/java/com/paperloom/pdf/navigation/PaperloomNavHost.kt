@@ -7,7 +7,8 @@
  * callbacks. Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs crossfade;
  * pushed screens (viewer, later tools) slide in, via the per-destination overrides.
  * The tool framework (P7.3 / P7.4, `feature:tools`) adds the file picker and the generic configure
- * screen; `:app` chains them: picker → configure → (P7.5) Processing. Debug builds also get the
+ * screen; `:app` chains them: picker → configure → Processing (P7.5) → result (the viewer until
+ * P7.6's Result screen exists). Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -49,9 +50,12 @@ import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
+import com.paperloom.pdf.feature.tools.navigateToToolProcessing
+import com.paperloom.pdf.feature.tools.popToolFlow
 import com.paperloom.pdf.feature.tools.returnToToolPicker
 import com.paperloom.pdf.feature.tools.toolConfigureScreen
 import com.paperloom.pdf.feature.tools.toolPickerScreen
+import com.paperloom.pdf.feature.tools.toolProcessingScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
 
@@ -113,10 +117,11 @@ fun PaperloomNavHost(
 }
 
 /**
- * The file picker and the generic configure screen, chained: picked files open the configure step.
+ * The tool flow, chained: picker → configure → Processing → result.
  *
  * Hooks for later steps: when a tool gets its own configure screen (Phases 8–18), choose its route
- * here by `ToolId` instead of the generic one; P7.5 replaces the `onStart` no-op with Processing.
+ * here by `ToolId` instead of the generic one. P7.6 (Result) replaces `onFinished`'s stand-in,
+ * which removes the tool flow and opens the first output in the viewer.
  */
 private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     toolPickerScreen(
@@ -128,9 +133,20 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
         motion = motion,
         onBack = { navController.popBackStack() },
         onChangeFiles = { tool, files -> navController.returnToToolPicker(tool, files) },
-        // P7.5 (session 7B): navigate to Processing. No tool is built yet, so the button that
-        // would call this is disabled ("… comes in a later update.").
-        onStart = { _, _ -> }
+        onStart = { tool, files -> navController.navigateToToolProcessing(tool, files) }
+    )
+    toolProcessingScreen(
+        motion = motion,
+        onFinished = { _, outputs ->
+            // Stand-in until P7.6 (Result): leave the tool flow and show the output.
+            navController.popToolFlow()
+            outputs.firstOrNull()?.let(navController::navigateToViewer)
+        },
+        onLeave = { navController.popBackStack() },
+        onChangeFiles = { tool, files ->
+            navController.popBackStack()
+            navController.returnToToolPicker(tool, files)
+        }
     )
 }
 

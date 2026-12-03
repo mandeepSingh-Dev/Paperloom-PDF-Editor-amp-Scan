@@ -13,12 +13,16 @@
  * - P4.2: `onTrimMemory` shrinks the page bitmap cache.
  * - P5.1: the singleton Coil `ImageLoader` knows how to load PDF thumbnails (`PdfThumbnailFetcher`).
  * - P6.1: ... and full viewer pages (`PdfPageFetcher`, on the viewer's shared render session).
- * - Later: P7.5 Hilt-aware WorkManager configuration.
+ * - P7.5: WorkManager configuration with Hilt's worker factory ([Configuration.Provider]), so
+ *   `ToolWorker` (core:work) gets its dependencies. WorkManager's own start-up initializer is
+ *   removed in the manifest; it initialises on first use with [workManagerConfiguration].
  */
 package com.paperloom.pdf
 
 import android.app.Application
 import android.os.StrictMode
+import androidx.hilt.work.HiltWorkerFactory
+import androidx.work.Configuration
 import coil3.ImageLoader
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
@@ -44,7 +48,18 @@ import timber.log.Timber
 @HiltAndroidApp
 class PaperloomApplication :
     Application(),
-    SingletonImageLoader.Factory {
+    SingletonImageLoader.Factory,
+    Configuration.Provider {
+
+    /** Creates `@HiltWorker` workers (P7.5). Injected in `super.onCreate()`, before WorkManager's first use. */
+    @Inject
+    lateinit var workerFactory: HiltWorkerFactory
+
+    /** WorkManager's configuration (P7.5); read once, when WorkManager initialises on first use. */
+    override val workManagerConfiguration: Configuration
+        get() = Configuration.Builder()
+            .setWorkerFactory(workerFactory)
+            .build()
 
     /** Scratch-folder manager; cleaned on startup (P4.3). Injected in `super.onCreate()`. */
     @Inject

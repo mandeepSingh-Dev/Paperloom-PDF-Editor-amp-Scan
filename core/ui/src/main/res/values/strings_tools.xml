@@ -50,10 +50,24 @@
     <string name="tool_bookmarks">Bookmarks</string>
     <string name="tool_word_count">Word count</string>
     <string name="tool_document_info">Document info</string>
+    <!-- Developer tools (session 7B), reached from the debug menu only; never in the hub. -->
+    <string name="tool_copy_pdf">Copy PDF</string>
+    <string name="tool_copy_pdf_fails">Copy PDF (fails)</string>
 
     <!-- Unbuilt tools (status ComingSoon): tile label and the snackbar when tapped. -->
     <string name="tool_coming_soon">Coming soon</string>
     <string name="tool_coming_soon_message">%1$s comes in a later update.</string>
+
+    <!-- Processing step texts (P7.5): Processing screen and progress notification. -->
+    <string name="tool_step_queued">Waiting to start…</string>
+    <string name="tool_step_reading">Reading your file…</string>
+    <string name="tool_step_processing">Working on it…</string>
+    <string name="tool_step_processing_page">Working on page %1$d of %2$d</string>
+    <string name="tool_step_saving">Saving file…</string>
+    <!-- Processing step list (canvas Processing: "Read 24 pages · Compressing images · Saving file"). -->
+    <string name="tool_step_label_read">Read file</string>
+    <string name="tool_step_label_process">Work on pages</string>
+    <string name="tool_step_label_save">Save file</string>
 
     <!-- ToolScaffold (P7.4): button on the selected-file card that goes back to the picker. -->
     <string name="tool_change">Change</string>

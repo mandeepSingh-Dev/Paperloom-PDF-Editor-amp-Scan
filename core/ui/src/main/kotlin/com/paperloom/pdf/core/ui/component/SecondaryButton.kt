@@ -15,6 +15,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
@@ -27,13 +28,21 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param onClick runs at most once per debounce window.
  * @param modifier size and position.
  * @param enabled false greys the outline and label and blocks clicks.
+ * @param color outline and label colour; null = the brand colour. Pass `colors.onGradient` on a
+ *   gradient background (the Processing screen's Cancel, P7.5).
  */
 @Composable
-fun SecondaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true) {
+fun SecondaryButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    color: Color? = null
+) {
     val colors = PaperloomTheme.colors
     val shape = buttonShape()
-    val contentColor = if (enabled) colors.primary else colors.contentMuted
-    val borderColor = if (enabled) colors.primary else colors.outline
+    val contentColor = if (enabled) color ?: colors.primary else colors.contentMuted
+    val borderColor = if (enabled) color ?: colors.primary else colors.outline
     ButtonContainer(
         onClick = onClick,
         enabled = enabled,

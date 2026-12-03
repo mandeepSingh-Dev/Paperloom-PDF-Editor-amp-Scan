@@ -12,4 +12,6 @@
     <string name="debug_picker_merge">Try file picker: Merge</string>
     <string name="debug_picker_compress">Try file picker: Compress</string>
     <string name="debug_picker_unlock">Try file picker: Unlock</string>
+    <string name="debug_tool_copy_pdf">Try tool: Copy PDF</string>
+    <string name="debug_tool_copy_pdf_fails">Try tool: Copy PDF (fails)</string>
 </resources>

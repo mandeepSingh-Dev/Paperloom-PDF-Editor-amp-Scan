@@ -1,8 +1,22 @@
 # :core:work
 
-Background processing for tools: `ToolWorker` on WorkManager, progress reporting and foreground notifications (P7.5).
+Background processing for tools (P7.5): the "process" step of pick → configure → process → result.
 
-- **Type:** `paperloom.android.library`
-- **May depend on:** `core:domain`
-- **Used by:** `app`
-- **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.
+- **`ToolWorker`** (`@HiltWorker`, WorkManager): one job per tool run. Expedited, promotes itself to a foreground service
+  (`dataSync` type, declared in this module's manifest for Android 14+), creates a temp job folder (P4.3), runs the tool's
+  `ToolProcessor`, publishes progress, moves outputs to `ToolOutputStore`, and always ends the temp job (cancel and
+  failure leave no partial file). Re-runs from the start after process death; after 3 interrupted attempts it fails
+  with E44.
+- **`ToolJobReporter`** / **`ToolNotifications`**: progress notification with Cancel; "finished / couldn't finish"
+  notification only when no app screen is visible; tool history (`ToolHistoryRepository`).
+- **`ToolOutputStore`**: `<filesDir>/outputs/tool-results/<job id>/` (shared via the FileProvider `outputs/` path);
+  unsaved results are deleted after 7 days.
+- **`WorkManagerToolJobRepository`**: implements `core:domain` `ToolJobRepository` (start / observe / cancel).
+- **`copy/CopyPdfProcessor`**: the developer Copy PDF / Copy PDF (fails) tools (session 7B), deliberately slow.
+- New tools add a `ToolProcessor` with `@Binds @IntoSet` in their own module.
+
+- **Type:** `paperloom.android.library` + Hilt
+- **May depend on:** `core:domain` (and through it `core:model`, `core:common`), `core:ui` (tool names and step texts
+  for notifications only).
+- **Used by:** `app` (Hilt graph, `HiltWorkerFactory` in `PaperloomApplication`).
+- **Status:** P7.5 written 2026-12-03 (session 7B); not build-verified.

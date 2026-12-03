@@ -43,6 +43,20 @@
                 <data android:mimeType="application/pdf" />
             </intent-filter>
         </activity>
+
+        <!-- P7.5: WorkManager is initialised on demand with PaperloomApplication's configuration
+             (Configuration.Provider + HiltWorkerFactory), so its default start-up initializer is
+             removed. Without this, @HiltWorker workers (ToolWorker) can't be created. -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
     </application>
 
 </manifest>
