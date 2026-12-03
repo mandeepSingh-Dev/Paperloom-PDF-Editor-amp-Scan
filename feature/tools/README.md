@@ -44,8 +44,8 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 - **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature, `core:data` or `core:pdf`.
 - **Used by:** `app` (`ToolsHubRoute` on `ToolsRoute`, `toolPickerScreen` / `toolConfigureScreen` destinations, `navigateToToolPicker`,
   `navigateToToolConfigure`, `returnToToolPicker`, `toolProcessingScreen`, `navigateToToolProcessing`, `popToolFlow`,
-  `toolResultScreen`, `navigateToToolResult`). Debug builds have "Try file picker: Merge / Compress / Unlock" on
-  the Settings tab until the hub exists.
+  `toolResultScreen`, `navigateToToolResult`). Debug builds have "Try tool: Copy PDF / Copy PDF (fails)" on the
+  Settings tab (the P7.3 "Try file picker" shortcuts were removed in 7D).
 - **Reads:** `RecentFilesRepository`, `FileRepository` (listPdfs, describe, keepAccess, checkAccess; P7.6/P7.7:
   shareableUri, copyTo, rename, delete, saveCopy, findInDownloads), `PdfRepository.inspect`, `ToolJobRepository` (P7.5),
   `ToolHistoryRepository` (P7.2).
@@ -57,4 +57,5 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
   screens on `ToolScaffold` and `:app` routes picked files to them by `ToolId`.
 - **Status:** P7.3 + P7.4 written 2026-12-03 (session 7A), build-verified 2026-12-03. P7.5 + P7.8 written
   2026-12-03 (session 7B), build-verified 2026-12-03. P7.2 written 2026-12-03 (session 7C-1), build-verified
-  2026-12-03. P7.6 + P7.7 written 2026-12-03 (session 7C-2, Claude Code), build-verified 2026-12-03.
+  2026-12-03. P7.6 + P7.7 written 2026-12-03 (session 7C-2, Claude Code), build-verified and phone-tested 2026-12-03.
+  7D (2026-12-03): debug picker shortcuts removed, Phase 7 "Done when" checked.

@@ -5,15 +5,16 @@
 
 ## Current status
 - **Phase:** 7 — Four-step tool framework
-- **Last done:** session 7C-2: P7.6 Result + P7.7 Save as sheet (Claude Code, owner's decision 2026-12-03) —
-  **build-verified 2026-12-03** (owner: build passed, app launches; built together with the 7C-1 hub glow-token fix).
-  Phone test plan (log) still to run.
+- **Last done:** session 7D (Claude): debug "Try file picker" shortcuts removed; Phase 7 "Done when" checked (all
+  four items passed on the owner's phone) — **written, not build-verified** (2026-12-03, one small debug-only change).
+  Session 7C-2: P7.6 Result + P7.7 Save as sheet (Claude Code) — **build-verified and phone-tested 2026-12-03**
+  (owner; commit `9a20e10`).
   Session 7C-1: P7.2 Tools hub (Android Studio agent) — **build-verified and run on a phone 2026-12-03**
   (owner); Claude reviewed the diff and moved the hub glow sizes to tokens (needs one rebuild, see log).
   Session 7B (P7.5 + P7.8) build-verified and run on a phone 2026-12-03.
   Session 7A (P7.1 + P7.3 + P7.4) build-verified and phone-tested 2026-12-03.
-- **Next step:** owner runs the 7C-2 phone test plan (log); then 7D (Claude: remove the
-  debug "Try file picker" shortcuts, run the Phase 7 "Done when" check). Owner still owes the Phase 6 phone test.
+- **Next step:** owner builds 7D; then **Phase 8, P8.1 Merge** (fresh session). Owner still owes the Phase 6 phone
+  test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -37,7 +38,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · 6C: P6.4 ✅ (Android Studio agent) + P6.5 ✅ (build-verified 2026-12-03)
 - 7A (Claude): P7.1 + P7.3 + P7.4 ✅ (build-verified 2026-12-03) · 7B (Claude): P7.5 + P7.8 + dummy Copy PDF ✅ (build-verified
   2026-12-03) · 7C-1 (agent): P7.2 ✅ (build-verified 2026-12-03) · 7C-2 (Claude Code since 2026-12-03, owner's
-  decision; was agent): P7.6 + P7.7 ✅ (build-verified 2026-12-03) · 7D (Claude): review + Phase 7 "Done when". Agent
+  decision; was agent): P7.6 + P7.7 ✅ (build-verified and phone-tested 2026-12-03) · 7D (Claude): review + Phase 7
+  "Done when" ✅ (written 2026-12-03, not build-verified). Agent
   steps follow `docs/AGENT_MODE_RULES.md`.
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
@@ -47,8 +49,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P7.3 File picker (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [x] P7.4 ToolScaffold (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [x] P7.5 Processing (Claude, 7B) — build-verified and run on a phone 2026-12-03
-- [x] P7.6 Result (Claude Code, 7C-2; was Android Studio agent until 2026-12-03) — build-verified 2026-12-03
-- [x] P7.7 Save as sheet (Claude Code, 7C-2; was Android Studio agent until 2026-12-03) — build-verified 2026-12-03
+- [x] P7.6 Result (Claude Code, 7C-2; was Android Studio agent until 2026-12-03) — build-verified and phone-tested 2026-12-03
+- [x] P7.7 Save as sheet (Claude Code, 7C-2; was Android Studio agent until 2026-12-03) — build-verified and
+  phone-tested 2026-12-03
+- [x] 7D: debug picker shortcuts removed; Phase 7 "Done when" passed on a phone (2026-12-03); 7D build not yet verified
 - [x] P7.8 Failure path (Claude, 7B) — build-verified and run on a phone 2026-12-03
 
 ## Phase 6 checklist
@@ -117,12 +121,30 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-03 — 7D: Phase 7 review and "Done when"
+- **Status:** written, **not build-verified** (debug-only change). No Gradle run, no commit, no tests (owner rules).
+- **Done:** removed the debug Settings-tab shortcuts "Try file picker: Merge / Compress / Unlock" (`DebugMenu.kt`
+  entries + their three strings in `app/src/debug/res/values/strings.xml`); the hub opens those tools now. "Try tool:
+  Copy PDF" and "Copy PDF (fails)" stay (developer tools are never in the hub). Docs: BUILD_PLAN (P7.3 note, Phase 7
+  "Done when" checked), `feature:tools` README.
+- **Review:** 7C-1 (agent) was reviewed before its commit (see its entry); 7C-2 was Claude-built, so no agent diff is
+  left to review.
+- **Phase 7 "Done when" (owner's phone, 2026-12-03):**
+  1. Copy PDF passes all four steps (pick → configure → Processing → Result): passed (7B step 1, 7C-2 step 1).
+  2. Leaving the app mid-job still finishes with a notification: passed (7B step 2).
+  3. Cancel leaves no partial file: passed (7B step 3, no job / output folder left).
+  4. "Continue with" passes the output to the next tool: passed (7C-2 step 8, Copy PDF → Copy PDF).
+- **Open follow-ups (not blocking):** the "finished" notification opens the app, not the Result; Result renames /
+  saved copies aren't kept across process death; Files could reuse `core:ui/system/sharePdf`.
+- **Phone check after the build:** Settings tab shows "Component gallery", "Try tool: Copy PDF", "Try tool: Copy PDF
+  (fails)" only; both still run; Tools tab → Merge / Compress / Unlock still open their pickers.
+
 ### 2026-12-03 — P7.6 Result + P7.7 Save as sheet (session 7C-2)
 - **Owner change:** the owner decided on 2026-12-03 that Claude Code builds 7C-2 instead of the Android Studio agent
   the plan named (BUILD_PLAN Phase 7 session list and P7.6 / P7.7 owners updated). No `Result.md` / `SaveAs.md` specs
   were written; Claude read the canvas screens `Result` and `SaveAs` directly.
 - **Status:** written; **build-verified 2026-12-03** by the owner in Android Studio (build passed, app launches);
-  phone test plan below not yet reported. No Gradle run, no commit, no tests by Claude (owner rules). The uncommitted 7C-1
+  **phone test plan passed 2026-12-03** (owner: "phone test complete"); committed as `9a20e10`. No Gradle run, no commit, no tests by Claude (owner rules). The uncommitted 7C-1
   review fix (hub glow tokens in `PaperloomDimens` / `ToolsHubScreen`) is left in place and builds with this step.
   `PdfPrintAdapter.kt` was moved with `git mv`, so that rename is already staged; everything else is unstaged.
 - **What was built:**

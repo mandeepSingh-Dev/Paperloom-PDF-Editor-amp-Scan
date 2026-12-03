@@ -8,10 +8,7 @@
     <!-- Component gallery (P3.5): Settings-tab entry and screen title. Debug builds only. -->
     <string name="debug_gallery_entry">Component gallery</string>
     <string name="debug_gallery_title">Component gallery</string>
-    <!-- Tool picker shortcuts on the Settings tab (P7.3) until the Tools hub (P7.2) exists. -->
-    <string name="debug_picker_merge">Try file picker: Merge</string>
-    <string name="debug_picker_compress">Try file picker: Compress</string>
-    <string name="debug_picker_unlock">Try file picker: Unlock</string>
+    <!-- Developer tool shortcuts on the Settings tab (session 7B; the P7.3 picker shortcuts were removed in 7D). -->
     <string name="debug_tool_copy_pdf">Try tool: Copy PDF</string>
     <string name="debug_tool_copy_pdf_fails">Try tool: Copy PDF (fails)</string>
 </resources>

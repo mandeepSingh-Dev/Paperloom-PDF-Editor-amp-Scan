@@ -400,7 +400,7 @@ diff before the owner commits.
   `PickerListing` pure helpers, `FileEligibility` = cached `PdfRepository.inspect` checks for tools with file rules),
   `FilePickerScreen` (✕ + title, `SegmentedControl` tabs, crossfaded list). Rows use new kit `PickerFileRow` (gradient
   order badge / empty ring, disabled reason) instead of `FileRow`. Browse = folders from the library listing + "Phone
-  storage & other apps" (system picker, `keepAccess`). Debug Settings tab: "Try file picker: Merge / Compress / Unlock".
+  storage & other apps" (system picker, `keepAccess`). Debug Settings tab: "Try file picker: Merge / Compress / Unlock" (removed in 7D; the Tools hub opens tools).
 - **P7.4 ToolScaffold.** *Owner: Claude Code (7A).* Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline. *Canvas:* configure layout shared by `Merge`, `Compress`, `Protect` *Kit:* `ToolScreenHeader` (glow = tool group gradient), `SelectedFileCard`, `SettingsGroup` + `AppSwitch`, `StickyBottomCta`
   *As built:* `core:ui/component/ToolScaffold` (+ `ToolCta`, `SelectedFileInfo`): edge to edge, header glow + CTA in
   the group gradient (`PrimaryButton`/`StickyBottomCta` gained `gradient`), Change, options slot (`scrollable = false`
@@ -445,6 +445,8 @@ diff before the owner commits.
   (`ToolWorkData`).
 
 **Done when:** a dummy "Copy PDF" tool passes all four steps; leaving the app mid-job still finishes with a notification; cancel leaves no partial file; "Continue with" passes the output to the next tool.
+*Checked 2026-12-03 (7D):* all four passed on the owner's phone (7B test plan steps 1–3, 7C-2 test plan step 8); the
+debug "Try file picker" shortcuts are gone. Phase 7 is done once the 7D build passes.
 
 ### Phase 8 — Tools A: page structure
 
