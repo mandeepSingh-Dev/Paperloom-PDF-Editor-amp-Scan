@@ -78,4 +78,11 @@
     <string name="processing_cd_step_pending">%1$s, not started</string>
     <!-- Failure view (P7.8): close button. -->
     <string name="processing_cd_close_error">Close</string>
+
+    <!-- Tools hub (P7.2, canvas Tools). -->
+    <string name="tools_title">Tools</string>
+    <string name="tools_search_hint">Search tools</string>
+    <string name="tools_recently_used">Recently used</string>
+    <string name="tools_chip_all">All</string>
+    <string name="tools_no_matches">No tools match \"%1$s\"</string>
 </resources>

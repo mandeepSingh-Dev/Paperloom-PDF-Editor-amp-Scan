@@ -49,7 +49,9 @@ import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
+import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
+import com.paperloom.pdf.feature.tools.navigateToToolPicker
 import com.paperloom.pdf.feature.tools.navigateToToolProcessing
 import com.paperloom.pdf.feature.tools.popToolFlow
 import com.paperloom.pdf.feature.tools.returnToToolPicker
@@ -100,7 +102,7 @@ fun PaperloomNavHost(
             )
         }
         composable<FilesRoute> { FilesScreen(onOpenPdf = openPdf, modifier = padded) }
-        composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools, modifier = padded) }
+        composable<ToolsRoute> { ToolsHubRoute(onOpenTool = { navController.navigateToToolPicker(it) }, modifier = padded) }
         composable<SettingsRoute> {
             // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.
             PlaceholderScreen(R.string.nav_settings, modifier = padded) {

@@ -11,6 +11,8 @@ of `PROGRESS.md` history.
 - **docs/BUILD_PLAN.md:** only add one indented `*As built:*` line under your own step. Don't touch other steps or
   sections.
 - **README.md files:** only the README of a module you changed, and only add to it (update its Status line).
+- **Any other `.md` file** (`docs/canvas/*.md`, `docs/*.md`, …): read only; never edit, shorten or delete it. Added
+  2026-12-03.
 - Never delete, rename or move existing files, classes, functions, properties, strings, resources or comments. Add new
   ones, or make the smallest change needed to an existing one.
 - Don't reformat, re-indent or reorder code you didn't need to change. Change only the lines your task needs.

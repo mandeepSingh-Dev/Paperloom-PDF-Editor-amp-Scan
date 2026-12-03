@@ -5,10 +5,10 @@
 
 ## Current status
 - **Phase:** 7 — Four-step tool framework
-- **Last done:** session 7B: P7.5 Processing + P7.8 Failure path + developer Copy PDF tool — written 2026-12-03,
-  **build-verified and run on a phone 2026-12-03** (owner: build passed, app works on the phone).
+- **Last done:** session 7C-1: P7.2 Tools hub — written 2026-12-03, **written, not build-verified**.
+  Session 7B (P7.5 + P7.8) build-verified and run on a phone 2026-12-03.
   Session 7A (P7.1 + P7.3 + P7.4) build-verified and phone-tested 2026-12-03.
-- **Next step:** the agent sessions 7C-1 (P7.2) / 7C-2 (P7.6 + P7.7), then 7D. Owner still owes
+- **Next step:** the agent session 7C-2 (P7.6 + P7.7; specs `Result.md` / `SaveAs.md` still to write), then 7D. Owner still owes
   the Phase 6 phone test.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
@@ -38,7 +38,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Phase 7 checklist
 - [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
-- [ ] P7.2 Tools hub (Android Studio agent, 7C-1)
+- [x] P7.2 Tools hub (Android Studio agent, 7C-1) — written, not build-verified
 - [x] P7.3 File picker (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [x] P7.4 ToolScaffold (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [x] P7.5 Processing (Claude, 7B) — build-verified and run on a phone 2026-12-03
@@ -111,6 +111,22 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-03 — P7.2 Tools hub (session 7C-1)
+- **Status:** written, **not build-verified**. Claude / agent ran no Gradle commands and made no commit (owner rule).
+- **What was built:**
+  - `feature:tools/hub/`: `ToolsHubUiState` (query, selected chip, recently used, visible sections, no-results flag), `ToolsHubEvent`, `ToolsHubEffect`, `ToolsHubViewModel` (@HiltViewModel; observes `ToolHistoryRepository.observeRecentlyUsedTools(limit = 4)`; filtering via `ToolRegistry` with `computeToolsHubUiState` pure helper), `ToolsHubScreen` + public `ToolsHubRoute` + previews (soft radial glow at top-start, search field, 6 category chips, Recently used section with tiles coloured by group, 4-column tool grid per group, no-results message).
+  - `core:ui`: `ToolGridItem.kt` (gained optional `category: ToolCategory? = null`), `ToolGridCard.kt` (`ToolGridTile` uses `tool.category ?: category` so Recently Used tiles keep their own group colours).
+  - `:app`: `PaperloomNavHost.kt` replaced `ToolsRoute` placeholder with `ToolsHubRoute(onOpenTool = { navController.navigateToToolPicker(it) }, modifier = padded)`.
+  - `feature:tools`: `strings.xml` added 5 string resources (`tools_title`, `tools_search_hint`, `tools_recently_used`, `tools_chip_all`, `tools_no_matches`); README updated.
+- **Differences from the canvas:** Search hint is "Search tools" (canvas: "Search 60+ tools", as registry currently has 38 tools). Glow uses top-start radial sky-blue gradient.
+- **Phone test plan (debug build):**
+  1. Open app -> tap Tools tab on bottom bar -> Tools hub loads with title "Tools", search field, 6 chips (All, Organize, Merge & Split, Security & Optimize, Create & Convert, Edit) and tool cards for all 5 groups.
+  2. Tap category chips: tapping "Organize" filters screen to show only Organize section; tapping "All" shows all sections.
+  3. Search: type "merge" into search field -> screen filters to show only Merge & Split section containing Merge. Type non-existent query "xyz" -> shows "No tools match \"xyz\"".
+  4. Tap available tool (e.g. Merge / Copy PDF) -> navigates to file picker. Tap unavailable tool (e.g. Crop) -> snackbar "Crop comes in a later update.".
+  5. Recently used: complete a tool run (e.g. Copy PDF) -> return to Tools tab -> "Recently used" section appears at top with Copy PDF tile, keeping its original group colours.
+  6. Dark mode and font scaling test.
 
 ### 2026-12-03 — P7.5 Processing + P7.8 Failure path + developer Copy PDF (session 7B)
 - **Status:** written; **build-verified 2026-12-03** by the owner in Android Studio (`spotlessApply`, then

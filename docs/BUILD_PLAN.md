@@ -393,6 +393,7 @@ diff before the owner commits.
   (`ic_tool_*`), `ToolGroup.labelRes/gradient`, `FileRejection.labelRes`; strings `strings_tools.xml`. Home's
   `HomeTool` got a `toolId`.
 - **P7.2 Tools hub.** *Owner: Android Studio agent (7C-1).* Search, category chips, sections, "recently used", PRO badges from the registry. *Canvas:* `Tools` *Kit:* `ScreenTitleBar`, `SearchField`, `ChipRow`, `ToolGridCard`
+  *As built:* `feature:tools/hub/`: `ToolsHubRoute`, `ToolsHubScreen`, `ToolsHubViewModel` (+ `computeToolsHubUiState` pure helper); `SearchField` (keywords + localized names), `ChipRow` (All + 5 groups), `ToolGridCard` (4 columns per group; Recently used tiles keep group colours via `ToolGridItem.category`); unavailable tools show `tool_coming_soon_message` snackbar; available tools open via `navigateToToolPicker` callback.
 - **P7.3 File picker.** *Owner: Claude Code (7A).* Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected"). *Canvas:* `FilePicker` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `ChipRow`/`SegmentedControl` for tabs
   *As built:* new module `feature:tools`: `ToolPickerRoute(toolKey, preselectedUris)`, `FilePickerViewModel` (+
   `PickerListing` pure helpers, `FileEligibility` = cached `PdfRepository.inspect` checks for tools with file rules),

@@ -77,7 +77,7 @@ fun ToolGridCard(title: String, category: ToolCategory, tools: List<ToolGridItem
 
 @Composable
 private fun ToolGridTile(tool: ToolGridItem, category: ToolCategory, modifier: Modifier = Modifier) {
-    val tint = PaperloomTheme.gradients.tintFor(category)
+    val tint = PaperloomTheme.gradients.tintFor(tool.category ?: category)
     val spacing = PaperloomTheme.spacing
     val interaction = remember { MutableInteractionSource() }
     Column(
