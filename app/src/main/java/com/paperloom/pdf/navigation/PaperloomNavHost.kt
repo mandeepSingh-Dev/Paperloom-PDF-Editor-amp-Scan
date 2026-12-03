@@ -6,7 +6,9 @@
  * Files or Home pushes the viewer (`feature:viewer`, P6.1) through the screens' `onOpenPdf`
  * callbacks. Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs crossfade;
  * pushed screens (viewer, later tools) slide in, via the per-destination overrides.
- * Debug builds also get the component gallery (P3.5) through `DebugMenuEntries` /
+ * The tool framework (P7.3 / P7.4, `feature:tools`) adds the file picker and the generic configure
+ * screen; `:app` chains them: picker → configure → (P7.5) Processing. Debug builds also get the
+ * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
  * Back-stack rules:
@@ -33,17 +35,23 @@ import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
 import androidx.navigation.NavGraph.Companion.findStartDestination
+import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
+import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
+import com.paperloom.pdf.feature.tools.navigateToToolConfigure
+import com.paperloom.pdf.feature.tools.returnToToolPicker
+import com.paperloom.pdf.feature.tools.toolConfigureScreen
+import com.paperloom.pdf.feature.tools.toolPickerScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
 
@@ -97,9 +105,33 @@ fun PaperloomNavHost(
         }
         // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge.
         viewerScreen(motion = motion, onBack = onBack)
+        // Tool framework (P7.3 / P7.4): pushed, edge to edge, no bottom bar.
+        toolDestinations(navController, motion)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
     }
+}
+
+/**
+ * The file picker and the generic configure screen, chained: picked files open the configure step.
+ *
+ * Hooks for later steps: when a tool gets its own configure screen (Phases 8–18), choose its route
+ * here by `ToolId` instead of the generic one; P7.5 replaces the `onStart` no-op with Processing.
+ */
+private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+    toolPickerScreen(
+        motion = motion,
+        onClose = { navController.popBackStack() },
+        onFilesPicked = { tool, files -> navController.navigateToToolConfigure(tool, files) }
+    )
+    toolConfigureScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onChangeFiles = { tool, files -> navController.returnToToolPicker(tool, files) },
+        // P7.5 (session 7B): navigate to Processing. No tool is built yet, so the button that
+        // would call this is disabled ("… comes in a later update.").
+        onStart = { _, _ -> }
+    )
 }
 
 /**

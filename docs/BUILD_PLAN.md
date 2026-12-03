@@ -310,7 +310,10 @@ shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
   organize pill) and sizes `thumbnailsOrganizePillHeight`, `thumbnailsOrganizePillHorizontalPadding`,
   `thumbnailsCurrentBorder`, `thumbnailsCurrentOffset` (P6.4); colours `searchHighlight`, `searchHighlightCurrent`,
   `searchHighlightOutline` and sizes `searchResultsMaxHeight`, `searchCurrentOutline` (P6.5; the search bar, sheet and
-  highlights themselves are viewer-only, in `feature:viewer`).
+  highlights themselves are viewer-only, in `feature:viewer`); `PickerFileRow` (P7.3; picker row with order badge and
+  disabled reason) and sizes `pickerOrderBadge`, `pickerRowHeight`; `ToolScaffold` + `ToolCta` + `SelectedFileInfo`
+  (P7.4); `gradient` parameter on `PrimaryButton` / `StickyBottomCta` (P7.4); `tool/ToolUi.kt` names, icons and
+  colours for the tool registry (P7.1).
 - Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
   page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
   `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
@@ -373,14 +376,39 @@ Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error 
 
 Screens (5): Tools hub, File picker, Processing, Result, Save as sheet.
 
-- **P7.1 Tool registry.** `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon". *Canvas:* — (data; tool names/icons/groups from `Tools`)
-- **P7.2 Tools hub.** Search, category chips, sections, "recently used", PRO badges from the registry. *Canvas:* `Tools` *Kit:* `ScreenTitleBar`, `SearchField`, `ChipRow`, `ToolGridCard`
-- **P7.3 File picker.** Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected"). *Canvas:* `FilePicker` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `ChipRow`/`SegmentedControl` for tabs
-- **P7.4 ToolScaffold.** Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline. *Canvas:* configure layout shared by `Merge`, `Compress`, `Protect` *Kit:* `ToolScreenHeader` (glow = tool group gradient), `SelectedFileCard`, `SettingsGroup` + `AppSwitch`, `StickyBottomCta`
-- **P7.5 Processing.** `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death. *Canvas:* `Processing`
-- **P7.6 Result.** Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
-- **P7.7 Save as sheet.** `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
-- **P7.8 Failure path.** Tool failures render the catalogue message + Retry / Report. *Canvas:* `ErrorState` (tool variant)
+**Sessions and owners (decided 2026-12-03).** Agent steps follow `docs/AGENT_MODE_RULES.md`; Claude reviews every agent
+diff before the owner commits.
+- **7A — Claude Code:** P7.1 + P7.3 + P7.4 (registry, file picker, ToolScaffold: the front of every tool).
+- **7B — Claude Code:** P7.5 + P7.8 + a dummy "Copy PDF" tool (worker, failure path, one real tool end to end).
+- **7C-1 — Android Studio agent:** P7.2 Tools hub (canvas spec `docs/canvas/Tools.md`).
+- **7C-2 — Android Studio agent:** P7.6 Result + P7.7 Save as sheet (canvas specs `Result.md`, `SaveAs.md`).
+- **7D — Claude Code (short):** review the agent diffs, then the Phase 7 "Done when" check ("Continue with" end to end).
+
+- **P7.1 Tool registry.** *Owner: Claude Code (7A).* `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon". *Canvas:* — (data; tool names/icons/groups from `Tools`)
+  *As built:* `core:model/tool/`: `Tool` (id, group, min/max files, `AcceptedFiles` Any / EncryptedOnly / NotEncrypted,
+  isPro, `ToolStatus` Built / ComingSoon, English keywords; `rejectionFor(FileState)`), `ToolId` enum with stable keys
+  (= `ToolUsage.toolId`), `ToolGroup` (Organize, MergeSplit, SecurityOptimize, CreateConvert, Edit) and `ToolRegistry`
+  (38 tools from Phases 8–18 + canvas, all ComingSoon until built; `all`, `inGroup`, `search`, `recentlyUsed`, `find`,
+  `popular`). Looks in `core:ui/tool/ToolUi.kt`: `ToolGroup.category` → `ToolCategory`, `ToolId.labelRes/iconRes`
+  (`ic_tool_*`), `ToolGroup.labelRes/gradient`, `FileRejection.labelRes`; strings `strings_tools.xml`. Home's
+  `HomeTool` got a `toolId`.
+- **P7.2 Tools hub.** *Owner: Android Studio agent (7C-1).* Search, category chips, sections, "recently used", PRO badges from the registry. *Canvas:* `Tools` *Kit:* `ScreenTitleBar`, `SearchField`, `ChipRow`, `ToolGridCard`
+- **P7.3 File picker.** *Owner: Claude Code (7A).* Driven by the tool's rules: single-select opens the tool; multi-select shows order badges and "Next · 3 selected"; tabs Recent / All PDFs / Browse; disabled rows explain why (e.g. "Not password-protected"). *Canvas:* `FilePicker` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `ChipRow`/`SegmentedControl` for tabs
+  *As built:* new module `feature:tools`: `ToolPickerRoute(toolKey, preselectedUris)`, `FilePickerViewModel` (+
+  `PickerListing` pure helpers, `FileEligibility` = cached `PdfRepository.inspect` checks for tools with file rules),
+  `FilePickerScreen` (✕ + title, `SegmentedControl` tabs, crossfaded list). Rows use new kit `PickerFileRow` (gradient
+  order badge / empty ring, disabled reason) instead of `FileRow`. Browse = folders from the library listing + "Phone
+  storage & other apps" (system picker, `keepAccess`). Debug Settings tab: "Try file picker: Merge / Compress / Unlock".
+- **P7.4 ToolScaffold.** *Owner: Claude Code (7A).* Shared configure layout: top bar, selected-file header with Change, options area, `StickyBottomCta` with disabled reason; validation errors inline. *Canvas:* configure layout shared by `Merge`, `Compress`, `Protect` *Kit:* `ToolScreenHeader` (glow = tool group gradient), `SelectedFileCard`, `SettingsGroup` + `AppSwitch`, `StickyBottomCta`
+  *As built:* `core:ui/component/ToolScaffold` (+ `ToolCta`, `SelectedFileInfo`): edge to edge, header glow + CTA in
+  the group gradient (`PrimaryButton`/`StickyBottomCta` gained `gradient`), Change, options slot (`scrollable = false`
+  for tools with their own lazy list), inline validation line that shakes. `feature:tools` generic configure screen
+  (`ToolConfigureRoute(toolKey, documentUris)`) for option-less tools; `:app` chains picker → configure, "Change" →
+  `returnToToolPicker`, `onStart` = P7.5 hook. Bottom bar now shows on the four tab roots only.
+- **P7.5 Processing.** *Owner: Claude Code (7B).* `ToolWorker` (WorkManager, expedited/foreground with the correct foreground-service type, see 9.3), progress text ("Compressing page 7 of 24"), cancel with confirmation, notification in background, partial output deleted on cancel/failure, survives process death. *Canvas:* `Processing`
+- **P7.6 Result.** *Owner: Android Studio agent (7C-2).* Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
+- **P7.7 Save as sheet.** *Owner: Android Studio agent (7C-2).* `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
+- **P7.8 Failure path.** *Owner: Claude Code (7B).* Tool failures render the catalogue message + Retry / Report. *Canvas:* `ErrorState` (tool variant)
 
 **Done when:** a dummy "Copy PDF" tool passes all four steps; leaving the app mid-job still finishes with a notification; cancel leaves no partial file; "Continue with" passes the output to the next tool.
 

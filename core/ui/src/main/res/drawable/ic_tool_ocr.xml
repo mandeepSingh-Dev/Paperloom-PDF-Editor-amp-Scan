@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool icon: text in a scan frame (canvas Tools) (P7.1; stroke icon tinted at use site). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M4,7V4h3 M17,4h3v3 M20,17v3h-3 M7,20H4v-3 M8,9h8 M8,12h8 M8,15h5"
+      android:strokeWidth="1.9"
+      android:strokeColor="#FF000000"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>

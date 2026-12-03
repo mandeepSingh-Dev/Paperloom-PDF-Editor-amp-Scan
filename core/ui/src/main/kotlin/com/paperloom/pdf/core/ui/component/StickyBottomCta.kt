@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.paperloom.pdf.core.ui.theme.GradientPair
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
@@ -39,6 +40,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param enabled false disables the button and shows [disabledReason].
  * @param loading true shows the button's spinner (e.g. while a job is being queued).
  * @param disabledReason why the button is disabled; shown only while [enabled] is false.
+ * @param gradient button fill; null = brand. Tool screens pass the tool group's gradient (P7.4).
  */
 @Composable
 fun StickyBottomCta(
@@ -47,7 +49,8 @@ fun StickyBottomCta(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     loading: Boolean = false,
-    disabledReason: String? = null
+    disabledReason: String? = null,
+    gradient: GradientPair? = null
 ) {
     val motion = PaperloomTheme.motion
     val spacing = PaperloomTheme.spacing
@@ -85,7 +88,8 @@ fun StickyBottomCta(
                 onClick = onClick,
                 modifier = Modifier.fillMaxWidth(),
                 enabled = enabled,
-                loading = loading
+                loading = loading,
+                gradient = gradient
             )
         }
     }

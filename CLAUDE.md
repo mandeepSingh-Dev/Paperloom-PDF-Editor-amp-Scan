@@ -22,6 +22,8 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 - Never log file names, URIs, contents, passwords or PINs (ADR-007). Use `Logger`, not `Log`.
 - Every user-facing string in `strings.xml`.
 - New tools follow `ToolScaffold`: pick → configure → process → result.
+- Steps marked *Owner: Android Studio agent* in the plan follow `docs/AGENT_MODE_RULES.md`; Claude reviews the agent's
+  diff (PROGRESS.md history included) before the owner commits.
 
 ## UI & components (ADR-009)
 - **Screens follow the design canvas** (`docs/BUILD_PLAN.md` §1a): each step names its canvas screens; read only those `.dc.html` files; looks from the canvas, behaviour from the plan.

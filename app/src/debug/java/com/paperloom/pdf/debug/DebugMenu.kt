@@ -2,7 +2,9 @@
  * Debug menu (`:app`, debug source set, P3.5; completes the P1.6 "gallery menu entry").
  *
  * Two hooks used by the main navigation code, with no-op twins in `src/release`:
- * - [DebugMenuEntries]: buttons shown on the Settings tab (today: "Component gallery").
+ * - [DebugMenuEntries]: buttons shown on the Settings tab: "Component gallery" and, until the
+ *   Tools hub (P7.2) exists, shortcuts into the tool file picker (P7.3) for a multi-select tool
+ *   (Merge), a single-select tool (Compress) and a tool with file rules (Unlock).
  * - [debugDestinations]: registers the debug-only routes in the NavHost.
  * Because the release twin is empty, release builds contain neither the entry nor the gallery.
  */
@@ -19,9 +21,11 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.component.AppTextButton
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
+import com.paperloom.pdf.feature.tools.ToolPickerRoute
 
 /**
  * Debug entries for the Settings tab.
@@ -36,8 +40,18 @@ fun DebugMenuEntries(onNavigate: (Any) -> Unit, modifier: Modifier = Modifier) {
             text = stringResource(R.string.debug_gallery_entry),
             onClick = { onNavigate(ComponentGalleryRoute) }
         )
+        DebugToolEntries.forEach { (labelRes, tool) ->
+            AppTextButton(text = stringResource(labelRes), onClick = { onNavigate(ToolPickerRoute(tool.key)) })
+        }
     }
 }
+
+/** Picker shortcuts (P7.3): label → tool. Remove once the Tools hub (P7.2) opens tools. */
+private val DebugToolEntries = listOf(
+    R.string.debug_picker_merge to ToolId.Merge,
+    R.string.debug_picker_compress to ToolId.Compress,
+    R.string.debug_picker_unlock to ToolId.Unlock
+)
 
 /**
  * Registers debug-only screens. Pushed screens slide in like every stack screen.

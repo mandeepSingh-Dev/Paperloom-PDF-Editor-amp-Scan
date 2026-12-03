@@ -27,6 +27,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.paperloom.pdf.core.ui.R
+import com.paperloom.pdf.core.ui.theme.GradientPair
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
@@ -39,6 +40,8 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param loading true shows a spinner instead of the label and blocks clicks. The label stays
  *   in the layout (invisible) so the button keeps its width, and TalkBack still reads it,
  *   followed by "Loading".
+ * @param gradient fill while enabled; null = the brand gradient. Tool screens pass their group's
+ *   gradient (P7.4, canvas `Merge` violet → pink, `Compress` orange → coral).
  */
 @Composable
 fun PrimaryButton(
@@ -46,13 +49,14 @@ fun PrimaryButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
-    loading: Boolean = false
+    loading: Boolean = false,
+    gradient: GradientPair? = null
 ) {
     val colors = PaperloomTheme.colors
     val shape = buttonShape()
     val contentColor = if (enabled) colors.onGradient else colors.contentMuted
     val background = if (enabled) {
-        Modifier.background(PaperloomTheme.gradients.brand.horizontal(), shape)
+        Modifier.background((gradient ?: PaperloomTheme.gradients.brand).horizontal(), shape)
     } else {
         Modifier.background(colors.surfaceVariant, shape)
     }

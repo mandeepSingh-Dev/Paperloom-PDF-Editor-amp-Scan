@@ -43,6 +43,11 @@ fun PaperloomApp(
     val currentDestination by navController.currentBackStackEntryAsState()
     val motion = PaperloomTheme.motion
     val inViewer = currentDestination?.destination?.hasRoute(ViewerRoute::class) == true
+    // The bottom bar belongs to the four tab roots only; pushed screens (viewer, tool picker and
+    // configure, later tool steps) get the whole screen. Null = before the first destination.
+    val onTabRoot = currentDestination?.destination?.let { destination ->
+        TopLevelDestination.entries.any { destination.hasRoute(it.route::class) }
+    } ?: true
 
     val externalRef by externalOpenViewModel.externalOpenRef.collectAsStateWithLifecycle()
     val isExternalOrigin by externalOpenViewModel.isExternalOrigin.collectAsStateWithLifecycle()
@@ -73,7 +78,7 @@ fun PaperloomApp(
         bottomBar = {
             // Expand/shrink (not slide) so the Scaffold's bottom padding animates with the bar.
             AnimatedVisibility(
-                visible = !inViewer,
+                visible = !inViewer && onTabRoot,
                 enter = expandVertically(motion.enter()),
                 exit = shrinkVertically(motion.exit())
             ) {

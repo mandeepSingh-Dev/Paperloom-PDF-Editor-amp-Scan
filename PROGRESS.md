@@ -4,9 +4,11 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 6 — Viewer
-- **Last done:** P6.4 Thumbnails + P6.5 Search in document — build-verified by the owner 2026-12-03.
-- **Next step:** owner tests Phase 6 on a phone (Phase 6 "Done when"); then Phase 7 — P7.1.
+- **Phase:** 7 — Four-step tool framework
+- **Last done:** session 7A: P7.1 Tool registry + P7.3 File picker + P7.4 ToolScaffold — written 2026-12-03,
+  **not build-verified** (owner builds in Android Studio).
+- **Next step:** owner builds 7A and pastes any error lines; then 7B (Claude): P7.5 + P7.8 + dummy Copy PDF, and the
+  agent sessions 7C-1 (P7.2) / 7C-2 (P7.6 + P7.7). Owner still owes the Phase 6 phone test.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -28,7 +30,19 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
 - 6A: P6.1 ✅ · P6.2 ✅ (Android Studio agent) — build-verified 2026-12-03
 - 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · 6C: P6.4 ✅ (Android Studio agent) + P6.5 ✅ (build-verified 2026-12-03)
+- 7A (Claude): P7.1 + P7.3 + P7.4 · 7B (Claude): P7.5 + P7.8 + dummy Copy PDF · 7C-1 (agent): P7.2 · 7C-2 (agent):
+  P7.6 + P7.7 · 7D (Claude): review + Phase 7 "Done when". Agent steps follow `docs/AGENT_MODE_RULES.md`.
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
+
+## Phase 7 checklist
+- [x] P7.1 Tool registry (Claude, 7A) — written 2026-12-03, not build-verified
+- [ ] P7.2 Tools hub (Android Studio agent, 7C-1)
+- [x] P7.3 File picker (Claude, 7A) — written 2026-12-03, not build-verified
+- [x] P7.4 ToolScaffold (Claude, 7A) — written 2026-12-03, not build-verified
+- [ ] P7.5 Processing (Claude, 7B)
+- [ ] P7.6 Result (Android Studio agent, 7C-2)
+- [ ] P7.7 Save as sheet (Android Studio agent, 7C-2)
+- [ ] P7.8 Failure path (Claude, 7B)
 
 ## Phase 6 checklist
 - [x] P6.1 Viewer core (build-verified 2026-12-03; not tried on a phone)
@@ -95,6 +109,53 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-03 — P7.1 Tool registry + P7.3 File picker + P7.4 ToolScaffold (session 7A)
+- **Status:** written; **not build-verified** (owner rule: Claude runs no Gradle, makes no commit). No tests (owner
+  rule). Nothing tried on a phone.
+- **What was built:**
+  - P7.1 `core:model/tool/`: `Tool` (group, min/max files, `AcceptedFiles` Any / EncryptedOnly / NotEncrypted, isPro,
+    `ToolStatus` Built / ComingSoon, keywords, `takesFiles` / `isMultiSelect` / `checksFiles` / `isAvailable`,
+    `rejectionFor(FileState)` → `FileRejection`), `ToolId` (stable keys such as `merge` = `ToolUsage.toolId`),
+    `ToolGroup` and `ToolRegistry` (38 tools from Phases 8–18 + the `Tools` canvas, all ComingSoon; Merge 2–20 files;
+    Unlock EncryptedOnly, Protect NotEncrypted; Scan / Images to PDF / Text to PDF / Blank PDF take no files; PRO: Crop,
+    N-up, Digital ID, OCR, Permissions, Bates, Add link; `all`, `inGroup`, `search(query, extraMatches)`,
+    `recentlyUsed(keys)`, `find(key)`, `popular`). `core:ui/tool/ToolUi.kt`: `ToolGroup.category` (1:1 to `ToolCategory`),
+    `ToolGroup.labelRes` / `.gradient`, `ToolId.labelRes` / `.iconRes` (29 `ic_tool_*` drawables, canvas paths where the
+    canvas has the tool), `FileRejection.labelRes`; `strings_tools.xml`. `HomeTool` got a `toolId` (no behaviour change).
+  - P7.3 new module `feature:tools` (settings + app dependency, empty lint baseline): `ToolPickerRoute(toolKey,
+    preselectedUris)`, `FilePickerViewModel`, `PickerListing` (rows, folders, toggle order), `FileEligibility` (cached
+    `PdfRepository.inspect`: E21/encrypted → Encrypted, E10/E20/E27 → Unreadable), `FilePickerScreen` + `PickerLists` +
+    previews. Kit `PickerFileRow` (core:ui) with gradient order badge / empty ring and disabled reason; sizes
+    `pickerOrderBadge`, `pickerRowHeight`.
+  - P7.4 kit `ToolScaffold` (+ `ToolCta`, `SelectedFileInfo`): `ToolScreenHeader` with group glow, `SelectedFileCard`
+    with Change, options slot (`scrollable = false` for own lazy lists), inline validation line (error colour, shake,
+    polite live region), `StickyBottomCta` with disabled reason. `PrimaryButton` / `StickyBottomCta` got an optional
+    `gradient` (the "per-tool gradient CTA" left over from P4K). Generic configure screen in `feature:tools`
+    (`ToolConfigureRoute(toolKey, documentUris)`, ViewModel reads name/size/pages, re-checks access on Start → E01/E02
+    inline + shake; unbuilt tools: button disabled with "… comes in a later update.").
+  - `:app`: `PaperloomNavHost.toolDestinations` (picker → configure, Change → `returnToToolPicker`, `onStart` no-op =
+    P7.5 hook); bottom bar shows on the four tab roots only (was: hidden only in the viewer). Debug: Settings tab
+    "Try file picker: Merge / Compress / Unlock" (until P7.2) and a "Tool framework" gallery section.
+- **Differences from the canvas:** picker title is "Select PDFs for Merge" / "Select a PDF for Compress" (canvas "Select
+  PDFs to merge"; per-tool verbs would need one string per tool); order hint is "Numbers show the order" (canvas "… merge
+  order"); the canvas Browse tab isn't drawn, so Browse = folders + system picker; single-select rows have no trailing
+  control. Configure: the glow starts under the status bar; the CTA sits on the kit's raised surface (canvas: fade).
+  Tools without a canvas icon share a related icon (e.g. PDF to text = Text to PDF).
+- **For P7.2 (agent):** read `ToolRegistry` + `ToolUi.kt`; recently used = `ToolRegistry.recentlyUsed(keys from
+  ToolHistoryRepository.observeRecentlyUsedTools())`; search = `ToolRegistry.search(query)` (English keywords; pass
+  localised-name matches in `extraMatches`); open a tool via a callback that `:app` turns into `navigateToToolPicker`;
+  `!tool.isAvailable` → snackbar `tool_coming_soon_message`. Remove the debug picker shortcuts afterwards.
+- **Phone test plan:** Settings → "Try file picker: Merge": Recent tab lists recents (or empty → "See all PDFs"); tap 3
+  files in All PDFs → badges 1-2-3 in tap order, "Next · 3 selected"; untap #2 → badges renumber; with 1 picked the
+  button is grey with "Select 1 more file"; Next → Merge configure (violet glow, "3 files · size · pages", button grey
+  with "Merge comes in a later update."); Change → back to the picker with the same 3 ticked. Browse → folders (Download
+  …) → open one → rows; back closes the folder first; "Phone storage & other apps" → pick 2 files → listed under
+  "Picked from storage" and ticked. "Try file picker: Compress": one tap opens configure (orange glow). "Try file picker:
+  Unlock": unprotected files grey out with "Not password-protected" as checks finish; a protected file opens configure.
+  Delete a picked file in another app, then tap the configure button → inline "File not found"-type error that shakes
+  (only reachable once a tool is Built; until then check it in the gallery demo). Bottom bar hidden on picker and
+  configure, back on the tabs. Dark mode on all of it.
 
 ### 2026-12-03 — P6.5 Search in document (session 6C)
 - **Status:** written; **build-verified** by the owner in Android Studio (2026-12-03) after one fix (snippet builder

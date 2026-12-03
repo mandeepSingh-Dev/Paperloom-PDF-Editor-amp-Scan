@@ -24,6 +24,10 @@ import androidx.compose.ui.graphics.Color
  * - [Edit]: Annotate, Fill & sign, Form fill, Page numbers, Header & footer, Bates, Add link,
  *   Metadata, Bookmarks. (The canvas shows an "Edit" filter chip but no Edit section; its
  *   colours are an assumption: emerald, also used for "App lock" in `Settings`.)
+ *
+ * Since P7.1 the source of truth for which tool is in which group is `ToolRegistry` (core:model),
+ * whose `ToolGroup` maps 1:1 to this enum through `ToolGroup.category` (`core:ui/tool/ToolUi.kt`).
+ * The registry also puts Word count and Document info in [Edit].
  */
 enum class ToolCategory { Organize, MergeSplit, SecurityOptimize, CreateConvert, Edit }
 

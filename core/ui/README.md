@@ -6,3 +6,8 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **May depend on:** `core:common`, `core:model`
 - **Used by:** `app`, every feature
 - **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.
+- **Tool framework (P7.1–P7.4):** `tool/ToolUi.kt` maps the pure model to looks: `ToolGroup.category` (1:1 to
+  `ToolCategory`), `ToolGroup.labelRes` / `.gradient`, `ToolId.labelRes` / `.iconRes` (`ic_tool_*` drawables, canvas
+  paths), `FileRejection.labelRes`; strings in `strings_tools.xml`. Components `ToolScaffold` (+ `ToolCta`,
+  `SelectedFileInfo`; the configure layout every tool uses) and `PickerFileRow` (order badge, disabled reason).
+  `PrimaryButton` / `StickyBottomCta` take an optional `gradient` (tool group colours).

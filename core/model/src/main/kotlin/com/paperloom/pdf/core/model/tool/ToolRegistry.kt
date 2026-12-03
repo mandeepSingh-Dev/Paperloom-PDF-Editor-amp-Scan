@@ -1,0 +1,138 @@
+/**
+ * Every tool the app has or will have (`core:model`, P7.1).
+ *
+ * The one list the Tools hub (P7.2), Home's popular tools, the file picker (P7.3), tool screens
+ * (P7.4+) and "recently used" read. Tools from BUILD_PLAN Phases 8–18 and the canvas `Tools` hub
+ * are all here; a tool switches from [ToolStatus.ComingSoon] to [ToolStatus.Built] in the step
+ * that builds it (one-line change below). Order inside a group = display order in the hub.
+ *
+ * PRO flags come from the canvas (Crop, N-up, Digital ID, OCR) and Phase 18 batch C (Digital
+ * signature, Permissions, Bates, N-up, Add link).
+ */
+package com.paperloom.pdf.core.model.tool
+
+/** The tool list and lookups the hub needs. Pure data; safe to call from any thread. */
+object ToolRegistry {
+
+    /** Most files Merge accepts at once (BUILD_PLAN P8.1 "10 files / 300+ pages" with headroom). */
+    const val MAX_MERGE_FILES = 20
+
+    /** Every tool, grouped and in display order. */
+    val all: List<Tool> = listOf(
+        // Organize
+        Tool(ToolId.Organize, ToolGroup.Organize, keywords = listOf("organize pages", "reorder", "delete pages")),
+        Tool(ToolId.Rotate, ToolGroup.Organize, keywords = listOf("rotate", "turn")),
+        Tool(ToolId.Crop, ToolGroup.Organize, isPro = true, keywords = listOf("crop", "margins", "trim")),
+        Tool(ToolId.Resize, ToolGroup.Organize, keywords = listOf("resize", "page size", "a4", "letter")),
+        Tool(ToolId.Nup, ToolGroup.Organize, isPro = true, keywords = listOf("n-up", "pages per sheet")),
+        Tool(ToolId.InsertPages, ToolGroup.Organize, keywords = listOf("insert pages", "add pages", "blank page")),
+        // Merge & Split
+        Tool(
+            ToolId.Merge,
+            ToolGroup.MergeSplit,
+            minFiles = 2,
+            maxFiles = MAX_MERGE_FILES,
+            keywords = listOf("merge", "combine", "join")
+        ),
+        Tool(ToolId.Split, ToolGroup.MergeSplit, keywords = listOf("split", "separate", "divide")),
+        Tool(ToolId.ExtractPages, ToolGroup.MergeSplit, keywords = listOf("extract pages", "pick pages")),
+        Tool(ToolId.OddEven, ToolGroup.MergeSplit, keywords = listOf("odd even", "odd pages", "even pages")),
+        // Security & Optimize
+        Tool(
+            ToolId.Protect,
+            ToolGroup.SecurityOptimize,
+            accepts = AcceptedFiles.NotEncrypted,
+            keywords = listOf("protect", "password", "encrypt", "lock")
+        ),
+        Tool(
+            ToolId.Unlock,
+            ToolGroup.SecurityOptimize,
+            accepts = AcceptedFiles.EncryptedOnly,
+            keywords = listOf("unlock", "remove password", "decrypt")
+        ),
+        Tool(ToolId.Compress, ToolGroup.SecurityOptimize, keywords = listOf("compress", "reduce size", "smaller")),
+        Tool(
+            ToolId.DigitalSignature,
+            ToolGroup.SecurityOptimize,
+            isPro = true,
+            keywords = listOf("digital id", "digital signature", "certificate")
+        ),
+        Tool(
+            ToolId.Permissions,
+            ToolGroup.SecurityOptimize,
+            isPro = true,
+            keywords = listOf("permissions", "restrict")
+        ),
+        Tool(ToolId.Grayscale, ToolGroup.SecurityOptimize, keywords = listOf("grayscale", "black and white")),
+        Tool(ToolId.CleanUp, ToolGroup.SecurityOptimize, keywords = listOf("clean up", "remove hidden data")),
+        // Create & Convert
+        Tool(ToolId.Scan, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("scan", "camera")),
+        Tool(
+            ToolId.Ocr,
+            ToolGroup.CreateConvert,
+            isPro = true,
+            keywords = listOf("ocr", "recognize text", "searchable")
+        ),
+        Tool(
+            ToolId.ImagesToPdf,
+            ToolGroup.CreateConvert,
+            minFiles = 0,
+            maxFiles = 0,
+            keywords = listOf("images to pdf", "photos", "jpg to pdf")
+        ),
+        Tool(ToolId.TextToPdf, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("text to pdf")),
+        Tool(ToolId.BlankPdf, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("blank pdf")),
+        Tool(ToolId.PdfToImages, ToolGroup.CreateConvert, keywords = listOf("pdf to jpg", "pdf to images", "png")),
+        Tool(ToolId.PdfToText, ToolGroup.CreateConvert, keywords = listOf("pdf to text", "txt")),
+        Tool(ToolId.Translate, ToolGroup.CreateConvert, keywords = listOf("translate", "language")),
+        Tool(ToolId.Watermark, ToolGroup.CreateConvert, keywords = listOf("watermark", "stamp text")),
+        Tool(ToolId.ExtractImages, ToolGroup.CreateConvert, keywords = listOf("extract images", "save pictures")),
+        // Edit
+        Tool(ToolId.Annotate, ToolGroup.Edit, keywords = listOf("annotate", "highlight", "draw", "comment")),
+        Tool(ToolId.FillSign, ToolGroup.Edit, keywords = listOf("fill and sign", "sign", "signature")),
+        Tool(ToolId.FormFill, ToolGroup.Edit, keywords = listOf("form fill", "fill form")),
+        Tool(ToolId.PageNumbers, ToolGroup.Edit, keywords = listOf("page numbers", "numbering")),
+        Tool(ToolId.HeaderFooter, ToolGroup.Edit, keywords = listOf("header", "footer")),
+        Tool(ToolId.Bates, ToolGroup.Edit, isPro = true, keywords = listOf("bates numbering", "legal")),
+        Tool(ToolId.AddLink, ToolGroup.Edit, isPro = true, keywords = listOf("add link", "hyperlink", "url")),
+        Tool(ToolId.Metadata, ToolGroup.Edit, keywords = listOf("metadata", "title", "author", "properties")),
+        Tool(ToolId.Bookmarks, ToolGroup.Edit, keywords = listOf("bookmarks", "outline", "table of contents")),
+        Tool(ToolId.WordCount, ToolGroup.Edit, keywords = listOf("word count", "characters")),
+        Tool(ToolId.DocumentInfo, ToolGroup.Edit, keywords = listOf("document info", "details", "properties"))
+    )
+
+    /** Home's popular-tool chips (canvas `Main`), in order. */
+    val popular: List<ToolId> = listOf(ToolId.FillSign, ToolId.Protect, ToolId.Split, ToolId.Ocr, ToolId.Rotate)
+
+    private val byId: Map<ToolId, Tool> = all.associateBy { it.id }
+
+    /**
+     * @return the tool for [id]. Every [ToolId] is registered, so this never fails; the fallback
+     *   only guards against a new id added without a registry line.
+     */
+    operator fun get(id: ToolId): Tool = byId[id] ?: Tool(id, ToolGroup.Organize)
+
+    /** @return the tool for a persisted or routed [key], or null if unknown. */
+    fun find(key: String): Tool? = ToolId.fromKey(key)?.let(::get)
+
+    /** Tools of [group], in display order. */
+    fun inGroup(group: ToolGroup): List<Tool> = all.filter { it.group == group }
+
+    /**
+     * Tools whose key or keywords contain [query] (case and surrounding spaces ignored).
+     *
+     * @param query what the user typed; blank returns every tool.
+     * @param extraMatches optional ids the caller matched itself (e.g. by localised name), merged in.
+     * @return matches in display order.
+     */
+    fun search(query: String, extraMatches: Set<ToolId> = emptySet()): List<Tool> {
+        val q = query.trim().lowercase()
+        return if (q.isEmpty()) all else all.filter { it.id in extraMatches || it.matches(q) }
+    }
+
+    /**
+     * Maps tool-history keys (`ToolHistoryRepository.observeRecentlyUsedTools`, most recent
+     * first) to tools, dropping unknown keys.
+     */
+    fun recentlyUsed(keys: List<String>): List<Tool> = keys.mapNotNull(::find)
+}

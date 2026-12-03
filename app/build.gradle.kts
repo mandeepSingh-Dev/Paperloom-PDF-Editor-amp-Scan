@@ -120,6 +120,7 @@ dependencies {
     implementation(projects.feature.files)
     implementation(projects.feature.home)
     implementation(projects.feature.viewer)
+    implementation(projects.feature.tools)
     testImplementation(projects.core.testing)
 
     // Navigation host, Hilt-aware ViewModels and lifecycle-aware state collection.

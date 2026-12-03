@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tool icon: two scripts (P7.1; stroke icon tinted at use site). -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+  <path
+      android:pathData="M4,5h8 M8,3v2 M6,5c0,4 3,7 6,8 M10,5c0,4 -3,7 -6,8 M13,21l4,-9 4,9 M14.5,18h5"
+      android:strokeWidth="1.9"
+      android:strokeColor="#FF000000"
+      android:strokeLineCap="round"
+      android:strokeLineJoin="round" />
+</vector>

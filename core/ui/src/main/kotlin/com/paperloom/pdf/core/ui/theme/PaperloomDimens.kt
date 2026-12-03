@@ -211,6 +211,14 @@ object PaperloomSizes {
 
     /** Outline of the current match's highlight on the page. */
     val searchCurrentOutline = 1.5f.dp
+
+    // --- Added in P7.3 / P7.4 (tool framework, canvas `FilePicker`, `Merge`, `Compress`). ---
+
+    /** Round order badge ("1", "2", …) or empty ring at the end of a file-picker row. */
+    val pickerOrderBadge = 26.dp
+
+    /** Height of a file-picker row (canvas `FilePicker`: 70). */
+    val pickerRowHeight = 70.dp
 }
 
 /**

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Strings of the tool framework screens (feature:tools): the file picker (P7.3, canvas FilePicker)
+  and the generic configure screen (P7.4). Tool names live in core:ui strings_tools.xml.
+-->
+<resources>
+    <!-- Picker title; %1$s = tool name ("Merge"). Canvas: "Select PDFs to merge". -->
+    <string name="picker_title_single">Select a PDF for %1$s</string>
+    <string name="picker_title_multi">Select PDFs for %1$s</string>
+
+    <!-- Picker tabs (segmented control). -->
+    <string name="picker_tab_recent">Recent</string>
+    <string name="picker_tab_all">All PDFs</string>
+    <string name="picker_tab_browse">Browse</string>
+
+    <!-- Multi-select CTA and its helper line. -->
+    <plurals name="picker_next">
+        <item quantity="one">Next · %1$d selected</item>
+        <item quantity="other">Next · %1$d selected</item>
+    </plurals>
+    <plurals name="picker_need_more">
+        <item quantity="one">Select %1$d more file</item>
+        <item quantity="other">Select %1$d more files</item>
+    </plurals>
+    <string name="picker_order_hint">Numbers show the order</string>
+    <!-- Snackbar when the tool's file limit is reached. -->
+    <plurals name="picker_limit">
+        <item quantity="one">You can pick up to %1$d file</item>
+        <item quantity="other">You can pick up to %1$d files</item>
+    </plurals>
+
+    <!-- Order badge and selection (TalkBack). -->
+    <string name="picker_cd_order">Selected, number %1$d</string>
+    <string name="picker_cd_not_selected">Not selected</string>
+
+    <!-- Browse tab. -->
+    <string name="picker_storage">Phone storage &amp; other apps</string>
+    <string name="picker_storage_details">Drive, Downloads, other apps</string>
+    <string name="picker_picked_header">Picked from storage</string>
+    <string name="picker_folders_header">Folders</string>
+    <string name="picker_all_folders">All folders</string>
+    <plurals name="picker_folder_count">
+        <item quantity="one">%1$d PDF</item>
+        <item quantity="other">%1$d PDFs</item>
+    </plurals>
+
+    <!-- Empty states. -->
+    <string name="picker_empty_recent_title">No recent files</string>
+    <string name="picker_empty_recent_body">Files you open show up here.</string>
+    <string name="picker_empty_recent_action">See all PDFs</string>
+    <string name="picker_empty_all_title">No PDFs found</string>
+    <string name="picker_empty_all_body">Pick a PDF from phone storage or another app.</string>
+    <string name="picker_empty_all_action">Browse</string>
+
+    <!-- Generic configure screen (P7.4). -->
+    <plurals name="configure_files">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <plurals name="configure_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="configure_hint">Check the file, then tap the button below.</string>
+</resources>

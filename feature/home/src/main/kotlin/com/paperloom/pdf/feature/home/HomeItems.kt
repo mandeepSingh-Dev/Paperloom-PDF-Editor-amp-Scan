@@ -9,6 +9,7 @@ package com.paperloom.pdf.feature.home
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.theme.QuickAction
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 
@@ -66,13 +67,15 @@ internal val QuickAction.icon: Int
  * @property label chip text.
  * @property category tool group; its colour fills the chip's dot (the canvas uses one-off dot
  *   colours; the group colours keep Home in step with the Tools hub).
+ * @property toolId the registry tool this chip opens (P7.1; `ToolRegistry.popular` has the same
+ *   order), for wiring the chips to the tool flow later.
  */
-enum class HomeTool(@param:StringRes val label: Int, val category: ToolCategory) {
-    Sign(R.string.home_tool_sign, ToolCategory.Edit),
-    Protect(R.string.home_tool_protect, ToolCategory.SecurityOptimize),
-    Split(R.string.home_tool_split, ToolCategory.MergeSplit),
-    Ocr(R.string.home_tool_ocr, ToolCategory.CreateConvert),
-    Rotate(R.string.home_tool_rotate, ToolCategory.Organize)
+enum class HomeTool(@param:StringRes val label: Int, val category: ToolCategory, val toolId: ToolId) {
+    Sign(R.string.home_tool_sign, ToolCategory.Edit, ToolId.FillSign),
+    Protect(R.string.home_tool_protect, ToolCategory.SecurityOptimize, ToolId.Protect),
+    Split(R.string.home_tool_split, ToolCategory.MergeSplit, ToolId.Split),
+    Ocr(R.string.home_tool_ocr, ToolCategory.CreateConvert, ToolId.Ocr),
+    Rotate(R.string.home_tool_rotate, ToolCategory.Organize, ToolId.Rotate)
 }
 
 /**
