@@ -15,12 +15,14 @@
  */
 package com.paperloom.pdf.feature.viewer
 
+import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.background
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -29,6 +31,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -36,6 +39,7 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -44,6 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -52,6 +59,8 @@ import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.PdfPageImage
 import com.paperloom.pdf.core.ui.error.shareErrorReport
 import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
+import com.paperloom.pdf.core.ui.motion.debouncedClickable
+import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -78,7 +87,8 @@ fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: V
     LifecycleResumeEffect(viewModel) {
         onPauseOrDispose { viewModel.onEvent(ViewerEvent.Paused) }
     }
-    ImmersiveSystemBars(hidden = state.body == ViewerBody.Pages && !state.barsVisible)
+    ImmersiveSystemBars(hidden = !state.showThumbnails && state.body == ViewerBody.Pages && !state.barsVisible)
+    BackHandler(enabled = state.showThumbnails) { viewModel.onEvent(ViewerEvent.ThumbnailsClosed) }
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -121,6 +131,7 @@ fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: V
 @Composable
 fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier: Modifier = Modifier) {
     val contentPadding = viewerContentPadding()
+    val motion = PaperloomTheme.motion
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -157,6 +168,14 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
         state.passwordPrompt?.let { prompt ->
             ViewerPasswordDialog(prompt = prompt, fileName = state.title, onEvent = onEvent)
         }
+        AnimatedVisibility(
+            visible = state.showThumbnails,
+            enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { it / 4 },
+            exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { it / 4 },
+            modifier = Modifier.fillMaxSize()
+        ) {
+            ViewerThumbnails(state = state, onEvent = onEvent)
+        }
     }
 }
 
@@ -168,6 +187,14 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
     val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.initialPage)
     val zoom = remember { ViewerZoomState(state.initialZoom) }
     val onTool: (ViewerTool) -> Unit = { onEvent(ViewerEvent.ToolSelected(it)) }
+
+    LaunchedEffect(state.jumpToPage) {
+        state.jumpToPage?.let { index ->
+            listState.scrollToItem(index)
+            onEvent(ViewerEvent.JumpHandled)
+        }
+    }
+
     Box(modifier = Modifier.fillMaxSize()) {
         ViewerPageList(
             state = state,
@@ -202,15 +229,27 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
                 onTool = onTool
             )
         }
-        BottomControls(state = state, onTool = onTool, modifier = Modifier.align(Alignment.BottomCenter))
+        BottomControls(
+            state = state,
+            onTool = onTool,
+            onOpenThumbnails = { onEvent(ViewerEvent.OpenThumbnails) },
+            modifier = Modifier.align(Alignment.BottomCenter)
+        )
     }
 }
 
 /** Page pill and dock, sliding down out of sight in immersive mode. */
 @Composable
-private fun BottomControls(state: ViewerUiState, onTool: (ViewerTool) -> Unit, modifier: Modifier = Modifier) {
+private fun BottomControls(
+    state: ViewerUiState,
+    onTool: (ViewerTool) -> Unit,
+    onOpenThumbnails: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val spacing = PaperloomTheme.spacing
     val motion = PaperloomTheme.motion
+    val interaction = remember { MutableInteractionSource() }
+    val cdOpen = stringResource(R.string.viewer_cd_open_thumbnails)
     AnimatedVisibility(
         visible = state.barsVisible,
         enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { it },
@@ -224,7 +263,20 @@ private fun BottomControls(state: ViewerUiState, onTool: (ViewerTool) -> Unit, m
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(spacing.md)
         ) {
-            PageIndicator(page = state.currentPage + 1, count = state.pageCount)
+            Box(
+                modifier = Modifier
+                    .heightIn(min = spacing.minTouchTarget)
+                    .pressScale(interaction)
+                    .debouncedClickable(
+                        interactionSource = interaction,
+                        role = Role.Button,
+                        onClick = onOpenThumbnails
+                    )
+                    .semantics { contentDescription = cdOpen },
+                contentAlignment = Alignment.Center
+            ) {
+                PageIndicator(page = state.currentPage + 1, count = state.pageCount)
+            }
             ViewerDock(onTool = onTool)
         }
     }

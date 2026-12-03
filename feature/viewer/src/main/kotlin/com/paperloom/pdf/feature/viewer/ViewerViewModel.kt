@@ -92,8 +92,24 @@ class ViewerViewModel @Inject constructor(
                 sendEffect(ViewerEffect.Close)
             }
 
-            // Search, thumbnails, outline, annotate, sign, reader mode and bookmarks come later.
-            is ViewerEvent.ToolSelected -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+            is ViewerEvent.ToolSelected -> {
+                if (event.tool == ViewerTool.Pages) {
+                    setState { copy(showThumbnails = true) }
+                } else {
+                    sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+                }
+            }
+
+            ViewerEvent.OpenThumbnails -> setState { copy(showThumbnails = true) }
+
+            ViewerEvent.ThumbnailsClosed -> setState { copy(showThumbnails = false) }
+
+            is ViewerEvent.PageJumpRequested -> {
+                setState { copy(showThumbnails = false, jumpToPage = event.index, currentPage = event.index) }
+                scheduleSave()
+            }
+
+            ViewerEvent.JumpHandled -> setState { copy(jumpToPage = null) }
 
             is ViewerEvent.ErrorAction -> onErrorAction(event.action)
 

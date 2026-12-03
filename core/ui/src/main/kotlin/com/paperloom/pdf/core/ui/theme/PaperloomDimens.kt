@@ -189,6 +189,20 @@ object PaperloomSizes {
     /** Gradient lock tile at the top of the password dialog, and the lock icon inside it. */
     val passwordBadge = 64.dp
     val passwordBadgeIcon = 30.dp
+
+    // --- Added in P6.4 (Thumbnails, canvas `Thumbnails`). ---
+
+    /** Height of the "Organize" gradient pill in the thumbnails top bar. */
+    val thumbnailsOrganizePillHeight = 38.dp
+
+    /** Horizontal padding inside the organize pill. */
+    val thumbnailsOrganizePillHorizontalPadding = 18.dp
+
+    /** Current page outline width in thumbnails grid. */
+    val thumbnailsCurrentBorder = 2.5f.dp
+
+    /** Offset of the current page outline from the thumbnail sheet. */
+    val thumbnailsCurrentOffset = 3.dp
 }
 
 /**

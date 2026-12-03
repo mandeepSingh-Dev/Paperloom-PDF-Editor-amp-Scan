@@ -39,4 +39,11 @@
 
     <!-- Report action (P6.6): no app can receive the error report. -->
     <string name="viewer_report_none">No app can send the report.</string>
+
+    <!-- Thumbnails grid (P6.4, canvas Thumbnails). -->
+    <string name="viewer_thumbnails_title">Pages</string>
+    <string name="viewer_thumbnails_organize">Organize</string>
+    <string name="viewer_thumbnails_subtitle">%1$s · %2$s</string>
+    <string name="viewer_cd_open_thumbnails">Show all pages</string>
+    <string name="viewer_cd_close_thumbnails">Back to the document</string>
 </resources>

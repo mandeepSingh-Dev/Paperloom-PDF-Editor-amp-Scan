@@ -28,6 +28,8 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  * @property currentPage zero-based page in the middle of the screen.
  * @property barsVisible top bar, dock, page pill and fast-scroll handle are shown (a tap hides
  *   them, with the system bars).
+ * @property showThumbnails true when the thumbnails grid overlay (P6.4) is open.
+ * @property jumpToPage zero-based page index to jump to, or null when no jump is pending.
  */
 data class ViewerUiState(
     val document: PdfDocumentRef,
@@ -40,7 +42,9 @@ data class ViewerUiState(
     val initialPage: Int = 0,
     val initialZoom: Float = 1f,
     val currentPage: Int = 0,
-    val barsVisible: Boolean = true
+    val barsVisible: Boolean = true,
+    val showThumbnails: Boolean = false,
+    val jumpToPage: Int? = null
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size
@@ -62,7 +66,7 @@ data class ViewerUiState(
     /** Hides the name and any typed password (ADR-007). */
     override fun toString(): String =
         "ViewerUiState(pages=$pageCount, loading=$isLoading, error=${error?.code}, " +
-            "locked=${passwordPrompt != null}, page=$currentPage)"
+            "locked=${passwordPrompt != null}, page=$currentPage, thumbnails=$showThumbnails)"
 }
 
 /**

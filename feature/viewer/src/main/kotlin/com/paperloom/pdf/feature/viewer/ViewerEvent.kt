@@ -33,6 +33,18 @@ sealed interface ViewerEvent {
     /** A top-bar or dock button whose feature comes in a later step. */
     data class ToolSelected(val tool: ViewerTool) : ViewerEvent
 
+    /** Open the thumbnails grid (P6.4) from the page pill. */
+    data object OpenThumbnails : ViewerEvent
+
+    /** Close the thumbnails grid (P6.4). */
+    data object ThumbnailsClosed : ViewerEvent
+
+    /** Jump to page [index] requested from the thumbnails grid (P6.4). */
+    data class PageJumpRequested(val index: Int) : ViewerEvent
+
+    /** Reset [ViewerUiState.jumpToPage] after scrolling the list. */
+    data object JumpHandled : ViewerEvent
+
     /** A button on the error view. */
     data class ErrorAction(val action: UiAction) : ViewerEvent
 
@@ -68,8 +80,8 @@ sealed interface ViewerEffect {
 }
 
 /**
- * Buttons of the top bar and the dock (canvas `Viewer`). None works yet in P6.1; each says
- * "comes in a later update" until its step: search P6.5, pages P6.4, outline and reader mode
+ * Buttons of the top bar and the dock (canvas `Viewer`). Pages opens the thumbnails grid (P6.4);
+ * others say "comes in a later update" until their step: search P6.5, outline and reader mode
  * Phase 15, annotate Phase 11, sign Phase 12, bookmarks and more options Phase 15.
  *
  * @property label text under the dock icon, or the button's content description.

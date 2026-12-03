@@ -306,7 +306,9 @@ shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
   full page with shimmer and zoom detail overlay) and the viewer sizes `viewerTopBar`, `viewerDock`, `viewerDockPill*`,
   `pageIndicatorHeight`, `fastScrollThumb*` (P6.1); sizes `passwordBadge`, `passwordBadgeIcon` (P6.3); `PdfPageImage`
   "couldn't show this page · tap to try again" state and `core:ui/error/shareErrorReport` (code-only report for the
-  Report action, any screen) (P6.6).
+  Report action, any screen) (P6.6); `ViewerThumbnails` (P6.4; 3-column page grid overlay with current page outlined and
+  organize pill) and sizes `thumbnailsOrganizePillHeight`, `thumbnailsOrganizePillHorizontalPadding`,
+  `thumbnailsCurrentBorder`, `thumbnailsCurrentOffset` (P6.4).
 - Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
   page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
   `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
@@ -348,6 +350,9 @@ Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error 
   `PasswordField`, E22 + shake, opt-in remember). `RememberedPasswordRepository` (core:domain) →
   `TinkRememberedPasswordRepository` (core:data: Keystore-held Tink AES-256-GCM key, own DataStore, SHA-256 URI keys).
 - **P6.4 Thumbnails.** Page grid, current page outlined, tap to jump. *Canvas:* `Thumbnails`
+  *As built:* `ViewerThumbnails.kt` (3-column page grid with current page outlined, tap to jump), `showThumbnails`,
+  `jumpToPage`, `OpenThumbnails`, `ThumbnailsClosed`, `PageJumpRequested`, `JumpHandled`. Opened from dock Pages or the
+  page pill; system Back closes the grid first.
 - **P6.5 Search in document.** Text positions → page coordinates (rotation and crop box aware), highlights with current match emphasised, "2 of 6" counter, results sheet; image-only PDFs show the "Run OCR" prompt (wired in Phase 15). *Canvas:* `ViewerSearch`
 - **P6.6 Error states.** Corrupt, moved/deleted, permission lost, out of memory, unsupported — all through `ErrorView` with actions. *Canvas:* `ErrorState`
   *As built:* open failures → kit `ErrorView` with catalogue actions (Retry reloads, Enter password, Report →

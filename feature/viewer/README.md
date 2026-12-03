@@ -19,9 +19,14 @@ remembered per document, and only the visible pages ± 2 rendered.
   then the remembered one (`RememberedPasswordRepository`), else shows `ViewerPasswordDialog` (kit `PasswordField`,
   wrong password → shake + E22 text, "Remember for this file" opt-in, Cancel leaves). The render session decrypts to a
   temp copy, deleted as soon as the viewer lets go.
+- **Thumbnails (P6.4, canvas `Thumbnails`):** `ViewerThumbnails` full-screen overlay showing all pages in a 3-column
+  vertical grid (`LazyVerticalGrid`), current page outlined in primary colour with strong page number, others muted.
+  Tapping a thumbnail jumps straight to that page (`listState.scrollToItem`) and closes the grid. Opened from the
+  dock's "Pages" item or by tapping the "1 / 3" page pill (`PageIndicator` made clickable with debouncedClickable + pressScale).
+  System Back closes the grid first via `BackHandler`. Organize pill on top bar shows `viewer_soon`.
 - **Errors (P6.6):** every open failure fills the screen through kit `ErrorView`; Retry reloads, Enter password opens the
   dialog, Report shares a code-only report (`shareErrorReport`, core:ui), other actions leave the viewer. A single page
   that fails to render shows "Couldn't show this page · Tap to try again" in its sheet instead of a full-screen error.
-- **Not wired yet:** Search (P6.5), Bookmark, More, and the dock's Pages (P6.4), Outline, Annotate (Phase 11), Sign
+- **Not wired yet:** Search (P6.5), Bookmark, More, and the dock's Outline, Annotate (Phase 11), Sign
   (Phase 12), Reader show "comes in a later update".
-- **Status:** P6.1 written, not build-verified (2026-12-03). P6.3 + P6.6 written, not build-verified (2026-12-03).
+- **Status:** P6.1, P6.3, P6.4, P6.6 written, not build-verified (2026-12-03).

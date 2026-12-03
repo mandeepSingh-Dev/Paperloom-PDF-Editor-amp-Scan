@@ -69,3 +69,21 @@ private fun ViewerErrorPreview() {
         )
     )
 }
+
+private val previewThumbnailsOpen = ViewerUiState(
+    document = previewDocument,
+    title = "Invoice_March_2026.pdf",
+    subtitle = UiText.Raw("9 pages · 2.4 MB"),
+    pages = List(9) {
+        PageSize(widthPt = PreviewValues.A4_WIDTH_PT, heightPt = PreviewValues.A4_HEIGHT_PT)
+    },
+    isLoading = false,
+    currentPage = 3,
+    showThumbnails = true
+)
+
+@PreviewLightDark
+@Composable
+private fun ViewerThumbnailsPreview() {
+    PaperloomTheme { Surface { ViewerThumbnails(state = previewThumbnailsOpen, onEvent = {}) } }
+}
