@@ -15,8 +15,10 @@
 import com.paperloom.buildlogic.library
 import org.gradle.api.Plugin
 import org.gradle.api.Project
+import org.gradle.api.tasks.testing.Test
 import org.gradle.kotlin.dsl.dependencies
 import org.gradle.kotlin.dsl.project
+import org.gradle.kotlin.dsl.withType
 
 class AndroidFeatureConventionPlugin : Plugin<Project> {
 
@@ -27,6 +29,11 @@ class AndroidFeatureConventionPlugin : Plugin<Project> {
             pluginManager.apply("paperloom.android.screenshot")
             pluginManager.apply("paperloom.hilt")
             pluginManager.apply("org.jetbrains.kotlin.plugin.serialization")
+
+            // Owner rule (2026-12-02): no new tests. Gradle 9 fails a test task that finds no
+            // tests although test inputs exist (the screenshot plugin adds them), so a feature
+            // without tests must not break `./gradlew test`.
+            tasks.withType<Test>().configureEach { failOnNoDiscoveredTests.set(false) }
 
             dependencies {
                 add("implementation", project(":core:ui"))

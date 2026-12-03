@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Files tab strings (feature:files, P5.1). Copy follows the design canvas (Files, EmptyState). -->
+<resources>
+    <string name="files_title">Files</string>
+
+    <string name="files_filter_all">All</string>
+    <string name="files_filter_favourites">Favourites</string>
+    <string name="files_filter_scans">Scans</string>
+    <string name="files_filter_downloads">Downloads</string>
+    <string name="files_filter_whatsapp">WhatsApp</string>
+
+    <string name="files_layout_grid">Show as grid</string>
+    <string name="files_layout_list">Show as list</string>
+
+    <!-- %1$s = file size, %2$s = date ("Today", "27 Nov"). -->
+    <string name="files_details">%1$s · %2$s</string>
+    <string name="files_date_today">Today</string>
+    <string name="files_date_yesterday">Yesterday</string>
+
+    <!-- %1$d = number of PDFs, %2$s = their total size. -->
+    <plurals name="files_summary">
+        <item quantity="one">%1$d PDF · %2$s</item>
+        <item quantity="other">%1$d PDFs · %2$s</item>
+    </plurals>
+
+    <string name="files_viewer_soon">Opening PDFs comes with the viewer in the next update.</string>
+
+    <string name="files_access_banner">Showing only files you chose.</string>
+    <string name="files_access_allow">Allow access</string>
+    <string name="files_access_choose">Choose files</string>
+
+    <string name="files_empty_none_title">No PDFs yet</string>
+    <string name="files_empty_none_body">PDFs you download or receive will show up here.</string>
+    <string name="files_empty_access_title">See all your PDFs</string>
+    <string name="files_empty_access_body">Allow access to all files so Paperloom can list every PDF on your phone, or choose files one at a time.</string>
+
+    <string name="files_browse_all">Browse all files</string>
+    <string name="files_empty_favourites_title">No favourites yet</string>
+    <string name="files_empty_favourites_body">Tap the star on any file to keep it here, one tap away.</string>
+    <string name="files_empty_scans_title">No scans yet</string>
+    <string name="files_empty_scans_body">Documents you scan will show up here.</string>
+    <string name="files_empty_downloads_title">No downloads yet</string>
+    <string name="files_empty_downloads_body">PDFs you download will show up here.</string>
+    <string name="files_empty_whatsapp_title">No WhatsApp PDFs yet</string>
+    <string name="files_empty_whatsapp_body">PDFs you receive on WhatsApp will show up here.</string>
+</resources>

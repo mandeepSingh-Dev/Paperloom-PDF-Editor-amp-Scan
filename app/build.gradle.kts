@@ -116,6 +116,8 @@ dependencies {
     implementation(projects.core.work)
     implementation(projects.core.billing)
     implementation(projects.core.analytics)
+    // Feature modules (each a NavHost destination).
+    implementation(projects.feature.files)
     testImplementation(projects.core.testing)
 
     // Navigation host, Hilt-aware ViewModels and lifecycle-aware state collection.
@@ -128,6 +130,8 @@ dependencies {
 
     // Logging backend behind the Logger facade (planted in P1.7).
     implementation(libs.timber)
+    // Singleton ImageLoader with the PDF thumbnail fetcher (P5.1).
+    implementation(libs.coil.compose)
     implementation(libs.play.services.oss.licenses)
 
     // Debug-only memory leak detection; installs itself, never shipped in release (P1.6).

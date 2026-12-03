@@ -1,8 +1,8 @@
 /**
  * The app's navigation graph and tab-switching rules (`:app`, navigation, P2.3).
  *
- * Tabs show placeholder screens until their features arrive (Home/Files: Phase 5, Tools: Phase 7,
- * Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
+ * Files shows `FilesScreen` (P5.1); other tabs show placeholders until their features arrive
+ * (Home: P5.4, Tools: Phase 7, Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
  * crossfade; screens pushed later (viewer, tools) slide in, via the per-destination overrides.
  * Debug builds also get the component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
@@ -37,6 +37,7 @@ import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
+import com.paperloom.pdf.feature.files.FilesScreen
 
 /**
  * Hosts every destination. Home is the start destination.
@@ -59,7 +60,7 @@ fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modi
         popExitTransition = { PaperloomTransitions.tabExit(motion) }
     ) {
         composable<HomeRoute> { PlaceholderScreen(R.string.nav_home) }
-        composable<FilesRoute> { PlaceholderScreen(R.string.nav_files) }
+        composable<FilesRoute> { FilesScreen() }
         composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools) }
         composable<SettingsRoute> {
             // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.

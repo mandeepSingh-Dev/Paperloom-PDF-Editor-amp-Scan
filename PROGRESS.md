@@ -4,9 +4,10 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 4K complete → 5 — Library next
-- **Last done:** P4K.5 Gallery & app shell — Phase 4K complete, build-verified 2026-12-03 (full check passes)
-- **Next step:** Phase 5 — P5.1 Files screen. Canvas: `Files` (list part), `EmptyState`. Optional first: 3D screenshot baselines on CI.
+- **Phase:** 5 — Library
+- **Last done:** P5.1 Files screen — build-verified 2026-12-03 (full check passes)
+- **Next step:** 5B = P5.2 File actions sheet + P5.3 Rename & Delete. Canvas: `Files` (actions sheet), `RenameDialog`,
+  `DeleteDialog`. Optional: 3D screenshot baselines on CI.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -23,8 +24,14 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
-- Next: 5A: P5.1 · 5B: P5.2 + P5.3 · 5C: P5.4
+- Next: 5A: P5.1 ✅ · 5B: P5.2 + P5.3 · 5C: P5.4
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
+
+## Phase 5 checklist
+- [x] P5.1 Files screen (not tried on a phone)
+- [ ] P5.2 File actions sheet
+- [ ] P5.3 Rename & Delete
+- [ ] P5.4 Home
 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
@@ -77,6 +84,35 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P5.1 Files screen
+- New module `feature:files` (convention `paperloom.android.feature`, README). `FilesScreen` (Hilt VM, effects, resume
+  re-check, snackbar) + stateless `FilesContent`; `FilesEmptyState.kt`; previews in `FilesScreenPreviews.kt` (list, grid,
+  loading, favourites empty, access prompt; light/dark). NavHost `FilesRoute` → `FilesScreen()`.
+- `FilesViewModel`: `FileRepository.listPdfs` + favourites flow + saved `libraryLayout`; load kinds Initial (skeleton) /
+  Pull (indicator) / Silent (resume, after picking); a failed refresh keeps the old list and shows the error title in a
+  snackbar; a failed first load shows `ErrorView` (Retry, or OpenAgain/OpenSettings → access request).
+- `LibraryFilter` chips: All, Favourites (table), Scans (folder or name contains "scan"), Downloads (folder contains
+  "download"), WhatsApp (folder contains "whatsapp") — heuristics on `FileEntry.folder`, no MediaStore flag exists.
+- `FileDetailsFormatter`: "size · Today / Yesterday / 27 Nov / 27 Nov 2025" (locale order via `getBestDateTimePattern`).
+  Summary "N PDFs · total size" (plural).
+- Access (ADR-002): scoped mode with nothing chosen → "See all your PDFs" empty state (Allow access / Choose files);
+  scoped with files → slim banner. Allow = system All files access page on 11+ (fallback: list page), READ permission on
+  9–10. Choose = `OpenMultipleDocuments` (PDF) → `keepAccess` → reload.
+- Thumbnails: `core:model/pdf/PdfThumbnailRequest` is the image model; `:app/thumbnail/PdfThumbnailFetcher` + Keyer are
+  registered on Coil's singleton `ImageLoader` (`PaperloomApplication` implements `SingletonImageLoader.Factory`) and render
+  page 1 via `PageRenderer` (its memory + disk caches). This is also how later features get thumbnails without `core:pdf`.
+- Build: feature convention sets `failOnNoDiscoveredTests = false` (features have no tests under the owner rule; Gradle 9
+  failed the empty test task). `feature/files/lint-baseline.xml` is empty (lint had auto-created it with 2 InlinedApi
+  errors that were then fixed with `@RequiresApi`).
+- Differences from the canvas (plan wins on behaviour): title bar has the list/grid toggle instead of Search and Sort
+  (search/sort aren't in P5.1); rows show "size · date" without page count (counting pages = opening every PDF); no ⋮ yet
+  (actions sheet is P5.2); empty state uses `EmptyView` with an icon, not the canvas' stacked-pages illustration; row tap
+  shows "viewer comes next update" until Phase 6. `FolderRow` not used (the library is flat).
+- Not done / open: not tried on a phone (access flows, thumbnails, 500-file scrolling); thumbnail opens a renderer session
+  per file on first load (disk cache makes repeats cheap) — revisit if the first scroll is slow.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass (after fixing detekt TooManyFunctions,
+  TopLevelPropertyNaming, MaxLineLength, ktlint compose defaults-visibility, lint InlinedApi, empty test task).
+
 ### 2026-12-03 — Docs sync at end of day
 - BUILD_PLAN rev 2.2: Phase 4K marked done with an "As built" component list; P5.1–P5.4, P7.2–P7.4, P13.2 and P15.8 now
   name their kit components (`*Kit:*`); the no-new-tests owner rule is noted under the Step DoD.

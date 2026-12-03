@@ -11,26 +11,36 @@
  * - P4.1: `PdfEngine.initialize()` (PdfBox resources) before anything can use PdfBox.
  * - P4.3: stale temp-file cleanup and low-storage check, on a background coroutine.
  * - P4.2: `onTrimMemory` shrinks the page bitmap cache.
+ * - P5.1: the singleton Coil `ImageLoader` knows how to load PDF thumbnails (`PdfThumbnailFetcher`).
  * - Later: P7.5 Hilt-aware WorkManager configuration.
  */
 package com.paperloom.pdf
 
 import android.app.Application
 import android.os.StrictMode
+import coil3.ImageLoader
+import coil3.PlatformContext
+import coil3.SingletonImageLoader
 import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.pdf.PdfEngine
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
+import com.paperloom.pdf.core.pdf.render.PageRenderer
 import com.paperloom.pdf.di.ApplicationScope
 import com.paperloom.pdf.logging.ReleaseTree
+import com.paperloom.pdf.thumbnail.PdfThumbnailFetcher
+import com.paperloom.pdf.thumbnail.PdfThumbnailKeyer
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
+import javax.inject.Provider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import timber.log.Timber
 
 /** Process-wide entry point; hosts the Hilt component for the whole app. */
 @HiltAndroidApp
-class PaperloomApplication : Application() {
+class PaperloomApplication :
+    Application(),
+    SingletonImageLoader.Factory {
 
     /** Scratch-folder manager; cleaned on startup (P4.3). Injected in `super.onCreate()`. */
     @Inject
@@ -59,6 +69,21 @@ class PaperloomApplication : Application() {
             tempFileManager.freeSpaceIfLow()
         }
     }
+
+    /** Page renderer for thumbnails; a provider so it's only created on the first thumbnail. */
+    @Inject
+    lateinit var pageRenderer: Provider<PageRenderer>
+
+    /**
+     * Coil's app-wide loader (called lazily on the first image load, after `onCreate`, so the
+     * injected fields are set). Adds the PDF thumbnail keyer and fetcher to Coil's defaults.
+     */
+    override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
+        .components {
+            add(PdfThumbnailKeyer())
+            add(PdfThumbnailFetcher.Factory(pageRenderer))
+        }
+        .build()
 
     override fun onTrimMemory(level: Int) {
         super.onTrimMemory(level)

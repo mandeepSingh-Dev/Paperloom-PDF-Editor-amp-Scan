@@ -50,3 +50,6 @@ include(":core:work")
 include(":core:billing")
 include(":core:analytics")
 include(":core:testing")
+
+// Feature modules (ADR-005), added in the phase that needs them.
+include(":feature:files")
