@@ -53,3 +53,4 @@ include(":core:testing")
 
 // Feature modules (ADR-005), added in the phase that needs them.
 include(":feature:files")
+include(":feature:home")

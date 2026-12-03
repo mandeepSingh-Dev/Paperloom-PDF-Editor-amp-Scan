@@ -1,0 +1,191 @@
+/**
+ * ViewModel of the Home tab (`feature:home`, P5.4).
+ *
+ * Combines recents and the saved reading position (Room, P4.5) with the file layer's listing
+ * (P4.4) into one [HomeUiState]. All file and database work happens inside the repositories on IO;
+ * this class only picks, formats and sequences.
+ *
+ * - **Continue reading:** the most recently opened document, if the viewer saved a page for it.
+ *   Until the viewer exists (Phase 6) nothing is saved, so the card stays hidden.
+ * - **Recent:** the last [RECENT_ROWS] opened documents. While nothing has been opened yet, the
+ *   newest PDFs on the phone fill the card, so Home isn't empty on first launch.
+ * - Quick actions, popular tools, PRO, Search and the Create options say "comes in a later
+ *   update" until their phases exist.
+ */
+package com.paperloom.pdf.feature.home
+
+import androidx.lifecycle.viewModelScope
+import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.common.time.TimeSource
+import com.paperloom.pdf.core.domain.file.FileRepository
+import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
+import com.paperloom.pdf.core.domain.library.RecentFilesRepository
+import com.paperloom.pdf.core.model.file.FileEntry
+import com.paperloom.pdf.core.model.library.RecentFile
+import com.paperloom.pdf.core.model.pdf.PdfThumbnailRequest
+import com.paperloom.pdf.core.ui.error.UiAction
+import com.paperloom.pdf.core.ui.error.UiMessage
+import com.paperloom.pdf.core.ui.error.toUiMessage
+import com.paperloom.pdf.core.ui.state.BaseViewModel
+import com.paperloom.pdf.core.ui.text.FileDetailsText
+import dagger.hilt.android.lifecycle.HiltViewModel
+import java.time.Instant
+import java.time.ZoneId
+import javax.inject.Inject
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
+
+/** Loads and formats what Home shows, and answers its taps. */
+@HiltViewModel
+class HomeViewModel @Inject constructor(
+    private val files: FileRepository,
+    private val recents: RecentFilesRepository,
+    private val positions: ReadingPositionRepository,
+    private val time: TimeSource
+) : BaseViewModel<HomeUiState, HomeEvent, HomeEffect>(HomeUiState()) {
+
+    /** Latest recents from Room, newest first. */
+    private var recentFiles: List<RecentFile> = emptyList()
+
+    /** Newest PDFs on the phone (fallback for the Recent card), newest first. */
+    private var libraryFiles: List<FileEntry> = emptyList()
+
+    /** Why the last listing failed, or null. Only shown when there is nothing else to show. */
+    private var libraryError: UiMessage? = null
+
+    private var libraryJob: Job? = null
+    private var continueJob: Job? = null
+
+    init {
+        refreshGreeting()
+        viewModelScope.launch {
+            recents.observeRecent(RECENT_ROWS).collect { list ->
+                recentFiles = list
+                publishRecent()
+                loadContinueReading()
+            }
+        }
+        loadLibrary()
+    }
+
+    override fun onEvent(event: HomeEvent) {
+        when (event) {
+            HomeEvent.Resumed -> {
+                refreshGreeting()
+                // The viewer may have saved a new page while Home was in the background.
+                loadContinueReading()
+                // Skipped while a load runs, which also covers the first resume right after init.
+                if (libraryJob?.isActive != true) loadLibrary()
+            }
+
+            // The viewer arrives in Phase 6; until then a tap explains that.
+            HomeEvent.ContinueReading, is HomeEvent.OpenFile -> showMessage(R.string.home_viewer_soon)
+
+            HomeEvent.SeeAllFiles -> sendEffect(HomeEffect.OpenFiles)
+
+            HomeEvent.OpenCreate -> setState { copy(showCreateSheet = true) }
+
+            HomeEvent.DismissCreate -> setState { copy(showCreateSheet = false) }
+
+            is HomeEvent.CreateSelected -> {
+                setState { copy(showCreateSheet = false) }
+                showMessage(R.string.home_soon)
+            }
+
+            // Tools (Phases 7–12), paywall (Phase 13) and search (Phase 15) come later.
+            is HomeEvent.QuickActionSelected, is HomeEvent.ToolSelected, HomeEvent.Upgrade, HomeEvent.Search ->
+                showMessage(R.string.home_soon)
+
+            is HomeEvent.ErrorAction -> onErrorAction(event.action)
+        }
+    }
+
+    private fun onErrorAction(action: UiAction) {
+        when (action) {
+            // Access problems are solved on the Files tab, which has the access prompts (ADR-002).
+            UiAction.OpenAgain, UiAction.OpenSettings -> sendEffect(HomeEffect.OpenFiles)
+            else -> loadLibrary()
+        }
+    }
+
+    /** Lists the phone's PDFs and keeps the newest few for the Recent card's fallback. */
+    private fun loadLibrary() {
+        libraryJob?.cancel()
+        libraryJob = viewModelScope.launch {
+            when (val result = files.listPdfs()) {
+                is AppResult.Success -> {
+                    libraryFiles = result.value.sortedByDescending { it.lastModifiedMillis }.take(RECENT_ROWS)
+                    libraryError = null
+                }
+
+                is AppResult.Failure -> {
+                    // Keep the last good list; the error only shows if there is nothing at all.
+                    libraryError = result.error.toUiMessage()
+                }
+            }
+            setState { copy(isLoading = false) }
+            publishRecent()
+        }
+    }
+
+    /** Reads the saved page of the most recently opened document for the hero card. */
+    private fun loadContinueReading() {
+        val top = recentFiles.firstOrNull()
+        continueJob?.cancel()
+        if (top == null) {
+            setState { copy(continueReading = null) }
+            return
+        }
+        continueJob = viewModelScope.launch {
+            // A failed read only hides the card: it's a shortcut, not something to report.
+            val position = when (val result = positions.get(top.ref)) {
+                is AppResult.Success -> result.value
+                is AppResult.Failure -> null
+            }
+            val item = position?.let {
+                ContinueItem(ref = top.ref, name = top.displayName, page = it.pageIndex + 1, pageCount = top.pageCount)
+            }
+            setState { copy(continueReading = item) }
+        }
+    }
+
+    /** Rebuilds the Recent rows from recents, or from the library while there are no recents. */
+    private fun publishRecent() {
+        val now = time.nowMillis()
+        val items = if (recentFiles.isNotEmpty()) {
+            recentFiles.map { file ->
+                RecentItem(
+                    ref = file.ref,
+                    name = file.displayName,
+                    details = FileDetailsText.details(file.sizeBytes, file.lastOpenedMillis, now),
+                    thumbnail = PdfThumbnailRequest(file.ref)
+                )
+            }
+        } else {
+            libraryFiles.map { entry ->
+                RecentItem(
+                    ref = entry.ref,
+                    name = entry.displayName,
+                    details = FileDetailsText.details(entry.sizeBytes, entry.lastModifiedMillis, now),
+                    thumbnail = PdfThumbnailRequest(entry.ref)
+                )
+            }
+        }
+        setState { copy(recent = items, error = if (items.isEmpty()) libraryError else null) }
+    }
+
+    private fun refreshGreeting() {
+        val hour = Instant.ofEpochMilli(time.nowMillis()).atZone(ZoneId.systemDefault()).hour
+        setState { copy(greeting = Greeting.forHour(hour)) }
+    }
+
+    private fun showMessage(resId: Int) {
+        sendEffect(HomeEffect.ShowMessage(UiText.Resource(resId)))
+    }
+
+    private companion object {
+        /** Rows in the Recent card (canvas `Main` shows three). */
+        const val RECENT_ROWS = 3
+    }
+}

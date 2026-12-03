@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home tab strings (feature:home, P5.4). Copy follows the design canvas (Main). -->
+<resources>
+    <string name="home_greeting_morning">Good morning</string>
+    <string name="home_greeting_afternoon">Good afternoon</string>
+    <string name="home_greeting_evening">Good evening</string>
+    <string name="home_title">Your documents</string>
+
+    <string name="home_cd_upgrade">Upgrade to Pro</string>
+    <string name="home_cd_search">Search</string>
+    <string name="home_cd_create">Create PDF</string>
+
+    <string name="home_continue_overline">Continue reading</string>
+    <!-- %1$d = page number (1-based), %2$d = page count. -->
+    <string name="home_continue_page_of">Page %1$d of %2$d</string>
+    <!-- %1$d = page number (1-based); page count not known yet. -->
+    <string name="home_continue_page">Page %1$d</string>
+    <string name="home_continue_action">Continue</string>
+
+    <string name="home_quick_scan">Scan</string>
+    <string name="home_quick_images">Images</string>
+    <string name="home_quick_merge">Merge</string>
+    <string name="home_quick_compress">Compress</string>
+
+    <string name="home_recent_title">Recent</string>
+    <string name="home_recent_see_all">See all</string>
+    <string name="home_recent_empty_title">No PDFs yet</string>
+    <string name="home_recent_empty_body">PDFs you open or save show up here.</string>
+    <string name="home_recent_empty_action">Browse files</string>
+
+    <string name="home_tool_sign">Sign</string>
+    <string name="home_tool_protect">Protect</string>
+    <string name="home_tool_split">Split</string>
+    <string name="home_tool_ocr">OCR</string>
+    <string name="home_tool_rotate">Rotate</string>
+
+    <string name="home_create_title">Create</string>
+    <string name="home_create_scan">Scan a document</string>
+    <string name="home_create_images">Images to PDF</string>
+    <string name="home_create_blank">Blank PDF</string>
+
+    <string name="home_viewer_soon">Opening PDFs comes with the viewer in the next update.</string>
+    <string name="home_soon">This comes in a later update.</string>
+</resources>

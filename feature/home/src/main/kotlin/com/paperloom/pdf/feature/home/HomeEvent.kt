@@ -1,0 +1,60 @@
+/**
+ * User actions and one-off effects of the Home tab (`feature:home`, P5.4).
+ *
+ * Events go from `HomeScreen` to `HomeViewModel.onEvent`; effects come back once through
+ * `CollectEffects` (snackbars, switching to the Files tab).
+ */
+package com.paperloom.pdf.feature.home
+
+import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.ui.error.UiAction
+import com.paperloom.pdf.core.ui.theme.QuickAction
+
+/** Everything the user can do on the Home screen. */
+sealed interface HomeEvent {
+    /** The screen came back to the foreground: refresh the greeting, listing and saved page. */
+    data object Resumed : HomeEvent
+
+    /** "Continue" on the continue-reading card. */
+    data object ContinueReading : HomeEvent
+
+    /** A quick-action tile was tapped. */
+    data class QuickActionSelected(val action: QuickAction) : HomeEvent
+
+    /** A Recent row was tapped. */
+    data class OpenFile(val ref: PdfDocumentRef) : HomeEvent
+
+    /** "See all" next to Recent, or "Browse files" on its empty state. */
+    data object SeeAllFiles : HomeEvent
+
+    /** A popular-tool chip was tapped. */
+    data class ToolSelected(val tool: HomeTool) : HomeEvent
+
+    /** The PRO button in the header. */
+    data object Upgrade : HomeEvent
+
+    /** The Search button in the header. */
+    data object Search : HomeEvent
+
+    /** The Create button (FAB). */
+    data object OpenCreate : HomeEvent
+
+    /** The Create sheet was swiped away, its scrim tapped or back pressed. */
+    data object DismissCreate : HomeEvent
+
+    /** A row in the Create sheet. */
+    data class CreateSelected(val option: CreateOption) : HomeEvent
+
+    /** A button on the Recent card's error view. */
+    data class ErrorAction(val action: UiAction) : HomeEvent
+}
+
+/** One-off things the screen does for the ViewModel. */
+sealed interface HomeEffect {
+    /** Show [message] in a snackbar. */
+    data class ShowMessage(val message: UiText) : HomeEffect
+
+    /** Switch to the Files tab (it owns the library and the file-access prompts). */
+    data object OpenFiles : HomeEffect
+}

@@ -1,8 +1,8 @@
 /**
  * The app's navigation graph and tab-switching rules (`:app`, navigation, P2.3).
  *
- * Files shows `FilesScreen` (P5.1); other tabs show placeholders until their features arrive
- * (Home: P5.4, Tools: Phase 7, Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
+ * Home shows `HomeScreen` (P5.4) and Files shows `FilesScreen` (P5.1); the other tabs show
+ * placeholders until their features arrive (Tools: Phase 7, Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
  * crossfade; screens pushed later (viewer, tools) slide in, via the per-destination overrides.
  * Debug builds also get the component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
@@ -38,6 +38,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.files.FilesScreen
+import com.paperloom.pdf.feature.home.HomeScreen
 
 /**
  * Hosts every destination. Home is the start destination.
@@ -59,7 +60,10 @@ fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modi
         popEnterTransition = { PaperloomTransitions.tabEnter(motion) },
         popExitTransition = { PaperloomTransitions.tabExit(motion) }
     ) {
-        composable<HomeRoute> { PlaceholderScreen(R.string.nav_home) }
+        composable<HomeRoute> {
+            // "See all" / "Browse files" switch tabs with the usual tab back-stack rules.
+            HomeScreen(onOpenFiles = { navController.navigateToTopLevel(TopLevelDestination.Files) })
+        }
         composable<FilesRoute> { FilesScreen() }
         composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools) }
         composable<SettingsRoute> {

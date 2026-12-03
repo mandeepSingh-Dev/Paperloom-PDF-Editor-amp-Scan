@@ -118,6 +118,7 @@ dependencies {
     implementation(projects.core.analytics)
     // Feature modules (each a NavHost destination).
     implementation(projects.feature.files)
+    implementation(projects.feature.home)
     testImplementation(projects.core.testing)
 
     // Navigation host, Hilt-aware ViewModels and lifecycle-aware state collection.

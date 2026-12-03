@@ -5,10 +5,11 @@
 
 ## Current status
 - **Phase:** 5 — Library
-- **Last done:** P5.4 Home — written 2026-12-03, **not build-verified** (owner builds in Android Studio). Before it:
-  P5.2 + P5.3, build-verified by the owner 2026-12-03.
-- **Next step:** owner builds P5.4 and pastes any error lines; then the Phase 5 gate on a real phone (WhatsApp +
-  Downloads PDFs in Files, rename/delete/undo, 500-file scrolling) before Phase 6. Optional: 3D screenshot baselines on CI.
+- **Last done:** P5.4 Home — build-verified by the owner 2026-12-03 (builds, launches and works on a phone). Phase 5
+  code is complete.
+- **Next step:** Phase 6 = P6.1 Viewer core (canvas `Viewer`), in a fresh session. Phase 5 gate items still worth a
+  phone check: WhatsApp + Downloads PDFs in Files, rename/delete/undo, 500-file scrolling. Optional: 3D screenshot
+  baselines on CI.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -27,14 +28,14 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
-- Next: 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅ (not build-verified)
+- Next: 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 5 checklist
 - [x] P5.1 Files screen (not tried on a phone)
 - [x] P5.2 File actions sheet (built; share/print not yet checked on a phone)
 - [x] P5.3 Rename & Delete (built; rename/delete/undo not yet checked on a phone)
-- [x] P5.4 Home (not build-verified)
+- [x] P5.4 Home
 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
@@ -88,8 +89,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 ### 2026-12-03 — P5.4 Home
-- **Status:** not build-verified. Claude ran no Gradle command and made no commit (owner rule); owner to build in
-  Android Studio and paste error lines.
+- **Status:** build-verified by the owner in Android Studio 2026-12-03 (builds first time, app launches and works on a
+  phone). Claude ran no Gradle command and made no commit (owner rule).
 - New module `feature:home` (convention `paperloom.android.feature`, README, empty `lint-baseline.xml`), added to
   `settings.gradle.kts` and `app`. NavHost `HomeRoute` → `HomeScreen(onOpenFiles = { navigateToTopLevel(Files) })`;
   the Home placeholder is gone (the `PlaceholderScreen` helper stays for Tools and Settings).
