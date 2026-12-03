@@ -1,0 +1,137 @@
+/**
+ * One full PDF page in a reader (`core:ui`, component, P6.1; canvas `Viewer`).
+ *
+ * A white sheet with a soft shadow, sized from the page's aspect ratio before anything renders
+ * (so lists don't jump), shimmering until the page image arrives. Images load through Coil from a
+ * small model value (the viewer passes `PdfPageRequest`, never bitmaps, CLAUDE.md); the app's
+ * fetcher renders it. An optional sharper [detailModel] is drawn on top while zoomed in, with the
+ * normal image staying visible underneath until the sharper one is ready.
+ *
+ * Also [PrefetchImages], which warms the image loader for pages just outside the screen (the
+ * viewer renders visible pages ± 2, P6.1).
+ */
+package com.paperloom.pdf.core.ui.component
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import coil3.SingletonImageLoader
+import coil3.compose.AsyncImage
+import coil3.request.ImageRequest
+import com.paperloom.pdf.core.ui.motion.shimmer
+import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+
+/**
+ * A rendered PDF page.
+ *
+ * @param model image model of the page at normal size (e.g. `PdfPageRequest`), or null to show
+ *   only the shimmering blank sheet.
+ * @param aspectRatio page width ÷ height, known before rendering.
+ * @param contentDescription what a screen reader says, e.g. "Page 3 of 12".
+ * @param modifier width and position (the height follows [aspectRatio]).
+ * @param detailModel sharper version drawn over [model] while zoomed in; null for none.
+ */
+@Composable
+fun PdfPageImage(
+    model: Any?,
+    aspectRatio: Float,
+    contentDescription: String,
+    modifier: Modifier = Modifier,
+    detailModel: Any? = null
+) {
+    val colors = PaperloomTheme.colors
+    val shape = RoundedCornerShape(PaperloomTheme.radii.sm / 2)
+    // Whether the normal image has arrived; reset when the page changes.
+    var loaded by remember(model) { mutableStateOf(false) }
+    Box(
+        modifier = modifier
+            .fillMaxWidth()
+            .aspectRatio(aspectRatio.coerceIn(PageImage.MIN_ASPECT, PageImage.MAX_ASPECT))
+            .shadow(PaperloomTheme.elevation.raised, shape)
+            .clip(shape)
+            .background(colors.pagePaper)
+            .shimmer(visible = !loaded)
+            .semantics { this.contentDescription = contentDescription }
+    ) {
+        if (model != null) {
+            AsyncImage(
+                model = model,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds,
+                onSuccess = { loaded = true }
+            )
+        }
+        if (detailModel != null) {
+            AsyncImage(
+                model = detailModel,
+                contentDescription = null,
+                modifier = Modifier.fillMaxSize(),
+                contentScale = ContentScale.FillBounds
+            )
+        }
+    }
+}
+
+/**
+ * Starts loading [models] into the image loader's caches without showing them, so pages just
+ * off screen are ready when scrolled in. Re-runs when the list changes; loads already cached
+ * finish at once. Nothing is drawn.
+ *
+ * @param models image models (e.g. `PdfPageRequest`s); an empty list does nothing.
+ */
+@Composable
+fun PrefetchImages(models: List<Any>) {
+    val context = LocalContext.current
+    LaunchedEffect(models) {
+        val loader = SingletonImageLoader.get(context)
+        models.forEach { model -> loader.enqueue(ImageRequest.Builder(context).data(model).build()) }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun PdfPageImagePreview() {
+    PaperloomTheme {
+        Surface(color = PaperloomTheme.colors.surfaceVariant) {
+            Column(
+                modifier = Modifier.padding(PaperloomTheme.spacing.lg),
+                verticalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.md)
+            ) {
+                PdfPageImage(model = null, aspectRatio = PageImage.A4_ASPECT, contentDescription = "Page 1 of 2")
+                PdfPageImage(model = null, aspectRatio = 1f / PageImage.A4_ASPECT, contentDescription = "Page 2 of 2")
+            }
+        }
+    }
+}
+
+/** Proportions used by [PdfPageImage]. */
+private object PageImage {
+    /** Page shapes outside this range (slivers, receipts) are clamped so the list stays usable. */
+    const val MIN_ASPECT = 0.125f
+    const val MAX_ASPECT = 8f
+
+    /** A4 portrait width ÷ height, for the preview. */
+    const val A4_ASPECT = 0.707f
+}

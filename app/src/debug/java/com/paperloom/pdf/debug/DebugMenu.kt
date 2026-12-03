@@ -9,6 +9,8 @@
 package com.paperloom.pdf.debug
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -42,14 +44,23 @@ fun DebugMenuEntries(onNavigate: (Any) -> Unit, modifier: Modifier = Modifier) {
  *
  * @param navController pops the gallery on back.
  * @param motion motion tokens for the transitions (read from `PaperloomTheme.motion`).
+ * @param contentPadding the app shell's insets + bottom-bar padding (P6.1: the NavHost no longer
+ *   pads every destination, because the viewer draws edge to edge).
  */
-fun NavGraphBuilder.debugDestinations(navController: NavController, motion: PaperloomMotion) {
+fun NavGraphBuilder.debugDestinations(
+    navController: NavController,
+    motion: PaperloomMotion,
+    contentPadding: PaddingValues = PaddingValues()
+) {
     composable<ComponentGalleryRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
         exitTransition = { PaperloomTransitions.screenExit(motion) },
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ComponentGalleryScreen(onBack = { navController.popBackStack() })
+        ComponentGalleryScreen(
+            onBack = { navController.popBackStack() },
+            modifier = Modifier.padding(contentPadding)
+        )
     }
 }

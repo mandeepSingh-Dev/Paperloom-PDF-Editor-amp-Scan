@@ -10,6 +10,7 @@ chips and the Create button, which opens a placeholder Create sheet.
 - **Used by:** `app` (NavHost destination for `HomeRoute`; "See all" switches to the Files tab through a callback).
 - **Reads:** `RecentFilesRepository`, `ReadingPositionRepository`, `FileRepository.listPdfs` (all in `core:domain`).
 - **Thumbnails:** rows carry a `PdfThumbnailRequest` (core:model); the app's Coil fetcher renders it.
-- **Not wired yet:** quick actions, popular tools, PRO, Search, Create options and opening a file show "comes in a later
-  update" until their phases (viewer 6, tools 7–12, paywall 13, search 15).
+- **Opening files (P6.1):** "Continue" and Recent rows open the viewer through the `onOpenPdf` callback (NavHost).
+- **Not wired yet:** quick actions, popular tools, PRO, Search and Create options show "comes in a later
+  update" until their phases (tools 7–12, paywall 13, search 15).
 - **Status:** P5.4 done and build-verified (owner, 2026-12-03).

@@ -32,6 +32,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.component.ActionListRow
 import com.paperloom.pdf.core.ui.component.AppBottomSheet
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
@@ -45,17 +46,24 @@ import kotlinx.coroutines.launch
  * Home tab destination.
  *
  * @param onOpenFiles switches to the Files tab ("See all", "Browse files", access errors).
+ * @param onOpenPdf opens a document in the viewer ("Continue", Recent rows; P6.1).
  * @param modifier applied to the screen root.
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  */
 @Composable
-fun HomeScreen(onOpenFiles: () -> Unit, modifier: Modifier = Modifier, viewModel: HomeViewModel = hiltViewModel()) {
+fun HomeScreen(
+    onOpenFiles: () -> Unit,
+    onOpenPdf: (PdfDocumentRef) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: HomeViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     // Snackbars are shown from this scope so they never block the effect collector.
     val scope = rememberCoroutineScope()
     val currentOnOpenFiles by rememberUpdatedState(onOpenFiles)
+    val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
 
     // Refresh the greeting, the saved page and the listing whenever the user comes back.
     LifecycleResumeEffect(viewModel) {
@@ -71,6 +79,8 @@ fun HomeScreen(onOpenFiles: () -> Unit, modifier: Modifier = Modifier, viewModel
             }
 
             HomeEffect.OpenFiles -> currentOnOpenFiles()
+
+            is HomeEffect.OpenViewer -> currentOnOpenPdf(effect.ref)
         }
     }
 

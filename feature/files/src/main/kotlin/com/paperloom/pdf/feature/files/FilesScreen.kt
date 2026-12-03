@@ -15,6 +15,9 @@
  * Delete an `AppDialog` and then a "File deleted · Undo" snackbar. [FilesScreen] turns effects
  * into system calls, which live in `FilesSystemActions.kt` (settings page, share sheet, print,
  * Undo snackbar, scoped-storage confirmation dialogs, BUILD_PLAN §9.2).
+ *
+ * P6.1: tapping a file opens it in the viewer through the `onOpenPdf` callback (the NavHost
+ * navigates; features can't depend on each other).
  */
 package com.paperloom.pdf.feature.files
 
@@ -49,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -85,12 +89,18 @@ import kotlinx.coroutines.launch
 /**
  * Files tab destination.
  *
+ * @param onOpenPdf opens a tapped file in the viewer (the NavHost navigates, P6.1).
  * @param modifier applied to the screen root.
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  */
 @Composable
-fun FilesScreen(modifier: Modifier = Modifier, viewModel: FilesViewModel = hiltViewModel()) {
+fun FilesScreen(
+    onOpenPdf: (PdfDocumentRef) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: FilesViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     // Snackbars are shown from this scope so a long one (Undo) never blocks the effect collector.
@@ -133,6 +143,8 @@ fun FilesScreen(modifier: Modifier = Modifier, viewModel: FilesViewModel = hiltV
                 val message = effect.message.asString(context)
                 scope.launch { snackbarHostState.showSnackbar(message) }
             }
+
+            is FilesEffect.OpenViewer -> currentOnOpenPdf(effect.ref)
 
             is FilesEffect.Share -> sharePdf(context, effect.uri) { message ->
                 scope.launch { snackbarHostState.showSnackbar(message) }

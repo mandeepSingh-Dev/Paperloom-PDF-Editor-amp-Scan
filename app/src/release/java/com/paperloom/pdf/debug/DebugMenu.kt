@@ -6,6 +6,7 @@
  */
 package com.paperloom.pdf.debug
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavController
@@ -21,6 +22,10 @@ fun DebugMenuEntries(onNavigate: (Any) -> Unit, modifier: Modifier = Modifier) {
 
 /** No debug routes in release. Parameters match the debug version. */
 @Suppress("UnusedParameter", "UnusedReceiverParameter")
-fun NavGraphBuilder.debugDestinations(navController: NavController, motion: PaperloomMotion) {
+fun NavGraphBuilder.debugDestinations(
+    navController: NavController,
+    motion: PaperloomMotion,
+    contentPadding: PaddingValues = PaddingValues()
+) {
     // Intentionally empty: release builds register no debug routes.
 }

@@ -4,12 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 5 — Library
-- **Last done:** P5.4 Home — build-verified by the owner 2026-12-03 (builds, launches and works on a phone). Phase 5
-  code is complete.
-- **Next step:** Phase 6 = P6.1 Viewer core (canvas `Viewer`), in a fresh session. Phase 5 gate items still worth a
-  phone check: WhatsApp + Downloads PDFs in Files, rename/delete/undo, 500-file scrolling. Optional: 3D screenshot
-  baselines on CI.
+- **Phase:** 6 — Viewer
+- **Last done:** P6.1 Viewer core — written 2026-12-03, **not build-verified** (owner builds in Android Studio and
+  pastes error lines; Claude ran no Gradle command and made no commit). P5.4 Home was build-verified 2026-12-03.
+- **Next step:** owner builds P6.1 and tries it on a phone (open from Files and Home, pinch/double tap, fast scroll,
+  tap to hide bars, reopen → same page and zoom, Home "Continue reading" appears). Then P6.2 Open from other apps.
+  Phase 5 gate items still worth a phone check: WhatsApp + Downloads PDFs in Files, rename/delete/undo, 500-file
+  scrolling. Optional: 3D screenshot baselines on CI.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -28,8 +29,17 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
-- Next: 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
+- 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
+- Next: 6A: P6.1 (written, not build-verified) · then P6.2 … P6.6
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
+
+## Phase 6 checklist
+- [ ] P6.1 Viewer core (written 2026-12-03, not build-verified)
+- [ ] P6.2 Open from other apps
+- [ ] P6.3 Password dialog
+- [ ] P6.4 Thumbnails
+- [ ] P6.5 Search in document
+- [ ] P6.6 Error states
 
 ## Phase 5 checklist
 - [x] P5.1 Files screen (not tried on a phone)
@@ -88,6 +98,47 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P6.1 Viewer core
+- **Status:** written, **not build-verified**. Claude ran no Gradle command and made no commit (owner rule). Owner:
+  build in Android Studio, paste error lines; nothing tried on a phone yet.
+- New module `feature:viewer` (convention `paperloom.android.feature`, README, empty `lint-baseline.xml`), added to
+  `settings.gradle.kts` and `app`. Route `ViewerRoute(documentUri)` + `NavGraphBuilder.viewerScreen(motion, onBack)` +
+  `NavController.navigateToViewer(ref)`, stack slide transitions from `PaperloomTransitions`.
+- **Rendering bridge (ADR-004/005):** `core:domain/viewer/ViewerRepository` (open → `DocumentPages` page sizes; close)
+  implemented in `core:pdf` by `SessionViewerRepository` over the new `render/RenderSessionCache` (singleton,
+  ref-counted: the viewer *holds* a document, page fetches *use* it; a session closes only when unused, one idle session
+  kept; reopening a document drops a stale idle session so edited files read fresh). Page bitmaps: `core:model`
+  `PdfPageRequest(document, pageIndex, widthPx)` → new Coil `PdfPageFetcher` + `PdfPageKeyer` in `:app` (registered in
+  `PaperloomApplication`) render on the cached session through `RenderSession.renderPage` (memory cache only).
+- **ViewModel:** opens via `ViewerRepository`, `FileRepository.describe` for name/size ("3 pages · 2.4 MB"),
+  restores `ReadingPositionRepository` page + zoom (clamped), records `RecentFilesRepository.recordOpened(entry,
+  pageCount)` → Home's Continue reading + Recent now fill. Position saved 0.6 s after page/zoom settle and immediately
+  (non-cancellable) on pause/close/back. Session released in `onCleared`. Errors via `toUiMessage` → `ErrorView`
+  (Retry reloads; EnterPassword says "later update" until P6.3; other actions close the viewer).
+- **UI:** `LazyColumn` of kit `PdfPageImage`s laid out from page sizes before rendering; only composed pages render
+  plus `PrefetchImages` for visible ± 2. Pinch zoom 1–5× (whole list scaled by `graphicsLayer` around the centre +
+  sideways offset; vertical stays list scrolling so fling works; Initial-pass gesture handler, see `ViewerZoomState`
+  KDoc for the math), one-finger sideways pan when zoomed, double tap 2.5× at the tap / back to fit, sharper 2× bitmap
+  overlay while zoomed (capped 2400 px). Tap toggles bars: top bar (back, name, subtitle, Search, Bookmark, More), dock
+  (Pages, Outline, Annotate gradient, Sign, Reader), "1 / 3" pill, fast-scroll handle (drag → `scrollToItem`, "Page N"
+  bubble) — and the system bars (immersive, swipe to peek). Content padded with insets *ignoring visibility* so hiding
+  bars doesn't move pages. Previews: pages, immersive, loading, error (light/dark).
+- **Wiring:** Files row tap (`FilesEffect.OpenViewer`) and Home row / Continue (`HomeEffect.OpenViewer`) call new
+  `onOpenPdf` callbacks → NavHost `navigateToViewer`. Strings `files_viewer_soon` / `home_viewer_soon` removed (unused).
+  `PaperloomApp` hides the bottom bar on the viewer (expand/shrink animation); `PaperloomNavHost` now takes
+  `contentPadding` and each tab destination applies it (viewer is edge to edge); `debugDestinations` got a defaulted
+  `contentPadding` param (debug + release twins) for the gallery.
+- `core:ui`: `PdfPageImage` + `PrefetchImages` (gallery entry "Viewer page (canvas)"), sizes `viewerTopBar`,
+  `viewerDock`, `viewerDockPillWidth/Height`, `pageIndicatorHeight`, `fastScrollThumbWidth/Height`.
+- **Differences from the canvas:** Search, Bookmark, More and all five dock items show "This comes in a later update."
+  (P6.4/P6.5/Phases 11, 12, 15); the bookmark icon is an outline (canvas shows a filled "bookmarked" state; no
+  bookmarks yet); the "1 / 3" pill is not tappable (thumbnails are P6.4); the fast-scroll "Page N" bubble shows only
+  while dragging (canvas shows it at rest) and the handle hides with the bars; page corners 4 dp (canvas 6), pages have
+  16 dp side margins (canvas 22); background is `surfaceVariant` (canvas grey gradient); top bar 90 % opaque
+  background (canvas 82 % + blur — no blur on Compose < API 31 without extra work).
+- **Follow-ups:** first-page time on a 300-page file still to measure on a phone (page sizes are read up front; if slow,
+  read lazily); password files show E21 until P6.3; P6.2 enters through `ViewerRoute`.
+
 ### 2026-12-03 — P5.4 Home
 - **Status:** build-verified by the owner in Android Studio 2026-12-03 (builds first time, app launches and works on a
   phone). Claude ran no Gradle command and made no commit (owner rule).

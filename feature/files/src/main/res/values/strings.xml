@@ -23,8 +23,6 @@
         <item quantity="other">%1$d PDFs · %2$s</item>
     </plurals>
 
-    <string name="files_viewer_soon">Opening PDFs comes with the viewer in the next update.</string>
-
     <string name="files_access_banner">Showing only files you chose.</string>
     <string name="files_access_allow">Allow access</string>
     <string name="files_access_choose">Choose files</string>

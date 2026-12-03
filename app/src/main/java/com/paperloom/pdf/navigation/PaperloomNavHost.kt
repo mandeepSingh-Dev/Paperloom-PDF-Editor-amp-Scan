@@ -2,8 +2,10 @@
  * The app's navigation graph and tab-switching rules (`:app`, navigation, P2.3).
  *
  * Home shows `HomeScreen` (P5.4) and Files shows `FilesScreen` (P5.1); the other tabs show
- * placeholders until their features arrive (Tools: Phase 7, Settings: Phase 13). Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs
- * crossfade; screens pushed later (viewer, tools) slide in, via the per-destination overrides.
+ * placeholders until their features arrive (Tools: Phase 7, Settings: Phase 13). Tapping a PDF in
+ * Files or Home pushes the viewer (`feature:viewer`, P6.1) through the screens' `onOpenPdf`
+ * callbacks. Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs crossfade;
+ * pushed screens (viewer, later tools) slide in, via the per-destination overrides.
  * Debug builds also get the component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -19,7 +21,9 @@ package com.paperloom.pdf.navigation
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -33,22 +37,36 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
+import com.paperloom.pdf.feature.viewer.navigateToViewer
+import com.paperloom.pdf.feature.viewer.viewerScreen
 
 /**
  * Hosts every destination. Home is the start destination.
  *
+ * Each destination applies [contentPadding] itself instead of the NavHost padding everything:
+ * the viewer draws edge to edge (behind the status bar, no bottom bar), and per-destination
+ * padding keeps the screen sliding out from jumping when the viewer comes in.
+ *
  * @param navController the app's single controller, created in `PaperloomApp`.
- * @param modifier applied to the NavHost (carries the Scaffold's insets padding).
+ * @param contentPadding the Scaffold's insets + bottom-bar padding, for the tab screens.
+ * @param modifier applied to the NavHost.
  */
 @Composable
-fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modifier) {
+fun PaperloomNavHost(
+    navController: NavHostController,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier
+) {
     val motion = PaperloomTheme.motion
+    val padded = Modifier.padding(contentPadding)
+    val openPdf: (PdfDocumentRef) -> Unit = { ref -> navController.navigateToViewer(ref) }
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -62,18 +80,24 @@ fun PaperloomNavHost(navController: NavHostController, modifier: Modifier = Modi
     ) {
         composable<HomeRoute> {
             // "See all" / "Browse files" switch tabs with the usual tab back-stack rules.
-            HomeScreen(onOpenFiles = { navController.navigateToTopLevel(TopLevelDestination.Files) })
+            HomeScreen(
+                onOpenFiles = { navController.navigateToTopLevel(TopLevelDestination.Files) },
+                onOpenPdf = openPdf,
+                modifier = padded
+            )
         }
-        composable<FilesRoute> { FilesScreen() }
-        composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools) }
+        composable<FilesRoute> { FilesScreen(onOpenPdf = openPdf, modifier = padded) }
+        composable<ToolsRoute> { PlaceholderScreen(R.string.nav_tools, modifier = padded) }
         composable<SettingsRoute> {
             // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.
-            PlaceholderScreen(R.string.nav_settings) {
+            PlaceholderScreen(R.string.nav_settings, modifier = padded) {
                 DebugMenuEntries(onNavigate = { route -> navController.navigate(route) })
             }
         }
+        // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge.
+        viewerScreen(motion = motion, onBack = { navController.popBackStack() })
         // Debug-only routes (component gallery); a no-op in release builds.
-        debugDestinations(navController, motion)
+        debugDestinations(navController, motion, contentPadding)
     }
 }
 

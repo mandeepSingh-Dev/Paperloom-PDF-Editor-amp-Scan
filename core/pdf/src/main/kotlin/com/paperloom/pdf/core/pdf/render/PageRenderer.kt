@@ -2,8 +2,10 @@
  * Contract for turning PDF pages into bitmaps (`core:pdf`, P4.2, ADR-004).
  *
  * Lives in `core:pdf` (not `core:domain`) because it returns Android [Bitmap]s; ADR-004 places
- * it here. Implemented by `PlatformPageRenderer` (platform `PdfRenderer`). How features reach
- * rendering without depending on `core:pdf` (ADR-005) is decided with the viewer in Phase 6.
+ * it here. Implemented by `PlatformPageRenderer` (platform `PdfRenderer`). Features never call it
+ * (ADR-005): they pass `PdfThumbnailRequest` / `PdfPageRequest` (core:model) to the image loader,
+ * whose fetchers in `:app` use this renderer (P5.1) or the viewer's shared `RenderSessionCache`
+ * (P6.1); the viewer opens documents through `ViewerRepository` (core:domain).
  */
 package com.paperloom.pdf.core.pdf.render
 

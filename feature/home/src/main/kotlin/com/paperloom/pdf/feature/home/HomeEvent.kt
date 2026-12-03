@@ -57,4 +57,7 @@ sealed interface HomeEffect {
 
     /** Switch to the Files tab (it owns the library and the file-access prompts). */
     data object OpenFiles : HomeEffect
+
+    /** Open [ref] in the viewer (P6.1). */
+    data class OpenViewer(val ref: PdfDocumentRef) : HomeEffect
 }

@@ -9,8 +9,8 @@
  *   `onOpenPdf(uri)`, and `:app` (the NavHost) turns them into `navController.navigate(...)`.
  * - Route arguments are small and serializable: URIs as strings, ids, enums. Never bytes,
  *   bitmaps or whole objects.
- * - "Open PDF" from other apps (P6.2) will enter through a `ViewerRoute(documentUri)` added with
- *   the viewer feature.
+ * - The viewer owns `ViewerRoute(documentUri)` (`feature:viewer`, P6.1); Files and Home open it via
+ *   `onOpenPdf` callbacks, and "Open PDF" from other apps (P6.2) will enter through it too.
  */
 package com.paperloom.pdf.navigation
 

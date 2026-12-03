@@ -302,7 +302,9 @@ shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
   `SelectedFileCard`.
 - Added later: `FileNameDialog` (P5.3; file-name field dialog on the `AppDialog` card, reused by viewer rename and
   "Save as"); sizes `sheetThumbnailWidth/Height` (P5.2); `core:ui/text/FileDetailsText` ("2.4 MB · Today" line for
-  file rows outside Files) and sizes `headerLogo`, `chipDot`, `homeGlow` (P5.4).
+  file rows outside Files) and sizes `headerLogo`, `chipDot`, `homeGlow` (P5.4); `PdfPageImage` + `PrefetchImages` (P6.1;
+  full page with shimmer and zoom detail overlay) and the viewer sizes `viewerTopBar`, `viewerDock`, `viewerDockPill*`,
+  `pageIndicatorHeight`, `fastScrollThumb*` (P6.1).
 - Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
   page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
   `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
@@ -329,6 +331,12 @@ Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Emp
 Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error state.
 
 - **P6.1 Viewer core.** Pages in a `LazyColumn`, pinch zoom and double-tap, page indicator, fast-scroll handle, remember last page and zoom, immersive bars that hide on tap, renders only visible pages ± 2. *Canvas:* `Viewer`
+  *As built:* module `feature:viewer` (`ViewerRoute(documentUri)`, `viewerScreen` / `navigateToViewer`). Rendering
+  bridge: `ViewerRepository` (core:domain) → `SessionViewerRepository` over a ref-counted `RenderSessionCache` (core:pdf,
+  one open `PdfRenderer` session per document); page bitmaps via `PdfPageRequest` (core:model) → Coil `PdfPageFetcher`
+  (`:app`) on that session. Zoom = `graphicsLayer` scale of the whole list + sideways offset; vertical stays list
+  scrolling. The viewer records recents (with page count) and saves page + zoom. Bottom bar hidden on the viewer; tab
+  screens now apply the Scaffold padding themselves.
 - **P6.2 Open from other apps.** Intent filters for `application/pdf` (`ACTION_VIEW`, `ACTION_SEND`); Back returns to the calling app. *Canvas:* — (no screen; lands in `Viewer`)
 - **P6.3 Password dialog.** Detect encryption, decrypt to temp file, render; wrong-password shake + message; temp file deleted on close. "Remember for this file" stores the password encrypted with a Keystore key (Tink), opt-in. *Canvas:* `Password`
 - **P6.4 Thumbnails.** Page grid, current page outlined, tap to jump. *Canvas:* `Thumbnails`

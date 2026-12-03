@@ -2,6 +2,7 @@
  * Gallery demos for the canvas UI kit (`:app` debug, Phase 4K).
  *
  * One function per kit step, so each P4K step adds its pieces here next to the canvas they copy.
+ * Kit pieces added by feature steps join here too (P6.1: `PdfPageImage`).
  * Debug-only: the gallery never ships in release builds.
  */
 package com.paperloom.pdf.debug
@@ -32,6 +33,7 @@ import com.paperloom.pdf.core.ui.component.FileRow
 import com.paperloom.pdf.core.ui.component.FolderRow
 import com.paperloom.pdf.core.ui.component.IconButtonStyle
 import com.paperloom.pdf.core.ui.component.PaperloomBottomBar
+import com.paperloom.pdf.core.ui.component.PdfPageImage
 import com.paperloom.pdf.core.ui.component.ProBadge
 import com.paperloom.pdf.core.ui.component.ProBadgeStyle
 import com.paperloom.pdf.core.ui.component.ProUpgradeButton
@@ -51,6 +53,31 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.QuickAction
 import com.paperloom.pdf.core.ui.theme.Tone
 import com.paperloom.pdf.core.ui.theme.ToolCategory
+
+/** P6.1: a viewer page while it renders (blank sheet with shimmer), portrait and landscape. */
+@Composable
+internal fun ViewerPageDemo() {
+    Row(horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.md)) {
+        PdfPageImage(
+            model = null,
+            aspectRatio = ViewerDemo.PORTRAIT,
+            contentDescription = "Page 1 of 2",
+            modifier = Modifier.weight(1f)
+        )
+        PdfPageImage(
+            model = null,
+            aspectRatio = 1f / ViewerDemo.PORTRAIT,
+            contentDescription = "Page 2 of 2",
+            modifier = Modifier.weight(1f)
+        )
+    }
+}
+
+/** Demo values for [ViewerPageDemo]. */
+private object ViewerDemo {
+    /** A4 portrait width ÷ height. */
+    const val PORTRAIT = 0.707f
+}
 
 /** P4K.2: title bar with outlined actions, both section header looks, create button, bottom bar. */
 @Composable

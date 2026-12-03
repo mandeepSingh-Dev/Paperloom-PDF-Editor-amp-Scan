@@ -5,8 +5,9 @@
  * (P4.4) into one [HomeUiState]. All file and database work happens inside the repositories on IO;
  * this class only picks, formats and sequences.
  *
- * - **Continue reading:** the most recently opened document, if the viewer saved a page for it.
- *   Until the viewer exists (Phase 6) nothing is saved, so the card stays hidden.
+ * - **Continue reading:** the most recently opened document, if the viewer saved a page for it
+ *   (the viewer records opens and positions since P6.1). "Continue" and Recent rows open the
+ *   viewer through the screen's `onOpenPdf` callback.
  * - **Recent:** the last [RECENT_ROWS] opened documents. While nothing has been opened yet, the
  *   newest PDFs on the phone fill the card, so Home isn't empty on first launch.
  * - Quick actions, popular tools, PRO, Search and the Create options say "comes in a later
@@ -79,8 +80,10 @@ class HomeViewModel @Inject constructor(
                 if (libraryJob?.isActive != true) loadLibrary()
             }
 
-            // The viewer arrives in Phase 6; until then a tap explains that.
-            HomeEvent.ContinueReading, is HomeEvent.OpenFile -> showMessage(R.string.home_viewer_soon)
+            // The NavHost opens the viewer (P6.1), which starts at the remembered page.
+            HomeEvent.ContinueReading -> currentState.continueReading?.let { sendEffect(HomeEffect.OpenViewer(it.ref)) }
+
+            is HomeEvent.OpenFile -> sendEffect(HomeEffect.OpenViewer(event.ref))
 
             HomeEvent.SeeAllFiles -> sendEffect(HomeEffect.OpenFiles)
 

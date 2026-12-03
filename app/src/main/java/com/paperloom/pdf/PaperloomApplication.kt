@@ -12,6 +12,7 @@
  * - P4.3: stale temp-file cleanup and low-storage check, on a background coroutine.
  * - P4.2: `onTrimMemory` shrinks the page bitmap cache.
  * - P5.1: the singleton Coil `ImageLoader` knows how to load PDF thumbnails (`PdfThumbnailFetcher`).
+ * - P6.1: ... and full viewer pages (`PdfPageFetcher`, on the viewer's shared render session).
  * - Later: P7.5 Hilt-aware WorkManager configuration.
  */
 package com.paperloom.pdf
@@ -25,8 +26,11 @@ import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.pdf.PdfEngine
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
 import com.paperloom.pdf.core.pdf.render.PageRenderer
+import com.paperloom.pdf.core.pdf.render.RenderSessionCache
 import com.paperloom.pdf.di.ApplicationScope
 import com.paperloom.pdf.logging.ReleaseTree
+import com.paperloom.pdf.thumbnail.PdfPageFetcher
+import com.paperloom.pdf.thumbnail.PdfPageKeyer
 import com.paperloom.pdf.thumbnail.PdfThumbnailFetcher
 import com.paperloom.pdf.thumbnail.PdfThumbnailKeyer
 import dagger.hilt.android.HiltAndroidApp
@@ -74,14 +78,21 @@ class PaperloomApplication :
     @Inject
     lateinit var pageRenderer: Provider<PageRenderer>
 
+    /** Shared viewer render sessions for full pages (P6.1); a provider for the same reason. */
+    @Inject
+    lateinit var renderSessions: Provider<RenderSessionCache>
+
     /**
      * Coil's app-wide loader (called lazily on the first image load, after `onCreate`, so the
-     * injected fields are set). Adds the PDF thumbnail keyer and fetcher to Coil's defaults.
+     * injected fields are set). Adds the PDF thumbnail and viewer-page keyers and fetchers to
+     * Coil's defaults.
      */
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
         .components {
             add(PdfThumbnailKeyer())
             add(PdfThumbnailFetcher.Factory(pageRenderer))
+            add(PdfPageKeyer())
+            add(PdfPageFetcher.Factory(renderSessions))
         }
         .build()
 

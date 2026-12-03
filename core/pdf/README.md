@@ -12,5 +12,8 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   - `render/PageRenderer` + `PlatformPageRenderer` (platform `PdfRenderer`; encrypted/unreadable files go through a PdfBox-decrypted temp copy, deleted on close), `RenderSizeCalculator` (64 MB pixel cap).
   - `cache/BitmapMemoryCache` (1/8 heap, 4–96 MB, `onTrimMemory`), `cache/ThumbnailDiskCache` (SHA-256 names, 50 MB LRU).
   - `temp/CacheTempFileManager` (`<cacheDir>/paperloom-temp/job-*`; stale cleanup on start, low-storage purge < 256 MB).
-  - Hilt: `di/PdfModule`. `PageRenderer` lives here (Android `Bitmap`); how features reach it is decided in Phase 6.
+  - Hilt: `di/PdfModule`. `PageRenderer` lives here (Android `Bitmap`); features never call it (see P6.1 below).
+  - P6.1: `render/RenderSessionCache` (ref-counted shared sessions: the viewer holds a document, page fetches use it;
+    one idle session kept) + `render/SessionViewerRepository` → `ViewerRepository` (core:domain: open = hold + read all
+    page sizes, close = release in the background). The app's Coil `PdfPageFetcher` renders `PdfPageRequest`s on the cache.
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.

@@ -1,0 +1,242 @@
+/**
+ * The viewer's page list and its gestures (`feature:viewer`, P6.1).
+ *
+ * - Pages are kit `PdfPageImage`s in a `LazyColumn`, laid out from their real sizes before they
+ *   render. Only composed (visible) pages render; [PrefetchImages] warms the two pages before and
+ *   after, so "visible ± 2" are ready and nothing else is touched.
+ * - Pinch zoom and pan: [pinchToZoom] watches the touches in the *Initial* pass. Two fingers →
+ *   it zooms (`ViewerZoomState`) and consumes the events so the list doesn't scroll as well. One
+ *   finger while zoomed in → it only shifts the list sideways and leaves the vertical part to the
+ *   list's own scrolling (which keeps fling).
+ * - Tap toggles the bars; double tap zooms to 2.5× at the tapped point, or back to fit width.
+ * - The page in the middle of the screen is reported as the current page.
+ * - While zoomed in, each page also loads a sharper bitmap (twice the width, capped) drawn over
+ *   the normal one.
+ */
+package com.paperloom.pdf.feature.viewer
+
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
+import androidx.compose.foundation.gestures.calculateCentroid
+import androidx.compose.foundation.gestures.calculatePan
+import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListLayoutInfo
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.IntSize
+import com.paperloom.pdf.core.ui.component.PdfPageImage
+import com.paperloom.pdf.core.ui.component.PrefetchImages
+import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.launch
+
+/**
+ * Scrollable, zoomable list of all pages.
+ *
+ * @param state the open document (pages, current page).
+ * @param listState scroll position; created by the caller with the remembered start page.
+ * @param zoom zoom state; created by the caller with the remembered zoom.
+ * @param onEvent receives page changes, settled zoom and taps.
+ * @param contentPadding room for the bars above and below the pages.
+ * @param modifier applied to the gesture box around the list.
+ */
+@Composable
+internal fun ViewerPageList(
+    state: ViewerUiState,
+    listState: LazyListState,
+    zoom: ViewerZoomState,
+    onEvent: (ViewerEvent) -> Unit,
+    contentPadding: PaddingValues,
+    modifier: Modifier = Modifier
+) {
+    val motion = PaperloomTheme.motion
+    val scope = rememberCoroutineScope()
+    val currentOnEvent by rememberUpdatedState(onEvent)
+    var viewport by remember { mutableStateOf(IntSize.Zero) }
+    // Recompose pages only when crossing the threshold, not on every pinch frame.
+    val zoomedIn by remember(zoom) { derivedStateOf { zoom.isZoomedIn } }
+    val widthPx = viewport.width
+    val detailWidthPx = (widthPx * PageList.DETAIL_FACTOR).coerceAtMost(PageList.MAX_DETAIL_WIDTH_PX)
+
+    ReportCurrentPage(listState) { currentOnEvent(ViewerEvent.PageChanged(it)) }
+    PrefetchNeighbours(state, listState, widthPx)
+
+    val scrollBy: (Float) -> Unit = { delta -> listState.dispatchRawDelta(delta) }
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .onSizeChanged { viewport = it }
+            .pinchToZoom(zoom, { viewport }, scrollBy) { currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale)) }
+            .pointerInput(zoom) {
+                detectTapGestures(
+                    onTap = { currentOnEvent(ViewerEvent.ToggleBars) },
+                    onDoubleTap = { position ->
+                        scope.launch {
+                            zoom.animateTo(zoom.doubleTapTarget(), position, viewport, motion.standard(), scrollBy)
+                            currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale))
+                        }
+                    }
+                )
+            }
+    ) {
+        PageColumn(
+            state = state,
+            listState = listState,
+            zoom = zoom,
+            widthPx = widthPx,
+            detailWidthPx = if (zoomedIn) detailWidthPx else 0,
+            contentPadding = contentPadding
+        )
+    }
+}
+
+/**
+ * The scaled `LazyColumn` of pages.
+ *
+ * @param widthPx render width of the normal page images; 0 before the list is measured.
+ * @param detailWidthPx render width of the sharper overlay; 0 for none (not zoomed in).
+ */
+@Composable
+private fun PageColumn(
+    state: ViewerUiState,
+    listState: LazyListState,
+    zoom: ViewerZoomState,
+    widthPx: Int,
+    detailWidthPx: Int,
+    contentPadding: PaddingValues
+) {
+    val spacing = PaperloomTheme.spacing
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxSize()
+            // Read in the layer block so pinch frames redraw without recomposing.
+            .graphicsLayer {
+                scaleX = zoom.scale
+                scaleY = zoom.scale
+                translationX = zoom.offsetX
+            },
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(spacing.md)
+    ) {
+        items(count = state.pageCount, key = { it }) { index ->
+            PdfPageImage(
+                model = if (widthPx > 0) state.pageImage(index, widthPx) else null,
+                aspectRatio = state.pages[index].aspectRatio,
+                contentDescription = stringResource(R.string.viewer_cd_page, index + 1, state.pageCount),
+                detailModel = if (widthPx > 0 && detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null,
+                modifier = Modifier.padding(horizontal = spacing.md)
+            )
+        }
+    }
+}
+
+/**
+ * Pinch zoom (two fingers) and sideways pan while zoomed (one finger), handled in the Initial pass
+ * before the list sees the events. See the file header for why vertical movement is left alone.
+ *
+ * @param viewport current size of the list.
+ * @param onScroll applies a scroll correction to the list.
+ * @param onSettled called once when a pinch ends.
+ */
+private fun Modifier.pinchToZoom(
+    zoom: ViewerZoomState,
+    viewport: () -> IntSize,
+    onScroll: (Float) -> Unit,
+    onSettled: () -> Unit
+): Modifier = pointerInput(zoom) {
+    awaitEachGesture {
+        awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        var pinched = false
+        do {
+            val event = awaitPointerEvent(PointerEventPass.Initial)
+            val fingers = event.changes.count { it.pressed }
+            if (fingers >= 2) {
+                val zoomChange = event.calculateZoom()
+                val pan = event.calculatePan()
+                if (zoomChange != 1f || pan != Offset.Zero) {
+                    onScroll(zoom.transform(event.calculateCentroid(useCurrent = true), pan, zoomChange, viewport()))
+                }
+                // Stop the list from scrolling and the tap detector from firing.
+                event.changes.forEach { it.consume() }
+                pinched = true
+            } else if (fingers == 1 && zoom.isZoomedIn) {
+                zoom.panBy(event.calculatePan().x, viewport().width)
+            }
+        } while (event.changes.any { it.pressed })
+        if (pinched) onSettled()
+    }
+}
+
+/** Reports the page under the middle of the list whenever it changes. */
+@Composable
+private fun ReportCurrentPage(listState: LazyListState, onPage: (Int) -> Unit) {
+    val currentOnPage by rememberUpdatedState(onPage)
+    LaunchedEffect(listState) {
+        snapshotFlow { listState.layoutInfo.centreItemIndex() ?: listState.firstVisibleItemIndex }
+            .distinctUntilChanged()
+            .collect { currentOnPage(it) }
+    }
+}
+
+/**
+ * Index of the item covering the middle of the viewport, or null when the middle falls in the gap
+ * between two pages. The list is scaled around its centre, so this holds at any zoom.
+ */
+private fun LazyListLayoutInfo.centreItemIndex(): Int? {
+    val centre = (viewportStartOffset + viewportEndOffset) / 2
+    return visibleItemsInfo.firstOrNull { centre >= it.offset && centre < it.offset + it.size }?.index
+}
+
+/** Loads the [PageList.PREFETCH_PAGES] pages before and after the visible ones into the image caches. */
+@Composable
+private fun PrefetchNeighbours(state: ViewerUiState, listState: LazyListState, widthPx: Int) {
+    val neighbours by remember(listState, state.pageCount) {
+        derivedStateOf {
+            val visible = listState.layoutInfo.visibleItemsInfo.map { it.index }
+            if (visible.isEmpty()) {
+                emptyList()
+            } else {
+                val first = (visible.min() - PageList.PREFETCH_PAGES).coerceAtLeast(0)
+                val last = (visible.max() + PageList.PREFETCH_PAGES).coerceAtMost(state.pageCount - 1)
+                (first..last).filterNot { it in visible }
+            }
+        }
+    }
+    if (widthPx > 0) PrefetchImages(models = neighbours.map { state.pageImage(it, widthPx) })
+}
+
+/** Rendering limits of the page list (in an object: Detekt wants PascalCase top-level constants). */
+private object PageList {
+    /** Pages rendered ahead and behind the visible ones. */
+    const val PREFETCH_PAGES = 2
+
+    /** Sharper bitmaps while zoomed in are this many times the list width… */
+    const val DETAIL_FACTOR = 2
+
+    /** …but never wider than this (an A4 page at 2400 px wide is about 23 MB). */
+    const val MAX_DETAIL_WIDTH_PX = 2400
+}

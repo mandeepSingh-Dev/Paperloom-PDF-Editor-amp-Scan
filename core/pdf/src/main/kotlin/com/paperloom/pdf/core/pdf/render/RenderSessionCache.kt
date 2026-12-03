@@ -1,0 +1,166 @@
+/**
+ * Shared, reference-counted render sessions for the viewer (`core:pdf`, P6.1, ADR-004).
+ *
+ * Opening a document (`PageRenderer.open`) costs a file descriptor and, for encrypted or damaged
+ * files, a full PdfBox decrypt-and-copy. The viewer renders many pages of one document, so every
+ * page must reuse one open [RenderSession] instead of reopening the file per page (which is what
+ * the one-off thumbnail path does, and is fine for page 1 only).
+ *
+ * - The viewer **holds** a document while it is on screen ([hold] / [release], via
+ *   `SessionViewerRepository`).
+ * - Page fetches **use** it for the length of one render ([withSession], from `PdfPageFetcher` in
+ *   `:app`). A fetch for a document nobody holds opens a session too, so a page request never fails
+ *   just because it arrived first.
+ * - A session is closed only when nobody holds or uses it, and only once more than [MAX_IDLE]
+ *   unused sessions are kept. So a render can never run on a session that is being closed (that
+ *   would fail with E99 "Session closed"), and reopening the last document is instant.
+ *
+ * Opening happens under the cache's lock so two callers asking for the same document at once
+ * share one session instead of opening it twice.
+ */
+package com.paperloom.pdf.core.pdf.render
+
+import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
+import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import javax.inject.Inject
+import javax.inject.Singleton
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
+
+/** Process-wide cache of open render sessions, keyed by document URI. */
+@Singleton
+class RenderSessionCache @Inject constructor(private val renderer: PageRenderer, dispatchers: DispatcherProvider) {
+
+    /** One open session and who is using it. Only touched under [mutex]. */
+    private class Entry(val session: RenderSession) {
+        /** Viewers holding the document open. */
+        var holds = 0
+
+        /** Renders running on the session right now. */
+        var uses = 0
+
+        /** Value of [tick] at the last access; the smallest is closed first. */
+        var lastUsed = 0L
+
+        val isIdle: Boolean get() = holds == 0 && uses == 0
+    }
+
+    private val mutex = Mutex()
+
+    /** Keyed by URI string. The keys stay in memory only, never in logs (ADR-007). */
+    private val entries = HashMap<String, Entry>()
+    private var tick = 0L
+
+    /**
+     * Background scope for [release]: the singleton lives as long as the process, so this is in
+     * effect an application scope. Supervisor so one failed close can't cancel the others.
+     */
+    private val scope = CoroutineScope(SupervisorJob() + dispatchers.io)
+
+    /**
+     * Opens [document] (or reuses its open session) and keeps it open until [release].
+     *
+     * An idle session left from an earlier visit is closed and reopened first, so a file changed
+     * by a tool or another app in the meantime is read fresh.
+     *
+     * @return the session (owned by the cache: never close it yourself), or the errors of
+     *   [PageRenderer.open].
+     */
+    suspend fun hold(document: PdfDocumentRef): AppResult<RenderSession> = mutex.withLock {
+        val key = document.uri
+        entries[key]?.takeIf { it.isIdle }?.let { stale ->
+            entries.remove(key)
+            stale.session.close()
+        }
+        when (val result = entryLocked(document)) {
+            is AppResult.Success -> {
+                result.value.holds++
+                AppResult.Success(result.value.session)
+            }
+
+            is AppResult.Failure -> result
+        }
+    }
+
+    /**
+     * Ends one [hold] of [document]. Returns at once; closing (if the session is now unused and
+     * over the idle limit) runs in the background. Unknown documents are ignored.
+     */
+    fun release(document: PdfDocumentRef) {
+        scope.launch {
+            mutex.withLock {
+                entries[document.uri]?.let { entry -> if (entry.holds > 0) entry.holds-- }
+                trimLocked()
+            }
+        }
+    }
+
+    /**
+     * Runs [block] on the open session of [document], opening one if needed. The session can't be
+     * closed while [block] runs.
+     *
+     * @return [block]'s result, or the errors of [PageRenderer.open].
+     */
+    suspend fun <T> withSession(
+        document: PdfDocumentRef,
+        block: suspend (RenderSession) -> AppResult<T>
+    ): AppResult<T> {
+        val entry = mutex.withLock {
+            when (val result = entryLocked(document)) {
+                is AppResult.Success -> result.value.also { it.uses++ }
+                is AppResult.Failure -> return result
+            }
+        }
+        return try {
+            block(entry.session)
+        } finally {
+            // Must run even if the render was cancelled (list scrolled away), or the count leaks.
+            withContext(NonCancellable) {
+                mutex.withLock {
+                    entry.uses--
+                    trimLocked()
+                }
+            }
+        }
+    }
+
+    /** The entry for [document], opened now if there is none. Caller holds [mutex]. */
+    private suspend fun entryLocked(document: PdfDocumentRef): AppResult<Entry> {
+        entries[document.uri]?.let { existing ->
+            existing.lastUsed = ++tick
+            return AppResult.Success(existing)
+        }
+        return when (val opened = renderer.open(document)) {
+            is AppResult.Success -> {
+                val entry = Entry(opened.value).apply { lastUsed = ++tick }
+                entries[document.uri] = entry
+                trimLocked()
+                AppResult.Success(entry)
+            }
+
+            is AppResult.Failure -> opened
+        }
+    }
+
+    /** Closes the least recently used idle sessions beyond [MAX_IDLE]. Caller holds [mutex]. */
+    private suspend fun trimLocked() {
+        val idle = entries.filterValues { it.isIdle }.entries.sortedBy { it.value.lastUsed }
+        val excess = idle.size - MAX_IDLE
+        if (excess <= 0) return
+        idle.take(excess).forEach { (key, entry) ->
+            entries.remove(key)
+            entry.session.close()
+        }
+    }
+
+    private companion object {
+        /** Unused sessions kept open: one, so going back to the last document is instant. */
+        const val MAX_IDLE = 1
+    }
+}

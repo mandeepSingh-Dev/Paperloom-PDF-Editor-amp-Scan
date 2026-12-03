@@ -93,8 +93,8 @@ class FilesViewModel @Inject constructor(
 
             FilesEvent.ToggleLayout -> toggleLayout()
 
-            // The viewer arrives in Phase 6; until then a tap explains that.
-            is FilesEvent.OpenFile -> sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.files_viewer_soon)))
+            // The NavHost opens the viewer (P6.1); features can't navigate to each other.
+            is FilesEvent.OpenFile -> sendEffect(FilesEffect.OpenViewer(event.ref))
 
             FilesEvent.AllowAllFilesAccess -> sendEffect(FilesEffect.RequestAllFilesAccess)
 

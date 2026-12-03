@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Viewer strings (feature:viewer, P6.1). Copy follows the design canvas (Viewer). -->
+<resources>
+    <!-- Top bar subtitle. %1$d = page count. -->
+    <plurals name="viewer_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <!-- %1$s = "3 pages", %2$s = file size ("2.4 MB"). -->
+    <string name="viewer_subtitle">%1$s · %2$s</string>
+
+    <!-- Bottom pill: %1$d = current page, %2$d = page count. -->
+    <string name="viewer_page_indicator">%1$d / %2$d</string>
+    <!-- Fast-scroll bubble: %1$d = page. -->
+    <string name="viewer_page_bubble">Page %1$d</string>
+    <!-- Screen reader text of one page: %1$d = page, %2$d = page count. -->
+    <string name="viewer_cd_page">Page %1$d of %2$d</string>
+
+    <string name="viewer_cd_loading">Opening document</string>
+    <string name="viewer_cd_search">Search in document</string>
+    <string name="viewer_cd_bookmark">Bookmark page</string>
+    <string name="viewer_cd_more">More options</string>
+    <string name="viewer_cd_fast_scroll">Drag to jump to a page</string>
+
+    <string name="viewer_dock_pages">Pages</string>
+    <string name="viewer_dock_outline">Outline</string>
+    <string name="viewer_dock_annotate">Annotate</string>
+    <string name="viewer_dock_sign">Sign</string>
+    <string name="viewer_dock_reader">Reader</string>
+
+    <string name="viewer_soon">This comes in a later update.</string>
+</resources>

@@ -164,6 +164,25 @@ object PaperloomSizes {
 
     /** Size of the soft violet glow in Home's top-right corner. */
     val homeGlow = 320.dp
+
+    // --- Added in P6.1 (Viewer, canvas `Viewer`). ---
+
+    /** Height of the viewer's translucent top bar (without the status bar). */
+    val viewerTopBar = 60.dp
+
+    /** Height of the viewer's floating tool dock. */
+    val viewerDock = 72.dp
+
+    /** Icon pill inside a dock item (the Annotate item fills it with the brand gradient). */
+    val viewerDockPillWidth = 46.dp
+    val viewerDockPillHeight = 34.dp
+
+    /** Height of the "1 / 3" page pill and of the fast-scroll "Page 1" bubble. */
+    val pageIndicatorHeight = 34.dp
+
+    /** The fast-scroll thumb on the viewer's right edge (the touch area is wider, 48 dp). */
+    val fastScrollThumbWidth = 6.dp
+    val fastScrollThumbHeight = 64.dp
 }
 
 /**

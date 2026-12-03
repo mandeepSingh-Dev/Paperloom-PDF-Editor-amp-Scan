@@ -1,0 +1,260 @@
+/**
+ * The viewer UI (`feature:viewer`, P6.1, canvas `Viewer`).
+ *
+ * [ViewerScreen] is the NavHost entry: it owns the ViewModel, effects (snackbar, leaving),
+ * immersive system bars and the "save on pause" hook. [ViewerContent] is stateless and renders a
+ * [ViewerUiState]: loading (shimmering blank pages), error (`ErrorView`) or the pages
+ * (`ViewerPages.kt`) under the floating controls (`ViewerChrome.kt`), crossfading between them.
+ *
+ * The viewer draws edge to edge (no bottom navigation, `:app` hides it on this route) and pads
+ * the pages with the system-bar insets *ignoring visibility*, so hiding the bars on tap never
+ * moves the pages. Differences from the canvas are listed in `PROGRESS.md` (P6.1). Previews:
+ * `ViewerScreenPreviews.kt`.
+ */
+package com.paperloom.pdf.feature.viewer
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.core.ui.component.AppSnackbarHost
+import com.paperloom.pdf.core.ui.component.ErrorView
+import com.paperloom.pdf.core.ui.component.PdfPageImage
+import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
+import com.paperloom.pdf.core.ui.state.CollectEffects
+import com.paperloom.pdf.core.ui.text.asString
+import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import kotlinx.coroutines.launch
+
+/**
+ * Viewer destination.
+ *
+ * @param onBack leaves the viewer (pops it off the stack).
+ * @param modifier applied to the screen root.
+ * @param viewModel injected by Hilt; scoped to this back-stack entry (reads the route's URI).
+ */
+@Composable
+fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: ViewerViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbars are shown from this scope so they never block the effect collector.
+    val scope = rememberCoroutineScope()
+    val currentOnBack by rememberUpdatedState(onBack)
+
+    // Save the reading position whenever the viewer leaves the foreground or the screen closes
+    // (system back included).
+    LifecycleResumeEffect(viewModel) {
+        onPauseOrDispose { viewModel.onEvent(ViewerEvent.Paused) }
+    }
+    ImmersiveSystemBars(hidden = state.body == ViewerBody.Pages && !state.barsVisible)
+
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is ViewerEffect.ShowMessage -> {
+                val message = effect.message.asString(context)
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            }
+
+            ViewerEffect.Close -> currentOnBack()
+        }
+    }
+
+    Box(modifier = modifier.fillMaxSize()) {
+        ViewerContent(state = state, onEvent = viewModel::onEvent)
+        AppSnackbarHost(
+            hostState = snackbarHostState,
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .navigationBarsPadding()
+                // Above the dock.
+                .padding(bottom = PaperloomTheme.sizes.viewerDock + PaperloomTheme.spacing.lg)
+        )
+    }
+}
+
+/**
+ * Stateless viewer.
+ *
+ * @param state what to show.
+ * @param onEvent receives every user action.
+ * @param modifier applied to the root box.
+ */
+@Composable
+fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier: Modifier = Modifier) {
+    val contentPadding = viewerContentPadding()
+    Box(
+        modifier = modifier
+            .fillMaxSize()
+            .background(PaperloomTheme.colors.surfaceVariant)
+    ) {
+        PaperloomCrossfade(targetState = state.body, label = "viewerBody") { body ->
+            when (body) {
+                ViewerBody.Loading -> ViewerLoading(contentPadding)
+                ViewerBody.Error -> state.error?.let { message ->
+                    ErrorView(
+                        message = message,
+                        onAction = { onEvent(ViewerEvent.ErrorAction(it)) },
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(contentPadding)
+                    )
+                }
+
+                ViewerBody.Pages -> ViewerPagesBody(state = state, onEvent = onEvent, contentPadding = contentPadding)
+            }
+        }
+        // While loading or failed, only the back arrow and name are offered.
+        if (state.body != ViewerBody.Pages) {
+            ViewerTopBar(
+                title = state.title,
+                subtitle = null,
+                onBack = { onEvent(ViewerEvent.Back) },
+                onTool = null,
+                modifier = Modifier.align(Alignment.TopCenter)
+            )
+        }
+    }
+}
+
+/** The open document: page list plus the floating controls, which hide on tap. */
+@Composable
+private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, contentPadding: PaddingValues) {
+    val motion = PaperloomTheme.motion
+    // Created once the document is open, so they start at the remembered page and zoom.
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.initialPage)
+    val zoom = remember { ViewerZoomState(state.initialZoom) }
+    val onTool: (ViewerTool) -> Unit = { onEvent(ViewerEvent.ToolSelected(it)) }
+    Box(modifier = Modifier.fillMaxSize()) {
+        ViewerPageList(
+            state = state,
+            listState = listState,
+            zoom = zoom,
+            onEvent = onEvent,
+            contentPadding = contentPadding
+        )
+        AnimatedVisibility(
+            visible = state.barsVisible && state.pageCount > 1,
+            enter = fadeIn(motion.enter()),
+            exit = fadeOut(motion.exit())
+        ) {
+            FastScrollHandle(
+                listState = listState,
+                pageCount = state.pageCount,
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(contentPadding)
+            )
+        }
+        AnimatedVisibility(
+            visible = state.barsVisible,
+            enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { -it },
+            exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { -it },
+            modifier = Modifier.align(Alignment.TopCenter)
+        ) {
+            ViewerTopBar(
+                title = state.title,
+                subtitle = state.subtitle,
+                onBack = { onEvent(ViewerEvent.Back) },
+                onTool = onTool
+            )
+        }
+        BottomControls(state = state, onTool = onTool, modifier = Modifier.align(Alignment.BottomCenter))
+    }
+}
+
+/** Page pill and dock, sliding down out of sight in immersive mode. */
+@Composable
+private fun BottomControls(state: ViewerUiState, onTool: (ViewerTool) -> Unit, modifier: Modifier = Modifier) {
+    val spacing = PaperloomTheme.spacing
+    val motion = PaperloomTheme.motion
+    AnimatedVisibility(
+        visible = state.barsVisible,
+        enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { it },
+        exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { it },
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier
+                .navigationBarsPadding()
+                .padding(start = spacing.md, end = spacing.md, bottom = spacing.lg),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(spacing.md)
+        ) {
+            PageIndicator(page = state.currentPage + 1, count = state.pageCount)
+            ViewerDock(onTool = onTool)
+        }
+    }
+}
+
+/** Two shimmering blank pages while the document opens. */
+@Composable
+private fun ViewerLoading(contentPadding: PaddingValues) {
+    val spacing = PaperloomTheme.spacing
+    val description = stringResource(R.string.viewer_cd_loading)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .padding(contentPadding)
+            .padding(horizontal = spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md)
+    ) {
+        repeat(LoadingPlaceholder.PAGES) {
+            PdfPageImage(model = null, aspectRatio = LoadingPlaceholder.A4_ASPECT, contentDescription = description)
+        }
+    }
+}
+
+/**
+ * Room above and below the pages for the bars: status bar + top bar, and page pill + dock +
+ * navigation bar. Uses the insets *ignoring visibility* so the padding stays put in immersive mode.
+ */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun viewerContentPadding(): PaddingValues {
+    val spacing = PaperloomTheme.spacing
+    val sizes = PaperloomTheme.sizes
+    val top = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
+    val bottom = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
+    return PaddingValues(
+        top = top + sizes.viewerTopBar + spacing.md,
+        bottom = bottom + sizes.viewerDock + sizes.pageIndicatorHeight + spacing.lg + spacing.md * 2
+    )
+}
+
+/** Loading placeholder values (in an object: Detekt wants PascalCase top-level constants). */
+private object LoadingPlaceholder {
+    /** Blank pages shown while opening. */
+    const val PAGES = 2
+
+    /** A4 portrait width ÷ height, the shape of the placeholders. */
+    const val A4_ASPECT = 0.707f
+}

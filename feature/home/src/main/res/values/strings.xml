@@ -39,6 +39,5 @@
     <string name="home_create_images">Images to PDF</string>
     <string name="home_create_blank">Blank PDF</string>
 
-    <string name="home_viewer_soon">Opening PDFs comes with the viewer in the next update.</string>
     <string name="home_soon">This comes in a later update.</string>
 </resources>
