@@ -452,10 +452,20 @@ debug "Try file picker" shortcuts are gone. Phase 7 is done once the 7D build pa
 
 Screens (4): Merge, Page organizer, Split, Extract pages. All use `PageOps` (P4.6).
 
-- **P8.1 Merge.** Reorderable list, per-file page ranges, bookmark per file, blank page between, make A4, size summary; temp-file memory mode. *Canvas:* `Merge`
-- **P8.2 Page organizer.** Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save. *Canvas:* `Organize`
-- **P8.3 Split.** Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
-- **P8.4 Extract pages.** Grid selection synced with range field ("1–3, 7"); one PDF or one per page. *Canvas:* `Extract`
+**Sessions and owners (decided 2026-12-03; revised the same day: the owner wants Claude Code to build all of Phase 8,
+no Android Studio agent steps).** Run in order; screens read the canvas directly, so no `docs/canvas/*.md` specs.
+- **8A — Claude Code:** P8.1 Merge + Phase 8 groundwork: new module `feature:tools-pages` (settings, build file, `:app`
+  dependency, `:app` routes a tool's own configure screen by `ToolId`); tool options carried through `ToolJobRequest` →
+  `ToolWorker` → `ToolProcessor`; processors for Merge (temp-file memory mode), Split (separate files / ZIP) and Extract
+  on `PageOps`; the Merge screen (the pattern for the rest).
+- **8B — Claude Code:** P8.4 Extract pages + P8.3 Split (screens on the 8A processors; Extract's page grid is reused by
+  Split's preview and later by the organizer).
+- **8C — Claude Code:** P8.2 Page organizer, then the Phase 8 "Done when" check.
+
+- **P8.1 Merge.** *Owner: Claude Code (8A).* Reorderable list, per-file page ranges, bookmark per file, blank page between, make A4, size summary; temp-file memory mode. *Canvas:* `Merge`
+- **P8.2 Page organizer.** *Owner: Claude Code (8C).* Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save. *Canvas:* `Organize`
+- **P8.3 Split.** *Owner: Claude Code (8B).* Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
+- **P8.4 Extract pages.** *Owner: Claude Code (8B).* Grid selection synced with range field ("1–3, 7"); one PDF or one per page. *Canvas:* `Extract`
 
 **Done when:** merge of 10 files / 300+ pages doesn't crash; every output opens in Chrome and another PDF app; corpus tests for each tool pass.
 

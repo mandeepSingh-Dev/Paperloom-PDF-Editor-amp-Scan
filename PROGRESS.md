@@ -13,7 +13,8 @@
   (owner); Claude reviewed the diff and moved the hub glow sizes to tokens (needs one rebuild, see log).
   Session 7B (P7.5 + P7.8) build-verified and run on a phone 2026-12-03.
   Session 7A (P7.1 + P7.3 + P7.4) build-verified and phone-tested 2026-12-03.
-- **Next step:** owner builds 7D; then **Phase 8, P8.1 Merge** (fresh session). Owner still owes the Phase 6 phone
+- **Next step:** owner builds 7D; then **Phase 8 session 8A (Claude): P8.1 Merge + groundwork** (fresh session; plan
+  below and in BUILD_PLAN Phase 8). Owner still owes the Phase 6 phone
   test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
@@ -41,7 +42,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   decision; was agent): P7.6 + P7.7 ✅ (build-verified and phone-tested 2026-12-03) · 7D (Claude): review + Phase 7
   "Done when" ✅ (written 2026-12-03, not build-verified). Agent
   steps follow `docs/AGENT_MODE_RULES.md`.
+- 8A (Claude): P8.1 Merge + groundwork (module `feature:tools-pages`, tool options through the worker, Merge / Split /
+  Extract processors) · 8B (Claude): P8.4 Extract + P8.3 Split · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
+  when". Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
+
+## Phase 8 checklist
+- [ ] P8.1 Merge (Claude, 8A, with Phase 8 groundwork)
+- [ ] P8.2 Page organizer (Claude, 8C)
+- [ ] P8.3 Split (Claude, 8B)
+- [ ] P8.4 Extract pages (Claude, 8B)
 
 ## Phase 7 checklist
 - [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
