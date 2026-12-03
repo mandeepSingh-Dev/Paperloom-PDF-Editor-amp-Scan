@@ -32,6 +32,8 @@ object ToolRegistry {
             ToolGroup.MergeSplit,
             minFiles = 2,
             maxFiles = MAX_MERGE_FILES,
+            // Built in session 8A (P8.1): own configure screen in feature:tools-pages.
+            status = ToolStatus.Built,
             keywords = listOf("merge", "combine", "join")
         ),
         Tool(ToolId.Split, ToolGroup.MergeSplit, keywords = listOf("split", "separate", "divide")),

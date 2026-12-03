@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of :feature:tools-pages (Phase 8 page tools). Merge = P8.1 (session 8A), canvas `Merge`. -->
+<resources>
+    <string name="merge_title">Merge PDFs</string>
+    <string name="merge_subtitle">Drag to set the order. Tap a file to pick pages.</string>
+    <string name="merge_add_files">Add files</string>
+    <string name="merge_all_pages">All pages</string>
+    <!-- %1$s = the page ranges the user typed, e.g. "1–3, 7". -->
+    <string name="merge_some_pages">Pages %1$s</string>
+    <string name="merge_option_bookmarks">Bookmark each file by name</string>
+    <string name="merge_option_blank_page">Blank page between files</string>
+    <string name="merge_option_a4">Make every page A4</string>
+    <plurals name="merge_cta">
+        <item quantity="one">Merge %d file</item>
+        <item quantity="other">Merge %d files</item>
+    </plurals>
+    <plurals name="merge_need_more">
+        <item quantity="one">Add %d more file to merge</item>
+        <item quantity="other">Add %d more files to merge</item>
+    </plurals>
+    <plurals name="merge_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <plurals name="merge_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <!-- %1$s = a file size, e.g. "7.1 MB". -->
+    <string name="merge_about_size">about %1$s</string>
+    <!-- Summary above the button: "3 files · 36 pages · about 7.1 MB". -->
+    <string name="merge_summary_three">%1$s · %2$s · %3$s</string>
+    <string name="merge_summary_two">%1$s · %2$s</string>
+    <!-- Content descriptions and TalkBack. %1$s = file name. -->
+    <string name="merge_remove_file">Remove %1$s</string>
+    <string name="merge_drag_handle">Drag to reorder</string>
+    <string name="merge_move_up">Move up</string>
+    <string name="merge_move_down">Move down</string>
+    <string name="merge_pick_pages">Pick pages</string>
+    <!-- %1$d = position, %2$d = number of files. -->
+    <string name="merge_position">File %1$d of %2$d</string>
+    <!-- Page picker sheet. %1$s = file name. -->
+    <string name="merge_pages_sheet_title">Pages from %1$s</string>
+    <string name="merge_pages_done">Done</string>
+    <string name="merge_pages_use_all">Use all pages</string>
+</resources>

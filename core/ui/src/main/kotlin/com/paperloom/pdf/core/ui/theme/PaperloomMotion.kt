@@ -73,6 +73,12 @@ data class PaperloomMotion(
         /** Size of a pressed button/tile/card for `pressScale`: 96 %, noticeable without looking jumpy. */
         const val PRESSED_SCALE = 0.96f
 
+        /**
+         * Size of a row or page lifted for drag-to-reorder (canvas `Merge`: 102 %); 1 when
+         * animations are reduced (session 8A, reused by the page organizer).
+         */
+        const val LIFTED_SCALE = 1.02f
+
         /** Material 3 standard easing. */
         val StandardEasing: Easing = CubicBezierEasing(0.2f, 0f, 0f, 1f)
 

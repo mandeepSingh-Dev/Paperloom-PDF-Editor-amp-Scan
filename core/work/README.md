@@ -13,7 +13,11 @@ Background processing for tools (P7.5): the "process" step of pick → configure
   unsaved results are deleted after 7 days.
 - **`WorkManagerToolJobRepository`**: implements `core:domain` `ToolJobRepository` (start / observe / cancel).
 - **`copy/CopyPdfProcessor`**: the developer Copy PDF / Copy PDF (fails) tools (session 7B), deliberately slow.
-- New tools add a `ToolProcessor` with `@Binds @IntoSet` in their own module.
+- New tools add a `ToolProcessor` with `@Binds @IntoSet` in their own module (Phase 8 page tools: `core:pdf`
+  `di/PageToolsModule`).
+- **Tool options (session 8A):** `ToolJobRequest.options` (`core:model` `ToolOptions`) is stored in the job input as
+  one encoded string (`ToolWorkData` key `options`) and handed to the processor in `ToolRunInput.options`; unreadable
+  options fail the job with E41. `ToolOutputStore` also accepts a `.zip` output name (Split's "one ZIP").
 
 - **Type:** `paperloom.android.library` + Hilt
 - **May depend on:** `core:domain` (and through it `core:model`, `core:common`), `core:ui` (tool names and step texts

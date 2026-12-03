@@ -4,7 +4,8 @@
  * WorkManager persists a job's input, progress and output as small key/value maps (`Data`, at most
  * 10 KB). This file is the one place that knows the keys, so the worker (writer) and
  * `WorkManagerToolJobRepository` (reader) can't drift apart. Only tool keys, `file://` /
- * `content://` URI strings, numbers and catalogue codes go in: never bytes, names or passwords.
+ * `content://` URI strings, numbers, catalogue codes and the encoded `ToolOptions` (settings and
+ * page ranges, session 8A) go in: never bytes, names or passwords.
  */
 package com.paperloom.pdf.core.work
 
@@ -15,6 +16,7 @@ import com.paperloom.pdf.core.common.error.ErrorCode
 import com.paperloom.pdf.core.domain.tool.ToolJobRequest
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolProgress
 import com.paperloom.pdf.core.model.tool.ToolStep
 
@@ -23,6 +25,7 @@ internal object ToolWorkData {
 
     private const val KEY_TOOL = "tool"
     private const val KEY_INPUTS = "inputs"
+    private const val KEY_OPTIONS = "options"
     private const val KEY_OUTPUTS = "outputs"
     private const val KEY_ERROR = "error"
     private const val KEY_STEP = "step"
@@ -33,14 +36,25 @@ internal object ToolWorkData {
     /** Stored instead of a null fraction (`Data` has no nullable floats). */
     private const val UNKNOWN_FRACTION = -1f
 
-    /** Input of a new job. 20 URIs (Merge's maximum) stay well under the 10 KB limit. */
+    /**
+     * Input of a new job. 20 URIs (Merge's maximum) plus the options (range text, a few flags) stay
+     * well under the 10 KB limit; a larger input makes `enqueue` throw, which the repository maps
+     * to E41.
+     */
     fun input(request: ToolJobRequest): Data = workDataOf(
         KEY_TOOL to request.tool.key,
-        KEY_INPUTS to request.inputs.map { it.uri }.toTypedArray()
+        KEY_INPUTS to request.inputs.map { it.uri }.toTypedArray(),
+        KEY_OPTIONS to ToolOptions.encode(request.options)
     )
 
     /** @return the tool of a job's input, or null for an unknown key (e.g. a removed tool). */
     fun readTool(data: Data): ToolId? = data.getString(KEY_TOOL)?.let(ToolId::fromKey)
+
+    /**
+     * @return the job's options: [ToolOptions.None] for jobs without any (including jobs queued
+     *   before session 8A), null if they can't be read (the worker fails with E41).
+     */
+    fun readOptions(data: Data): ToolOptions? = ToolOptions.decode(data.getString(KEY_OPTIONS))
 
     /** @return the job's input documents, in order. */
     fun readInputs(data: Data): List<PdfDocumentRef> = data.getStringArray(KEY_INPUTS).orEmpty().map(::PdfDocumentRef)

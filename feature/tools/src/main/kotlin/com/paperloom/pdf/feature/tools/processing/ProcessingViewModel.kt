@@ -19,6 +19,7 @@ import com.paperloom.pdf.core.domain.tool.ToolJobRequest
 import com.paperloom.pdf.core.domain.tool.ToolJobState
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolRegistry
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.error.UiMessage
@@ -68,7 +69,9 @@ class ProcessingViewModel @Inject constructor(
         setState { copy(phase = ProcessingPhase.Working(null), isCancelling = false) }
         viewModelScope.launch {
             val state = currentState
-            when (val started = jobs.start(ToolJobRequest(state.tool.id, state.files))) {
+            // Options that can't be decoded (never expected) fall back to the tool's defaults.
+            val options = ToolOptions.decode(state.options) ?: ToolOptions.None
+            when (val started = jobs.start(ToolJobRequest(state.tool.id, state.files, options))) {
                 // Cancelled while the job was being queued: stop it straight away.
                 is AppResult.Success -> if (currentState.phase == ProcessingPhase.Leaving) {
                     jobs.cancel(started.value)
@@ -159,7 +162,11 @@ class ProcessingViewModel @Inject constructor(
         fun initialState(handle: SavedStateHandle): ProcessingUiState {
             val route = handle.toRoute<ToolProcessingRoute>()
             val tool = ToolRegistry.find(route.toolKey) ?: ToolRegistry[ToolId.Organize]
-            return ProcessingUiState(tool = tool, files = route.documentUris.map(::PdfDocumentRef))
+            return ProcessingUiState(
+                tool = tool,
+                files = route.documentUris.map(::PdfDocumentRef),
+                options = route.options
+            )
         }
     }
 }

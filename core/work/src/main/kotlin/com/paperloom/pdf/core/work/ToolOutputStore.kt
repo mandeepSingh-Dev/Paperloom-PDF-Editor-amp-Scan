@@ -4,7 +4,8 @@
  * A tool writes into its temp job folder (P4.3), which is deleted when the job ends and on every
  * app start (`TempFileManager.cleanStaleFiles`). An output must outlive both: the user may come
  * back from the notification after Android killed the process. So on success `ToolWorker` moves
- * the outputs here: `<filesDir>/outputs/tool-results/<job id>/<display name>.pdf`. The folder is
+ * the outputs here: `<filesDir>/outputs/tool-results/<job id>/<display name>.pdf` (`.zip` for Split's
+ * ZIP output, session 8A). The folder is
  * already shared through the app's FileProvider (`files-path outputs/`, core:data), so Open and
  * Share work on these files; "Save as" (P7.7) copies them to their final place.
  *
@@ -95,16 +96,28 @@ class ToolOutputStore @Inject constructor(
         source.delete()
     }
 
-    /** A valid `.pdf` name, or a neutral fallback when the tool's suggestion isn't allowed. */
-    private fun cleanName(raw: String): String = FileNameValidator.normalizePdfName(raw).getOrNull() ?: FALLBACK_NAME
+    /**
+     * A valid `.pdf` name, or a neutral fallback when the tool's suggestion isn't allowed. A `.zip`
+     * name (Split's "one ZIP" output, session 8A) is checked with the same PDF name rules and keeps
+     * its `.zip` extension.
+     */
+    private fun cleanName(raw: String): String {
+        if (!raw.endsWith(ZIP_EXTENSION, ignoreCase = true)) {
+            return FileNameValidator.normalizePdfName(raw).getOrNull() ?: FALLBACK_NAME
+        }
+        val asPdf = raw.dropLast(ZIP_EXTENSION.length) + FileNameValidator.PDF_EXTENSION
+        val cleaned = FileNameValidator.normalizePdfName(asPdf).getOrNull() ?: FALLBACK_NAME
+        return cleaned.removeSuffix(FileNameValidator.PDF_EXTENSION) + ZIP_EXTENSION
+    }
 
     /** [name], or "name (2).pdf", "name (3).pdf" … when already in [used]. Adds the result to [used]. */
     private fun uniqueName(name: String, used: MutableSet<String>): String {
-        val base = name.removeSuffix(FileNameValidator.PDF_EXTENSION)
+        val extension = if (name.endsWith(ZIP_EXTENSION)) ZIP_EXTENSION else FileNameValidator.PDF_EXTENSION
+        val base = name.removeSuffix(extension)
         var candidate = name
         var counter = 2
         while (!used.add(candidate.lowercase())) {
-            candidate = "$base ($counter)${FileNameValidator.PDF_EXTENSION}"
+            candidate = "$base ($counter)$extension"
             counter++
         }
         return candidate
@@ -119,6 +132,9 @@ class ToolOutputStore @Inject constructor(
         const val MAX_AGE_MILLIS = 7L * 24 * 60 * 60 * 1000
 
         const val FALLBACK_NAME = "document.pdf"
+
+        /** Extension of Split's ZIP output; every other output is a PDF. */
+        const val ZIP_EXTENSION = ".zip"
         const val TAG = "ToolOutputs"
     }
 }

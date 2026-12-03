@@ -5,7 +5,9 @@
  * `ToolProcessor`:
  * 1. Runs as an expedited job and promotes itself to a foreground service (`dataSync` type) with a
  *    progress notification, so it keeps going when the user leaves the app.
- * 2. Creates a temp job folder (P4.3); the processor writes everything inside it.
+ * 2. Creates a temp job folder (P4.3); the processor writes everything inside it. The tool's
+ *    settings (`ToolOptions`, session 8A) are decoded from the job input and handed over in
+ *    `ToolRunInput.options`.
  * 3. Publishes progress (`setProgress`) for the Processing screen and updates the notification.
  * 4. On success moves the outputs to `ToolOutputStore` (they must outlive the temp folder).
  * 5. Always ends the temp job in `finally`: cancel and failure leave no partial file.
@@ -33,6 +35,7 @@ import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.domain.tool.ToolRunInput
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolProgress
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
@@ -70,26 +73,33 @@ class ToolWorker @AssistedInject constructor(
         val tool = ToolWorkData.readTool(inputData)
             ?: return Result.failure(ToolWorkData.failure(AppError.ToolFailed()))
         val processor = processors.firstOrNull { tool in it.tools }
+        // Unreadable options (never expected; e.g. a job written by a newer version) fail like an
+        // unknown tool.
+        val options = ToolWorkData.readOptions(inputData)
         val result = when {
             runAttemptCount >= MAX_ATTEMPTS -> AppResult.Failure(AppError.TimedOut())
-            processor == null -> AppResult.Failure(AppError.ToolFailed())
+            processor == null || options == null -> AppResult.Failure(AppError.ToolFailed())
             else -> {
                 goForeground(tool, null)
                 outputs.deleteExpired()
-                run(tool, processor)
+                run(tool, processor, options)
             }
         }
         return finish(tool, result)
     }
 
-    /** Runs [processor] inside a fresh temp job and keeps its outputs. */
-    private suspend fun run(tool: ToolId, processor: ToolProcessor): AppResult<List<PdfDocumentRef>> {
+    /** Runs [processor] with [options] inside a fresh temp job and keeps its outputs. */
+    private suspend fun run(
+        tool: ToolId,
+        processor: ToolProcessor,
+        options: ToolOptions
+    ): AppResult<List<PdfDocumentRef>> {
         val job = when (val created = tempFiles.createJob()) {
             is AppResult.Success -> created.value
             is AppResult.Failure -> return AppResult.Failure(created.error)
         }
         return try {
-            val input = ToolRunInput(tool, ToolWorkData.readInputs(inputData), job)
+            val input = ToolRunInput(tool, ToolWorkData.readInputs(inputData), job, options)
             when (val processed = processor.process(input) { progress -> report(tool, progress) }) {
                 is AppResult.Success -> outputs.keep(id.toString(), processed.value)
                 is AppResult.Failure -> AppResult.Failure(processed.error)

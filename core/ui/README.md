@@ -16,3 +16,5 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   `FileNameField` (the name field with fixed `.pdf`, extracted from `FileNameDialog`, which now uses it). Tokens:
   `gradients.success` / `successGlow`, sizes `resultGlowHeight`, `resultSuccessBadge`, `resultSuccessIcon`,
   `resultSuccessHalo`, `resultContinueIcon`; strings `share_pdf_*`, `print_pdf_failed`, `file_name_label`.
+- **Merge (P8.1, session 8A):** tokens `PaperloomMotion.LIFTED_SCALE` (drag-to-reorder lift, also for the page
+  organizer), sizes `mergeRowHeight`, `mergeOrderBadge`.

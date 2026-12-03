@@ -19,4 +19,11 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   - P6.5: `search/PdfBoxDocumentSearchRepository` → `DocumentSearchRepository` (core:domain). `PageTextExtractor`
     (`PDFTextStripper` recording each glyph's box, normalised to the rotated crop box), `PageText`, `PageTextMatcher`
     (case / whole word, one rect per line, snippets). Keeps the last document's page text; page text is never logged.
+  - Session 8A (Phase 8 groundwork): `tools/` page-tool processors, bound `@IntoSet` in `di/PageToolsModule`:
+    `MergeProcessor` (P8.1: per-file page selection, `PDFMergerUtility.appendDocument` into a temp-file-backed
+    document, blank page between, `A4Fitter`, one bookmark per file), `SplitProcessor` (ranges / every N / single
+    pages / by size with re-cut of oversized parts; separate PDFs or one ZIP), `ExtractProcessor` (one PDF or one per
+    page). Shared: `ToolDocuments` (open with checks; owner-password-only files are saved once without encryption into
+    the job folder, E25 when page assembly is forbidden, E21 for files needing a password), `PageSubsetWriter`
+    (shallow page copies via `PageTreeRebuilder.copyOf`, now internal), `PageToolSupport` (`runPageTool`, `describeAll`).
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.

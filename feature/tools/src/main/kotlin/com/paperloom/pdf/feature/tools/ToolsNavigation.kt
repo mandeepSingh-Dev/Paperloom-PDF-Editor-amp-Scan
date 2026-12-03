@@ -10,8 +10,10 @@
  *   "Continue with" (P7.6; the Save as sheet, P7.7, is part of that screen).
  *
  * `:app` adds the destinations and decides where each step leads (features never navigate to each
- * other, ADR-005): picker → `onFilesPicked` → configure (later: the tool feature's own configure
- * route); configure → `onStart` → Processing (P7.5); Processing → `onFinished` → Result (P7.6),
+ * other, ADR-005): picker → `onFilesPicked` → configure (the generic one, or a tool feature's
+ * own configure route such as Merge in `feature:tools-pages`, chosen by `ToolId` in `:app`);
+ * configure → `onStart` → Processing (P7.5), carrying the tool's settings as encoded
+ * `ToolOptions`; Processing → `onFinished` → Result (P7.6),
  * after removing the finished flow from the back stack ([popToolFlow]).
  * Only tool keys and URI strings travel in routes, never bytes (CLAUDE.md).
  */
@@ -23,6 +25,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.feature.tools.configure.ToolConfigureScreen
@@ -62,9 +65,11 @@ data class ToolConfigureRoute(val toolKey: String, val documentUris: List<String
  *
  * @property toolKey `ToolId.key` of the tool.
  * @property documentUris the input PDFs in order. Never logged.
+ * @property options the tool's settings from its own configure screen, encoded with
+ *   `ToolOptions.encode` (session 8A); "" for tools without settings.
  */
 @Serializable
-data class ToolProcessingRoute(val toolKey: String, val documentUris: List<String>) {
+data class ToolProcessingRoute(val toolKey: String, val documentUris: List<String>, val options: String = "") {
     /** Hides the URIs (ADR-007). */
     override fun toString(): String = "ToolProcessingRoute($toolKey, ${documentUris.size} files)"
 }
@@ -93,9 +98,18 @@ fun NavController.navigateToToolConfigure(tool: ToolId, files: List<PdfDocumentR
     navigate(ToolConfigureRoute(tool.key, files.map { it.uri }))
 }
 
-/** Pushes the Processing screen, which starts [tool] on [files] in the background (P7.5). */
-fun NavController.navigateToToolProcessing(tool: ToolId, files: List<PdfDocumentRef>) {
-    navigate(ToolProcessingRoute(tool.key, files.map { it.uri })) { launchSingleTop = true }
+/**
+ * Pushes the Processing screen, which starts [tool] on [files] in the background (P7.5), with the
+ * settings from the tool's configure screen ([options], session 8A).
+ */
+fun NavController.navigateToToolProcessing(
+    tool: ToolId,
+    files: List<PdfDocumentRef>,
+    options: ToolOptions = ToolOptions.None
+) {
+    navigate(ToolProcessingRoute(tool.key, files.map { it.uri }, ToolOptions.encode(options))) {
+        launchSingleTop = true
+    }
 }
 
 /**
@@ -109,11 +123,14 @@ fun NavController.navigateToToolResult(tool: ToolId, inputs: List<PdfDocumentRef
 /**
  * Removes the whole tool flow (picker, configure, Processing) from the back stack, e.g. before
  * showing a finished result, so Back from there returns to where the tool was opened. A flow
- * opened without the picker is removed from its configure screen.
+ * opened without the picker is removed from its generic configure screen.
+ *
+ * @return true if something was removed; false when the flow had neither a picker nor the generic
+ *   configure screen (a tool feature's own configure route, session 8A): `:app` then removes that
+ *   route itself.
  */
-fun NavController.popToolFlow() {
-    if (!popBackStack<ToolPickerRoute>(inclusive = true)) popBackStack<ToolConfigureRoute>(inclusive = true)
-}
+fun NavController.popToolFlow(): Boolean =
+    popBackStack<ToolPickerRoute>(inclusive = true) || popBackStack<ToolConfigureRoute>(inclusive = true)
 
 /**
  * "Change" on a configure screen: goes back to the picker that led here (keeping its selection),

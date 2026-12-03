@@ -13,6 +13,7 @@ import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolProgress
 import kotlinx.coroutines.flow.Flow
 
@@ -21,8 +22,14 @@ import kotlinx.coroutines.flow.Flow
  *
  * @property tool the tool.
  * @property inputs the picked PDFs, in the user's order. Never logged.
+ * @property options the tool's settings from its configure screen (session 8A); [ToolOptions.None]
+ *   for tools without settings.
  */
-data class ToolJobRequest(val tool: ToolId, val inputs: List<PdfDocumentRef>) {
+data class ToolJobRequest(
+    val tool: ToolId,
+    val inputs: List<PdfDocumentRef>,
+    val options: ToolOptions = ToolOptions.None
+) {
     /** Hides the refs (ADR-007). */
     override fun toString(): String = "ToolJobRequest($tool, ${inputs.size} files)"
 }

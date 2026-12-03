@@ -258,6 +258,14 @@ object PaperloomSizes {
 
     /** Gradient icon square inside a "Continue with" chip (canvas: 28). */
     val resultContinueIcon = 28.dp
+
+    // --- Added in P8.1 (Merge, canvas `Merge`). ---
+
+    /** Minimum height of a file card in the Merge list (canvas: 82). */
+    val mergeRowHeight = 82.dp
+
+    /** Number badge on a Merge file's thumbnail (canvas: 22). */
+    val mergeOrderBadge = 22.dp
 }
 
 /**

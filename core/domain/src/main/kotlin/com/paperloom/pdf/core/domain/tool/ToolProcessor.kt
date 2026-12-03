@@ -13,6 +13,7 @@ import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.model.file.TempJob
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolProgress
 import java.io.File
 
@@ -23,8 +24,15 @@ import java.io.File
  * @property inputs the picked PDFs, in order. Never logged.
  * @property job the run's temp folder; write every scratch and output file inside it, so a
  *   cancel or failure deletes all of it.
+ * @property options the settings from the tool's configure screen (session 8A); a processor that
+ *   gets options of another type (or [ToolOptions.None]) uses its defaults.
  */
-data class ToolRunInput(val tool: ToolId, val inputs: List<PdfDocumentRef>, val job: TempJob) {
+data class ToolRunInput(
+    val tool: ToolId,
+    val inputs: List<PdfDocumentRef>,
+    val job: TempJob,
+    val options: ToolOptions = ToolOptions.None
+) {
     /** Hides the refs (ADR-007). */
     override fun toString(): String = "ToolRunInput($tool, ${inputs.size} files)"
 }

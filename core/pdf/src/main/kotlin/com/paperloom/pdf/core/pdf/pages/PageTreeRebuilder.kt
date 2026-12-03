@@ -73,9 +73,10 @@ internal object PageTreeRebuilder {
     /**
      * Copies inherited attributes (ISO 32000 §7.7.3.4: MediaBox, CropBox, Rotate, Resources may
      * sit on an ancestor `/Pages` node) onto the page itself. PdfBox's getters already resolve
-     * inheritance, so writing each value back makes it explicit.
+     * inheritance, so writing each value back makes it explicit. Also used by the page tools'
+     * subset writer (`tools/PageSubsetWriter`, session 8A).
      */
-    private fun materialize(page: PDPage) {
+    fun materialize(page: PDPage) {
         val dict = page.cosObject
         if (!dict.containsKey(COSName.MEDIA_BOX)) page.mediaBox = page.mediaBox
         if (!dict.containsKey(COSName.CROP_BOX) && page.cropBox != page.mediaBox) page.cropBox = page.cropBox
@@ -86,9 +87,10 @@ internal object PageTreeRebuilder {
     /**
      * A new page object sharing content streams and resources with [page] (they are immutable
      * here, so sharing is safe and keeps the file small). Annotations are copied one level deep so
-     * each page owns its own; widgets are dropped (see file header).
+     * each page owns its own; widgets are dropped (see file header). Also used by the page tools'
+     * subset writer (`tools/PageSubsetWriter`, session 8A).
      */
-    private fun copyOf(page: PDPage): PDPage {
+    fun copyOf(page: PDPage): PDPage {
         val dict = COSDictionary(page.cosObject)
         dict.removeItem(COSName.PARENT)
         (page.cosObject.getDictionaryObject(COSName.ANNOTS) as? COSArray)?.let { annots ->

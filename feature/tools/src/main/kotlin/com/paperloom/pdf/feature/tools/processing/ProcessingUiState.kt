@@ -50,6 +50,8 @@ enum class StepStatus {
  *
  * @property tool the running tool.
  * @property files its input PDFs (kept for Retry and "Choose another file").
+ * @property options the tool's settings, encoded (`ToolOptions.encode`, session 8A); "" for none.
+ *   Kept for Retry. Settings only, no user data.
  * @property phase working, failed or leaving.
  * @property showCancelDialog the "Stop …?" confirmation is open.
  * @property isCancelling the user confirmed; waiting for the job to stop.
@@ -58,6 +60,7 @@ enum class StepStatus {
 data class ProcessingUiState(
     val tool: Tool,
     val files: List<PdfDocumentRef>,
+    val options: String = "",
     val phase: ProcessingPhase = ProcessingPhase.Working(null),
     val showCancelDialog: Boolean = false,
     val isCancelling: Boolean = false,

@@ -4,18 +4,15 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 7 — Four-step tool framework
-- **Last done:** session 7D (Claude): debug "Try file picker" shortcuts removed; Phase 7 "Done when" checked (all
-  four items passed on the owner's phone) — **written, not build-verified** (2026-12-03, one small debug-only change).
-  Session 7C-2: P7.6 Result + P7.7 Save as sheet (Claude Code) — **build-verified and phone-tested 2026-12-03**
-  (owner; commit `9a20e10`).
-  Session 7C-1: P7.2 Tools hub (Android Studio agent) — **build-verified and run on a phone 2026-12-03**
-  (owner); Claude reviewed the diff and moved the hub glow sizes to tokens (needs one rebuild, see log).
-  Session 7B (P7.5 + P7.8) build-verified and run on a phone 2026-12-03.
-  Session 7A (P7.1 + P7.3 + P7.4) build-verified and phone-tested 2026-12-03.
-- **Next step:** owner builds 7D; then **Phase 8 session 8A (Claude): P8.1 Merge + groundwork** (fresh session; plan
-  below and in BUILD_PLAN Phase 8). Owner still owes the Phase 6 phone
-  test (phase gate: each phase's "Done when" on a real phone).
+- **Phase:** 8 — Tools A: page structure
+- **Last done:** session 8A (Claude): P8.1 Merge + Phase 8 groundwork (module `feature:tools-pages`, `ToolOptions`
+  through route → job → processor, Merge / Split / Extract processors in `core:pdf`) — **build-verified 2026-12-04**
+  (owner, Android Studio); phone test not run yet. Session 7D (debug picker shortcuts removed, Phase 7 "Done when" passed on the owner's phone) —
+  committed (`3b2ff1e`); its small debug-only change is checked by the same build.
+  Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
+  Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
+- **Next step:** owner runs the 8A phone test plan (log below) and commits 8A; then **session 8B (Claude): P8.4 Extract + P8.3 Split** (fresh session). Owner still owes the Phase 6
+  phone test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -43,12 +40,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   "Done when" ✅ (written 2026-12-03, not build-verified). Agent
   steps follow `docs/AGENT_MODE_RULES.md`.
 - 8A (Claude): P8.1 Merge + groundwork (module `feature:tools-pages`, tool options through the worker, Merge / Split /
-  Extract processors) · 8B (Claude): P8.4 Extract + P8.3 Split · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
+  Extract processors) ✅ (build-verified 2026-12-04) · 8B (Claude): P8.4 Extract + P8.3 Split · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
   when". Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 8 checklist
-- [ ] P8.1 Merge (Claude, 8A, with Phase 8 groundwork)
+- [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; phone test pending
 - [ ] P8.2 Page organizer (Claude, 8C)
 - [ ] P8.3 Split (Claude, 8B)
 - [ ] P8.4 Extract pages (Claude, 8B)
@@ -130,6 +127,110 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-03 — P8.1 Merge + Phase 8 groundwork (session 8A)
+- **Status:** written 2026-12-03; **build-verified 2026-12-04** by the owner in Android Studio (build passed);
+  phone test plan not yet run. No Gradle run, no commit, no tests by Claude (owner rules). Starts
+  from `8aa6de5` (Phase 8 plan committed). **Gradle sync needed** (new module `:feature:tools-pages`; `core:model` now applies the serialization plugin).
+- **What was built:**
+  - `core:model`: `tool/ToolOptions` (sealed: `None`, `Merge(files: List<MergeFile>, bookmarkEachFile,
+    blankPageBetween, makeA4)`, `Split(mode: SplitMode, asZip)`, `Extract(pages, onePerPage)`; `SplitMode` Ranges /
+    EveryN / SinglePages / BySize; pages stored as 1-based range text) with `encode` / `decode` (kotlinx-serialization
+    JSON, `type` discriminator, unknown keys ignored; serial names must never change, queued jobs store them).
+    `build.gradle.kts` adds `kotlin.serialization` + `kotlinx-serialization-json` (pure Kotlin; README updated).
+    `ToolRegistry`: Merge is **Built**.
+  - `core:domain`: `ToolJobRequest.options`, `ToolRunInput.options` (default `ToolOptions.None`).
+  - `core:work`: `ToolWorkData` key `options` (`input` / `readOptions`); `ToolWorker` decodes it (unreadable → E41)
+    and passes it to the processor; `ToolOutputStore` keeps a `.zip` extension (Split "one ZIP").
+  - `core:pdf` `tools/`: `ToolDocuments` (header / load / page checks; E25 when page assembly is forbidden;
+    owner-password-only files saved once without encryption into the job folder; files needing a password → E21;
+    `baseName`, `outputName`, `pageIndices`), `PageSubsetWriter` (shallow page copies, `PageTreeRebuilder.materialize`
+    / `copyOf` made internal), `A4Fitter` (content scaled + centred with `cm`, annotation rects moved, A4 in the
+    page's orientation), `PageToolSupport` (`runPageTool` = IO + `pdfCatching` + code-only log, `describeAll`,
+    `Output`, `closeAll`), `MergeProcessor` (open all inputs with temp-file memory, drop unpicked pages,
+    `PDFMergerUtility.appendDocument`, optional blank page between / A4 / one bookmark per file opening with the
+    outline shown; output `{first}_merged.pdf`), `SplitProcessor` (`{name}_part1.pdf` …; by size = even estimate then
+    halves any part over the limit; ZIP `{name}_split.zip`), `ExtractProcessor` (`{name}_extracted.pdf` or
+    `{name}_page3.pdf` …). `di/PageToolsModule` binds all three `@IntoSet`.
+  - `feature:tools`: `ToolProcessingRoute(…, options = "")`, `navigateToToolProcessing(tool, files, options)`,
+    `ProcessingUiState.options` (kept for Retry) → `ToolJobRequest.options`; `popToolFlow()` returns a Boolean.
+  - New module `feature:tools-pages` (settings, build file, empty lint baseline, README, `:app` dependency):
+    `ToolsPagesNavigation.kt` (`MergeRoute`, `navigateToPagesTool`, `popPagesToolFlow`, `mergeScreen`), `merge/`
+    (`MergeUiState`, `MergeViewModel`, `MergeScreen` / `MergeContent`, `MergeComponents.kt`, `ListReorder.kt`,
+    `MergePreviews.kt`), `ic_drag_handle`, strings `merge_*`.
+  - `core:ui`: `PaperloomMotion.LIFTED_SCALE`, sizes `mergeRowHeight`, `mergeOrderBadge`.
+  - `:app` `PaperloomNavHost`: `openConfigure(tool, files)` (own screen via `navigateToPagesTool`, else generic) for
+    the picker and "Continue with"; `pagesToolDestinations` (Merge: Back = pop, Add files = remove the flow and open a
+    fresh picker with the current files preselected, Start = Processing with options); after a run
+    `popToolFlow()` or else `popPagesToolFlow()`.
+  - Docs: BUILD_PLAN P8.1 *As built*; READMEs of `core:model`, `core:domain`, `core:work`, `core:pdf`, `core:ui`,
+    `feature:tools`, `feature:tools-pages`.
+- **Differences from the canvas / plan:** "Bookmark each file by name" is one switch (canvas) and means one bookmark
+  per file; when on it replaces the files' own bookmarks. The page picker is a bottom sheet with the kit
+  `PageRangeField` + "Use all pages" + Done (the canvas doesn't draw it); pages are taken in page order. Thumbnails
+  are the rendered first page (no PDF tag). The size in the summary is the inputs' total ("about"), not a prediction
+  of the output. Removing files below two disables the button with "Add 1 more file to merge". "Add files" restarts
+  the screen from a fresh picker, so page selections and switches reset; order / selections are also not kept
+  across process death.
+- **Notes / watch-outs:**
+  - Possible build findings (fix, don't baseline): PdfBox-Android API names (`PDFMergerUtility.appendDocument`,
+    4-arg `PDPageContentStream`, `PDRectangle(x, y, w, h)`, `PDPageFitDestination`, `PageMode`); detekt
+    `CyclomaticComplexMethod` on `MergeViewModel.onEvent` (12 branches), `ReturnCount` in the processors; Compose
+    rule on `MergeContent` emitting the scaffold plus the sheet (same pattern as `ResultContent`).
+  - Owner-password-only inputs: outputs of all three tools are unprotected (restrictions dropped; only allowed when the
+    file permits page assembly). Files that need a password to open fail with E21 (no password prompt in the picker).
+  - Split / Extract drop form widgets and bookmarks from the copied pages (same limit as the organizer rebuild);
+    Merge keeps forms. With bookmarks off, the files' own bookmarks are merged; ones that pointed at unpicked pages
+    lead nowhere.
+  - E43 from a processor arrives as E41 after WorkManager (`ToolWorkData` has no E43 entry; screens validate first).
+  - Split's ZIP output reaches Result as a `.zip` file: 8B must make Result handle it (no page count / viewer).
+- **For 8B (Extract + Split):** processors are ready and bound; build the screens in `feature:tools-pages`, add their
+  routes to `navigateToPagesTool` / `popPagesToolFlow`, set `status = Built` in `ToolRegistry`, start Processing with
+  `ToolOptions.Extract(pages = "1-3,7", onePerPage)` / `ToolOptions.Split(mode, asZip)`.
+- **Phone test plan (debug build; three PDFs, one with 10+ pages; ideally one with bookmarks and one form):**
+  1. Tools tab → Merge (no "comes in a later update" any more) → pick 3 files → Next → **Merge PDFs** screen: purple
+     glow, "Add files" pill, three cards with numbered badges 1–3, "24 pages", chip "All pages", ✕; switches
+     (bookmarks on, blank page off, A4 off); "3 files · N pages · about X MB"; button "Merge 3 files".
+  2. Drag card 3 by its handle above card 1: it lifts (slightly larger, shadow) and the others slide; badges renumber.
+     TalkBack: a card reads "File 1 of 3" and offers Move up / Move down actions.
+  3. Tap card 2 → sheet "Pages from <name>" → type "1-3" → Done → chip "Pages 1-3", summary pages drop. Type "0" or
+     "99" → error under the field + shake. "Use all pages" → chip back to "All pages".
+  4. ✕ on two cards → button disabled with "Add 1 more file to merge". "Add files" → picker with the remaining file
+     preselected → add two → Next → Merge screen again in that order.
+  5. Merge with defaults → Processing ("Working on page 12 of 36") → Result "<first>_merged.pdf", N pages. Open it:
+     pages in the chosen order, only pages 1–3 of the limited file; the bookmark panel (in Chrome or another PDF app)
+     lists one entry per file name and each opens that file's first page.
+  6. Again with "Blank page between files" + "Make every page A4" (include a Letter or landscape file): a blank page
+     between files; every page A4 (landscape pages landscape A4), content centred, links still clickable.
+  7. Bookmarks off with a file that has its own bookmarks: the merged file keeps them. A fillable form merged with
+     another file: fields still fillable.
+  8. Big merge (Phase 8 "Done when"): 10 files / 300+ pages → no crash; leave the app mid-job → notification
+     finishes; Cancel mid-job → back on the Merge screen, no output folder left.
+  9. A password-protected file in the list → the card shows "Password required" in red; Start → that error above
+     the button + shake. An owner-password-only (restricted, opens without password) file merges if it allows page
+     assembly.
+  10. Output opens in Chrome and one other PDF app. Dark mode, font scale 2.0 (cards grow, chip ellipsizes), "Remove
+      animations" (drag still works, no lift scale).
+  11. Regression: Copy PDF (debug) still runs; generic configure still works for an unbuilt tool (Compress shows
+      "comes in a later update"); Result "Continue with → Merge" opens the picker, then the Merge screen.
+- **Commit message (ready to paste):**
+  ```
+  P8.1: Merge + Phase 8 groundwork (session 8A, Claude Code)
+
+  - core:model: ToolOptions (None/Merge/Split/Extract, SplitMode, MergeFile), encoded to one string
+    with kotlinx-serialization; Merge marked Built
+  - core:domain: ToolJobRequest.options, ToolRunInput.options
+  - core:work: options in the job input (ToolWorkData), passed to processors; .zip output names
+  - core:pdf tools/: MergeProcessor (page ranges, PDFMergerUtility, blank page, A4Fitter,
+    bookmark per file), SplitProcessor (ranges/every N/single/by size, PDFs or ZIP),
+    ExtractProcessor, ToolDocuments, PageSubsetWriter; di/PageToolsModule
+  - feature:tools: Processing route carries options; popToolFlow returns Boolean
+  - new module feature:tools-pages: Merge screen (reorder, page picker sheet, switches, summary)
+  - core:ui: LIFTED_SCALE, merge sizes; app: route tools to their own configure screen by ToolId
+  - Docs: BUILD_PLAN As built, PROGRESS, READMEs
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-03 — 7D: Phase 7 review and "Done when"
 - **Status:** written, **not build-verified** (debug-only change). No Gradle run, no commit, no tests (owner rules).

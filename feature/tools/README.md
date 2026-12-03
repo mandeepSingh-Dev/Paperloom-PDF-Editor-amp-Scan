@@ -58,4 +58,8 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 - **Status:** P7.3 + P7.4 written 2026-12-03 (session 7A), build-verified 2026-12-03. P7.5 + P7.8 written
   2026-12-03 (session 7B), build-verified 2026-12-03. P7.2 written 2026-12-03 (session 7C-1), build-verified
   2026-12-03. P7.6 + P7.7 written 2026-12-03 (session 7C-2, Claude Code), build-verified and phone-tested 2026-12-03.
+  Session 8A (2026-12-03): `ToolProcessingRoute` gained `options` (encoded `ToolOptions`, "" = none);
+  `navigateToToolProcessing(tool, files, options)`; `ProcessingViewModel` decodes it into `ToolJobRequest.options`
+  (also on Retry); `popToolFlow()` now returns whether it removed anything, so `:app` can remove a tool feature's own
+  configure route (Merge in `feature:tools-pages`) instead. Not build-verified.
   7D (2026-12-03): debug picker shortcuts removed, Phase 7 "Done when" checked.

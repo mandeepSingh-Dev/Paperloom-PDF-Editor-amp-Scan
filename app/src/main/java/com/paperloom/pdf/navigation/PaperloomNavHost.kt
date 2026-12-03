@@ -8,7 +8,8 @@
  * pushed screens (viewer, later tools) slide in, via the per-destination overrides.
  * The tool framework (P7.3–P7.7, `feature:tools`) adds the file picker, the generic configure
  * screen, Processing and Result; `:app` chains them: picker → configure → Processing (P7.5) →
- * Result (P7.6, with the Save as sheet of P7.7). Debug builds also get the
+ * Result (P7.6, with the Save as sheet of P7.7). Tools with their own configure screen (Merge,
+ * `feature:tools-pages`, session 8A) replace the generic configure step. Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -42,6 +43,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolRegistry
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
@@ -52,6 +54,9 @@ import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
+import com.paperloom.pdf.feature.tools.pages.mergeScreen
+import com.paperloom.pdf.feature.tools.pages.navigateToPagesTool
+import com.paperloom.pdf.feature.tools.pages.popPagesToolFlow
 import com.paperloom.pdf.feature.tools.navigateToToolPicker
 import com.paperloom.pdf.feature.tools.navigateToToolProcessing
 import com.paperloom.pdf.feature.tools.navigateToToolResult
@@ -129,15 +134,17 @@ fun PaperloomNavHost(
  * starts the next tool on top of the Result with its outputs: multi-select tools (Merge) open their
  * picker with the files preselected, the others go straight to configure.
  *
- * Hook for later steps: when a tool gets its own configure screen (Phases 8–18), choose its route
- * here by `ToolId` instead of the generic one (in `onFilesPicked` and in `onContinueWith` below).
+ * Configure step by `ToolId` ([openConfigure]): tools with their own screen open it (Phase 8 page
+ * tools in `feature:tools-pages`, session 8A: Merge), all others the generic one. Later phases add
+ * their feature's `navigateTo…Tool` there the same way.
  */
 private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     toolPickerScreen(
         motion = motion,
         onClose = { navController.popBackStack() },
-        onFilesPicked = { tool, files -> navController.navigateToToolConfigure(tool, files) }
+        onFilesPicked = { tool, files -> navController.openConfigure(tool, files) }
     )
+    pagesToolDestinations(navController, motion)
     toolConfigureScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
@@ -147,7 +154,8 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
     toolProcessingScreen(
         motion = motion,
         onFinished = { tool, inputs, outputs ->
-            navController.popToolFlow()
+            // Picker / generic configure first; a tool screen opened without the picker otherwise.
+            if (!navController.popToolFlow()) navController.popPagesToolFlow()
             navController.navigateToToolResult(tool, inputs, outputs)
         },
         onLeave = { navController.popBackStack() },
@@ -168,10 +176,32 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
             if (ToolRegistry[tool].isMultiSelect) {
                 navController.navigateToToolPicker(tool, files)
             } else {
-                navController.navigateToToolConfigure(tool, files)
+                navController.openConfigure(tool, files)
             }
         }
     )
+}
+
+/**
+ * The page tools' own configure screens (Phase 8, `feature:tools-pages`): Merge (P8.1). Start
+ * hands the screen's `ToolOptions` to Processing; "Add files" replaces the flow with a fresh picker
+ * that has the current files preselected in the current order.
+ */
+private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+    mergeScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onAddFiles = { tool, files ->
+            if (!navController.popToolFlow()) navController.popPagesToolFlow()
+            navController.navigateToToolPicker(tool, files)
+        },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+}
+
+/** Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one. */
+private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
+    if (!navigateToPagesTool(tool, files)) navigateToToolConfigure(tool, files)
 }
 
 /**

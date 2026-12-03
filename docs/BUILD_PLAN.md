@@ -463,6 +463,18 @@ no Android Studio agent steps).** Run in order; screens read the canvas directly
 - **8C — Claude Code:** P8.2 Page organizer, then the Phase 8 "Done when" check.
 
 - **P8.1 Merge.** *Owner: Claude Code (8A).* Reorderable list, per-file page ranges, bookmark per file, blank page between, make A4, size summary; temp-file memory mode. *Canvas:* `Merge`
+  *As built (8A, with the Phase 8 groundwork):* new module `feature:tools-pages` (`MergeRoute`, `navigateToPagesTool`,
+  `popPagesToolFlow`, `mergeScreen`; `:app` `openConfigure` picks a tool's own screen by `ToolId`, else the generic
+  one). `core:model` `tool/ToolOptions` (None / Merge / Split / Extract, encoded to one string with
+  kotlinx-serialization) → `ToolProcessingRoute.options` → `ToolJobRequest.options` → `ToolWorkData` →
+  `ToolRunInput.options`. `core:pdf` `tools/`: `MergeProcessor` (per-file page selection, `PDFMergerUtility` into a
+  temp-file-backed document, blank page between, `A4Fitter`, one bookmark per file), `SplitProcessor` (ranges / every
+  N / single pages / by size; PDFs or one ZIP), `ExtractProcessor` (one PDF or one per page), shared `ToolDocuments`
+  (owner-password-only files decrypted into the job folder; E25 if assembly is forbidden; E21 if a password is
+  needed) and `PageSubsetWriter`; bound in `di/PageToolsModule`. Merge screen on `ToolScaffold`: drag-handle reorder
+  (+ TalkBack Move up/down), number badges in the group gradient, range chip, ✕, page picker sheet
+  (`PageRangeField`), three switches, "3 files · 36 pages · about 7.1 MB", "Merge 3 files". Merge is Built in the
+  registry; Split / Extract processors are bound but their tools stay "coming soon" until 8B.
 - **P8.2 Page organizer.** *Owner: Claude Code (8C).* Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save. *Canvas:* `Organize`
 - **P8.3 Split.** *Owner: Claude Code (8B).* Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
 - **P8.4 Extract pages.** *Owner: Claude Code (8B).* Grid selection synced with range field ("1–3, 7"); one PDF or one per page. *Canvas:* `Extract`
