@@ -3,8 +3,8 @@
  *
  * Picks the listing strategy per call ([AccessModeChecker] → [MediaStorePdfSource] or
  * [ScopedPdfSource]); everything else (grants, access checks, local copies, saving, sharing)
- * works the same under both. Every call switches to IO and returns `AppResult`; only
- * cancellation propagates. Bound by Hilt in `di/DataModule`.
+ * works the same under both. Rename and delete (P5.3) go through [DocumentEditor]. Every call
+ * switches to IO and returns `AppResult`; only cancellation propagates. Bound by Hilt in `di/DataModule`.
  */
 package com.paperloom.pdf.core.data.file
 
@@ -21,9 +21,11 @@ import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.flatMap
 import com.paperloom.pdf.core.common.result.onFailure
+import com.paperloom.pdf.core.common.result.onSuccess
 import com.paperloom.pdf.core.common.result.runCatchingApp
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.model.file.FileAccessMode
+import com.paperloom.pdf.core.model.file.FileChange
 import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.file.SaveTarget
 import com.paperloom.pdf.core.model.file.TempJob
@@ -31,6 +33,7 @@ import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.File
 import java.io.FileNotFoundException
+import java.io.OutputStream
 import javax.inject.Inject
 import kotlinx.coroutines.withContext
 
@@ -43,6 +46,7 @@ internal class ContentFileRepository @Inject constructor(
     private val scopedSource: ScopedPdfSource,
     private val metadata: ContentMetadata,
     private val downloads: DownloadsWriter,
+    private val editor: DocumentEditor,
     private val dispatchers: DispatcherProvider,
     private val logger: Logger
 ) : FileRepository {
@@ -129,6 +133,26 @@ internal class ContentFileRepository @Inject constructor(
             AppResult.Failure(AppError.AccessDenied(e))
         }
     }
+
+    override suspend fun copyTo(ref: PdfDocumentRef, output: OutputStream): AppResult<Unit> = io("copyTo") {
+        val input = resolver.openInputStream(ref.uri.toUri()) ?: throw FileNotFoundException("No stream")
+        input.use { it.copyTo(output) }
+        Unit
+    }
+
+    override suspend fun rename(ref: PdfDocumentRef, newName: String): AppResult<FileChange<PdfDocumentRef>> =
+        FileNameValidator.normalizePdfName(newName).flatMap { name ->
+            io("rename", write = true) { editor.rename(ref, name) }
+        }.onSuccess { change ->
+            // A picker document whose id changed comes back with a session-only grant; try to keep
+            // it across restarts (fails quietly for providers that don't allow it).
+            if (change is FileChange.Done && change.value != ref) keepAccess(change.value)
+        }
+
+    override suspend fun delete(ref: PdfDocumentRef): AppResult<FileChange<Unit>> =
+        io("delete", write = true) { editor.delete(ref) }.onSuccess { change ->
+            if (change is FileChange.Done) releaseAccess(ref)
+        }
 
     @Suppress("SwallowedException") // Refusal is the expected answer from many providers.
     private fun takePersistable(uri: Uri, flags: Int): Boolean = try {

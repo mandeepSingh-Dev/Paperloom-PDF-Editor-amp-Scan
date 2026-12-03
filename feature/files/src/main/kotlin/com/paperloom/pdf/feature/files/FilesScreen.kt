@@ -8,22 +8,21 @@
  *
  * Differences from the canvas (plan wins on behaviour): the title bar has the list/grid toggle
  * instead of Search and Sort (search arrives with Phase 15's library upgrades); rows show
- * "size · date" without a page count (see `FileDetailsFormatter`); the ⋮ button appears with the
- * actions sheet in P5.2. Empty states live in `FilesEmptyState.kt`, previews in
- * `FilesScreenPreviews.kt`.
+ * "size · date" without a page count (see `FileDetailsFormatter`). Empty states live in
+ * `FilesEmptyState.kt`, previews in `FilesScreenPreviews.kt`.
+ *
+ * P5.2–P5.3: each file's ⋮ opens `FileActionsSheet`; Rename uses the kit's `FileNameDialog`,
+ * Delete an `AppDialog` and then a "File deleted · Undo" snackbar. [FilesScreen] turns effects
+ * into system calls, which live in `FilesSystemActions.kt` (settings page, share sheet, print,
+ * Undo snackbar, scoped-storage confirmation dialogs, BUILD_PLAN §9.2).
  */
 package com.paperloom.pdf.feature.files
 
-import android.Manifest
-import android.content.ActivityNotFoundException
-import android.content.Context
-import android.content.Intent
+import android.app.Activity
 import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,6 +48,7 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -63,6 +63,7 @@ import com.paperloom.pdf.core.model.file.FileAccessMode
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfThumbnailRequest
 import com.paperloom.pdf.core.model.settings.LibraryLayout
+import com.paperloom.pdf.core.ui.component.AppDialog
 import com.paperloom.pdf.core.ui.component.AppIconButton
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.AppTextButton
@@ -70,6 +71,7 @@ import com.paperloom.pdf.core.ui.component.ChipRow
 import com.paperloom.pdf.core.ui.component.EmptyView
 import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.FileCard
+import com.paperloom.pdf.core.ui.component.FileNameDialog
 import com.paperloom.pdf.core.ui.component.FileRow
 import com.paperloom.pdf.core.ui.component.IconButtonStyle
 import com.paperloom.pdf.core.ui.component.ScreenTitleBar
@@ -78,6 +80,7 @@ import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import kotlinx.coroutines.launch
 
 /**
  * Files tab destination.
@@ -90,11 +93,21 @@ fun FilesScreen(modifier: Modifier = Modifier, viewModel: FilesViewModel = hiltV
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbars are shown from this scope so a long one (Undo) never blocks the effect collector.
+    val scope = rememberCoroutineScope()
+    val undoSnackbar = remember { UndoSnackbarSlot() }
 
-    // Android 9–10: All files access = the plain storage read permission (ADR-002).
-    val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
-        viewModel.onEvent(FilesEvent.Resumed)
-    }
+    // Android 9–10: All files access = the plain storage permissions (ADR-002). Android 9 also
+    // needs WRITE to rename and delete (P5.3); from 10 the manifest caps it, so it isn't asked.
+    val permissionLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+            viewModel.onEvent(FilesEvent.Resumed)
+        }
+    // System confirmation for changing a file the app doesn't own (BUILD_PLAN §9.2).
+    val consentLauncher =
+        rememberLauncherForActivityResult(ActivityResultContracts.StartIntentSenderForResult()) { result ->
+            viewModel.onEvent(FileChangeEvent.ConsentResult(granted = result.resultCode == Activity.RESULT_OK))
+        }
     val pickerLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         viewModel.onEvent(FilesEvent.FilesChosen(uris.map(Uri::toString)))
     }
@@ -111,12 +124,31 @@ fun FilesScreen(modifier: Modifier = Modifier, viewModel: FilesViewModel = hiltV
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     openAllFilesAccessSettings(context)
                 } else {
-                    permissionLauncher.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                    permissionLauncher.launch(legacyStoragePermissions())
                 }
 
-            FilesEffect.PickFiles -> pickerLauncher.launch(arrayOf(FilesScreenConstants.PDF_MIME_TYPE))
+            FilesEffect.PickFiles -> pickerLauncher.launch(arrayOf(FilesSystemConstants.PDF_MIME_TYPE))
 
-            is FilesEffect.ShowMessage -> snackbarHostState.showSnackbar(effect.message.asString(context))
+            is FilesEffect.ShowMessage -> {
+                val message = effect.message.asString(context)
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            }
+
+            is FilesEffect.Share -> sharePdf(context, effect.uri) { message ->
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            }
+
+            is FilesEffect.Print -> printPdf(context, scope, effect)
+
+            is FilesEffect.ShowUndo -> undoSnackbar.show(scope, snackbarHostState, context, effect) {
+                viewModel.onEvent(FileChangeEvent.UndoDelete(effect.ref))
+            }
+
+            is FilesEffect.HideUndo -> undoSnackbar.hide(effect.ref)
+
+            is FilesEffect.RequestConsent -> launchConsent(consentLauncher, effect.request) {
+                viewModel.onEvent(FileChangeEvent.ConsentResult(granted = false))
+            }
         }
     }
 
@@ -126,27 +158,8 @@ fun FilesScreen(modifier: Modifier = Modifier, viewModel: FilesViewModel = hiltV
     }
 }
 
-/**
- * Opens this app's "All files access" page (Android 11+). Some OEM builds lack the per-app page;
- * fall back to the list of all apps with that access.
- */
-@RequiresApi(Build.VERSION_CODES.R)
-private fun openAllFilesAccessSettings(context: Context) {
-    val perApp = Intent(
-        Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
-        Uri.fromParts(FilesScreenConstants.PACKAGE_SCHEME, context.packageName, null)
-    )
-    try {
-        context.startActivity(perApp)
-    } catch (_: ActivityNotFoundException) {
-        context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
-    }
-}
-
 /** Constants of this screen (kept in an object: Detekt wants PascalCase top-level constants). */
 private object FilesScreenConstants {
-    const val PDF_MIME_TYPE = "application/pdf"
-    const val PACKAGE_SCHEME = "package"
     const val GRID_COLUMNS = 2
     const val HEADER_KEY = "header"
 }
@@ -217,6 +230,44 @@ fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: M
                 }
             }
         }
+        // Sheet and dialogs open in their own windows, so they take no space in this column.
+        FilesOverlays(state = state, onEvent = onEvent)
+    }
+}
+
+/** Actions sheet (P5.2), rename dialog and delete confirmation (P5.3), each shown while its state is set. */
+@Composable
+private fun FilesOverlays(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
+    state.actions?.let { item ->
+        FileActionsSheet(
+            item = item,
+            onAction = { onEvent(FileSheetEvent.ActionSelected(it)) },
+            onDismissRequest = { onEvent(FileSheetEvent.DismissActions) }
+        )
+    }
+    state.rename?.let { rename ->
+        FileNameDialog(
+            title = stringResource(R.string.files_rename_title),
+            value = rename.text,
+            onValueChange = { onEvent(FileChangeEvent.RenameTextChanged(it)) },
+            confirmText = stringResource(R.string.files_rename_confirm),
+            onConfirm = { onEvent(FileChangeEvent.ConfirmRename) },
+            onDismissRequest = { onEvent(FileChangeEvent.DismissRename) },
+            error = rename.error,
+            shakeTrigger = rename.shakeTrigger,
+            enabled = !rename.isSaving
+        )
+    }
+    state.deleteConfirm?.let { item ->
+        AppDialog(
+            title = stringResource(R.string.files_delete_title),
+            body = stringResource(R.string.files_delete_body, item.name),
+            confirmText = stringResource(R.string.files_delete_confirm),
+            dismissText = stringResource(R.string.files_delete_cancel),
+            onConfirm = { onEvent(FileChangeEvent.ConfirmDelete) },
+            onDismissRequest = { onEvent(FileChangeEvent.DismissDelete) },
+            destructive = true
+        )
     }
 }
 
@@ -287,7 +338,8 @@ private fun FilesList(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
                 name = item.name,
                 details = item.details.asString(),
                 onClick = { onEvent(FilesEvent.OpenFile(item.ref)) },
-                thumbnail = item.thumbnail
+                thumbnail = item.thumbnail,
+                onMoreClick = { onEvent(FileSheetEvent.OpenActions(item.ref)) }
             )
         }
     }
@@ -316,7 +368,8 @@ private fun FilesGrid(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
                 name = item.name,
                 details = item.details.asString(),
                 onClick = { onEvent(FilesEvent.OpenFile(item.ref)) },
-                thumbnail = item.thumbnail
+                thumbnail = item.thumbnail,
+                onMoreClick = { onEvent(FileSheetEvent.OpenActions(item.ref)) }
             )
         }
     }

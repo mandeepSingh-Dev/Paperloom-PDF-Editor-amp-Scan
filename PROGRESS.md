@@ -5,9 +5,12 @@
 
 ## Current status
 - **Phase:** 5 — Library
-- **Last done:** P5.1 Files screen — build-verified 2026-12-03 (full check passes)
-- **Next step:** 5B = P5.2 File actions sheet + P5.3 Rename & Delete. Canvas: `Files` (actions sheet), `RenameDialog`,
-  `DeleteDialog`. Optional: 3D screenshot baselines on CI.
+- **Last done:** P5.4 Home — written 2026-12-03, **not build-verified** (owner builds in Android Studio). Before it:
+  P5.2 + P5.3, build-verified by the owner 2026-12-03.
+- **Next step:** owner builds P5.4 and pastes any error lines; then the Phase 5 gate on a real phone (WhatsApp +
+  Downloads PDFs in Files, rename/delete/undo, 500-file scrolling) before Phase 6. Optional: 3D screenshot baselines on CI.
+- **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
+  Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
   build check. This overrides the test parts of CLAUDE.md and the Step DoD.
 - **Branch:** `main`
@@ -24,14 +27,14 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 3D (before Phase 5): record screenshot baselines on CI (open item from 3C)
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
-- Next: 5A: P5.1 ✅ · 5B: P5.2 + P5.3 · 5C: P5.4
+- Next: 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅ (not build-verified)
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 5 checklist
 - [x] P5.1 Files screen (not tried on a phone)
-- [ ] P5.2 File actions sheet
-- [ ] P5.3 Rename & Delete
-- [ ] P5.4 Home
+- [x] P5.2 File actions sheet (built; share/print not yet checked on a phone)
+- [x] P5.3 Rename & Delete (built; rename/delete/undo not yet checked on a phone)
+- [x] P5.4 Home (not build-verified)
 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
@@ -84,6 +87,79 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P5.4 Home
+- **Status:** not build-verified. Claude ran no Gradle command and made no commit (owner rule); owner to build in
+  Android Studio and paste error lines.
+- New module `feature:home` (convention `paperloom.android.feature`, README, empty `lint-baseline.xml`), added to
+  `settings.gradle.kts` and `app`. NavHost `HomeRoute` → `HomeScreen(onOpenFiles = { navigateToTopLevel(Files) })`;
+  the Home placeholder is gone (the `PlaceholderScreen` helper stays for Tools and Settings).
+- `HomeViewModel`: `RecentFilesRepository.observeRecent(3)` + `ReadingPositionRepository.get` (top recent) +
+  `FileRepository.listPdfs` (fallback) + `TimeSource`. Greeting by hour (morning 5–11, afternoon 12–16, evening).
+  Continue-reading card = most recently opened document with a saved page ("Page 14 of 40", or "Page 14" without a page
+  count); hidden when nothing is saved, which is always the case until the viewer (P6.1) saves positions. Recent card =
+  last 3 opened files ("size · opened date"); while there are no recents, the 3 newest PDFs on the phone ("size ·
+  modified date"). Loading → `SkeletonLoader`, empty → `EmptyView` "No PDFs yet" + "Browse files" (→ Files tab), listing
+  error with nothing to show → `ErrorView` (access actions → Files tab, others retry). Resume refreshes greeting, saved
+  page and listing.
+- UI (`HomeScreen.kt`, `HomeSections.kt`, previews in `HomeScreenPreviews.kt`: full, first launch, loading, empty,
+  error; light/dark): logo tile + greeting + "Your documents", `ProUpgradeButton`, outlined Search `AppIconButton`;
+  `ContinueReadingCard`; 4 `QuickActionTile`s; `SectionHeader` "Recent · See all" + `SettingsGroup(contentPadding =
+  0.dp)` with `FileRow`s; popular tool chips; `CreateFab` → placeholder Create sheet (`AppBottomSheet` + `ActionListRow`s
+  Scan a document / Images to PDF / Blank PDF); soft violet corner glow.
+- Not wired yet (snackbar "This comes in a later update." / "Opening PDFs comes with the viewer…"): quick actions,
+  tool chips, PRO, Search, Create options, Continue, row taps.
+- `core:ui` additions: `text/FileDetailsText` (same output as Files' internal `FileDetailsFormatter`, which is left
+  untouched) + strings `file_details`, `file_date_today/yesterday`; sizes `headerLogo`, `chipDot`, `homeGlow`.
+  `feature:home` has 6 stroke icons from the canvas. BUILD_PLAN P5.4 "As built" note and kit list updated.
+- **Differences from the canvas:** continue-reading card is hidden when nothing has been read (canvas always shows
+  it); Recent rows have no ⋮ (the actions sheet lives in `feature:files` and features can't depend on each other) and
+  show "size · date" without page count (as Files); tool chip dots use the tool-group colours (Sign emerald, Protect
+  orange, Split purple, OCR sky, Rotate indigo) instead of the canvas' one-off dots; section gaps 24 dp (canvas 22) and
+  side padding 16 dp (canvas 20, same as Files); logo glyph 18 dp (canvas 20); FAB opens a Create sheet instead of going
+  straight to Scan (plan wins).
+- **Follow-ups:** move the file actions sheet (+ rename/delete flow) to a shared place so Home rows can get ⋮; switch
+  Files to `FileDetailsText` and drop its copy; popular tools from the tool registry once P7.1 exists. Nothing tried
+  on a phone.
+
+### 2026-12-03 — P5.2 File actions sheet + P5.3 Rename & Delete
+- **Status:** build-verified by the owner in Android Studio (builds, app launches on a phone). Claude ran no Gradle
+  command and made no commit (owner rule). The new flows themselves are still to be tried on the phone.
+- Build fix 1 (detekt TooManyFunctions + LongMethod in `FilesScreen.kt`): settings page, permissions, share, print,
+  consent launch and the Undo snackbar moved to new `FilesSystemActions.kt`; `FilesScreen` effect branches shortened.
+- **P5.2:** ⋮ on every `FileRow`/`FileCard` opens `FileActionsSheet` (`AppBottomSheet` + `PdfThumbnail` header +
+  `SheetQuickActions` + `ActionListRow`s; actions in `FileAction`). Share → `shareableUri` → system chooser (read grant
+  + ClipData). Favourite toggles the Room table and keeps the sheet open (filled star / "Unfavourite"). Print →
+  `PdfPrintAdapter` streams the PDF via new `FileRepository.copyTo` (spooler picks pages). Annotate, Fill & sign,
+  Organize pages, Protect, Compress, Move to Vault (soft PRO tag), File info → "This comes in a later update." snackbar.
+- **P5.3 rename:** kit `FileNameDialog` (new, `core:ui`, on the `AppDialog` card, which got an optional `content` slot
+  and `confirmEnabled`; name selected on open, fixed ".pdf" suffix, hint = E06 text). VM validates with
+  `FileNameValidator` (E06 inline + shake), checks duplicates against listed files in the same folder,
+  case-insensitive (E07 inline + shake), unchanged name just closes. New `FileRepository.rename` →
+  `core:data/DocumentEditor`: MediaStore `update(DISPLAY_NAME)` on 10+ (same URI), file rename + row update on 9,
+  `DocumentsContract.renameDocument` for picker files (URI may change → `keepAccess`, favourite moved), `File` for
+  `file://`. `NameTakenException` → E07; provider refusals → E05 (`WriteThrowableMapper`).
+- **P5.3 delete:** `AppDialog` (destructive) → file hidden at once → "File deleted · Undo" snackbar (Indefinite; the VM
+  ends it after 5 s with `HideUndo`) → only then `FileRepository.delete`. Failure restores the row + error snackbar.
+  Deleting drops the persisted grant and the favourite. Undo-by-waiting works the same for every kind of file.
+- **§9.2 (files the app doesn't own):** new `core:model/FileChange` (`Done` / `NeedsConsent(SystemConsent)`). On a
+  `RecoverableSecurityException` the editor returns `createWriteRequest` / `createDeleteRequest` (11+) or the
+  exception's own action (10); the screen launches it with `StartIntentSenderForResult` and the VM retries or (11+
+  delete) treats it as done; declined → row restored / dialog re-enabled. With All files access and with picker
+  grants no confirmation is needed, so this path is mostly Android 10 without legacy write access.
+- **Android 9:** the access request now asks READ + WRITE (WRITE is needed to rename/delete there).
+- Other: snackbars now launch in a screen scope so the Undo snackbar never blocks the effect collector; tokens
+  `sheetThumbnailWidth/Height`; 12 stroke icons from the canvas (+ a printer icon); `feature:files` adds `core-ktx`;
+  gallery "Overlays" section opens the file-name dialog; BUILD_PLAN kit list mentions `FileNameDialog`.
+- **Differences from the canvas:** sheet header shows "size · date" (no page count, as P5.1); a Print row was added
+  (plan asks for it); Delete dialog has no rose icon tile and uses the kit's text buttons (left-aligned title), and
+  its body says the file is removed with a short Undo instead of "moves to Trash for 30 days" (no Trash until a later
+  phase); Rename dialog uses the kit text buttons instead of the filled Cancel/gradient Rename pair; dialog is for one
+  file (multi-select delete comes with `MultiSelect`).
+- **Known limits / open:** a pending delete is dropped (file kept) if the Files ViewModel is destroyed inside the 5 s
+  window; renaming a single picker-granted file whose provider changes its id may lose access after a restart
+  (the provider's new grant isn't always persistable); nothing tried on a phone (share targets, print preview,
+  rename/delete on 9 / 10 / 11+ and in scoped mode).
+
 ### 2026-12-03 — P5.1 Files screen
 - New module `feature:files` (convention `paperloom.android.feature`, README). `FilesScreen` (Hilt VM, effects, resume
   re-check, snackbar) + stateless `FilesContent`; `FilesEmptyState.kt`; previews in `FilesScreenPreviews.kt` (list, grid,

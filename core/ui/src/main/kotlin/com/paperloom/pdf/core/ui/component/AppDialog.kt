@@ -12,6 +12,7 @@ package com.paperloom.pdf.core.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -118,7 +119,13 @@ internal fun AppMessageDialogCard(
     )
 }
 
-/** Dialog card layout shared by both dialogs; internal so screenshot tests can render it. */
+/**
+ * Dialog card layout shared by both dialogs and `FileNameDialog`; internal so screenshot tests can
+ * render it.
+ *
+ * @param confirmEnabled false greys out the confirm button (e.g. while saving).
+ * @param content optional extra content under the texts (e.g. a text field), above the buttons.
+ */
 @Composable
 internal fun AppDialogCard(
     title: String,
@@ -129,7 +136,9 @@ internal fun AppDialogCard(
     dismissText: String?,
     onDismiss: () -> Unit,
     destructive: Boolean,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    confirmEnabled: Boolean = true,
+    content: (@Composable ColumnScope.() -> Unit)? = null
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -155,6 +164,7 @@ internal fun AppDialogCard(
             if (codeLabel != null) {
                 Text(text = codeLabel, style = PaperloomTheme.typography.labelSmall, color = colors.contentMuted)
             }
+            content?.invoke(this)
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
                 if (dismissText != null) {
                     AppTextButton(text = dismissText, onClick = onDismiss)
@@ -162,6 +172,7 @@ internal fun AppDialogCard(
                 AppTextButton(
                     text = confirmText,
                     onClick = onConfirm,
+                    enabled = confirmEnabled,
                     color = if (destructive) colors.accent else colors.primary
                 )
             }

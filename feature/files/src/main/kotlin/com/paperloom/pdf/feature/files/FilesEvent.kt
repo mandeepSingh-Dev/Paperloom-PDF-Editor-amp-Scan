@@ -1,14 +1,18 @@
 /**
- * User actions and one-off effects of the Files tab (`feature:files`, P5.1).
+ * User actions and one-off effects of the Files tab (`feature:files`, P5.1–P5.3).
  *
  * Events go from `FilesScreen` to `FilesViewModel.onEvent`; effects come back once through
- * `CollectEffects` (system screens, the picker, snackbars).
+ * `CollectEffects` (system screens, the picker, snackbars, share/print, system confirmations).
+ * Actions-sheet and rename/delete events are grouped in [FileSheetEvent] and [FileChangeEvent]
+ * so the ViewModel can dispatch them in small functions.
  */
 package com.paperloom.pdf.feature.files
 
+import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.error.UiAction
+import java.io.OutputStream
 
 /** Everything the user can do on the Files screen. */
 sealed interface FilesEvent {
@@ -43,6 +47,45 @@ sealed interface FilesEvent {
     data class ErrorAction(val action: UiAction) : FilesEvent
 }
 
+/** Actions sheet (P5.2). */
+sealed interface FileSheetEvent : FilesEvent {
+    /** A file's ⋮ button was tapped. */
+    data class OpenActions(val ref: PdfDocumentRef) : FileSheetEvent
+
+    /** The sheet was swiped away, its scrim tapped or back pressed. */
+    data object DismissActions : FileSheetEvent
+
+    /** A tile or row in the sheet was tapped. */
+    data class ActionSelected(val action: FileAction) : FileSheetEvent
+}
+
+/** Rename and delete (P5.3). */
+sealed interface FileChangeEvent : FilesEvent {
+    /** The rename field changed. */
+    data class RenameTextChanged(val text: String) : FileChangeEvent {
+        /** Hides the typed name (ADR-007). */
+        override fun toString(): String = "RenameTextChanged(<redacted>)"
+    }
+
+    /** "Rename" in the dialog or the keyboard's Done key. */
+    data object ConfirmRename : FileChangeEvent
+
+    /** The rename dialog was cancelled. */
+    data object DismissRename : FileChangeEvent
+
+    /** "Delete" in the confirmation. */
+    data object ConfirmDelete : FileChangeEvent
+
+    /** The delete confirmation was cancelled. */
+    data object DismissDelete : FileChangeEvent
+
+    /** "Undo" on the snackbar after a delete. */
+    data class UndoDelete(val ref: PdfDocumentRef) : FileChangeEvent
+
+    /** The system confirmation (scoped storage, §9.2) came back. */
+    data class ConsentResult(val granted: Boolean) : FileChangeEvent
+}
+
 /** One-off things the screen does for the ViewModel. */
 sealed interface FilesEffect {
     /** Open the system All files access page (Android 11+) or ask for the storage permission (9–10). */
@@ -53,4 +96,25 @@ sealed interface FilesEffect {
 
     /** Show [message] in a snackbar. */
     data class ShowMessage(val message: UiText) : FilesEffect
+
+    /** Open the system share sheet for [uri] (a PDF other apps may read). */
+    data class Share(val uri: String) : FilesEffect
+
+    /**
+     * Start a print job named [jobName]; [write] streams the PDF into the print spooler's
+     * destination (runs on IO inside the repository).
+     */
+    data class Print(val jobName: String, val write: suspend (OutputStream) -> AppResult<Unit>) : FilesEffect {
+        /** Hides the file name (ADR-007). */
+        override fun toString(): String = "Print(<redacted>)"
+    }
+
+    /** Show the "File deleted · Undo" snackbar for [ref] until [HideUndo] or Undo. */
+    data class ShowUndo(val ref: PdfDocumentRef, val message: UiText) : FilesEffect
+
+    /** The undo window for [ref] is over: hide its snackbar if it's still showing. */
+    data class HideUndo(val ref: PdfDocumentRef) : FilesEffect
+
+    /** Launch a system confirmation; [request] is an `IntentSender` (see `SystemConsent`). */
+    data class RequestConsent(val request: Any) : FilesEffect
 }

@@ -30,4 +30,12 @@
     <string name="badge_pdf">PDF</string>
     <!-- P4K.4 -->
     <string name="cd_clear_search">Clear search</string>
+    <!-- FileNameDialog (P5.3): Cancel button, fixed extension suffix, hint under the field. -->
+    <string name="action_cancel">Cancel</string>
+    <string name="file_name_extension_pdf" translatable="false">.pdf</string>
+    <string name="file_name_hint">Names can\'t contain / \\ : * ? \" &lt; &gt; |</string>
+    <!-- FileDetailsText (P5.4): "2.4 MB · Today" under a file name. %1$s = size, %2$s = date. -->
+    <string name="file_details">%1$s · %2$s</string>
+    <string name="file_date_today">Today</string>
+    <string name="file_date_yesterday">Yesterday</string>
 </resources>

@@ -39,6 +39,7 @@ import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.ui.component.AppTextButton
 import com.paperloom.pdf.core.ui.component.ChipRow
 import com.paperloom.pdf.core.ui.component.FileCard
+import com.paperloom.pdf.core.ui.component.FileNameDialog
 import com.paperloom.pdf.core.ui.component.FileRow
 import com.paperloom.pdf.core.ui.component.OptionCard
 import com.paperloom.pdf.core.ui.component.PageRangeField
@@ -128,16 +129,19 @@ internal fun InputsDemo() {
     PageRangeField(value = range, onValueChange = { range = it }, pageCount = Demo.PAGES, error = rangeError)
 }
 
-/** Opens the real bottom sheet, both dialogs and a snackbar. */
+/** Opens the real bottom sheet, the dialogs (incl. the file-name dialog, P5.3) and a snackbar. */
 @Composable
 internal fun OverlaysDemo(snackbarHostState: SnackbarHostState) {
     var sheetOpen by remember { mutableStateOf(false) }
     var dialogOpen by remember { mutableStateOf(false) }
     var errorDialogOpen by remember { mutableStateOf(false) }
+    var nameDialogOpen by remember { mutableStateOf(false) }
+    var name by remember { mutableStateOf("Invoice_March_2026") }
     val scope = rememberCoroutineScope()
     SecondaryButton(text = "Open bottom sheet", onClick = { sheetOpen = true })
     SecondaryButton(text = "Open dialog", onClick = { dialogOpen = true })
     SecondaryButton(text = "Open error dialog (E07)", onClick = { errorDialogOpen = true })
+    SecondaryButton(text = "Open file-name dialog", onClick = { nameDialogOpen = true })
     SecondaryButton(
         text = "Show snackbar",
         onClick = { scope.launch { snackbarHostState.showSnackbar("3 files deleted", actionLabel = "Undo") } }
@@ -156,6 +160,16 @@ internal fun OverlaysDemo(snackbarHostState: SnackbarHostState) {
             body = "They'll be removed from this phone.",
             dismissText = "Cancel",
             destructive = true
+        )
+    }
+    if (nameDialogOpen) {
+        FileNameDialog(
+            title = "Rename file",
+            value = name,
+            onValueChange = { name = it },
+            confirmText = "Rename",
+            onConfirm = { nameDialogOpen = false },
+            onDismissRequest = { nameDialogOpen = false }
         )
     }
     if (errorDialogOpen) {

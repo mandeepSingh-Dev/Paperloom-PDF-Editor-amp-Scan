@@ -300,6 +300,9 @@ shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
 - Sheets, lists, tools: `SheetQuickActions` + `SheetQuickAction`, `ActionListRow`, `SettingsGroup` (has `contentPadding`)
   + `SettingsRow`, `SearchField`, `ToolGridCard` + `ToolGridItem`, `ToolScreenHeader` (the planned "StepHeader"),
   `SelectedFileCard`.
+- Added later: `FileNameDialog` (P5.3; file-name field dialog on the `AppDialog` card, reused by viewer rename and
+  "Save as"); sizes `sheetThumbnailWidth/Height` (P5.2); `core:ui/text/FileDetailsText` ("2.4 MB · Today" line for
+  file rows outside Files) and sizes `headerLogo`, `chipDot`, `homeGlow` (P5.4).
 - Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
   page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
   `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
@@ -316,6 +319,8 @@ Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Emp
 - **P5.2 File actions sheet.** Header, quick row (Share, Favourite, Rename, Delete), tool rows (Annotate, Protect, Compress show "coming soon" until built), Share and Print working. *Canvas:* `Files` (actions sheet) *Kit:* `AppBottomSheet`, `PdfThumbnail`, `SheetQuickActions`, `ActionListRow` (+ soft `ProBadge`)
 - **P5.3 Rename & Delete.** Name validation (illegal characters, duplicates, length). Delete with Undo snackbar (5 s). **See section 9.2** for how this works on files the app doesn't own. *Canvas:* `RenameDialog`, `DeleteDialog` *Kit:* `AppDialog`, `AppSnackbarHost`, `FileNameValidator` (core:common)
 - **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder. *Canvas:* `Main` (dark: `HomeDark`) *Kit:* `ContinueReadingCard`, `QuickActionTile`, `SectionHeader`, `SettingsGroup(contentPadding = 0.dp)` + `FileRow`, `CreateFab`, `ProUpgradeButton`
+  *As built:* module `feature:home`. Recent = last opened files (Room); until the viewer records any, the newest PDFs on
+  the phone. Popular tools = the canvas chip row (Sign, Protect, Split, OCR, Rotate), static until P7.1.
 
 **Done when:** a WhatsApp PDF and a Downloads PDF both appear in Files (or, under strategy B, appear after being opened once); rename, delete and undo work; list scrolls smoothly with 500 files.
 

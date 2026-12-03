@@ -4,17 +4,21 @@
  * Implemented by `ContentFileRepository` in `core:data`, which picks one of two `FileSource`s at
  * call time: MediaStore with All files access (option A) or persisted system-picker grants
  * (option B). Callers never need to know which one is active, except to show the "Allow access"
- * prompt (P13.1), which reads [accessMode]. Pure Kotlin (`java.io.File` only).
+ * prompt (P13.1), which reads [accessMode]. Rename and delete (P5.3) may need a system
+ * confirmation on files the app doesn't own; they return `FileChange.NeedsConsent` for that.
+ * Pure Kotlin (`java.io` only).
  */
 package com.paperloom.pdf.core.domain.file
 
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.model.file.FileAccessMode
+import com.paperloom.pdf.core.model.file.FileChange
 import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.file.SaveTarget
 import com.paperloom.pdf.core.model.file.TempJob
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import java.io.File
+import java.io.OutputStream
 
 /** File-layer operations. Every function is main-safe and never throws (except cancellation). */
 @Suppress("TooManyFunctions") // One cohesive contract; splitting it would scatter the file layer.
@@ -96,4 +100,34 @@ interface FileRepository {
      *   folders the app shares (temp jobs and app outputs).
      */
     suspend fun shareableUri(ref: PdfDocumentRef): AppResult<String>
+
+    /**
+     * Streams the document's bytes into [output] (e.g. a print job's destination, P5.2). Does
+     * not close [output].
+     *
+     * @return success, or E01 `FileNotFound` / E02 `PermissionLost` / E04 `ReadFailed`.
+     */
+    suspend fun copyTo(ref: PdfDocumentRef, output: OutputStream): AppResult<Unit>
+
+    /**
+     * Renames a document in place (P5.3). [newName] is normalised with `FileNameValidator`
+     * (`.pdf` appended when missing).
+     *
+     * @return [FileChange.Done] with the document's ref after the rename (it can change for
+     *   picker documents whose provider derives the id from the name), or [FileChange.NeedsConsent]
+     *   when Android wants the user to confirm first (call again after a grant); or E06
+     *   `NameInvalid`, E07 `NameExists`, E01 `FileNotFound`, E02 `PermissionLost`, E05 `WriteFailed`
+     *   (the provider doesn't support renaming).
+     */
+    suspend fun rename(ref: PdfDocumentRef, newName: String): AppResult<FileChange<PdfDocumentRef>>
+
+    /**
+     * Deletes a document for good (P5.3). Undo is the caller's job: it waits before calling this.
+     * A document that is already gone counts as deleted. Also drops any persisted grant on it.
+     *
+     * @return [FileChange.Done], or [FileChange.NeedsConsent] when Android wants the user to
+     *   confirm (see [com.paperloom.pdf.core.model.file.SystemConsent.retryAfterGrant]); or
+     *   E02 `PermissionLost`, E05 `WriteFailed` (the provider doesn't support deleting).
+     */
+    suspend fun delete(ref: PdfDocumentRef): AppResult<FileChange<Unit>>
 }

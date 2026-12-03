@@ -74,6 +74,10 @@ object PaperloomSizes {
     val rowThumbnailWidth = 40.dp
     val rowThumbnailHeight = 50.dp
 
+    /** Larger page thumbnail in a sheet header (canvas `Files` actions sheet: 46 × 58, P5.2). */
+    val sheetThumbnailWidth = 46.dp
+    val sheetThumbnailHeight = 58.dp
+
     /** Height of one text line placeholder in `SkeletonLoader`. */
     val skeletonLine = 14.dp
 
@@ -149,6 +153,17 @@ object PaperloomSizes {
     /** Vertical section bar beside a Tools hub section title. */
     val sectionBarWidth = 6.dp
     val sectionBarHeight = 16.dp
+
+    // --- Added in P5.4 (Home, canvas `Main`). ---
+
+    /** The gradient app-logo tile beside Home's greeting. */
+    val headerLogo = 40.dp
+
+    /** Coloured dot inside a Home "popular tool" chip. */
+    val chipDot = 8.dp
+
+    /** Size of the soft violet glow in Home's top-right corner. */
+    val homeGlow = 320.dp
 }
 
 /**
