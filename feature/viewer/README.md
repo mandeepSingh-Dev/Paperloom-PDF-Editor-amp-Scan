@@ -15,6 +15,13 @@ remembered per document, and only the visible pages ± 2 rendered.
   pause), `RecentFilesRepository.recordOpened` (with page count → Home's Continue reading and Recent cards).
 - **Page images:** `PdfPageRequest` (core:model) handed to the kit's `PdfPageImage`; the app's Coil `PdfPageFetcher` renders
   it on the session `RenderSessionCache` (core:pdf) keeps open while the viewer holds the document.
+- **Password-protected files (P6.3, canvas `Password`):** `DocumentUnlocker` tries the password that already worked,
+  then the remembered one (`RememberedPasswordRepository`), else shows `ViewerPasswordDialog` (kit `PasswordField`,
+  wrong password → shake + E22 text, "Remember for this file" opt-in, Cancel leaves). The render session decrypts to a
+  temp copy, deleted as soon as the viewer lets go.
+- **Errors (P6.6):** every open failure fills the screen through kit `ErrorView`; Retry reloads, Enter password opens the
+  dialog, Report shares a code-only report (`shareErrorReport`, core:ui), other actions leave the viewer. A single page
+  that fails to render shows "Couldn't show this page · Tap to try again" in its sheet instead of a full-screen error.
 - **Not wired yet:** Search (P6.5), Bookmark, More, and the dock's Pages (P6.4), Outline, Annotate (Phase 11), Sign
-  (Phase 12), Reader show "comes in a later update". Password-protected files show the E21 error until P6.3.
-- **Status:** P6.1 written, not build-verified (2026-12-03).
+  (Phase 12), Reader show "comes in a later update".
+- **Status:** P6.1 written, not build-verified (2026-12-03). P6.3 + P6.6 written, not build-verified (2026-12-03).

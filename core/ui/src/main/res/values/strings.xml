@@ -38,4 +38,8 @@
     <string name="file_details">%1$s · %2$s</string>
     <string name="file_date_today">Today</string>
     <string name="file_date_yesterday">Yesterday</string>
+
+    <!-- PdfPageImage (P6.6): a page whose image failed to render (e.g. out of memory). Tapping retries. -->
+    <string name="page_image_failed">Couldn\'t show this page</string>
+    <string name="page_image_retry">Tap to try again</string>
 </resources>

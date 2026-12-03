@@ -124,4 +124,10 @@
     <string name="error_action_images_to_pdf">Images to PDF</string>
     <string name="error_action_recovery_code">Use recovery code</string>
     <string name="error_action_enter_pin">Enter PIN</string>
+
+    <!-- Error report shared by the Report action (P6.6, ErrorReport.kt). Never includes the file or its name (ADR-007).
+         %1$s = error code ("E20"), %2$s = app version, %3$s = device model, %4$s = Android version, %5$d = API level. -->
+    <string name="error_report_subject">Paperloom problem report (%1$s)</string>
+    <string name="error_report_body">Error code: %1$s\nApp version: %2$s\nDevice: %3$s\nAndroid: %4$s (API %5$d)\n\nWhat were you doing when it happened?\n</string>
+    <string name="error_report_chooser">Send report with</string>
 </resources>

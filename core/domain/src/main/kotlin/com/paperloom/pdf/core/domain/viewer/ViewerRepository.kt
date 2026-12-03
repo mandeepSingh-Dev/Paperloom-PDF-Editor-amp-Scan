@@ -1,5 +1,6 @@
 /**
- * Contract for keeping a document open while the viewer shows it (`core:domain`, P6.1, ADR-004).
+ * Contract for keeping a document open while the viewer shows it (`core:domain`, P6.1, ADR-004;
+ * passwords P6.3).
  *
  * Implemented in `core:pdf` (`SessionViewerRepository`) on top of the platform `PdfRenderer`. While
  * a document is open here, page bitmaps requested through `PdfPageRequest` (core:model) reuse the
@@ -19,11 +20,13 @@ interface ViewerRepository {
      * Opens [document] for viewing and reads every page's size. Each successful call must be
      * matched by one [close].
      *
+     * @param password the user password of an encrypted file (P6.3), or null to try without one.
+     *   An encrypted file is decrypted to a temp copy, deleted as soon as the viewer closes it.
      * @return the page layout, or E01 `FileNotFound`, E02 `PermissionLost`, E10 `NotAPdf`,
      *   E20 `Corrupt`, E21 `PasswordRequired`, E22 `WrongPassword`, E27 `EmptyDocument`,
      *   E03 `StorageFull`, E40 `OutOfMemory`.
      */
-    suspend fun open(document: PdfDocumentRef): AppResult<DocumentPages>
+    suspend fun open(document: PdfDocumentRef, password: String? = null): AppResult<DocumentPages>
 
     /**
      * Ends one [open] of [document]. Returns at once; the session is released in the background

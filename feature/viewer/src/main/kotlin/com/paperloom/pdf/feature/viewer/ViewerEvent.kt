@@ -1,5 +1,5 @@
 /**
- * User actions and one-off effects of the viewer (`feature:viewer`, P6.1).
+ * User actions and one-off effects of the viewer (`feature:viewer`, P6.1; password P6.3, report P6.6).
  *
  * Events go from `ViewerScreen` to `ViewerViewModel.onEvent`; effects come back once through
  * `CollectEffects` (snackbars, leaving the screen).
@@ -8,6 +8,7 @@ package com.paperloom.pdf.feature.viewer
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
+import com.paperloom.pdf.core.common.error.ErrorCode
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.ui.R as UiR
 import com.paperloom.pdf.core.ui.error.UiAction
@@ -34,6 +35,24 @@ sealed interface ViewerEvent {
 
     /** A button on the error view. */
     data class ErrorAction(val action: UiAction) : ViewerEvent
+
+    /** Actions in the password dialog (P6.3). */
+    sealed interface Password : ViewerEvent {
+        /** The user edited the password. */
+        class Changed(val password: String) : Password {
+            /** Never prints the password (ADR-007); a plain class, so no generated data-class toString. */
+            override fun toString(): String = "Password.Changed"
+        }
+
+        /** "Remember for this file" was ticked or unticked. */
+        data class RememberChanged(val remember: Boolean) : Password
+
+        /** Open, or the keyboard's Done key. */
+        data object Submit : Password
+
+        /** Cancel, back or a tap outside: leave the viewer. */
+        data object Cancel : Password
+    }
 }
 
 /** One-off things the screen does for the ViewModel. */
@@ -43,6 +62,9 @@ sealed interface ViewerEffect {
 
     /** Leave the viewer. */
     data object Close : ViewerEffect
+
+    /** Open the share sheet with an error report for [code] (the Report action, P6.6). */
+    data class ShareReport(val code: ErrorCode) : ViewerEffect
 }
 
 /**

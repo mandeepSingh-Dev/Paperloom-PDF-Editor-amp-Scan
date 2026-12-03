@@ -3,8 +3,10 @@
  *
  * [ViewerScreen] is the NavHost entry: it owns the ViewModel, effects (snackbar, leaving),
  * immersive system bars and the "save on pause" hook. [ViewerContent] is stateless and renders a
- * [ViewerUiState]: loading (shimmering blank pages), error (`ErrorView`) or the pages
+ * [ViewerUiState]: loading (shimmering blank pages), locked (the password dialog,
+ * `ViewerPasswordDialog.kt`, P6.3), error (`ErrorView` with its actions, P6.6) or the pages
  * (`ViewerPages.kt`) under the floating controls (`ViewerChrome.kt`), crossfading between them.
+ * The Report action opens the share sheet with a code-only report (`shareErrorReport`, core:ui).
  *
  * The viewer draws edge to edge (no bottom navigation, `:app` hides it on this route) and pads
  * the pages with the system-bar insets *ignoring visibility*, so hiding the bars on tap never
@@ -48,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.PdfPageImage
+import com.paperloom.pdf.core.ui.error.shareErrorReport
 import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
@@ -85,6 +88,13 @@ fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: V
             }
 
             ViewerEffect.Close -> currentOnBack()
+
+            is ViewerEffect.ShareReport -> {
+                if (!shareErrorReport(context, effect.code)) {
+                    val message = context.getString(R.string.viewer_report_none)
+                    scope.launch { snackbarHostState.showSnackbar(message) }
+                }
+            }
         }
     }
 
@@ -119,6 +129,8 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
         PaperloomCrossfade(targetState = state.body, label = "viewerBody") { body ->
             when (body) {
                 ViewerBody.Loading -> ViewerLoading(contentPadding)
+                // Nothing behind the password dialog until the file is unlocked.
+                ViewerBody.Locked -> Box(modifier = Modifier.fillMaxSize())
                 ViewerBody.Error -> state.error?.let { message ->
                     ErrorView(
                         message = message,
@@ -132,7 +144,7 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
                 ViewerBody.Pages -> ViewerPagesBody(state = state, onEvent = onEvent, contentPadding = contentPadding)
             }
         }
-        // While loading or failed, only the back arrow and name are offered.
+        // While loading, locked or failed, only the back arrow and name are offered.
         if (state.body != ViewerBody.Pages) {
             ViewerTopBar(
                 title = state.title,
@@ -141,6 +153,9 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
                 onTool = null,
                 modifier = Modifier.align(Alignment.TopCenter)
             )
+        }
+        state.passwordPrompt?.let { prompt ->
+            ViewerPasswordDialog(prompt = prompt, fileName = state.title, onEvent = onEvent)
         }
     }
 }

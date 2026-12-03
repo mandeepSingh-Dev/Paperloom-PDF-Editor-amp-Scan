@@ -7,6 +7,10 @@
  * fetcher renders it. An optional sharper [detailModel] is drawn on top while zoomed in, with the
  * normal image staying visible underneath until the sharper one is ready.
  *
+ * If the page fails to render (out of memory, a damaged page; P6.6) the shimmer stops and the sheet
+ * says "Couldn't show this page · Tap to try again"; a tap starts a fresh request. The rest of
+ * the document keeps working, so one bad page never turns into a full-screen error.
+ *
  * Also [PrefetchImages], which warms the image loader for pages just outside the screen (the
  * viewer renders visible pages ± 2, P6.1).
  */
@@ -20,25 +24,37 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import coil3.SingletonImageLoader
 import coil3.compose.AsyncImage
 import coil3.request.ImageRequest
+import com.paperloom.pdf.core.ui.R
+import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.shimmer
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
@@ -62,8 +78,12 @@ fun PdfPageImage(
 ) {
     val colors = PaperloomTheme.colors
     val shape = RoundedCornerShape(PaperloomTheme.radii.sm / 2)
-    // Whether the normal image has arrived; reset when the page changes.
+    // Whether the normal image has arrived or failed; reset when the page changes.
     var loaded by remember(model) { mutableStateOf(false) }
+    var failed by remember(model) { mutableStateOf(false) }
+    // Bumped by "tap to try again": a new key recreates the AsyncImage, which sends a new request
+    // (Coil never caches failures, so the retry really renders again).
+    var attempt by remember(model) { mutableIntStateOf(0) }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -71,16 +91,27 @@ fun PdfPageImage(
             .shadow(PaperloomTheme.elevation.raised, shape)
             .clip(shape)
             .background(colors.pagePaper)
-            .shimmer(visible = !loaded)
+            .shimmer(visible = !loaded && !failed)
             .semantics { this.contentDescription = contentDescription }
     ) {
         if (model != null) {
-            AsyncImage(
-                model = model,
-                contentDescription = null,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds,
-                onSuccess = { loaded = true }
+            key(attempt) {
+                AsyncImage(
+                    model = model,
+                    contentDescription = null,
+                    modifier = Modifier.fillMaxSize(),
+                    contentScale = ContentScale.FillBounds,
+                    onSuccess = { loaded = true },
+                    onError = { failed = true }
+                )
+            }
+        }
+        if (failed) {
+            PageFailed(
+                onRetry = {
+                    failed = false
+                    attempt++
+                }
             )
         }
         if (detailModel != null) {
@@ -91,6 +122,41 @@ fun PdfPageImage(
                 contentScale = ContentScale.FillBounds
             )
         }
+    }
+}
+
+/** Message over a page that failed to render; the whole sheet is the retry button. */
+@Composable
+private fun PageFailed(onRetry: () -> Unit) {
+    val colors = PaperloomTheme.colors
+    val spacing = PaperloomTheme.spacing
+    val retryLabel = stringResource(R.string.page_image_retry)
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .debouncedClickable(onClickLabel = retryLabel, role = Role.Button, onClick = onRetry)
+            .padding(spacing.md),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(spacing.xs, Alignment.CenterVertically)
+    ) {
+        Icon(
+            painter = painterResource(R.drawable.ic_error_outline),
+            contentDescription = null,
+            modifier = Modifier.size(PaperloomTheme.sizes.icon),
+            tint = colors.contentMuted
+        )
+        Text(
+            text = stringResource(R.string.page_image_failed),
+            style = PaperloomTheme.typography.titleSmall,
+            color = colors.content,
+            textAlign = TextAlign.Center
+        )
+        Text(
+            text = retryLabel,
+            style = PaperloomTheme.typography.bodySmall,
+            color = colors.contentMuted,
+            textAlign = TextAlign.Center
+        )
     }
 }
 

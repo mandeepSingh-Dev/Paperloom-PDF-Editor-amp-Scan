@@ -183,6 +183,12 @@ object PaperloomSizes {
     /** The fast-scroll thumb on the viewer's right edge (the touch area is wider, 48 dp). */
     val fastScrollThumbWidth = 6.dp
     val fastScrollThumbHeight = 64.dp
+
+    // --- Added in P6.3 (password dialog, canvas `Password`). ---
+
+    /** Gradient lock tile at the top of the password dialog, and the lock icon inside it. */
+    val passwordBadge = 64.dp
+    val passwordBadgeIcon = 30.dp
 }
 
 /**

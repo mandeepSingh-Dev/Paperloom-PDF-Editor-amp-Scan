@@ -4,6 +4,8 @@
  * `open` holds the document's render session for the viewer and reads every page's size, so the
  * viewer can lay out all pages before any of them renders. Page bitmaps then come through the
  * image loader (`PdfPageRequest` → `PdfPageFetcher` in `:app`), which reuses the held session.
+ * A password (P6.3) is passed straight to the cache, which decrypts to a temp copy and deletes it
+ * when the viewer lets go. The password is never logged or kept here (ADR-007).
  */
 package com.paperloom.pdf.core.pdf.render
 
@@ -22,8 +24,8 @@ internal class SessionViewerRepository @Inject constructor(
     private val logger: Logger
 ) : ViewerRepository {
 
-    override suspend fun open(document: PdfDocumentRef): AppResult<DocumentPages> {
-        val session = when (val held = sessions.hold(document)) {
+    override suspend fun open(document: PdfDocumentRef, password: String?): AppResult<DocumentPages> {
+        val session = when (val held = sessions.hold(document, password)) {
             is AppResult.Success -> held.value
             is AppResult.Failure -> return held
         }

@@ -29,4 +29,14 @@
     <string name="viewer_dock_reader">Reader</string>
 
     <string name="viewer_soon">This comes in a later update.</string>
+
+    <!-- Password dialog (P6.3, canvas Password). -->
+    <string name="viewer_password_title">Password protected</string>
+    <string name="viewer_password_body">Enter the password to open</string>
+    <string name="viewer_password_remember">Remember for this file</string>
+    <string name="viewer_password_cancel">Cancel</string>
+    <string name="viewer_password_open">Open</string>
+
+    <!-- Report action (P6.6): no app can receive the error report. -->
+    <string name="viewer_report_none">No app can send the report.</string>
 </resources>

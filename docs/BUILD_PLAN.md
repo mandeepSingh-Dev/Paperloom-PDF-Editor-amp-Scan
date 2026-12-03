@@ -304,7 +304,9 @@ shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
   "Save as"); sizes `sheetThumbnailWidth/Height` (P5.2); `core:ui/text/FileDetailsText` ("2.4 MB · Today" line for
   file rows outside Files) and sizes `headerLogo`, `chipDot`, `homeGlow` (P5.4); `PdfPageImage` + `PrefetchImages` (P6.1;
   full page with shimmer and zoom detail overlay) and the viewer sizes `viewerTopBar`, `viewerDock`, `viewerDockPill*`,
-  `pageIndicatorHeight`, `fastScrollThumb*` (P6.1).
+  `pageIndicatorHeight`, `fastScrollThumb*` (P6.1); sizes `passwordBadge`, `passwordBadgeIcon` (P6.3); `PdfPageImage`
+  "couldn't show this page · tap to try again" state and `core:ui/error/shareErrorReport` (code-only report for the
+  Report action, any screen) (P6.6).
 - Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
   page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
   `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
@@ -340,9 +342,18 @@ Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error 
 - **P6.2 Open from other apps.** Intent filters for `application/pdf` (`ACTION_VIEW`, `ACTION_SEND`); Back returns to the calling app. *Canvas:* — (no screen; lands in `Viewer`)
   *As built:* `AndroidManifest.xml` intent filters on `MainActivity` for `ACTION_VIEW` (`content://`, `file://`, mimeType `application/pdf`) and `ACTION_SEND` (`application/pdf`). `ExternalOpenParser` parses intents via `IntentCompat.getParcelableExtra`. `ExternalOpenViewModel` handles document requests and requests persistable read access via `FileRepository.keepAccess` off the main thread. `MainActivity` parses intents in `onCreate` (`savedInstanceState == null`) and `onNewIntent`. `PaperloomApp` and `PaperloomNavHost` navigate to the viewer and override Back (top-bar arrow and system `BackHandler`) when opened externally to finish the activity (`finish()`) instead of returning to Home.
 - **P6.3 Password dialog.** Detect encryption, decrypt to temp file, render; wrong-password shake + message; temp file deleted on close. "Remember for this file" stores the password encrypted with a Keystore key (Tink), opt-in. *Canvas:* `Password`
+  *As built:* `ViewerRepository.open(document, password)` → `RenderSessionCache.hold(…, password)` (PdfBox decrypts to a
+  temp copy; password sessions are closed as soon as they're idle, so the copy is deleted when the viewer closes).
+  `feature:viewer` `DocumentUnlocker` tries the known, then the remembered password; `ViewerPasswordDialog` (kit
+  `PasswordField`, E22 + shake, opt-in remember). `RememberedPasswordRepository` (core:domain) →
+  `TinkRememberedPasswordRepository` (core:data: Keystore-held Tink AES-256-GCM key, own DataStore, SHA-256 URI keys).
 - **P6.4 Thumbnails.** Page grid, current page outlined, tap to jump. *Canvas:* `Thumbnails`
 - **P6.5 Search in document.** Text positions → page coordinates (rotation and crop box aware), highlights with current match emphasised, "2 of 6" counter, results sheet; image-only PDFs show the "Run OCR" prompt (wired in Phase 15). *Canvas:* `ViewerSearch`
 - **P6.6 Error states.** Corrupt, moved/deleted, permission lost, out of memory, unsupported — all through `ErrorView` with actions. *Canvas:* `ErrorState`
+  *As built:* open failures → kit `ErrorView` with catalogue actions (Retry reloads, Enter password, Report →
+  `shareErrorReport` share sheet with code, app version, device and Android only; others leave the viewer). A page that
+  fails to render shows a tap-to-retry state inside `PdfPageImage`. Canvas extras (illustration, "Things to try") not
+  built; see PROGRESS.md.
 
 **Done when:** a 300-page PDF shows page 1 in under 1 s and scrolls smoothly on a mid-range phone; WhatsApp → open lands in the viewer; every corrupt-corpus file shows a friendly error, never a crash. → **Start an internal test track now** so real phones test the reader early.
 

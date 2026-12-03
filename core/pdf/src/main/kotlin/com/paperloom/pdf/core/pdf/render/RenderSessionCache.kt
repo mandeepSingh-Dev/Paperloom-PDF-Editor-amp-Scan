@@ -17,6 +17,10 @@
  *
  * Opening happens under the cache's lock so two callers asking for the same document at once
  * share one session instead of opening it twice.
+ *
+ * Password-protected documents (P6.3): the viewer passes the password to [hold]. Such a session
+ * is closed as soon as nobody holds or uses it, which deletes its decrypted temp copy; page
+ * fetches that arrive later reopen without a password and fail quietly (the viewer is gone).
  */
 package com.paperloom.pdf.core.pdf.render
 
@@ -37,8 +41,13 @@ import kotlinx.coroutines.withContext
 @Singleton
 class RenderSessionCache @Inject constructor(private val renderer: PageRenderer, dispatchers: DispatcherProvider) {
 
-    /** One open session and who is using it. Only touched under [mutex]. */
-    private class Entry(val session: RenderSession) {
+    /**
+     * One open session and who is using it. Only touched under [mutex].
+     *
+     * @property closeWhenIdle true for a session opened with a password: its decrypted temp copy
+     *   must not outlive the viewer (P6.3), so it is never kept as an idle session.
+     */
+    private class Entry(val session: RenderSession, val closeWhenIdle: Boolean) {
         /** Viewers holding the document open. */
         var holds = 0
 
@@ -69,18 +78,22 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
      * An idle session left from an earlier visit is closed and reopened first, so a file changed
      * by a tool or another app in the meantime is read fresh.
      *
+     * @param password user password of an encrypted file, or null.
      * @return the session (owned by the cache: never close it yourself), or the errors of
      *   [PageRenderer.open].
      */
-    suspend fun hold(document: PdfDocumentRef): AppResult<RenderSession> = mutex.withLock {
+    suspend fun hold(document: PdfDocumentRef, password: String? = null): AppResult<RenderSession> = mutex.withLock {
         val key = document.uri
         entries[key]?.takeIf { it.isIdle }?.let { stale ->
             entries.remove(key)
             stale.session.close()
         }
-        when (val result = entryLocked(document)) {
+        when (val result = entryLocked(document, password)) {
             is AppResult.Success -> {
                 result.value.holds++
+                // Trim only after counting the hold, or a fresh password session (idle until now)
+                // would be closed straight away.
+                trimLocked()
                 AppResult.Success(result.value.session)
             }
 
@@ -112,8 +125,11 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
         block: suspend (RenderSession) -> AppResult<T>
     ): AppResult<T> {
         val entry = mutex.withLock {
-            when (val result = entryLocked(document)) {
-                is AppResult.Success -> result.value.also { it.uses++ }
+            when (val result = entryLocked(document, password = null)) {
+                is AppResult.Success -> result.value.also {
+                    it.uses++
+                    trimLocked()
+                }
                 is AppResult.Failure -> return result
             }
         }
@@ -130,17 +146,19 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
         }
     }
 
-    /** The entry for [document], opened now if there is none. Caller holds [mutex]. */
-    private suspend fun entryLocked(document: PdfDocumentRef): AppResult<Entry> {
+    /**
+     * The entry for [document], opened now (with [password]) if there is none. Caller holds [mutex].
+     */
+    private suspend fun entryLocked(document: PdfDocumentRef, password: String?): AppResult<Entry> {
         entries[document.uri]?.let { existing ->
             existing.lastUsed = ++tick
             return AppResult.Success(existing)
         }
-        return when (val opened = renderer.open(document)) {
+        return when (val opened = renderer.open(document, password)) {
             is AppResult.Success -> {
-                val entry = Entry(opened.value).apply { lastUsed = ++tick }
+                val entry = Entry(opened.value, closeWhenIdle = password != null).apply { lastUsed = ++tick }
                 entries[document.uri] = entry
-                trimLocked()
+                // No trim here: the caller counts its hold or use first, then trims.
                 AppResult.Success(entry)
             }
 
@@ -148,8 +166,14 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
         }
     }
 
-    /** Closes the least recently used idle sessions beyond [MAX_IDLE]. Caller holds [mutex]. */
+    /**
+     * Closes every idle password-protected session, then the least recently used idle sessions
+     * beyond [MAX_IDLE]. Caller holds [mutex].
+     */
     private suspend fun trimLocked() {
+        entries.filterValues { it.isIdle && it.closeWhenIdle }.keys.toList().forEach { key ->
+            entries.remove(key)?.session?.close()
+        }
         val idle = entries.filterValues { it.isIdle }.entries.sortedBy { it.value.lastUsed }
         val excess = idle.size - MAX_IDLE
         if (excess <= 0) return

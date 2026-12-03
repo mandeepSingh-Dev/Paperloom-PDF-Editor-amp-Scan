@@ -5,9 +5,11 @@
 
 ## Current status
 - **Phase:** 6 — Viewer
-- **Last done:** P6.2 Open from other apps — written 2026-12-03, **not build-verified** (owner builds in Android Studio and
-  pastes error lines; Claude ran no Gradle command and made no commit). P6.1 also written, not build-verified.
-- **Next step:** owner builds P6.1 and P6.2 and tests on a phone (open from WhatsApp, Gmail, Files by Google; Back returns to calling app; rotate; non-PDF shows error). Then P6.3 Password dialog.
+- **Last done:** session 6B = P6.3 Password dialog + P6.6 Error states — **build-verified** by the owner in Android
+  Studio (2026-12-03), together with P6.1 and P6.2. Not yet tried on a phone.
+- **Next step:** owner tests P6.1–P6.3 + P6.6 on a phone (open from WhatsApp/Gmail/Files; Back returns to the
+  calling app; a protected PDF asks for its password, wrong password shakes, "Remember" skips the dialog next time; a
+  damaged file shows the error with Report). Then session 6C: P6.4 Thumbnails + P6.5 Search in document.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -27,16 +29,17 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 4A: P4.1 + P4.2 + P4.3 ✅ · 4B: P4.4 ✅ · 4C: P4.5 + P4.6 ✅ (4B and 4C done in one session at the owner's request)
 - 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
 - 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
-- Next: 6A: P6.1 (written, not build-verified) · then P6.2 … P6.6
+- 6A: P6.1 ✅ · P6.2 ✅ (Android Studio agent) — build-verified 2026-12-03
+- 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · Next: 6C: P6.4 + P6.5
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 6 checklist
-- [x] P6.1 Viewer core (written 2026-12-03, not build-verified)
-- [x] P6.2 Open from other apps (written 2026-12-03, not build-verified)
-- [ ] P6.3 Password dialog
+- [x] P6.1 Viewer core (build-verified 2026-12-03; not tried on a phone)
+- [x] P6.2 Open from other apps (build-verified 2026-12-03; not tried on a phone)
+- [x] P6.3 Password dialog (build-verified 2026-12-03; not tried on a phone)
 - [ ] P6.4 Thumbnails
 - [ ] P6.5 Search in document
-- [ ] P6.6 Error states
+- [x] P6.6 Error states (build-verified 2026-12-03; not tried on a phone)
 
 ## Phase 5 checklist
 - [x] P5.1 Files screen (not tried on a phone)
@@ -95,6 +98,59 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P6.6 Error states (session 6B, with P6.3)
+- **Status:** written; **build-verified** by the owner in Android Studio (2026-12-03). No commit by Claude. Nothing tried on a phone yet.
+- **What was built:**
+  - Viewer error actions (`ViewerViewModel.onErrorAction`): Retry reloads (E04 read failed, E40 out of memory, E99);
+    Enter password opens the dialog; Report → `ViewerEffect.ShareReport(code)` → new `core:ui/error/ErrorReport.kt`
+    `shareErrorReport(context, code)`: share sheet with error code, app version, device model and Android version only
+    (no file, name, URI or stack trace, ADR-007), snackbar "No app can send the report." if nothing can take it; every
+    other action (Choose another file for E01/E10/E20/E27, Open again for E02, OK, Cancel) leaves the viewer (or returns
+    to the calling app, P6.2). Error after a password (e.g. damaged protected file) also lands in `ErrorView`.
+  - `PdfPageImage` (core:ui): a page whose image fails (out-of-memory or damaged page; Coil `onError`) stops shimmering
+    and shows "Couldn't show this page · Tap to try again"; the tap re-requests (new `key`). One bad page no longer
+    looks like endless loading, and the rest of the document keeps working.
+  - Strings: `error_report_subject/body/chooser` (core:ui `strings_errors.xml`), `page_image_failed/retry`,
+    `viewer_report_none`.
+- **Differences from the canvas (`ErrorState`):** the viewer keeps kit `ErrorView` (icon, title, body, "Code Exx",
+  primary/secondary buttons) under its top bar with a back arrow. Not built: the torn-page illustration, the error-tinted
+  glow, the "Things to try" card, the full-width gradient "Try again" and the "Report a problem · E01" text link (the
+  catalogue's Report button does that job). The canvas screen is a tool failure (Compress); tool error screens come with
+  Phase 7's ToolScaffold, which is the better place for the richer layout.
+- **Follow-ups:** "Open again" (E02) and "Choose another file" only close the viewer; making them launch the system
+  picker belongs with P7.3 File picker. An `ErrorView` shake on a repeated failed Retry isn't wired (the view is
+  recreated by the crossfade). Report could add a sanitized stack trace later (ADR-006 rule 6 allows it).
+
+### 2026-12-03 — P6.3 Password dialog (session 6B)
+- **Status:** written; **build-verified** by the owner in Android Studio (2026-12-03). No commit by Claude. Nothing tried on a phone yet.
+- **New dependency:** `tink-android` 1.15.0 (`gradle/libs.versions.toml` `tink`, used by `core:data` only). If Android
+  Studio offers a newer Tink, bumping the version is fine.
+- **What was built:**
+  - `core:domain/viewer/RememberedPasswordRepository` (get / remember / forget) and `ViewerRepository.open(document,
+    password = null)`.
+  - `core:data/security/TinkRememberedPasswordRepository` (bound in `DataModule`): AES-256-GCM Tink keyset, master key in
+    the Android Keystore (`android-keystore://paperloom_password_master_key`), keyset in private prefs
+    `paperloom_password_keyset`; ciphertext Base64 in its own DataStore file `remembered_passwords`, entry key = SHA-256
+    of the URI (also the AEAD associated data). Undecryptable entries (key wiped) are dropped and the user is asked again.
+  - `core:pdf`: `SessionViewerRepository` passes the password to `RenderSessionCache.hold(document, password)`, which
+    opens through `PageRenderer.open(document, password)` (PdfBox decrypts to a temp job copy, P4.2). Password sessions
+    are marked `closeWhenIdle`: closed as soon as nobody holds or uses them, so the decrypted copy is deleted when the
+    viewer closes (not kept as the one idle session). Trimming now happens after the hold/use is counted, so a fresh
+    password session is never closed straight away.
+  - `feature:viewer`: `DocumentUnlocker` (known password → remembered → none; a remembered password that stopped working
+    is forgotten and the dialog opens without the "wrong" line; a typed password is stored only if "Remember" is ticked),
+    `PasswordPrompt` in `ViewerUiState` + `ViewerBody.Locked`, `ViewerEvent.Password` (Changed / RememberChanged / Submit
+    / Cancel), `ViewerPasswordDialog` (canvas `Password`: gradient lock tile, title, "Enter the password to open" + bold
+    file name, kit `PasswordField` with focus, E22 text + shake, remember checkbox row, Cancel / Open with progress).
+    The file name is looked up when the dialog first shows. Typed passwords live only in memory and never in `toString`.
+  - Sizes `passwordBadge` (64 dp) / `passwordBadgeIcon` (30 dp); icon `ic_viewer_lock`; strings `viewer_password_*`.
+- **Differences from the canvas:** the error line uses the catalogue E22 body ("That password didn't work. Check it and
+  try again.") instead of "Wrong password. Passwords are case-sensitive." (ADR-006: one message per code). The blurred
+  Files list behind the dialog is the viewer's empty page area with its top bar. The lock tile uses the brand-vivid
+  linear gradient, not the canvas's two radial blobs. Tapping outside doesn't dismiss (stray taps would leave the viewer).
+- **Follow-ups:** no screen to forget a remembered password yet (Settings / file actions later). P9.3 Unlock can reuse
+  `PasswordCard` if it moves to `core:ui` then.
+
 ### 2026-12-03 — P6.2 Open from other apps
 - **Status:** written, **not build-verified**. Claude ran no Gradle command and made no commit (owner rule). Owner:
   build in Android Studio, paste error lines; nothing tried on a phone yet.

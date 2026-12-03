@@ -10,4 +10,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
   - `db/`: Room `PaperloomDatabase` v1 (recent_files, favorites, reading_positions, signatures, tool_history); schema in `schemas/`; migration policy in its KDoc (no destructive fallback).
   - `library/`: Room repositories for recents, favourites, reading positions, signature index, tool history.
   - `settings/`: `DataStoreSettingsRepository` (Preferences DataStore, corrupt file → defaults).
+  - `security/` (P6.3): `TinkRememberedPasswordRepository` — "Remember for this file" passwords, AES-256-GCM via a Tink keyset whose master key lives in the Android Keystore (ADR-007; not the deprecated `EncryptedSharedPreferences`). Own DataStore file `remembered_passwords`, keyed by SHA-256 of the URI (no URIs stored there). Dependency `tink-android`.
   - `di/DataModule` binds everything.
