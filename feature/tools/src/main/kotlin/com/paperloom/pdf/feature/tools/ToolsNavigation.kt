@@ -1,15 +1,18 @@
 /**
- * Navigation entries of the tool framework (`feature:tools`, P7.3 / P7.4; conventions from P2.3).
+ * Navigation entries of the tool framework (`feature:tools`, P7.3–P7.7; conventions from P2.3).
  *
- * The four-step flow is pick → configure → process → result. This file owns the first three:
+ * The four-step flow is pick → configure → process → result:
  * - [ToolPickerRoute]: the file picker, driven by the tool's rules (P7.3).
  * - [ToolConfigureRoute]: the generic configure screen on `ToolScaffold` (P7.4), used by tools
  *   without options and as the stand-in until a tool's own screen exists.
  * - [ToolProcessingRoute]: progress of the background job and the failure path (P7.5 / P7.8).
+ * - [ToolResultRoute]: the outputs with Open / Share / Save as / Print / Delete, rename and
+ *   "Continue with" (P7.6; the Save as sheet, P7.7, is part of that screen).
  *
- * `:app` adds both destinations and decides where each step leads (features never navigate to each
+ * `:app` adds the destinations and decides where each step leads (features never navigate to each
  * other, ADR-005): picker → `onFilesPicked` → configure (later: the tool feature's own configure
- * route); configure → `onStart` → Processing (P7.5); Processing → `onFinished` → Result (P7.6).
+ * route); configure → `onStart` → Processing (P7.5); Processing → `onFinished` → Result (P7.6),
+ * after removing the finished flow from the back stack ([popToolFlow]).
  * Only tool keys and URI strings travel in routes, never bytes (CLAUDE.md).
  */
 package com.paperloom.pdf.feature.tools
@@ -17,6 +20,7 @@ package com.paperloom.pdf.feature.tools
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
@@ -24,6 +28,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.feature.tools.configure.ToolConfigureScreen
 import com.paperloom.pdf.feature.tools.picker.FilePickerScreen
 import com.paperloom.pdf.feature.tools.processing.ProcessingScreen
+import com.paperloom.pdf.feature.tools.result.ResultScreen
 import kotlinx.serialization.Serializable
 
 /**
@@ -64,6 +69,20 @@ data class ToolProcessingRoute(val toolKey: String, val documentUris: List<Strin
     override fun toString(): String = "ToolProcessingRoute($toolKey, ${documentUris.size} files)"
 }
 
+/**
+ * The Result screen of one finished run (P7.6).
+ *
+ * @property toolKey `ToolId.key` of the tool that ran.
+ * @property inputUris the files it started from, in order (for "Replace original" and the size
+ *   line). Never logged.
+ * @property outputUris its outputs (`file://` refs in the app's output folder), in order. Never logged.
+ */
+@Serializable
+data class ToolResultRoute(val toolKey: String, val inputUris: List<String>, val outputUris: List<String>) {
+    /** Hides the URIs (ADR-007). */
+    override fun toString(): String = "ToolResultRoute($toolKey, ${inputUris.size} in, ${outputUris.size} out)"
+}
+
 /** Pushes the file picker for [tool], optionally with [preselected] files already ticked. */
 fun NavController.navigateToToolPicker(tool: ToolId, preselected: List<PdfDocumentRef> = emptyList()) {
     navigate(ToolPickerRoute(tool.key, preselected.map { it.uri })) { launchSingleTop = true }
@@ -77,6 +96,14 @@ fun NavController.navigateToToolConfigure(tool: ToolId, files: List<PdfDocumentR
 /** Pushes the Processing screen, which starts [tool] on [files] in the background (P7.5). */
 fun NavController.navigateToToolProcessing(tool: ToolId, files: List<PdfDocumentRef>) {
     navigate(ToolProcessingRoute(tool.key, files.map { it.uri })) { launchSingleTop = true }
+}
+
+/**
+ * Pushes the Result screen for a finished run of [tool] (P7.6). Call [popToolFlow] first so Back
+ * from the result returns to where the tool was opened, not to Processing.
+ */
+fun NavController.navigateToToolResult(tool: ToolId, inputs: List<PdfDocumentRef>, outputs: List<PdfDocumentRef>) {
+    navigate(ToolResultRoute(tool.key, inputs.map { it.uri }, outputs.map { it.uri })) { launchSingleTop = true }
 }
 
 /**
@@ -153,13 +180,14 @@ fun NavGraphBuilder.toolConfigureScreen(
  * Adds the Processing destination (P7.5 / P7.8): slides like every stack screen, edge to edge.
  *
  * @param motion the theme's motion values.
- * @param onFinished the job succeeded: `:app` shows the outputs (Result, P7.6).
+ * @param onFinished the job succeeded: `:app` shows the result (P7.6). Gets the tool, the run's
+ *   inputs (from the route) and its outputs.
  * @param onLeave cancelled, or closed after a failure: normally back to configure.
  * @param onChangeFiles "Choose another file" on a failure: back to the picker.
  */
 fun NavGraphBuilder.toolProcessingScreen(
     motion: PaperloomMotion,
-    onFinished: (ToolId, List<PdfDocumentRef>) -> Unit,
+    onFinished: (tool: ToolId, inputs: List<PdfDocumentRef>, outputs: List<PdfDocumentRef>) -> Unit,
     onLeave: () -> Unit,
     onChangeFiles: (ToolId, List<PdfDocumentRef>) -> Unit
 ) {
@@ -168,7 +196,41 @@ fun NavGraphBuilder.toolProcessingScreen(
         exitTransition = { PaperloomTransitions.screenExit(motion) },
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
+    ) { entry ->
+        // The inputs come from the route itself, so ProcessingScreen's own callback stays as it was.
+        val inputs = entry.toRoute<ToolProcessingRoute>().documentUris.map(::PdfDocumentRef)
+        ProcessingScreen(
+            onFinished = { tool, outputs -> onFinished(tool, inputs, outputs) },
+            onLeave = onLeave,
+            onChangeFiles = onChangeFiles
+        )
+    }
+}
+
+/**
+ * Adds the Result destination (P7.6, with the Save as sheet of P7.7): slides like every stack
+ * screen, edge to edge.
+ *
+ * @param motion the theme's motion values.
+ * @param onClose ✕ / system back, or the last output deleted: leaves the result.
+ * @param onBackToHome "Back to home": `:app` switches to the Home tab.
+ * @param onOpen "Open": `:app` pushes the viewer.
+ * @param onContinueWith a "Continue with" chip: `:app` opens that tool with these files (its
+ *   configure step for one file, its picker with them preselected for multi-select tools).
+ */
+fun NavGraphBuilder.toolResultScreen(
+    motion: PaperloomMotion,
+    onClose: () -> Unit,
+    onBackToHome: () -> Unit,
+    onOpen: (PdfDocumentRef) -> Unit,
+    onContinueWith: (ToolId, List<PdfDocumentRef>) -> Unit
+) {
+    composable<ToolResultRoute>(
+        enterTransition = { PaperloomTransitions.screenEnter(motion) },
+        exitTransition = { PaperloomTransitions.screenExit(motion) },
+        popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
+        popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ProcessingScreen(onFinished = onFinished, onLeave = onLeave, onChangeFiles = onChangeFiles)
+        ResultScreen(onClose = onClose, onBackToHome = onBackToHome, onOpen = onOpen, onContinueWith = onContinueWith)
     }
 }

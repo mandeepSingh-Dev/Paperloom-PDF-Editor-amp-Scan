@@ -85,4 +85,60 @@
     <string name="tools_recently_used">Recently used</string>
     <string name="tools_chip_all">All</string>
     <string name="tools_no_matches">No tools match \"%1$s\"</string>
+
+    <!-- Result (P7.6, canvas Result). -->
+    <string name="result_title">Done!</string>
+    <string name="result_cd_close">Close</string>
+    <!-- Size line for one input and one output; TalkBack reads "24.6 MB, now 7.9 MB". -->
+    <string name="result_cd_size_change">%1$s, now %2$s</string>
+    <!-- Green pill next to the new size; %1$d = percent. -->
+    <string name="result_smaller">%1$d%% smaller</string>
+    <plurals name="result_files_ready">
+        <item quantity="one">%1$d file ready</item>
+        <item quantity="other">%1$d files ready</item>
+    </plurals>
+    <plurals name="result_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <!-- Card details: "24 pages · Not saved yet". %1$s = pages or size, %2$s = where it is. -->
+    <string name="result_details">%1$s · %2$s</string>
+    <string name="result_location_unsaved">Not saved yet</string>
+    <string name="result_location_downloads">Download/Paperloom</string>
+    <string name="result_location_chosen">Saved</string>
+    <string name="result_location_replaced">Replaced the original</string>
+    <!-- %1$s = file name. -->
+    <string name="result_cd_rename">Rename %1$s</string>
+    <string name="result_open">Open</string>
+    <string name="result_share">Share</string>
+    <string name="result_save_to">Save to</string>
+    <string name="result_print">Print</string>
+    <string name="result_delete">Delete</string>
+    <string name="result_continue_with">Continue with</string>
+    <string name="result_back_home">Back to home</string>
+    <string name="result_rename_title">Rename file</string>
+    <string name="result_rename_confirm">Rename</string>
+    <!-- Delete confirmation; %1$s = file name. -->
+    <string name="result_delete_title">Delete %1$s?</string>
+    <string name="result_delete_body">The result is removed. Your original file is unchanged.</string>
+    <string name="result_delete_body_saved">The result and the copy you saved are deleted. Your original file is unchanged.</string>
+    <string name="result_delete_confirm">Delete</string>
+    <!-- Snackbars after Save as (P7.7). -->
+    <string name="result_saved_downloads">Saved to Download/Paperloom</string>
+    <string name="result_saved_chosen">Saved</string>
+    <string name="result_saved_replaced">Original replaced</string>
+
+    <!-- Save as sheet (P7.7, canvas SaveAs). -->
+    <string name="save_as_title">Save as</string>
+    <string name="save_as_mode_copy">New copy</string>
+    <string name="save_as_mode_replace">Replace original</string>
+    <!-- Shown instead of the name field when replacing; %1$s = the original's name. -->
+    <string name="save_as_replace_note">Overwrites %1$s with the result. This can\'t be undone.</string>
+    <string name="save_as_replace_note_unknown">Overwrites the original file with the result. This can\'t be undone.</string>
+    <string name="save_as_conflict">A file with this name already exists</string>
+    <string name="save_as_keep_both">Keep both</string>
+    <string name="save_as_replace">Replace</string>
+    <string name="save_as_folder">Save to</string>
+    <string name="save_as_save">Save</string>
+    <string name="save_as_replace_original">Replace original</string>
 </resources>

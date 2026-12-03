@@ -155,6 +155,10 @@ internal object BrandPalette {
     // Added in P6.5 from the canvas `ViewerSearch`.
     val HighlightYellow = Color(0x80FACC15)
     val HighlightOrange = Color(0x99FB923C)
+
+    // Added in P7.6 from the canvas `Result` (success badge and "smaller" pill).
+    val EmeraldLight = Color(0xFF34D399)
+    val EmeraldDeep = Color(0xFF059669)
 }
 
 /** Pastel first-line tints of placeholder pages, same in both themes (canvas `Files`, `HomeDark`). */

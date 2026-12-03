@@ -165,6 +165,17 @@ object PaperloomSizes {
     /** Size of the soft violet glow in Home's top-right corner. */
     val homeGlow = 320.dp
 
+    // --- Added in P7.2 (Tools hub, canvas `Tools`). ---
+
+    /** Size of the soft sky-blue glow behind the Tools hub title. */
+    val toolsHubGlow = 340.dp
+
+    /** How far the Tools hub glow is pushed left, off the screen edge (canvas: left −80 → centred off-corner). */
+    val toolsHubGlowOffsetX = 100.dp
+
+    /** How far the Tools hub glow is pushed up, off the screen edge (canvas: top −140). */
+    val toolsHubGlowOffsetY = 120.dp
+
     // --- Added in P6.1 (Viewer, canvas `Viewer`). ---
 
     /** Height of the viewer's translucent top bar (without the status bar). */
@@ -230,6 +241,23 @@ object PaperloomSizes {
 
     /** Icon tile of the Processing tip card (canvas: 36). */
     val processingTipIcon = 36.dp
+
+    // --- Added in P7.6 (Result, canvas `Result`). ---
+
+    /** Height of the soft success glow behind the top of the Result screen (canvas: 360). */
+    val resultGlowHeight = 360.dp
+
+    /** Round green success badge with the tick (canvas: 84). */
+    val resultSuccessBadge = 84.dp
+
+    /** Tick inside the success badge (canvas: 40). */
+    val resultSuccessIcon = 40.dp
+
+    /** Pale halo ring around the success badge (canvas: 10). */
+    val resultSuccessHalo = 10.dp
+
+    /** Gradient icon square inside a "Continue with" chip (canvas: 28). */
+    val resultContinueIcon = 28.dp
 }
 
 /**

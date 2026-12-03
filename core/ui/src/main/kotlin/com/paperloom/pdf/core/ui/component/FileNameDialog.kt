@@ -4,44 +4,26 @@
  * Used by Rename in the Files actions sheet (P5.3) and later by the viewer's rename and tools'
  * "Save as" name step. Built on the same card as [AppDialog]. The field holds the name without
  * its extension and shows the extension as a fixed suffix; the whole name starts selected so
- * typing replaces it, like the canvas. Validation happens in the ViewModel
- * (`FileNameValidator`); this component only shows the [error] it gets.
+ * typing replaces it, like the canvas (the field itself is [FileNameField], shared with "Save as"
+ * since P7.7). Validation happens in the ViewModel (`FileNameValidator`); this component only
+ * shows the [error] it gets.
  */
 package com.paperloom.pdf.core.ui.component
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.BasicAlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.TextRange
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.ui.R
 import com.paperloom.pdf.core.ui.error.toUiMessage
-import com.paperloom.pdf.core.ui.motion.shake
-import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
@@ -113,16 +95,6 @@ internal fun FileNameDialogCard(
     modifier: Modifier = Modifier,
     requestFocus: Boolean = false
 ) {
-    // The ViewModel owns the text; the selection is pure UI state, so it lives here. Start with the
-    // whole name selected so typing replaces it.
-    var field by remember { mutableStateOf(TextFieldValue(value, TextRange(0, value.length))) }
-    if (field.text != value) {
-        // The ViewModel changed the text itself (e.g. trimmed it): keep the cursor at the end.
-        field = TextFieldValue(value, TextRange(value.length))
-    }
-    val focusRequester = remember { FocusRequester() }
-    LaunchedEffect(requestFocus) { if (requestFocus) focusRequester.requestFocus() }
-
     AppDialogCard(
         title = title,
         body = null,
@@ -135,29 +107,16 @@ internal fun FileNameDialogCard(
         modifier = modifier,
         confirmEnabled = enabled
     ) {
-        OutlinedTextField(
-            value = field,
-            onValueChange = { edited ->
-                field = edited
-                if (edited.text != value) onValueChange(edited.text)
-            },
-            modifier = Modifier
-                .fillMaxWidth()
-                .focusRequester(focusRequester)
-                .shake(shakeTrigger),
+        // The field (selection, suffix, hint, shake) is shared with the Save as sheet (P7.7).
+        FileNameField(
+            value = value,
+            onValueChange = onValueChange,
+            extension = extension,
+            error = error,
+            shakeTrigger = shakeTrigger,
             enabled = enabled,
-            suffix = { Text(extension, color = PaperloomTheme.colors.contentMuted) },
-            supportingText = { Text(error?.asString() ?: stringResource(R.string.file_name_hint)) },
-            isError = error != null,
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.None,
-                autoCorrectEnabled = false,
-                imeAction = ImeAction.Done
-            ),
-            keyboardActions = KeyboardActions(onDone = { if (enabled) onConfirm() }),
-            singleLine = true,
-            shape = RoundedCornerShape(PaperloomTheme.radii.md),
-            colors = paperloomTextFieldColors()
+            requestFocus = requestFocus,
+            onDone = onConfirm
         )
     }
 }

@@ -5,11 +5,15 @@
 
 ## Current status
 - **Phase:** 7 — Four-step tool framework
-- **Last done:** session 7C-1: P7.2 Tools hub — written 2026-12-03, **written, not build-verified**.
+- **Last done:** session 7C-2: P7.6 Result + P7.7 Save as sheet (Claude Code, owner's decision 2026-12-03) —
+  **build-verified 2026-12-03** (owner: build passed, app launches; built together with the 7C-1 hub glow-token fix).
+  Phone test plan (log) still to run.
+  Session 7C-1: P7.2 Tools hub (Android Studio agent) — **build-verified and run on a phone 2026-12-03**
+  (owner); Claude reviewed the diff and moved the hub glow sizes to tokens (needs one rebuild, see log).
   Session 7B (P7.5 + P7.8) build-verified and run on a phone 2026-12-03.
   Session 7A (P7.1 + P7.3 + P7.4) build-verified and phone-tested 2026-12-03.
-- **Next step:** the agent session 7C-2 (P7.6 + P7.7; specs `Result.md` / `SaveAs.md` still to write), then 7D. Owner still owes
-  the Phase 6 phone test.
+- **Next step:** owner runs the 7C-2 phone test plan (log); then 7D (Claude: remove the
+  debug "Try file picker" shortcuts, run the Phase 7 "Done when" check). Owner still owes the Phase 6 phone test.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -32,18 +36,19 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 6A: P6.1 ✅ · P6.2 ✅ (Android Studio agent) — build-verified 2026-12-03
 - 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · 6C: P6.4 ✅ (Android Studio agent) + P6.5 ✅ (build-verified 2026-12-03)
 - 7A (Claude): P7.1 + P7.3 + P7.4 ✅ (build-verified 2026-12-03) · 7B (Claude): P7.5 + P7.8 + dummy Copy PDF ✅ (build-verified
-  2026-12-03) · 7C-1 (agent): P7.2 · 7C-2 (agent):
-  P7.6 + P7.7 · 7D (Claude): review + Phase 7 "Done when". Agent steps follow `docs/AGENT_MODE_RULES.md`.
+  2026-12-03) · 7C-1 (agent): P7.2 ✅ (build-verified 2026-12-03) · 7C-2 (Claude Code since 2026-12-03, owner's
+  decision; was agent): P7.6 + P7.7 ✅ (build-verified 2026-12-03) · 7D (Claude): review + Phase 7 "Done when". Agent
+  steps follow `docs/AGENT_MODE_RULES.md`.
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 7 checklist
 - [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
-- [x] P7.2 Tools hub (Android Studio agent, 7C-1) — written, not build-verified
+- [x] P7.2 Tools hub (Android Studio agent, 7C-1) — build-verified and run on a phone 2026-12-03; reviewed by Claude
 - [x] P7.3 File picker (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [x] P7.4 ToolScaffold (Claude, 7A) — build-verified and phone-tested 2026-12-03
 - [x] P7.5 Processing (Claude, 7B) — build-verified and run on a phone 2026-12-03
-- [ ] P7.6 Result (Android Studio agent, 7C-2)
-- [ ] P7.7 Save as sheet (Android Studio agent, 7C-2)
+- [x] P7.6 Result (Claude Code, 7C-2; was Android Studio agent until 2026-12-03) — build-verified 2026-12-03
+- [x] P7.7 Save as sheet (Claude Code, 7C-2; was Android Studio agent until 2026-12-03) — build-verified 2026-12-03
 - [x] P7.8 Failure path (Claude, 7B) — build-verified and run on a phone 2026-12-03
 
 ## Phase 6 checklist
@@ -112,8 +117,99 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-03 — P7.6 Result + P7.7 Save as sheet (session 7C-2)
+- **Owner change:** the owner decided on 2026-12-03 that Claude Code builds 7C-2 instead of the Android Studio agent
+  the plan named (BUILD_PLAN Phase 7 session list and P7.6 / P7.7 owners updated). No `Result.md` / `SaveAs.md` specs
+  were written; Claude read the canvas screens `Result` and `SaveAs` directly.
+- **Status:** written; **build-verified 2026-12-03** by the owner in Android Studio (build passed, app launches);
+  phone test plan below not yet reported. No Gradle run, no commit, no tests by Claude (owner rules). The uncommitted 7C-1
+  review fix (hub glow tokens in `PaperloomDimens` / `ToolsHubScreen`) is left in place and builds with this step.
+  `PdfPrintAdapter.kt` was moved with `git mv`, so that rename is already staged; everything else is unstaged.
+- **What was built:**
+  - `feature:tools/result/` (P7.6): `ToolResultRoute(toolKey, inputUris, outputUris)` (`ToolsNavigation.kt`, plus
+    `navigateToToolResult`, `toolResultScreen`); `ResultUiState` (files with working copy + optional `SavedCopy`,
+    `SizeChange`, rename dialog, delete index, open Save as request), `ResultViewModel` (describe + page count per
+    output, input size for the size line; Open, Share via `shareableUri`, Print via `copyTo`, Rename via
+    `FileRepository.rename` on the shown file, Delete with confirmation, Saved from the sheet, Continue with),
+    `ResultScreen` / `ResultContent`, `ResultCards.kt` (output card, Open/Share buttons, Save to/Print/Delete,
+    Continue-with chips), `ResultPreviews.kt` (also the Save as body). Drawables `ic_result_*`; strings `result_*`.
+  - `feature:tools/saveas/` (P7.7): `SaveAsUiState` (`SaveLocation`, `SaveMode`, `SaveAsRequest`), `SaveAsViewModel`
+    (validate → `findInDownloads` → conflict or `saveCopy(SaveTarget.Downloads)`; Keep both / Replace; system "Save
+    to…" → `SaveTarget.Document`; Replace original → `SaveTarget.Document(input)`; Android 9 storage permission),
+    `SaveAsSheet` + `SaveAsSheetContent`. Strings `save_as_*`. `feature:tools` now depends on `core-ktx` (`toUri`).
+  - `feature:tools` `toolProcessingScreen`: `onFinished(tool, inputs, outputs)` (inputs read from the route;
+    `ProcessingScreen` itself unchanged).
+  - `:app` `toolDestinations`: Processing `onFinished` → `popToolFlow()` + `navigateToToolResult` (**replaces the
+    viewer stand-in**); Result `onClose` = pop, `onBackToHome` = pop + Home tab, `onOpen` = viewer, `onContinueWith` =
+    picker with files preselected (multi-select tools) or configure. Debug gallery: `FileNameField` demo in "Tool
+    framework".
+  - `core:domain` `FileRepository.findInDownloads(displayName)` (default body returns null, so fakes compile);
+    `core:data` `ContentFileRepository` + `DownloadsWriter.find` (MediaStore query on `Download/Paperloom/` on 10+,
+    `File.isFile` on 9).
+  - `core:ui`: new `system/PdfSystemActions.kt` (`sharePdf`, `printPdf`, `PDF_MIME_TYPE`); `PdfPrintAdapter` moved
+    here from `feature:files` (now public; Files imports it, behaviour unchanged); new `FileNameField` (extracted
+    from `FileNameDialog`, which now uses it); tokens `gradients.success` / `successGlow` (defaults in the data class),
+    `BrandPalette.EmeraldLight` / `EmeraldDeep`, sizes `resultGlowHeight`, `resultSuccessBadge`,
+    `resultSuccessIcon`, `resultSuccessHalo`, `resultContinueIcon`; strings `share_pdf_title`, `share_pdf_none`,
+    `print_pdf_failed`, `file_name_label`.
+  - Docs: BUILD_PLAN *As built* for P7.6 / P7.7 and the owner change; READMEs of `feature:tools`, `core:ui`,
+    `core:data`, `core:domain`, `feature:files`.
+- **Differences from the canvas:** Rename opens the kit `FileNameDialog` instead of editing on the card. Open / Share
+  are custom 52 dp buttons with icons (kit `PrimaryButton` has no icon); Open uses the inverse surface (ink in light,
+  light in dark). No "Compare" action (not in this plan). Saves go to `Download/Paperloom` (existing
+  `DownloadsWriter`), not "Documents/[App Name]". The Save as sheet adds a New copy / Replace original switch (plan
+  behaviour; the canvas doesn't draw it) and only shows the conflict after Save is tapped. The size line only shows
+  for one input → one smaller output; the card thumbnail is the placeholder page (no rendered thumbnail for outputs yet).
+  "Sign" chip = the registry's Fill & sign; Compress added as a fifth candidate.
+- **Notes / watch-outs:**
+  - Possible build findings to fix (not baseline): detekt `LongMethod` / `CyclomaticComplexMethod` on
+    `ResultViewModel.onEvent` / `rename`, `SaveAsViewModel.onEvent`; Compose rules on `ResultContent` emitting a
+    `Box` plus dialogs (same pattern as `ProcessingContent`, which passed); lint `UnusedResources` should be clean.
+  - Result state (renames, saved copies) is not in `SavedStateHandle`: after process death the screen reloads from
+    the route, and an output renamed before that is dropped (its old path is gone). Unsaved outputs still expire
+    after 7 days (`ToolOutputStore`).
+  - "Replace original" is offered for any `content://` input; a provider without write access fails with the
+    catalogue E02 / E05 text under the note.
+  - The "finished" notification still opens the app's task, not the Result (possible follow-up).
+  - Files keeps its own `sharePdf`; it could switch to `core:ui/system/sharePdf` later.
+- **Phone test plan (debug build, a PDF with 10+ pages):**
+  1. Settings → "Try tool: Copy PDF" → pick a PDF → Copy PDF → Processing finishes → **Result**: green tick pops in
+     over a soft green/indigo glow, "Done!", one card "<name>_copy.pdf", "N pages · Not saved yet", no size line
+     (it only shows when the output is smaller, e.g. Compress later). ✕ and system back return to Settings (not to Processing or configure).
+  2. Open → viewer shows the copy; back → Result again. Share → share sheet with the PDF. Print → print dialog.
+  3. Rename (pencil) → dialog with the name selected → type "Report?" → error under the field + shake → type
+     "Report_final" → Rename → card shows "Report_final.pdf".
+  4. Save to → sheet "Save as": name = card name, folder row "Save to · Download/Paperloom", Save → sheet closes,
+     snackbar "Saved to Download/Paperloom", card details "… · Download/Paperloom". Check the file in the Files app
+     (Download/Paperloom). Save to again with the same name → "A file with this name already exists" + Keep both /
+     Replace, Save greyed. Keep both → saved as "Report_final (1).pdf". Again → Replace → overwrites the first one.
+  5. Save to → "New copy / Replace original" switch (input picked from storage, so `content://`) → Replace original →
+     note "Overwrites <original name> …" → Replace original → snackbar "Original replaced"; the original now has the
+     copied content. (With an input that can't be written to, an error shows under the note and shakes.)
+  6. Save to → folder row → system "Save to…" picker with the name filled in → pick a folder → snackbar "Saved",
+     card "… · Saved".
+  7. Delete → "Delete <name>?" (body mentions the saved copy when there is one) → Delete → screen closes (last
+     output); the saved copy in Download/Paperloom is gone, the original is untouched.
+  8. "Continue with": chips Copy PDF, Protect, Fill & sign, Page numbers (Copy PDF first because it's a dev tool).
+     Protect → snackbar "Protect comes in a later update.". Copy PDF → configure with the result preselected →
+     Start → Processing → a new Result; ✕ → back to the first Result; ✕ → Settings.
+  9. "Back to home" → Home tab, bottom bar visible; the Settings tab no longer shows the Result.
+  10. Android 9 phone or emulator (if available): Save to → storage permission prompt → allow → saves.
+  11. Dark mode (Open button turns light, glow still soft), "Remove animations" (tick appears without the pop, glow
+      still), font scale 2.0 (card text wraps/ellipsizes, chips wrap to new lines), TalkBack (buttons and the rename
+      button named; the size line reads "24.6 MB, now 7.9 MB, 68% smaller" once a shrinking tool exists).
+  12. Debug gallery → "Tool framework (P7.3, P7.4, P7.7)": the name field shows the error and shakes when "?" is typed;
+      Files tab → a file's actions → Rename still works (dialog now uses `FileNameField`) and Print still works
+      (adapter moved to `core:ui`).
+
 ### 2026-12-03 — P7.2 Tools hub (session 7C-1)
-- **Status:** written, **not build-verified**. Claude / agent ran no Gradle commands and made no commit (owner rule).
+- **Status:** written by the agent; **build-verified and run on a phone 2026-12-03** by the owner (commit `1a90e17`).
+- **Claude review (2026-12-03):** no PROGRESS.md history lost (only Current status lines changed); scope kept to the
+  allowed files. Fixed after review (not yet rebuilt): the hub glow used hard-coded `340.dp / 100.dp / 120.dp` →
+  new tokens `toolsHubGlow`, `toolsHubGlowOffsetX`, `toolsHubGlowOffsetY` in `PaperloomDimens`. Notes, no change:
+  localised tool names for search are read once via the application context, so an in-app language change only
+  applies after the screen's ViewModel is recreated; `take(4)` repeats `MAX_RECENTLY_USED`. The agent's phone test
+  steps 4–5 mention Copy PDF, but dev tools never appear in the hub or in Recently used (by design, P7.5).
 - **What was built:**
   - `feature:tools/hub/`: `ToolsHubUiState` (query, selected chip, recently used, visible sections, no-results flag), `ToolsHubEvent`, `ToolsHubEffect`, `ToolsHubViewModel` (@HiltViewModel; observes `ToolHistoryRepository.observeRecentlyUsedTools(limit = 4)`; filtering via `ToolRegistry` with `computeToolsHubUiState` pure helper), `ToolsHubScreen` + public `ToolsHubRoute` + previews (soft radial glow at top-start, search field, 6 category chips, Recently used section with tiles coloured by group, 4-column tool grid per group, no-results message).
   - `core:ui`: `ToolGridItem.kt` (gained optional `category: ToolCategory? = null`), `ToolGridCard.kt` (`ToolGridTile` uses `tool.category ?: category` so Recently Used tiles keep their own group colours).

@@ -381,7 +381,8 @@ diff before the owner commits.
 - **7A — Claude Code:** P7.1 + P7.3 + P7.4 (registry, file picker, ToolScaffold: the front of every tool).
 - **7B — Claude Code:** P7.5 + P7.8 + a dummy "Copy PDF" tool (worker, failure path, one real tool end to end).
 - **7C-1 — Android Studio agent:** P7.2 Tools hub (canvas spec `docs/canvas/Tools.md`).
-- **7C-2 — Android Studio agent:** P7.6 Result + P7.7 Save as sheet (canvas specs `Result.md`, `SaveAs.md`).
+- **7C-2 — Claude Code** (owner's decision 2026-12-03; was planned for the Android Studio agent): P7.6 Result + P7.7
+  Save as sheet (canvas screens `Result`, `SaveAs`; no separate spec files were written).
 - **7D — Claude Code (short):** review the agent diffs, then the Phase 7 "Done when" check ("Continue with" end to end).
 
 - **P7.1 Tool registry.** *Owner: Claude Code (7A).* `Tool` (id, name, icon, category gradient, min/max files, accepted file states, isPro, status) and a registry of all 60+ tools; unbuilt tools show "coming soon". *Canvas:* — (data; tool names/icons/groups from `Tools`)
@@ -416,8 +417,27 @@ diff before the owner commits.
   `HiltWorkerFactory`. `feature:tools` `ToolProcessingRoute` + `ProcessingViewModel` (job id in saved state) +
   `ProcessingScreen`. Dev tools `ToolId.CopyPdf` / `CopyPdfFails` live in `ToolRegistry.devTools` (not in the hub),
   opened from the debug menu. Step texts shared in `ToolUi.kt` (`stepText`).
-- **P7.6 Result.** *Owner: Android Studio agent (7C-2).* Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
-- **P7.7 Save as sheet.** *Owner: Android Studio agent (7C-2).* `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
+- **P7.6 Result.** *Owner: Claude Code (7C-2; was Android Studio agent until 2026-12-03).* Success animation, output card with inline rename, Open/Share, Save to/Print/Delete, "Continue with" chips, multi-file results. *Canvas:* `Result`
+  *As built:* `feature:tools/result/`: `ToolResultRoute(toolKey, inputUris, outputUris)`, `ResultViewModel`,
+  `ResultScreen` / `ResultContent` + `ResultCards.kt` + previews. Processing `onFinished(tool, inputs, outputs)` →
+  `:app` `popToolFlow()` + `navigateToToolResult` (replaces the viewer stand-in). Animated success glow
+  (`AnimatedMeshGradient` with `gradients.successGlow`), tick badge with a spring pop (none with reduced motion),
+  "Done!", size line + "% smaller" pill for one-in one-out runs, "N files ready" + one card per output for multi-file
+  runs. Card: name, "pages · location", Rename (kit `FileNameDialog`), Open (viewer) / Share, Save to / Print / Delete
+  (confirmation; deletes the working copy and a copy saved to a new place, never the original). "Continue with":
+  Protect, Fill & sign, Page numbers, Merge, Compress minus the current tool, max 4; multi-select tools only after a
+  multi-output run; Copy PDF first after a dev tool; `:app` opens the picker (multi-select, files preselected) or
+  configure. Unbuilt tools → "comes in a later update" snackbar. Shared `core:ui/system/` `sharePdf` / `printPdf` /
+  `PdfPrintAdapter` (moved from `feature:files`). Canvas "Compare" not built (not in this plan).
+- **P7.7 Save as sheet.** *Owner: Claude Code (7C-2; was Android Studio agent until 2026-12-03).* `{name}_{tool}` default, folder row, new copy vs replace original, conflict fixes (Keep both / Replace). *Canvas:* `SaveAs`
+  *As built:* `feature:tools/saveas/`: `SaveAsSheet` (kit `AppBottomSheet`) + `SaveAsSheetContent` +
+  `SaveAsViewModel` (own ViewModel, reset per opening). New copy / Replace original (`SegmentedControl`, only for
+  one-in one-out runs on a `content://` input); name field = new kit `FileNameField` (default = the output's own name,
+  which tools build as `{name}_{tool}`); conflict = new `FileRepository.findInDownloads` (`DownloadsWriter.find`) →
+  "A file with this name already exists" + Keep both (Downloads picks "name (1).pdf") / Replace (overwrite); folder
+  row "Save to · Download/Paperloom" opens the system "Save to…" picker (`CreateDocument`). Writes through
+  `FileRepository.saveCopy`; errors under the field with shake; Android 9 asks for `WRITE_EXTERNAL_STORAGE` first.
+  Saves go to `Download/Paperloom` (existing `DownloadsWriter`), not the canvas's "Documents/[App Name]".
 - **P7.8 Failure path.** *Owner: Claude Code (7B).* Tool failures render the catalogue message + Retry / Report. *Canvas:* `ErrorState` (tool variant)
   *As built:* the Processing screen's failed phase: kit `ErrorView` (title, body, code, catalogue actions) on the
   background with ✕, shakes on arrival; Retry queues a new job, Report shares the code-only report

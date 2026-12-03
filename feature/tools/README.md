@@ -20,22 +20,41 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
   its id in saved state, so rotation and process death find the same job. Mesh background, progress ring with %,
   step text, step list, "you can leave the app" tip, Cancel / ✕ with a "Stop …?" confirmation. Failures show the
   catalogue message in `ErrorView` (Retry = new job, Report = code-only share, Choose another file = picker). Asks for
-  the Android 13+ notification permission once. Success → `onFinished(tool, outputs)` (`:app` opens the viewer until
-  P7.6's Result screen exists).
+  the Android 13+ notification permission once. Success → `onFinished(tool, inputs, outputs)` (`:app` removes the
+  flow with `popToolFlow` and opens Result; until P7.6 it opened the viewer).
+
+- **Result (P7.6, canvas `Result`):** `ToolResultRoute(toolKey, inputUris, outputUris)`. `ResultViewModel` reads each
+  output's name / size / pages (and the input's size for "24.6 MB → 7.9 MB · 68% smaller" on one-in, one-out runs).
+  Soft animated success glow, green tick that pops in (still with "Remove animations"), "Done!", one card per output
+  (thumbnail, name, "24 pages · Not saved yet", Rename = kit `FileNameDialog`; Open / Share; Save to / Print / Delete
+  with confirmation), "Continue with" chips (Protect, Fill & sign, Page numbers, Merge, Compress minus the tool that ran;
+  only multi-select tools after a multi-output run; Copy PDF first after a developer tool) and "Back to home".
+  Open / Share / Print / Rename act on the saved copy once there is one. Delete removes the working copy and a copy
+  saved from this screen to a new place, never the user's original. Share / print use `core:ui` `system/`.
+- **Save as sheet (P7.7, canvas `SaveAs`):** `SaveAsSheet` + `SaveAsViewModel` (own ViewModel on the Result entry,
+  reset per opening). New copy: name field (kit `FileNameField`, default = the output's `{name}_{tool}` name),
+  conflict check in `Download/Paperloom` (`FileRepository.findInDownloads`) with Keep both / Replace, folder row
+  "Save to · Download/Paperloom" that opens the system "Save to…" picker instead. Replace original: only for one-in,
+  one-out runs on a `content://` input. Writes with `FileRepository.saveCopy`; Android 9 asks for the storage
+  permission first. Reports `SaveAsEffect.Saved` to the Result screen (card + snackbar).
 
 - **Tools hub (P7.2, canvas `Tools`):** `ToolsHubRoute` + `ToolsHubScreen` + `ToolsHubViewModel`. Search field (English keywords + localized names), category chips (All + 5 tool groups), Recently used section (at most 4 tools coloured by group), 4-column tool cards per section, coming-soon snackbar for unavailable tools, navigation to file picker for available tools.
 
 - **Type:** `paperloom.android.feature`
 - **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature, `core:data` or `core:pdf`.
 - **Used by:** `app` (`ToolsHubRoute` on `ToolsRoute`, `toolPickerScreen` / `toolConfigureScreen` destinations, `navigateToToolPicker`,
-  `navigateToToolConfigure`, `returnToToolPicker`, `toolProcessingScreen`, `navigateToToolProcessing`, `popToolFlow`). Debug builds have "Try file picker: Merge / Compress / Unlock" on
+  `navigateToToolConfigure`, `returnToToolPicker`, `toolProcessingScreen`, `navigateToToolProcessing`, `popToolFlow`,
+  `toolResultScreen`, `navigateToToolResult`). Debug builds have "Try file picker: Merge / Compress / Unlock" on
   the Settings tab until the hub exists.
-- **Reads:** `RecentFilesRepository`, `FileRepository` (listPdfs, describe, keepAccess, checkAccess), `PdfRepository.inspect`,
-  `ToolJobRepository` (P7.5), `ToolHistoryRepository` (P7.2).
+- **Reads:** `RecentFilesRepository`, `FileRepository` (listPdfs, describe, keepAccess, checkAccess; P7.6/P7.7:
+  shareableUri, copyTo, rename, delete, saveCopy, findInDownloads), `PdfRepository.inspect`, `ToolJobRepository` (P7.5),
+  `ToolHistoryRepository` (P7.2).
+- **Depends on (extra):** `androidx.core:core-ktx` (`toUri()` in Save as).
 - **Hooks for later steps:** P7.2 Tools hub goes in this module (read `ToolRegistry.all / inGroup / search /
   recentlyUsed`, `ToolHistoryRepository.observeRecentlyUsedTools`, `ToolUi.kt` for names/icons/colours; open a tool
   with the app's `navigateToToolPicker`, show "coming soon" for `!tool.isAvailable`). P7.5 Processing: `:app`'s
   `onStart` in `PaperloomNavHost.toolDestinations`. Tool features (`feature:tools-pages` …) build their own configure
   screens on `ToolScaffold` and `:app` routes picked files to them by `ToolId`.
 - **Status:** P7.3 + P7.4 written 2026-12-03 (session 7A), build-verified 2026-12-03. P7.5 + P7.8 written
-  2026-12-03 (session 7B); not build-verified. P7.2 written 2026-12-03 (session 7C-1); not build-verified.
+  2026-12-03 (session 7B), build-verified 2026-12-03. P7.2 written 2026-12-03 (session 7C-1), build-verified
+  2026-12-03. P7.6 + P7.7 written 2026-12-03 (session 7C-2, Claude Code), build-verified 2026-12-03.

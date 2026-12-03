@@ -1,12 +1,13 @@
 /**
- * Hands an existing PDF to Android's print framework (`feature:files`, P5.2 "Print").
+ * Hands an existing PDF to Android's print framework (`core:ui`, system helpers; P5.2 "Print",
+ * moved here from `feature:files` in P7.6 so the tool Result screen prints the same way).
  *
  * The file already is a PDF, so there is nothing to lay out: [onLayout] reports a document with
  * an unknown page count and [onWrite] streams the bytes into the spooler's destination through the
- * `write` function from `FilesEffect.Print` (the repository copies on IO). The spooler itself
+ * `write` function the caller passes (e.g. `FilesEffect.Print`; the repository copies on IO). The spooler itself
  * picks the pages the user chose, so all pages are always reported as written.
  */
-package com.paperloom.pdf.feature.files
+package com.paperloom.pdf.core.ui.system
 
 import android.os.Bundle
 import android.os.CancellationSignal
@@ -30,7 +31,7 @@ import kotlinx.coroutines.launch
  * @param write copies the PDF into the given stream.
  * @param failureMessage text the print dialog shows if the copy fails (already localised).
  */
-internal class PdfPrintAdapter(
+class PdfPrintAdapter(
     private val jobName: String,
     private val scope: CoroutineScope,
     private val write: suspend (OutputStream) -> AppResult<Unit>,

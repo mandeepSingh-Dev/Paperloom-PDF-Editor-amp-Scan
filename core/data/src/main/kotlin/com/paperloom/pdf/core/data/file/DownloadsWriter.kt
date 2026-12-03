@@ -8,6 +8,7 @@
  */
 package com.paperloom.pdf.core.data.file
 
+import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
 import android.media.MediaScannerConnection
@@ -39,6 +40,44 @@ internal class DownloadsWriter @Inject constructor(@ApplicationContext private v
         saveViaMediaStore(source, displayName)
     } else {
         saveAsFile(source, displayName)
+    }
+
+    /**
+     * Finds `Download/Paperloom/[displayName]` for "Save as" conflict checks (P7.7).
+     *
+     * Android 10+: a MediaStore query on that folder; without All files access MediaStore only
+     * returns rows this app inserted, which is exactly what [save] could collide with on purpose
+     * ("Replace"). Android 9: a plain `File.exists` check.
+     *
+     * @param displayName an already validated name ending in `.pdf`.
+     * @return the existing document (a MediaStore URI on 10+, a `file://` URI on 9), or null.
+     * @throws SecurityException / IllegalArgumentException from the platform (mapped by the caller).
+     */
+    fun find(displayName: String): PdfDocumentRef? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        findInMediaStore(displayName)
+    } else {
+        @Suppress("DEPRECATION") // getExternalStoragePublicDirectory is the API 28 way.
+        val folder = File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), SUB_FOLDER)
+        File(folder, displayName).takeIf { it.isFile }?.let { PdfDocumentRef(Uri.fromFile(it).toString()) }
+    }
+
+    @RequiresApi(Build.VERSION_CODES.Q)
+    private fun findInMediaStore(displayName: String): PdfDocumentRef? {
+        val collection = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+        // RELATIVE_PATH is stored with a trailing slash; names compare case-insensitively like the
+        // FAT-style volume underneath, so "A.pdf" and "a.pdf" count as the same file.
+        val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND " +
+            "${MediaStore.MediaColumns.DISPLAY_NAME} = ? COLLATE NOCASE"
+        val args = arrayOf("${Environment.DIRECTORY_DOWNLOADS}/$SUB_FOLDER/", displayName)
+        return context.contentResolver
+            .query(collection, arrayOf(MediaStore.MediaColumns._ID), selection, args, null)
+            ?.use { cursor ->
+                if (cursor.moveToFirst()) {
+                    PdfDocumentRef(ContentUris.withAppendedId(collection, cursor.getLong(0)).toString())
+                } else {
+                    null
+                }
+            }
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)

@@ -6,9 +6,9 @@
  * Files or Home pushes the viewer (`feature:viewer`, P6.1) through the screens' `onOpenPdf`
  * callbacks. Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs crossfade;
  * pushed screens (viewer, later tools) slide in, via the per-destination overrides.
- * The tool framework (P7.3 / P7.4, `feature:tools`) adds the file picker and the generic configure
- * screen; `:app` chains them: picker → configure → Processing (P7.5) → result (the viewer until
- * P7.6's Result screen exists). Debug builds also get the
+ * The tool framework (P7.3–P7.7, `feature:tools`) adds the file picker, the generic configure
+ * screen, Processing and Result; `:app` chains them: picker → configure → Processing (P7.5) →
+ * Result (P7.6, with the Save as sheet of P7.7). Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -42,6 +42,7 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.tool.ToolRegistry
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -53,11 +54,13 @@ import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
 import com.paperloom.pdf.feature.tools.navigateToToolPicker
 import com.paperloom.pdf.feature.tools.navigateToToolProcessing
+import com.paperloom.pdf.feature.tools.navigateToToolResult
 import com.paperloom.pdf.feature.tools.popToolFlow
 import com.paperloom.pdf.feature.tools.returnToToolPicker
 import com.paperloom.pdf.feature.tools.toolConfigureScreen
 import com.paperloom.pdf.feature.tools.toolPickerScreen
 import com.paperloom.pdf.feature.tools.toolProcessingScreen
+import com.paperloom.pdf.feature.tools.toolResultScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
 
@@ -111,7 +114,7 @@ fun PaperloomNavHost(
         }
         // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge.
         viewerScreen(motion = motion, onBack = onBack)
-        // Tool framework (P7.3 / P7.4): pushed, edge to edge, no bottom bar.
+        // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
@@ -119,11 +122,15 @@ fun PaperloomNavHost(
 }
 
 /**
- * The tool flow, chained: picker → configure → Processing → result.
+ * The tool flow, chained: picker → configure → Processing → Result.
  *
- * Hooks for later steps: when a tool gets its own configure screen (Phases 8–18), choose its route
- * here by `ToolId` instead of the generic one. P7.6 (Result) replaces `onFinished`'s stand-in,
- * which removes the tool flow and opens the first output in the viewer.
+ * When a run finishes, the picker / configure / Processing entries are removed first
+ * (`popToolFlow`), so ✕ or Back on the Result returns to where the tool was opened. "Continue with"
+ * starts the next tool on top of the Result with its outputs: multi-select tools (Merge) open their
+ * picker with the files preselected, the others go straight to configure.
+ *
+ * Hook for later steps: when a tool gets its own configure screen (Phases 8–18), choose its route
+ * here by `ToolId` instead of the generic one (in `onFilesPicked` and in `onContinueWith` below).
  */
 private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     toolPickerScreen(
@@ -139,15 +146,30 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
     )
     toolProcessingScreen(
         motion = motion,
-        onFinished = { _, outputs ->
-            // Stand-in until P7.6 (Result): leave the tool flow and show the output.
+        onFinished = { tool, inputs, outputs ->
             navController.popToolFlow()
-            outputs.firstOrNull()?.let(navController::navigateToViewer)
+            navController.navigateToToolResult(tool, inputs, outputs)
         },
         onLeave = { navController.popBackStack() },
         onChangeFiles = { tool, files ->
             navController.popBackStack()
             navController.returnToToolPicker(tool, files)
+        }
+    )
+    toolResultScreen(
+        motion = motion,
+        onClose = { navController.popBackStack() },
+        onBackToHome = {
+            navController.popBackStack()
+            navController.navigateToTopLevel(TopLevelDestination.Home)
+        },
+        onOpen = { ref -> navController.navigateToViewer(ref) },
+        onContinueWith = { tool, files ->
+            if (ToolRegistry[tool].isMultiSelect) {
+                navController.navigateToToolPicker(tool, files)
+            } else {
+                navController.navigateToToolConfigure(tool, files)
+            }
         }
     )
 }

@@ -27,6 +27,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.SnackbarResult
 import androidx.core.net.toUri
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.ui.system.PdfPrintAdapter
 import com.paperloom.pdf.core.ui.text.asString
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job

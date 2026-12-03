@@ -42,4 +42,10 @@
     <!-- PdfPageImage (P6.6): a page whose image failed to render (e.g. out of memory). Tapping retries. -->
     <string name="page_image_failed">Couldn\'t show this page</string>
     <string name="page_image_retry">Tap to try again</string>
+    <!-- Shared share / print helpers (system/PdfSystemActions.kt, P7.6). -->
+    <string name="share_pdf_title">Share PDF</string>
+    <string name="share_pdf_none">No app on this phone can share PDFs.</string>
+    <string name="print_pdf_failed">Couldn\'t read the file for printing.</string>
+    <!-- FileNameField (P7.7): label above the field in the Save as sheet. -->
+    <string name="file_name_label">File name</string>
 </resources>

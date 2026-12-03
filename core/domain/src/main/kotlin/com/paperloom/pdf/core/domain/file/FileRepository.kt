@@ -93,6 +93,20 @@ interface FileRepository {
     suspend fun saveCopy(source: File, target: SaveTarget): AppResult<PdfDocumentRef>
 
     /**
+     * Looks for a PDF called [displayName] in the folder [SaveTarget.Downloads] saves to, so
+     * "Save as" (P7.7) can offer Keep both / Replace before writing. Only files this app can see
+     * are found (on Android 10+ without All files access: the ones it saved itself); a hidden
+     * file with the same name is no problem, because saving to Downloads then picks a free name.
+     *
+     * The default returns "nothing there", so test fakes written before P7.7 keep compiling.
+     *
+     * @param displayName the name to look for; `.pdf` is added if missing.
+     * @return the existing document, null if the name is free, or E06 `NameInvalid` / E04
+     *   `ReadFailed`.
+     */
+    suspend fun findInDownloads(displayName: String): AppResult<PdfDocumentRef?> = AppResult.Success(null)
+
+    /**
      * A URI other apps can read through a share or "Open with" intent: a `FileProvider` URI for
      * app-private `file://` refs, the original URI for `content://` refs.
      *

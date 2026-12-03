@@ -11,3 +11,8 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   paths), `FileRejection.labelRes`; strings in `strings_tools.xml`. Components `ToolScaffold` (+ `ToolCta`,
   `SelectedFileInfo`; the configure layout every tool uses) and `PickerFileRow` (order badge, disabled reason).
   `PrimaryButton` / `StickyBottomCta` take an optional `gradient` (tool group colours).
+- **Result & Save as (P7.6 / P7.7):** `system/PdfSystemActions.kt` (`sharePdf`, `printPdf`, `PDF_MIME_TYPE`) and
+  `system/PdfPrintAdapter` (moved here from `feature:files`, which now imports it; Files keeps its own `sharePdf`).
+  `FileNameField` (the name field with fixed `.pdf`, extracted from `FileNameDialog`, which now uses it). Tokens:
+  `gradients.success` / `successGlow`, sizes `resultGlowHeight`, `resultSuccessBadge`, `resultSuccessIcon`,
+  `resultSuccessHalo`, `resultContinueIcon`; strings `share_pdf_*`, `print_pdf_failed`, `file_name_label`.

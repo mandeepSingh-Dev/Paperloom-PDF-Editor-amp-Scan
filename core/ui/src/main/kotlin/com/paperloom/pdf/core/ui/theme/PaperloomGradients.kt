@@ -78,6 +78,10 @@ data class CategoryTint(val container: GradientPair, val ink: Color)
  * @property neutral slate gradient for quiet settings icons (vault, licences; canvas `Settings`).
  * @property meshHero colours for `AnimatedMeshGradient`; the first is the base fill
  *   (hero cards, paywall, success).
+ * @property success emerald gradient of the Result screen's tick badge and "68% smaller" pill
+ *   (P7.6, canvas `Result`). Has a default so older constructions keep compiling.
+ * @property successGlow translucent blobs (emerald, indigo, coral) of the Result screen's soft
+ *   top glow, drawn by `AnimatedMeshGradient` over the screen background (P7.6).
  */
 @Immutable
 data class PaperloomGradients(
@@ -91,7 +95,9 @@ data class PaperloomGradients(
     val quickActions: Map<QuickAction, GradientPair>,
     val folder: GradientPair,
     val neutral: GradientPair,
-    val meshHero: List<Color>
+    val meshHero: List<Color>,
+    val success: GradientPair = successGradient,
+    val successGlow: List<Color> = successGlowColors
 ) {
     /** Gradient for a tool group; falls back to [brand] if a group has none. */
     fun forCategory(category: ToolCategory): GradientPair = categories[category] ?: brand
@@ -161,6 +167,15 @@ private val meshHeroColors = listOf(
     BrandPalette.Coral,
     BrandPalette.Purple,
     BrandPalette.SkyDeep
+)
+
+// Canvas `Result` (P7.6): the tick badge, and the three soft radial glows behind the top
+// (emerald 22 %, indigo 14 %, coral 12 % opacity on the canvas).
+private val successGradient = GradientPair(BrandPalette.EmeraldLight, BrandPalette.EmeraldDeep)
+private val successGlowColors = listOf(
+    BrandPalette.Emerald.copy(alpha = 0.22f),
+    BrandPalette.IndigoBright.copy(alpha = 0.14f),
+    BrandPalette.Coral.copy(alpha = 0.12f)
 )
 
 /** Light theme gradients. */

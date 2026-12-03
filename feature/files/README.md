@@ -10,5 +10,5 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature, `core:data` or `core:pdf`.
 - **Used by:** `app` (NavHost destination for `FilesRoute`; a row tap calls `onOpenPdf`, which opens the viewer, P6.1).
 - **Thumbnails:** items carry a `PdfThumbnailRequest` (core:model) as the image model; the app's Coil fetcher renders it.
-- **Print:** `PdfPrintAdapter` streams the file into the print spooler through `FileRepository.copyTo`.
+- **Print:** `PdfPrintAdapter` (in `core:ui` `system/` since P7.6) streams the file into the print spooler through `FileRepository.copyTo`.
 - **Status:** P5.1 done; P5.2 + P5.3 done and building (flows not yet tried on a phone).

@@ -122,6 +122,11 @@ internal class ContentFileRepository @Inject constructor(
         }
     }
 
+    override suspend fun findInDownloads(displayName: String): AppResult<PdfDocumentRef?> =
+        FileNameValidator.normalizePdfName(displayName).flatMap { name ->
+            io("findInDownloads") { downloads.find(name) }
+        }
+
     override suspend fun shareableUri(ref: PdfDocumentRef): AppResult<String> = withContext(dispatchers.io) {
         val local = metadata.localFile(ref) ?: return@withContext AppResult.Success(ref.uri)
         try {

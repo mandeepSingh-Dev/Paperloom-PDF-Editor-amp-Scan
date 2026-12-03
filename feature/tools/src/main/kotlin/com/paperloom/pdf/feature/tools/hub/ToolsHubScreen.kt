@@ -31,7 +31,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
-import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.core.model.tool.ToolGroup
@@ -182,19 +181,17 @@ private fun ToolsGlow(modifier: Modifier = Modifier) {
     val colors = PaperloomTheme.colors
     val alpha = if (colors.isDark) GLOW_ALPHA_DARK else GLOW_ALPHA_LIGHT
     val skyBlue = PaperloomTheme.gradients.forCategory(ToolCategory.CreateConvert).end
+    val sizes = PaperloomTheme.sizes
     Box(
         modifier = modifier
-            .offset(x = -GLOW_OFFSET_X, y = -GLOW_OFFSET_Y)
-            .size(GLOW_SIZE)
+            .offset(x = -sizes.toolsHubGlowOffsetX, y = -sizes.toolsHubGlowOffsetY)
+            .size(sizes.toolsHubGlow)
             .background(Brush.radialGradient(listOf(skyBlue.copy(alpha = alpha), Color.Transparent)))
     )
 }
 
 private const val GLOW_ALPHA_LIGHT = 0.14f
 private const val GLOW_ALPHA_DARK = 0.30f
-private val GLOW_SIZE = 340.dp
-private val GLOW_OFFSET_X = 100.dp
-private val GLOW_OFFSET_Y = 120.dp
 
 @PreviewLightDark
 @Composable
