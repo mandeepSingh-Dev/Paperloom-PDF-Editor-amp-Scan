@@ -46,4 +46,31 @@
     <string name="viewer_thumbnails_subtitle">%1$s · %2$s</string>
     <string name="viewer_cd_open_thumbnails">Show all pages</string>
     <string name="viewer_cd_close_thumbnails">Back to the document</string>
+
+    <!-- Search in document (P6.5, canvas ViewerSearch). -->
+    <string name="viewer_search_hint">Search in document</string>
+    <string name="viewer_search_counter">%1$d of %2$d</string>
+    <string name="viewer_search_counter_more">%1$d of %2$d+</string>
+    <string name="viewer_search_searching">Searching…</string>
+    <string name="viewer_search_none">No results</string>
+    <plurals name="viewer_search_results">
+        <item quantity="one">%d result</item>
+        <item quantity="other">%d results</item>
+    </plurals>
+    <plurals name="viewer_search_pages">
+        <item quantity="one">in %d page</item>
+        <item quantity="other">in %d pages</item>
+    </plurals>
+    <string name="viewer_search_summary">%1$s %2$s</string>
+    <string name="viewer_search_match_case">Aa</string>
+    <string name="viewer_search_whole_word">Whole word</string>
+    <string name="viewer_search_page_badge">P. %d</string>
+    <string name="viewer_search_retry">Try again</string>
+    <string name="viewer_search_run_ocr">Run OCR</string>
+    <string name="viewer_cd_search_match_case">Match case</string>
+    <string name="viewer_cd_search_previous">Previous match</string>
+    <string name="viewer_cd_search_next">Next match</string>
+    <string name="viewer_cd_search_close">Close search</string>
+    <string name="viewer_cd_search_results">Show or hide the results list</string>
+    <string name="viewer_cd_search_result">Page %1$d: %2$s</string>
 </resources>

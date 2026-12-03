@@ -12,6 +12,7 @@
  * - The page in the middle of the screen is reported as the current page.
  * - While zoomed in, each page also loads a sharper bitmap (twice the width, capped) drawn over
  *   the normal one.
+ * - While searching (P6.5), each page's matches are drawn over it (`SearchHighlights`).
  */
 package com.paperloom.pdf.feature.viewer
 
@@ -143,13 +144,18 @@ private fun PageColumn(
         verticalArrangement = Arrangement.spacedBy(spacing.md)
     ) {
         items(count = state.pageCount, key = { it }) { index ->
-            PdfPageImage(
-                model = if (widthPx > 0) state.pageImage(index, widthPx) else null,
-                aspectRatio = state.pages[index].aspectRatio,
-                contentDescription = stringResource(R.string.viewer_cd_page, index + 1, state.pageCount),
-                detailModel = if (widthPx > 0 && detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null,
-                modifier = Modifier.padding(horizontal = spacing.md)
-            )
+            val detailModel = if (widthPx > 0 && detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null
+            Box(modifier = Modifier.padding(horizontal = spacing.md)) {
+                PdfPageImage(
+                    model = if (widthPx > 0) state.pageImage(index, widthPx) else null,
+                    aspectRatio = state.pages[index].aspectRatio,
+                    contentDescription = stringResource(R.string.viewer_cd_page, index + 1, state.pageCount),
+                    detailModel = detailModel
+                )
+                state.search?.let { search ->
+                    SearchHighlights(search = search, pageIndex = index, modifier = Modifier.matchParentSize())
+                }
+            }
         }
     }
 }

@@ -5,8 +5,8 @@
 
 ## Current status
 - **Phase:** 6 — Viewer
-- **Last done:** P6.4 Thumbnails — written 3 Dec 2026, not build-verified by the owner in Android Studio yet.
-- **Next step:** Session 6C: P6.5 Search in document (Claude). Owner tests P6.1–P6.4 + P6.6 on a phone.
+- **Last done:** P6.4 Thumbnails + P6.5 Search in document — build-verified by the owner 2026-12-03.
+- **Next step:** owner tests Phase 6 on a phone (Phase 6 "Done when"); then Phase 7 — P7.1.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -27,15 +27,15 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 4K (canvas UI kit): P4K.1 ✅ · P4K.2 ✅ · P4K.3 ✅ · P4K.4 ✅ · P4K.5 ✅ (one step per session, 2–3 Dec)
 - 5A: P5.1 ✅ · 5B: P5.2 + P5.3 ✅ · 5C: P5.4 ✅
 - 6A: P6.1 ✅ · P6.2 ✅ (Android Studio agent) — build-verified 2026-12-03
-- 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · 6C: P6.4 ✅ (written 3 Dec 2026) + P6.5 (next)
+- 6B: P6.3 + P6.6 ✅ (build-verified 2026-12-03) · 6C: P6.4 ✅ (Android Studio agent) + P6.5 ✅ (build-verified 2026-12-03)
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 6 checklist
 - [x] P6.1 Viewer core (build-verified 2026-12-03; not tried on a phone)
 - [x] P6.2 Open from other apps (build-verified 2026-12-03; not tried on a phone)
 - [x] P6.3 Password dialog (build-verified 2026-12-03; not tried on a phone)
-- [x] P6.4 Thumbnails (written 3 Dec 2026, not build-verified)
-- [ ] P6.5 Search in document
+- [x] P6.4 Thumbnails (build-verified 2026-12-03; not tried on a phone)
+- [x] P6.5 Search in document (build-verified 2026-12-03; not tried on a phone)
 - [x] P6.6 Error states (build-verified 2026-12-03; not tried on a phone)
 
 ## Phase 5 checklist
@@ -96,8 +96,56 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-03 — P6.5 Search in document (session 6C)
+- **Status:** written; **build-verified** by the owner in Android Studio (2026-12-03) after one fix (snippet builder
+  chained `AnnotatedString.Builder.append`, which returns Unit). Nothing tried on a phone. No tests (owner rule).
+- **What was built:**
+  - `core:model` `search/DocumentSearch.kt`: `SearchQuery` (text, match case, whole word; `normalized` collapses
+    spaces), `NormalizedRect` (fractions of the displayed page), `SearchMatch` (page, one rect per line, snippet
+    before / match / after), `SearchProgress` (matches so far, pages searched, pages with text, limit, done). All
+    `toString`s hide text (ADR-007).
+  - `core:domain` `viewer/DocumentSearchRepository`: `search(document, query, password): Flow<AppResult<SearchProgress>>`
+    and `release(document)`.
+  - `core:pdf` `search/`: `PageTextExtractor` (a `PDFTextStripper`, sort by position, one page per call, records each
+    glyph's character and box; boxes normalised to the crop box turned by /Rotate — PdfBox already gives x/y in that
+    space with 0,0 top-left, only the divisor swaps at 90°/270°; height padded ×1.35 because `heightDir` is about the
+    x-height), `PageText` (text + 4 floats per char, NaN for separators), `PageTextMatcher` (non-overlapping
+    `indexOf(ignoreCase)` so positions stay aligned with boxes; whole word = no letter/digit either side; boxes merged
+    into one rect per line; ~32-char snippets cut at word boundaries), `PdfBoxDocumentSearchRepository` (@Singleton,
+    bound in `PdfModule`; one search at a time via `Mutex`; keeps the last document's page text so later queries don't
+    reopen the file; temp job + `pdfCatching(passwordSupplied)`; progress after each page with matches, every 10 pages
+    and at the end; stops at 1000 matches; scanned PDF = done with `pagesWithText == 0`).
+  - `feature:viewer`: `DocumentSearcher` (owns `SearchUiState`: 300 ms typing pause, chips/Retry search at once,
+    next/previous wrap, result tap hides the list, failures → catalogue `UiMessage`, no text → E26 message + "Run
+    OCR" → `viewer_soon` snackbar until Phase 15). `ViewerViewModel` mirrors it into `ViewerUiState.search` and scrolls
+    to the current match only when `navigation` changes (so progress updates never pull the user back).
+    `DocumentUnlocker.openPassword` hands search the password that opened the file.
+  - UI (`ViewerSearch.kt`, `SearchHighlights.kt`, previews in `ViewerSearchPreviews.kt`): search bar replaces the top
+    bar (back closes search, kit `SearchField` focused on open, "2 of 6" counter, ↑/↓); non-modal bottom sheet
+    (handle toggles the list, "6 results in 3 pages" / "Searching…" / "No results", "Aa" and "Whole word" toggle chips,
+    result rows with "P. 4" badge and "…before **match** after…"); highlights drawn over each page image inside the
+    zoom layer (yellow matches, orange current with outline). Page pill, dock and fast-scroll handle hide while
+    searching; system bars stay visible; system back closes search (the thumbnails grid first if it's open).
+  - Tokens: colours `searchHighlight`, `searchHighlightCurrent`, `searchHighlightOutline` (both themes, canvas
+    values); sizes `searchResultsMaxHeight`, `searchCurrentOutline`. Drawables `ic_viewer_chevron_up/down`. Strings
+    `viewer_search_*`, `viewer_cd_search_*`, plurals `viewer_search_results/pages`.
+  - Detekt upkeep: P6.4's four thumbnail events now share `ViewerEvent.Thumbnails` (names unchanged) and are reduced
+    by top-level `afterThumbnailEvent`; `ToolSelected` goes to `onTool`; `submitPassword` folded into
+    `onPasswordEvent`; the jump `LaunchedEffect` moved into `JumpToPage`. Keeps `onEvent` under the complexity limit
+    and the ViewModel at 10 functions. Behaviour unchanged.
+- **Differences from the canvas (`ViewerSearch`):** current result row uses a soft orange fill instead of the orange
+  gradient; the sheet is non-modal with a tap-to-toggle handle instead of drag. "Run OCR" shows "comes in a later
+  update" (OCR is Phase 15).
+- **Notes:** PROGRESS.md history was wiped by the P6.4 agent commit (c9ad478) and restored from the previous commit in
+  this session; future agent prompts should say "only add to PROGRESS.md; never delete log entries".
+- **Phone test plan:** open a text PDF → Search → type a word: first match highlighted orange and scrolled to, others
+  yellow, "1 of N"; ↓/↑ wrap; toggle Aa / Whole word; tap a result (list hides, page jumps); tap the handle to show the
+  list again; rotated/landscape page and a cropped PDF: highlights sit on the words; zoom in: highlights stay aligned;
+  protected PDF: search works after unlocking; scanned PDF: "No text found" message with Run OCR; back closes search;
+  300-page PDF: typing stays smooth and results stream in.
+
 ### P6.4 — Thumbnails (3 Dec 2026)
-- **Status:** Written, not build-verified (owner rule: Claude edits files only; owner builds in Android Studio).
+- **Status:** Written by the Android Studio agent; **build-verified** by the owner together with P6.5 (2026-12-03).
 - **What was built (files):**
   - `feature/viewer/src/main/kotlin/com/paperloom/pdf/feature/viewer/ViewerThumbnails.kt` (3-column page grid overlay with current page outlined, organize button, and top bar).
   - `feature/viewer/src/main/kotlin/com/paperloom/pdf/feature/viewer/ViewerUiState.kt` (`showThumbnails`, `jumpToPage`).
@@ -111,3 +159,582 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - **Wiring:** Opened from dock's "Pages" item or by tapping the "1 / 3" page pill. Tapping a thumbnail jumps the document to that page and closes the grid. System Back closes the grid first.
 - **Differences from the canvas:** Bookmark badges omitted (bookmarks come in Phase 15); Organize button shows the existing `viewer_soon` snackbar (organizer is P8.2).
 - **Follow-ups:** Owner builds in Android Studio and tests on a phone; next step P6.5 Search in document.
+
+### 2026-12-03 — P6.6 Error states (session 6B, with P6.3)
+- **Status:** written; **build-verified** by the owner in Android Studio (2026-12-03). No commit by Claude. Nothing tried on a phone yet.
+- **What was built:**
+  - Viewer error actions (`ViewerViewModel.onErrorAction`): Retry reloads (E04 read failed, E40 out of memory, E99);
+    Enter password opens the dialog; Report → `ViewerEffect.ShareReport(code)` → new `core:ui/error/ErrorReport.kt`
+    `shareErrorReport(context, code)`: share sheet with error code, app version, device model and Android version only
+    (no file, name, URI or stack trace, ADR-007), snackbar "No app can send the report." if nothing can take it; every
+    other action (Choose another file for E01/E10/E20/E27, Open again for E02, OK, Cancel) leaves the viewer (or returns
+    to the calling app, P6.2). Error after a password (e.g. damaged protected file) also lands in `ErrorView`.
+  - `PdfPageImage` (core:ui): a page whose image fails (out-of-memory or damaged page; Coil `onError`) stops shimmering
+    and shows "Couldn't show this page · Tap to try again"; the tap re-requests (new `key`). One bad page no longer
+    looks like endless loading, and the rest of the document keeps working.
+  - Strings: `error_report_subject/body/chooser` (core:ui `strings_errors.xml`), `page_image_failed/retry`,
+    `viewer_report_none`.
+- **Differences from the canvas (`ErrorState`):** the viewer keeps kit `ErrorView` (icon, title, body, "Code Exx",
+  primary/secondary buttons) under its top bar with a back arrow. Not built: the torn-page illustration, the error-tinted
+  glow, the "Things to try" card, the full-width gradient "Try again" and the "Report a problem · E01" text link (the
+  catalogue's Report button does that job). The canvas screen is a tool failure (Compress); tool error screens come with
+  Phase 7's ToolScaffold, which is the better place for the richer layout.
+- **Follow-ups:** "Open again" (E02) and "Choose another file" only close the viewer; making them launch the system
+  picker belongs with P7.3 File picker. An `ErrorView` shake on a repeated failed Retry isn't wired (the view is
+  recreated by the crossfade). Report could add a sanitized stack trace later (ADR-006 rule 6 allows it).
+
+### 2026-12-03 — P6.3 Password dialog (session 6B)
+- **Status:** written; **build-verified** by the owner in Android Studio (2026-12-03). No commit by Claude. Nothing tried on a phone yet.
+- **New dependency:** `tink-android` 1.15.0 (`gradle/libs.versions.toml` `tink`, used by `core:data` only). If Android
+  Studio offers a newer Tink, bumping the version is fine.
+- **What was built:**
+  - `core:domain/viewer/RememberedPasswordRepository` (get / remember / forget) and `ViewerRepository.open(document,
+    password = null)`.
+  - `core:data/security/TinkRememberedPasswordRepository` (bound in `DataModule`): AES-256-GCM Tink keyset, master key in
+    the Android Keystore (`android-keystore://paperloom_password_master_key`), keyset in private prefs
+    `paperloom_password_keyset`; ciphertext Base64 in its own DataStore file `remembered_passwords`, entry key = SHA-256
+    of the URI (also the AEAD associated data). Undecryptable entries (key wiped) are dropped and the user is asked again.
+  - `core:pdf`: `SessionViewerRepository` passes the password to `RenderSessionCache.hold(document, password)`, which
+    opens through `PageRenderer.open(document, password)` (PdfBox decrypts to a temp job copy, P4.2). Password sessions
+    are marked `closeWhenIdle`: closed as soon as nobody holds or uses them, so the decrypted copy is deleted when the
+    viewer closes (not kept as the one idle session). Trimming now happens after the hold/use is counted, so a fresh
+    password session is never closed straight away.
+  - `feature:viewer`: `DocumentUnlocker` (known password → remembered → none; a remembered password that stopped working
+    is forgotten and the dialog opens without the "wrong" line; a typed password is stored only if "Remember" is ticked),
+    `PasswordPrompt` in `ViewerUiState` + `ViewerBody.Locked`, `ViewerEvent.Password` (Changed / RememberChanged / Submit
+    / Cancel), `ViewerPasswordDialog` (canvas `Password`: gradient lock tile, title, "Enter the password to open" + bold
+    file name, kit `PasswordField` with focus, E22 text + shake, remember checkbox row, Cancel / Open with progress).
+    The file name is looked up when the dialog first shows. Typed passwords live only in memory and never in `toString`.
+  - Sizes `passwordBadge` (64 dp) / `passwordBadgeIcon` (30 dp); icon `ic_viewer_lock`; strings `viewer_password_*`.
+- **Differences from the canvas:** the error line uses the catalogue E22 body ("That password didn't work. Check it and
+  try again.") instead of "Wrong password. Passwords are case-sensitive." (ADR-006: one message per code). The blurred
+  Files list behind the dialog is the viewer's empty page area with its top bar. The lock tile uses the brand-vivid
+  linear gradient, not the canvas's two radial blobs. Tapping outside doesn't dismiss (stray taps would leave the viewer).
+- **Follow-ups:** no screen to forget a remembered password yet (Settings / file actions later). P9.3 Unlock can reuse
+  `PasswordCard` if it moves to `core:ui` then.
+
+### 2026-12-03 — P6.2 Open from other apps
+- **Status:** written, **not build-verified**. Claude ran no Gradle command and made no commit (owner rule). Owner:
+  build in Android Studio, paste error lines; nothing tried on a phone yet.
+- **What was built:**
+  - `AndroidManifest.xml`: added intent filters on `MainActivity` for `ACTION_VIEW` (`content://`, `file://`, mimeType `application/pdf`) and `ACTION_SEND` (`application/pdf`).
+  - `app/src/main/java/com/paperloom/pdf/intent/ExternalOpenParser.kt`: parses incoming `VIEW` and `SEND` intents securely using `IntentCompat.getParcelableExtra` into `PdfDocumentRef`.
+  - `app/src/main/java/com/paperloom/pdf/intent/ExternalOpenViewModel.kt`: activity-scoped ViewModel managing external open requests, invoking `FileRepository.keepAccess(ref)` off the main thread (ADR-002) and emitting navigation events.
+- **Wiring:**
+  - `MainActivity`: parses intent in `onCreate` (`savedInstanceState == null`) and `onNewIntent`, passing the result to `ExternalOpenViewModel`.
+  - `PaperloomApp` & `PaperloomNavHost`: observes `externalOpenRef`, navigates to the viewer via `navController.navigateToViewer(ref)`, and overrides Back (both top-bar arrow and system `BackHandler`) when opened externally to finish the activity (`finish()`) instead of returning to Home.
+- **Differences from plan:** None.
+- **Follow-ups:** Owner builds and tests on a phone with WhatsApp, Gmail, and Files by Google.
+
+### 2026-12-03 — P6.1 Viewer core
+- **Status:** written, **not build-verified**. Claude ran no Gradle command and made no commit (owner rule). Owner:
+  build in Android Studio, paste error lines; nothing tried on a phone yet.
+- New module `feature:viewer` (convention `paperloom.android.feature`, README, empty `lint-baseline.xml`), added to
+  `settings.gradle.kts` and `app`. Route `ViewerRoute(documentUri)` + `NavGraphBuilder.viewerScreen(motion, onBack)` +
+  `NavController.navigateToViewer(ref)`, stack slide transitions from `PaperloomTransitions`.
+- **Rendering bridge (ADR-004/005):** `core:domain/viewer/ViewerRepository` (open → `DocumentPages` page sizes; close)
+  implemented in `core:pdf` by `SessionViewerRepository` over the new `render/RenderSessionCache` (singleton,
+  ref-counted: the viewer *holds* a document, page fetches *use* it; a session closes only when unused, one idle session
+  kept; reopening a document drops a stale idle session so edited files read fresh). Page bitmaps: `core:model`
+  `PdfPageRequest(document, pageIndex, widthPx)` → new Coil `PdfPageFetcher` + `PdfPageKeyer` in `:app` (registered in
+  `PaperloomApplication`) render on the cached session through `RenderSession.renderPage` (memory cache only).
+- **ViewModel:** opens via `ViewerRepository`, `FileRepository.describe` for name/size ("3 pages · 2.4 MB"),
+  restores `ReadingPositionRepository` page + zoom (clamped), records `RecentFilesRepository.recordOpened(entry,
+  pageCount)` → Home's Continue reading + Recent now fill. Position saved 0.6 s after page/zoom settle and immediately
+  (non-cancellable) on pause/close/back. Session released in `onCleared`. Errors via `toUiMessage` → `ErrorView`
+  (Retry reloads; EnterPassword says "later update" until P6.3; other actions close the viewer).
+- **UI:** `LazyColumn` of kit `PdfPageImage`s laid out from page sizes before rendering; only composed pages render
+  plus `PrefetchImages` for visible ± 2. Pinch zoom 1–5× (whole list scaled by `graphicsLayer` around the centre +
+  sideways offset; vertical stays list scrolling so fling works; Initial-pass gesture handler, see `ViewerZoomState`
+  KDoc for the math), one-finger sideways pan when zoomed, double tap 2.5× at the tap / back to fit, sharper 2× bitmap
+  overlay while zoomed (capped 2400 px). Tap toggles bars: top bar (back, name, subtitle, Search, Bookmark, More), dock
+  (Pages, Outline, Annotate gradient, Sign, Reader), "1 / 3" pill, fast-scroll handle (drag → `scrollToItem`, "Page N"
+  bubble) — and the system bars (immersive, swipe to peek). Content padded with insets *ignoring visibility* so hiding
+  bars doesn't move pages. Previews: pages, immersive, loading, error (light/dark).
+- **Wiring:** Files row tap (`FilesEffect.OpenViewer`) and Home row / Continue (`HomeEffect.OpenViewer`) call new
+  `onOpenPdf` callbacks → NavHost `navigateToViewer`. Strings `files_viewer_soon` / `home_viewer_soon` removed (unused).
+  `PaperloomApp` hides the bottom bar on the viewer (expand/shrink animation); `PaperloomNavHost` now takes
+  `contentPadding` and each tab destination applies it (viewer is edge to edge); `debugDestinations` got a defaulted
+  `contentPadding` param (debug + release twins) for the gallery.
+- `core:ui`: `PdfPageImage` + `PrefetchImages` (gallery entry "Viewer page (canvas)"), sizes `viewerTopBar`,
+  `viewerDock`, `viewerDockPillWidth/Height`, `pageIndicatorHeight`, `fastScrollThumbWidth/Height`.
+- **Differences from the canvas:** Search, Bookmark, More and all five dock items show "This comes in a later update."
+  (P6.4/P6.5/Phases 11, 12, 15); the bookmark icon is an outline (canvas shows a filled "bookmarked" state; no
+  bookmarks yet); the "1 / 3" pill is not tappable (thumbnails are P6.4); the fast-scroll "Page N" bubble shows only
+  while dragging (canvas shows it at rest) and the handle hides with the bars; page corners 4 dp (canvas 6), pages have
+  16 dp side margins (canvas 22); background is `surfaceVariant` (canvas grey gradient); top bar 90 % opaque
+  background (canvas 82 % + blur — no blur on Compose < API 31 without extra work).
+- **Follow-ups:** first-page time on a 300-page file still to measure on a phone (page sizes are read up front; if slow,
+  read lazily); password files show E21 until P6.3; P6.2 enters through `ViewerRoute`.
+
+### 2026-12-03 — P5.4 Home
+- **Status:** build-verified by the owner in Android Studio 2026-12-03 (builds first time, app launches and works on a
+  phone). Claude ran no Gradle command and made no commit (owner rule).
+- New module `feature:home` (convention `paperloom.android.feature`, README, empty `lint-baseline.xml`), added to
+  `settings.gradle.kts` and `app`. NavHost `HomeRoute` → `HomeScreen(onOpenFiles = { navigateToTopLevel(Files) })`;
+  the Home placeholder is gone (the `PlaceholderScreen` helper stays for Tools and Settings).
+- `HomeViewModel`: `RecentFilesRepository.observeRecent(3)` + `ReadingPositionRepository.get` (top recent) +
+  `FileRepository.listPdfs` (fallback) + `TimeSource`. Greeting by hour (morning 5–11, afternoon 12–16, evening).
+  Continue-reading card = most recently opened document with a saved page ("Page 14 of 40", or "Page 14" without a page
+  count); hidden when nothing is saved, which is always the case until the viewer (P6.1) saves positions. Recent card =
+  last 3 opened files ("size · opened date"); while there are no recents, the 3 newest PDFs on the phone ("size ·
+  modified date"). Loading → `SkeletonLoader`, empty → `EmptyView` "No PDFs yet" + "Browse files" (→ Files tab), listing
+  error with nothing to show → `ErrorView` (access actions → Files tab, others retry). Resume refreshes greeting, saved
+  page and listing.
+- UI (`HomeScreen.kt`, `HomeSections.kt`, previews in `HomeScreenPreviews.kt`: full, first launch, loading, empty,
+  error; light/dark): logo tile + greeting + "Your documents", `ProUpgradeButton`, outlined Search `AppIconButton`;
+  `ContinueReadingCard`; 4 `QuickActionTile`s; `SectionHeader` "Recent · See all" + `SettingsGroup(contentPadding =
+  0.dp)` with `FileRow`s; popular tool chips; `CreateFab` → placeholder Create sheet (`AppBottomSheet` + `ActionListRow`s
+  Scan a document / Images to PDF / Blank PDF); soft violet corner glow.
+- Not wired yet (snackbar "This comes in a later update." / "Opening PDFs comes with the viewer…"): quick actions,
+  tool chips, PRO, Search, Create options, Continue, row taps.
+- `core:ui` additions: `text/FileDetailsText` (same output as Files' internal `FileDetailsFormatter`, which is left
+  untouched) + strings `file_details`, `file_date_today/yesterday`; sizes `headerLogo`, `chipDot`, `homeGlow`.
+  `feature:home` has 6 stroke icons from the canvas. BUILD_PLAN P5.4 "As built" note and kit list updated.
+- **Differences from the canvas:** continue-reading card is hidden when nothing has been read (canvas always shows
+  it); Recent rows have no ⋮ (the actions sheet lives in `feature:files` and features can't depend on each other) and
+  show "size · date" without page count (as Files); tool chip dots use the tool-group colours (Sign emerald, Protect
+  orange, Split purple, OCR sky, Rotate indigo) instead of the canvas' one-off dots; section gaps 24 dp (canvas 22) and
+  side padding 16 dp (canvas 20, same as Files); logo glyph 18 dp (canvas 20); FAB opens a Create sheet instead of going
+  straight to Scan (plan wins).
+- **Follow-ups:** move the file actions sheet (+ rename/delete flow) to a shared place so Home rows can get ⋮; switch
+  Files to `FileDetailsText` and drop its copy; popular tools from the tool registry once P7.1 exists. Nothing tried
+  on a phone.
+
+### 2026-12-03 — P5.2 File actions sheet + P5.3 Rename & Delete
+- **Status:** build-verified by the owner in Android Studio (builds, app launches on a phone). Claude ran no Gradle
+  command and made no commit (owner rule). The new flows themselves are still to be tried on the phone.
+- Build fix 1 (detekt TooManyFunctions + LongMethod in `FilesScreen.kt`): settings page, permissions, share, print,
+  consent launch and the Undo snackbar moved to new `FilesSystemActions.kt`; `FilesScreen` effect branches shortened.
+- **P5.2:** ⋮ on every `FileRow`/`FileCard` opens `FileActionsSheet` (`AppBottomSheet` + `PdfThumbnail` header +
+  `SheetQuickActions` + `ActionListRow`s; actions in `FileAction`). Share → `shareableUri` → system chooser (read grant
+  + ClipData). Favourite toggles the Room table and keeps the sheet open (filled star / "Unfavourite"). Print →
+  `PdfPrintAdapter` streams the PDF via new `FileRepository.copyTo` (spooler picks pages). Annotate, Fill & sign,
+  Organize pages, Protect, Compress, Move to Vault (soft PRO tag), File info → "This comes in a later update." snackbar.
+- **P5.3 rename:** kit `FileNameDialog` (new, `core:ui`, on the `AppDialog` card, which got an optional `content` slot
+  and `confirmEnabled`; name selected on open, fixed ".pdf" suffix, hint = E06 text). VM validates with
+  `FileNameValidator` (E06 inline + shake), checks duplicates against listed files in the same folder,
+  case-insensitive (E07 inline + shake), unchanged name just closes. New `FileRepository.rename` →
+  `core:data/DocumentEditor`: MediaStore `update(DISPLAY_NAME)` on 10+ (same URI), file rename + row update on 9,
+  `DocumentsContract.renameDocument` for picker files (URI may change → `keepAccess`, favourite moved), `File` for
+  `file://`. `NameTakenException` → E07; provider refusals → E05 (`WriteThrowableMapper`).
+- **P5.3 delete:** `AppDialog` (destructive) → file hidden at once → "File deleted · Undo" snackbar (Indefinite; the VM
+  ends it after 5 s with `HideUndo`) → only then `FileRepository.delete`. Failure restores the row + error snackbar.
+  Deleting drops the persisted grant and the favourite. Undo-by-waiting works the same for every kind of file.
+- **§9.2 (files the app doesn't own):** new `core:model/FileChange` (`Done` / `NeedsConsent(SystemConsent)`). On a
+  `RecoverableSecurityException` the editor returns `createWriteRequest` / `createDeleteRequest` (11+) or the
+  exception's own action (10); the screen launches it with `StartIntentSenderForResult` and the VM retries or (11+
+  delete) treats it as done; declined → row restored / dialog re-enabled. With All files access and with picker
+  grants no confirmation is needed, so this path is mostly Android 10 without legacy write access.
+- **Android 9:** the access request now asks READ + WRITE (WRITE is needed to rename/delete there).
+- Other: snackbars now launch in a screen scope so the Undo snackbar never blocks the effect collector; tokens
+  `sheetThumbnailWidth/Height`; 12 stroke icons from the canvas (+ a printer icon); `feature:files` adds `core-ktx`;
+  gallery "Overlays" section opens the file-name dialog; BUILD_PLAN kit list mentions `FileNameDialog`.
+- **Differences from the canvas:** sheet header shows "size · date" (no page count, as P5.1); a Print row was added
+  (plan asks for it); Delete dialog has no rose icon tile and uses the kit's text buttons (left-aligned title), and
+  its body says the file is removed with a short Undo instead of "moves to Trash for 30 days" (no Trash until a later
+  phase); Rename dialog uses the kit text buttons instead of the filled Cancel/gradient Rename pair; dialog is for one
+  file (multi-select delete comes with `MultiSelect`).
+- **Known limits / open:** a pending delete is dropped (file kept) if the Files ViewModel is destroyed inside the 5 s
+  window; renaming a single picker-granted file whose provider changes its id may lose access after a restart
+  (the provider's new grant isn't always persistable); nothing tried on a phone (share targets, print preview,
+  rename/delete on 9 / 10 / 11+ and in scoped mode).
+
+### 2026-12-03 — P5.1 Files screen
+- New module `feature:files` (convention `paperloom.android.feature`, README). `FilesScreen` (Hilt VM, effects, resume
+  re-check, snackbar) + stateless `FilesContent`; `FilesEmptyState.kt`; previews in `FilesScreenPreviews.kt` (list, grid,
+  loading, favourites empty, access prompt; light/dark). NavHost `FilesRoute` → `FilesScreen()`.
+- `FilesViewModel`: `FileRepository.listPdfs` + favourites flow + saved `libraryLayout`; load kinds Initial (skeleton) /
+  Pull (indicator) / Silent (resume, after picking); a failed refresh keeps the old list and shows the error title in a
+  snackbar; a failed first load shows `ErrorView` (Retry, or OpenAgain/OpenSettings → access request).
+- `LibraryFilter` chips: All, Favourites (table), Scans (folder or name contains "scan"), Downloads (folder contains
+  "download"), WhatsApp (folder contains "whatsapp") — heuristics on `FileEntry.folder`, no MediaStore flag exists.
+- `FileDetailsFormatter`: "size · Today / Yesterday / 27 Nov / 27 Nov 2025" (locale order via `getBestDateTimePattern`).
+  Summary "N PDFs · total size" (plural).
+- Access (ADR-002): scoped mode with nothing chosen → "See all your PDFs" empty state (Allow access / Choose files);
+  scoped with files → slim banner. Allow = system All files access page on 11+ (fallback: list page), READ permission on
+  9–10. Choose = `OpenMultipleDocuments` (PDF) → `keepAccess` → reload.
+- Thumbnails: `core:model/pdf/PdfThumbnailRequest` is the image model; `:app/thumbnail/PdfThumbnailFetcher` + Keyer are
+  registered on Coil's singleton `ImageLoader` (`PaperloomApplication` implements `SingletonImageLoader.Factory`) and render
+  page 1 via `PageRenderer` (its memory + disk caches). This is also how later features get thumbnails without `core:pdf`.
+- Build: feature convention sets `failOnNoDiscoveredTests = false` (features have no tests under the owner rule; Gradle 9
+  failed the empty test task). `feature/files/lint-baseline.xml` is empty (lint had auto-created it with 2 InlinedApi
+  errors that were then fixed with `@RequiresApi`).
+- Differences from the canvas (plan wins on behaviour): title bar has the list/grid toggle instead of Search and Sort
+  (search/sort aren't in P5.1); rows show "size · date" without page count (counting pages = opening every PDF); no ⋮ yet
+  (actions sheet is P5.2); empty state uses `EmptyView` with an icon, not the canvas' stacked-pages illustration; row tap
+  shows "viewer comes next update" until Phase 6. `FolderRow` not used (the library is flat).
+- Not done / open: not tried on a phone (access flows, thumbnails, 500-file scrolling); thumbnail opens a renderer session
+  per file on first load (disk cache makes repeats cheap) — revisit if the first scroll is slow.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass (after fixing detekt TooManyFunctions,
+  TopLevelPropertyNaming, MaxLineLength, ktlint compose defaults-visibility, lint InlinedApi, empty test task).
+
+### 2026-12-03 — Docs sync at end of day
+- BUILD_PLAN rev 2.2: Phase 4K marked done with an "As built" component list; P5.1–P5.4, P7.2–P7.4, P13.2 and P15.8 now
+  name their kit components (`*Kit:*`); the no-new-tests owner rule is noted under the Step DoD.
+- CLAUDE.md: kit pointer under "Reuse first", the no-new-tests owner rule under Testing, and the Spotless override-map
+  gotcha under Code quality.
+- Still open for the owner: Inter + Space Grotesk font files, upload key + `keystore.properties` + 4 GitHub secrets,
+  real-world test PDFs, Firebase project (crash reporting). Still open for Claude: 3D screenshot baselines on CI; try the
+  app on a phone once Phase 5 screens exist.
+
+### 2026-12-03 — P4K.5 Gallery & app shell (Phase 4K done)
+- Visual check: rendered mock Home, Files, Tools and a tool/Settings screen from the kit in light and dark (a temporary
+  Roborazzi capture, deleted afterwards — no test added) and compared them with canvas `Main`, `Files`, `Tools`,
+  `Settings`, `Compress`, `HomeDark`. Bottom bar, chips, file/folder rows, sheet tiles, action rows, tool grid, settings
+  rows, PRO badges and thumbnails match.
+- Fixed from the check: `ToolScreenHeader` glow ended in a hard edge (radius 0.75 → 0.55 × width); file rows inside a card
+  were indented twice (new `SettingsGroup(contentPadding = 0.dp)` for self-padded rows such as Home's Recent card);
+  `AnimatedMeshGradient` washed out the hero (base colour no longer also a blob; blobs smaller, softer, further out — affects
+  every mesh: hero, paywall, success); the hero's decorative page stays white in dark mode like `HomeDark`.
+- Known small differences (accepted): `AppSwitch` rows inside a `SettingsGroup` are inset a little more than `SettingsRow`;
+  hero mesh is still a touch brighter than the canvas; bottom bar is solid, not frosted; fonts are system fallback until
+  Inter / Space Grotesk files are added.
+- App shell uses `PaperloomBottomBar` (since P4K.2); gallery has three canvas sections (App chrome, Library pieces,
+  Sheets/lists/tools). Nothing tried on a phone yet.
+
+### 2026-12-03 — P4K.4 Sheets, lists & forms
+- New in `core:ui/component`: `SheetQuickActions` + `SheetQuickAction` (pastel tone tiles, 72 dp), `ActionListRow` (muted
+  icon, label, soft PRO tag, chevron), `SettingsGroup` (upper-case title + white bordered card) and `SettingsRow`
+  (gradient icon square, title, value, chevron or custom trailing, divider), `SearchField` (rounded, search icon,
+  placeholder doubles as TalkBack label, clear button, IME search), `ToolGridCard` + `ToolGridItem` (Tools hub section:
+  coloured bar header, 4-column grid of tinted tiles with group ink and PRO tag), `ToolScreenHeader` (back row + actions,
+  soft radial glow in the tool group's colours, `toolTitle`, hint), `SelectedFileCard` (thumbnail, name, details, big size
+  value or "Change"). Merge's switch options = `SettingsGroup` + existing `AppSwitch` rows.
+- Tokens: new `PaperloomTheme.tones` (`Tone` Indigo/Amber/Green/Rose → container + ink; dark tones are my own),
+  `neutral` slate gradient, sizes `actionRowHeight` 50, `toolGlowHeight` 240, `selectedFileCardHeight` 76, text style
+  `value` (display 18 bold). String `cd_clear_search`.
+- `LocalPaperloomTones` added to the Compose-rules CompositionLocal allowlist — in `.editorconfig` **and** the Spotless
+  override map in root `build.gradle.kts` (Spotless didn't pick up the `.editorconfig` change, same as the kdoc rule).
+- Not built (left for the tool steps): dark hero header of `Protect`, amber warning card, per-tool gradient CTA (P7.4 will
+  give `PrimaryButton`/`StickyBottomCta` a gradient parameter), Compress-style option cards (P9.1 restyles `OptionCard`).
+- Gallery: "Sheets, lists & tools (canvas)" section. Not looked at on a phone yet.
+- Check fixes: detekt LongMethod (`SettingsRow` split into helpers), MatchingDeclarationName (model classes to own files),
+  MaxLineLength; ktlint compose multiple-emitters (helper wrapped in one Row).
+
+### 2026-12-02 — P4K.3 Library pieces
+- New in `core:ui/component`: `PdfThumbnail` (public; real Coil thumbnail over a drawn placeholder page — paper, pastel
+  accent line picked from `tintKey`, grey lines — plus a red "PDF" tag hanging off the corner), `ProBadge` +
+  `ProBadgeStyle` (Gradient / Soft) and `ProUpgradeButton` (gradient pill with crown), `QuickActionTile` (62 dp gradient
+  square, coloured glow, label), `ContinueReadingCard` (172 dp hero on `AnimatedMeshGradient`, overline, title, "Page x of
+  y", progress bar with TalkBack range info, white pill; decorative tilted pages), `FolderRow` (amber folder icon, name,
+  count, chevron).
+- Restyled to the canvas: `FileRow` (PdfThumbnail, semibold name, new `selectionMode` with a leading rounded check box —
+  defaults to `selected`, so old callers still show selection; ⋮ hidden in selection mode; selected background removed),
+  `FileCard` (PdfThumbnail, tile radius, subtle border), `ChipRow` (selected = solid ink via `inverseSurface`, pill shape,
+  36 dp height). `PillBadge` uses the PRO gradient. The old internal `FileThumbnail` was replaced by `PdfThumbnail`.
+- Tokens: `pagePaper`, `pageLine`, `pageTints` (colours); `folder` gradient; sizes `checkbox`, `folderIcon`, hero page
+  78×104, hero progress 4, page line 3; row thumbnail 44×56 → 40×50 (canvas). Strings `badge_pro`, `badge_pdf`. Icons
+  `ic_crown`, `ic_chevron_right`, `ic_folder`.
+- Gallery: "Library pieces (canvas)" section. Not looked at on a phone yet.
+- Check fixes: detekt MaxLineLength (KDoc rewrap), MatchingDeclarationName (`ProBadgeStyle` own file),
+  TopLevelPropertyNaming (constant moved into an object).
+
+### 2026-12-02 — P4K.2 App chrome
+- `core:ui/component`: `PaperloomBottomBar` + `BottomBarItem` (4 tabs, brand-gradient pill fades in on the selected tab,
+  white icon, `primaryStrong` label, hairline top border, `selectableGroup` + `Role.Tab`, debounced, press-scale,
+  navigation-bar insets), `CreateFab` (60 dp, `brandVivid` gradient, violet glow, white plus), `ScreenTitleBar`
+  (headlineLarge title as heading + trailing actions), `SectionHeader` (plain display "Recent" + "See all" link, or Tools-hub
+  look with a vertical gradient bar), `AppIconButton(style = IconButtonStyle.Outlined)` (white rounded square + border;
+  existing callers unchanged, default `Plain`).
+- Icons traced from canvas strokes: `ic_nav_home/files/tools/settings`, `ic_add`, `ic_search`, `ic_sort` (the row chevron icon is deferred to
+  P4K.4, when a component uses it — lint flags unused drawables).
+- **App shell** now uses `PaperloomBottomBar` (`PaperloomApp`); `TopLevelDestination` gained `iconRes`. This pulls the
+  bottom-bar part of P4K.5 forward.
+- Gallery: new "App chrome (canvas)" section (`app/src/debug/.../CanvasKitDemos.kt`, one function per kit step).
+- Not done: bar is solid `surface` (the canvas uses a translucent blur; Compose blur behind content isn't cheap — revisit
+  in P14 if wanted). Not looked at on a phone yet.
+- Check fixes: detekt MatchingDeclarationName (moved `IconButtonStyle` and `BottomBarItem` to their own files), lint
+  UnusedResources (dropped the unused chevron icon).
+
+### 2026-12-02 — P4K.1 Token check & tool groups
+- Compared theme tokens with canvas `Main`, `Files`, `Tools`, `Settings`, `Paywall`, `Merge`, `HomeDark`. Brand colours, background,
+  ink and muted already matched.
+- **Colours** (`PaperloomColors`): new `outlineSubtle` (cards `#EEEEF4`), `divider` (`#F0F0F5`), `contentSubtle` (`#9A9AAE`,
+  decorative only — below 3:1), `primaryStrong` (`#3730A3` / dark `#C7D2FE`, selected tab label), `heroBase` (`#1E1B4B`),
+  `pdfBadge` (`#E5483B`), `proContainer`/`onProContainer`. `outline` `#E2E2EC` → `#E8E8F0` (controls). Dark palette moved to
+  `HomeDark`: background `#0A0A12`, surface `#13131D`, surfaceVariant `#1E1E2C`, outline `#2A2A3C`, muted `#A3A3B8`.
+  Selected filter chip = `inverseSurface`/`onInverseSurface` (ink in light, light in dark) — no new token.
+- **Gradients**: `pro` (amber → coral), `brandVivid` (indigo → violet → coral: app mark, create button), `quickActions`
+  (Scan, Images, Merge, Compress), `categoryTints` (pale tile + ink per tool group; dark tints are my own, the canvas has no
+  dark Tools hub), section-bar `categories`, `GradientPair.vertical()`. Dark `brand` now stays saturated indigo → violet
+  (canvas). `meshHero` = canvas hero: base `#1E1B4B` + indigo, coral, purple, sky.
+- **ToolCategory** now matches the canvas groups: `Organize`, `MergeSplit`, `SecurityOptimize`, `CreateConvert`, `Edit`
+  (was Organize/Optimize/Security/Convert/Edit/Create). Tool → group mapping for P7.1 is in its KDoc. `Edit` colours
+  (emerald) are an assumption — the canvas has an Edit chip but no Edit section. Callers updated (ToolTile previews,
+  ContentComponentsScreenshotTest, gallery).
+- **Radii**: `iconButton` 14, `button` 18, `tile` 20, `card` 22, `hero` 26, `pill` (50 %). **Sizes**: `ctaHeight` 58,
+  `quickActionTile` 62, `sheetActionTile` 72, `settingsIcon` 32, nav pill 56×30, `bottomBarHeight` 66, `fab` 60,
+  `heroCardHeight` 172, `listRowHeight` 56, `chipHeight` 36, `searchFieldHeight` 50, section bar 6×16; tool icon 44 → 50,
+  sheet handle 32×4 → 40×5. **Type**: headlines get the canvas letter-spacing, `headlineSmall` Medium → SemiBold; new
+  `PaperloomTheme.textStyles` (`toolTitle`, `sectionTitle`, `overline`, `navLabel`, `badge`).
+- Existing components pick up the new border/dark values automatically; their canvas restyle is P4K.2–P4K.4.
+- Fonts are still the system fallback (owner TODO from P3.1: add Inter + Space Grotesk files).
+
+### 2026-12-02 — Plan rev 2.1 (design canvas)
+- Design canvas "PDF App — Premium UI Screens (v1)" (95 screens, 390×844) adopted as the visual source: BUILD_PLAN §1a has
+  the link, how to read one screen (`project/<Name>.dc.html`) and what to take from it (not sample data or prototype links).
+- Every step in Phases 5–13 and 15–18 now ends with `*Canvas:* ...`; checked by script: all 95 canvas screens assigned,
+  no unknown names. `HomeDark` stays in P15.4 and is the dark reference for P5.4.
+- New **Phase 4K — Canvas UI kit** (P4K.1–P4K.5) before Phase 5: the pieces the canvas repeats (bottom bar, FAB, title
+  bar, section header, PDF thumbnail, file row, filter chips, quick-action tile, continue-reading card, PRO badge, sheet
+  quick actions, action rows, settings rows, search field, tool grid). Extend existing `core:ui` components first.
+- Step DoD gained "matches its canvas screens" and "light and dark look right".
+- Noticed in the canvas: tool groups (Organize · Merge & Split · Security & Optimize · Create & Convert) differ from
+  `ToolCategory` (6 values) → resolve in P4K.1.
+
+### 2026-12-02 — Sessions 4B + 4C (P4.4 + P4.5 + P4.6)
+- **P4.4 File layer** (ADR-002). `core:model/file`: `FileEntry` (redacted `toString`), `FileAccessMode`, `SaveTarget`
+  (`Downloads(name)` / `Document(ref)`). `core:common/file/FileNameValidator` (E06; 255 UTF-8 bytes; adds `.pdf`) — reuse in P5.3 Rename.
+  `core:domain/file/FileRepository`: `accessMode`, `listPdfs`, `describe`, `keepAccess` (→ Boolean, never fails),
+  `keepFolderAccess`, `releaseAccess`, `checkAccess` (E01/E02 for PermissionLost recovery), `copyToLocal` (into a temp job, neutral
+  name `source.pdf`), `saveCopy`, `shareableUri`.
+  `core:data/file`: `AccessModeChecker` (API 30+ `isExternalStorageManager`, API 28–29 READ permission), `MediaStorePdfSource`
+  (MIME or `%.pdf`, newest first, folder from RELATIVE_PATH / DATA on 28), `ScopedPdfSource` (persisted doc grants + BFS of tree
+  grants, depth 6, max 5 000), `ContentMetadata`, `DownloadsWriter` (pending MediaStore row on 29+, `Download/Paperloom`;
+  plain file + media scan on 28), `WriteThrowableMapper` (generic IOException → E05). Manifest (core:data): MANAGE_EXTERNAL_STORAGE
+  (`tools:ignore="ScopedStorage"`), READ_EXTERNAL_STORAGE ≤29, WRITE_EXTERNAL_STORAGE ≤28, FileProvider
+  `${applicationId}.fileprovider` with `file_paths.xml` (temp jobs, `files/outputs/`, API 28 Downloads/Paperloom).
+  App manifest: `requestLegacyExternalStorage="true"` (Android 10).
+- **P4.5 Persistence.** Room `PaperloomDatabase` v1 (`paperloom.db`; tables recent_files, favorites, reading_positions,
+  signatures, tool_history); schema `core/data/schemas/.../1.json` committed; `MIGRATIONS` empty, no destructive fallback.
+  Contracts in `core:domain/library` (Recent files, Favourites, Reading position, Signature index, Tool history) +
+  `settings/SettingsRepository`; models in `core:model/library` + `settings/AppSettings` (theme, save location, layout,
+  keep screen on, onboarding done, files-access prompt shown). Writes → `AppResult` (E03 disk full / E05), flows fall back to
+  empty values on DB errors (`DbCalls.kt`). DataStore `settings.preferences_pb`, enums stored by name, corrupt file → defaults.
+  `core:common/time/TimeSource` (bound to `SystemTimeSource` in `DataModule`).
+- **P4.6 PageOps.** `core:model/pages`: `PageOp` (Rotate, Delete, Move, Duplicate, InsertBlank, InsertFrom, Keep, Reverse;
+  0-based positions), `PagePlan`/`PlannedPage`/`PageSource`, `PageOpsResult`. `core:domain/pages/PagePlanner` (pure; validation
+  → E43; undo = re-plan without the last op). `PageOpsRepository.write(doc, password, plan, output)` implemented by
+  `core:pdf/pages/PdfBoxPageOpsRepository` + `PageTreeRebuilder`: rebuilds the page tree **in place** (keeps metadata/outline/
+  form), materialises inherited MediaBox/CropBox/Rotate/Resources, shallow-copies duplicates and imported pages (non-widget
+  annotations cloned, widgets dropped), refuses E25 if assembly isn't permitted and E41 if the page count changed since planning.
+  Encrypted input → output re-protected with the typed password, same permissions, AES-256, random owner password.
+- **Not done / open:**
+  - No tests (owner rule) → Phase 4 "Done when" (every corpus file → page count or error; recents survive restart) is unverified.
+  - No fakes in `core:testing` for the new contracts (P2.4 standard); add when a ViewModel needs them.
+  - Nothing tried on a device: All files access listing, scoped listing, saving to Downloads (API 28 needs a runtime
+    WRITE permission request from the UI), FileProvider sharing, PageOps output in Chrome/another reader.
+  - PageOps limits (documented in `PageTreeRebuilder`): outline/destinations to deleted pages keep those objects; `/PageLabels`
+    not renumbered; copied pages lose form widgets.
+  - Rename/delete of files the app doesn't own (createWriteRequest/createDeleteRequest) is P5.3, not here.
+  - The renderer still uses its own PdfBox-copy fallback for non-seekable URIs; switching it to `FileRepository.copyToLocal`
+    is left for Phase 6 (core:pdf would need the FileRepository binding).
+- Fixes during the check: detekt StringShouldBeRawString, ThrowsCount, CyclomaticComplexMethod, LoopWithTooManyJumpStatements,
+  ReturnCount, ForEachOnRange; a ktlint/detekt naming clash on a top-level const (moved into `DbLog`). No baseline entries added.
+
+### 2026-12-02 — Session 4A (P4.1 + P4.2 + P4.3)
+- `core:model`: `PdfDocumentRef` (URI string, `toString` redacted), `PdfDocumentInfo` + `PdfPermissions`, `PageSize`, `TempJob`.
+- `core:domain`: `PdfRepository.inspect(ref, password)`, `TempFileManager` (createJob / endJob / cleanStaleFiles / freeSpaceIfLow).
+- `core:pdf`: `PdfEngine.initialize` (PdfBox resources, called in `PaperloomApplication.onCreate`); `pdfCatching {}` +
+  `PdfThrowableMapper` (InvalidPassword → E21 without / E22 with password; IOException/RuntimeException whose top frame
+  is in `com.tom_roush.` → E20; else `DefaultThrowableMapper`); `PdfBoxDocumentLoader` (header sniff in first 1024 bytes:
+  empty → E20, no `%PDF-` → E10; load from File or stream; zero pages → E20 unless the trailer has a real `/Root → /Pages
+  /Kids` tree → E27 — checked *before* touching the catalog, because PdfBox creates an empty catalog on first access);
+  `PdfMemory.light` (mixed 8 MB) / `heavy` (`setupTempFileOnly`), scratch always in a temp job folder;
+  `PdfBoxRepository`; `PlatformPageRenderer` + `PlatformRenderSession` (mutex, one page at a time, white background,
+  memory cache, thumbnails via disk cache; if `PdfRenderer` refuses a file — encrypted or unreadable — PdfBox decrypts/
+  repairs it into a temp job, deleted on close); `RenderSizeCalculator` (aspect fit, 4096² pixel cap);
+  `BitmapMemoryCache` (1/8 heap, 1/16 low-RAM, 4–96 MB; `onTrimMemory`); `ThumbnailDiskCache` (SHA-256 file names,
+  JPEG, 50 MB LRU); `CacheTempFileManager` (`<cacheDir>/paperloom-temp/job-<uuid>`; any folder no live job owns is
+  stale; low storage < 256 MB purges stale jobs + thumbnails; checked on start and before each job); `di/PdfModule`.
+- `:app`: `@ApplicationScope` CoroutineScope (SupervisorJob + default); Application runs stale cleanup + low-storage
+  check in the background on start and forwards `onTrimMemory` to the bitmap cache.
+- `core:testing/fake`: `FakePdfRepository`, `FakeTempFileManager`. No fake for `PageRenderer` (it's in `core:pdf`;
+  core:testing must not depend on it).
+- **Tests:** none added — owner asked mid-session to stop writing tests (this and later phases). So the Phase 4
+  "Done when" (every corpus file → page count or error code) is **not verified by a test**; the logic was written
+  against the corpus expectations in `CorpusFile`. Real `PdfRenderer` rendering has not been run (Robolectric has no
+  shadow; no instrumented run). Try it on a phone when the viewer exists.
+- Notes for later: `PageRenderer` returns `Bitmap`, so features (ADR-005) can't reach it yet — decide the bridge in
+  Phase 6. Non-seekable content URIs fall back to the PdfBox-copy path; P4.4 should copy such URIs to cache instead.
+- Verified so far: `:app:compileDebugKotlin` passed (incl. Hilt/KSP) before the lint/detekt fixes. One full check
+  ran and failed only on: detekt `ReturnCount` (ThumbnailDiskCache.get, PdfBoxDocumentLoader.hasPageTree,
+  PlatformPageRenderer.openViaPdfBoxCopy, PlatformRenderSession.renderThumbnail) and lint `UseKtx`
+  (`Uri.parse` → `toUri`, `Bitmap.createBitmap` → `createBitmap`). All were fixed in code (refactors + `core-ktx`
+  dependency in core:pdf), but the session stopped before re-checking.
+- **Done 2026-12-02:** `spotlessApply` changed nothing; full check `spotlessCheck detekt lint assembleDebug assembleRelease test` → BUILD SUCCESSFUL (4m 14s). The pending items below are closed.
+- **Pending (closed):**
+  1. `./gradlew spotlessApply`, then `spotlessCheck detekt lint assembleDebug assembleRelease test`; fix anything left.
+     Most likely spots: `PlatformPageRenderer.openViaPdfBoxCopy/openCopy` (just refactored) and spotless formatting.
+  2. If green: change "Last done" above to build-verified, tick nothing else (Phase 4 checklist is already ticked).
+  3. Commit the fixes and push. (3B, 3C and 4A were pushed on 2026-12-02 before the check was green, so CI on
+     that push is expected to fail on the detekt/lint items until step 1 is done.)
+- **Where I stopped exactly:** the last command (re-run of `spotlessApply :core:pdf:detekt :core:pdf:lintDebug
+  :app:compileDebugKotlin` after restoring the `android.net.Uri` import in `DocumentSourceResolver.kt`) was
+  interrupted, so it's unknown whether those three pass. Start with step 1.
+
+### 2026-12-02 — Session 3C (P3.4 + P3.5)
+- `core:ui/component`: ToolTile (category gradient icon, optional PRO badge), FileRow (thumbnail via Coil or document-icon
+  placeholder, details line, selected state, overflow button), FileCard (grid variant), OptionCard (radio-style, `selected`
+  semantics, badge), EmptyView, ErrorView (renders a `UiMessage`: title as polite live-region heading, body, "Code Exx",
+  primary/secondary actions as buttons; crossfades on change, shakes on `shakeTrigger`). Shared internals in `ContentParts.kt`.
+- `core:ui/error/ErrorSamples`: one sample `AppError` per `ErrorCode`, in catalogue order (gallery + tests).
+- `AppBottomSheet`: `sheetState` parameter removed (created inside) so callers don't need the experimental opt-in.
+- `:app` debug only: `debug/ComponentGalleryScreen` + `GalleryDemos` (every component, with live state) and an error demo
+  (every `AppError` through `ErrorView`); `DebugMenuEntries` + `debugDestinations` in `app/src/debug`, empty twins in
+  `app/src/release`. Entry point: "Component gallery" button on the Settings placeholder (debug builds only).
+- Tests: ContentComponentsScreenshotTest, ErrorViewScreenshotTest, ErrorViewTest (samples cover every code, buttons report
+  their actions). `UiMessageScreenshotTest` replaced by the ErrorView tests.
+- Verified: full check `spotlessCheck detekt lint assembleDebug assembleRelease test` passed. Screenshots recorded locally
+  with `recordRoborazziDebug` and spot-checked (ErrorView dark, SegmentedControl dark at 200 %: "Medium" ellipsizes).
+- **Open:** record baselines on CI (change `.github/workflows/ci.yml` to record/verify on Linux and un-ignore
+  `**/src/test/screenshots/`). Gallery not yet tried on a real phone.
+
+### 2026-12-02 — Session 3B (P3.2 + P3.3)
+- `core:ui/component`: AppTopBar, PrimaryButton (brand gradient, loading keeps width + "Loading" state, disabled), SecondaryButton,
+  AppTextButton, AppIconButton (48 dp, required content description), AppSwitch (whole row toggles), ChipRow, SegmentedControl,
+  SliderWithValue, PasswordField (eye toggle, shake, no autocorrect), PageRangeField (display only; error comes from the VM),
+  AppBottomSheet, AppDialog (texts or `UiMessage`), AppSnackbarHost, StickyBottomCta (disabled-reason line), ProgressRing
+  (gradient arc; static arc when animations are off), SkeletonBox/SkeletonLoader. Shared internals in `ComponentDefaults.kt`.
+  All clickables use debouncedClickable/rememberDebouncedOnClick; buttons/chips use pressScale.
+- `core:common/pagerange/PageRangeParser`: "1-3, 7" → sorted pages, or `AppError.InvalidRange` (E43). Unit-tested.
+- Theme: `PaperloomSizes` (`PaperloomTheme.sizes`); `inverseSurface/onInverseSurface/inversePrimary` colours (snackbars).
+- Icons: Material vector drawables in core:ui `res/drawable` (no icons library dependency).
+- detekt.yml: `PreviewLightDark` added to MagicNumber / UnusedPrivateFunction `ignoreAnnotated` (same intent as `Preview`).
+- Tests: Basic/FeedbackComponentsScreenshotTest (sheet/dialog/snackbar captured via their internal content composables,
+  since Robolectric doesn't capture popup windows), BasicComponentsBehaviorTest, PageRangeParserTest.
+- Verified: full check passed except one detekt ReturnCount finding in PageRangeParser; fixed and re-ran
+  `spotlessApply :core:common:detekt :core:common:test` (pass). The full check wasn't re-run after that fix.
+- 3C drafts were parked outside the repo during this check; they landed in Session 3C.
+
+### 2026-12-02 — Session 3A (P3.1 + P3.1b)
+- `core:ui/theme`: `PaperloomColors` (light/dark, + `onGradient` = white on gradients in both themes), `PaperloomGradients`
+  (brand, indigo, accent, 6 `ToolCategory` gradients — check vs canvas in Phase 7, `meshHero`), `PaperloomSpacing/Radii/Elevation`,
+  `PaperloomTypography` + `PaperloomFonts`, `PaperloomMotion` (120/240/400 ms, shimmer 1.2 s, ambient 12 s, `PRESSED_SCALE`,
+  `Reduced` = all 0), `PaperloomTheme` (+ accessor object; reduce motion read from ANIMATOR_DURATION_SCALE; dynamic colour off).
+- `core:ui/motion`: `ClickDebouncer` (500 ms), `rememberDebouncedOnClick`, `Modifier.debouncedClickable` (composed, suppression
+  explained), `Modifier.pressScale` / `shake(trigger)` / `shimmer()` (Modifier.Node, no recomposition), `AnimatedMeshGradient`
+  (one drawBehind pass; static if reduced/low-RAM/animate=false), `PaperloomTransitions` (screen slide, tab fade),
+  `PaperloomCrossfade`, `AnimatedCounter`. Previews use Compose's `@PreviewLightDark`.
+- `:app`: template theme deleted; MainActivity uses `PaperloomTheme`; NavHost uses tab crossfade.
+- Tests: ClickDebouncerTest, DebouncedClickableTest (Robolectric double-tap → 1 click), ThemeScreenshotTest (checked visually).
+- **Owner TODO (fonts):** Inter + Space Grotesk (OFL) files aren't in `core/ui/src/main/res/font/` yet; typography uses system
+  sans until then. Downloading them needs your OK (or add them yourself), then edit `PaperloomFonts.kt`.
+- Gotchas: Detekt here wants PascalCase for *top-level* consts and file name = single class → keep consts inside objects/companions;
+  ktlint compose rule: multi-preview annotations must start with "Preview"; lint `SuspiciousCompositionLocalModifierRead` →
+  read CompositionLocals in draw/measure, not `onAttach`.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
+### 2026-12-02 — Session 2B (P2.4 + P2.5)
+- Catalog: Robolectric 4.18.1, Roborazzi 1.80.0 (+ plugin), androidx.test core-ktx 1.7.0.
+- New convention `paperloom.android.screenshot` (Roborazzi plugin, native graphics, Android resources in unit tests,
+  adds core:testing + Robolectric/Roborazzi to tests). Applied by `core:ui`; the feature plugin applies it too.
+- `core:testing` (now Compose-enabled): `screenshot/captureVariants(name) { }` → light/dark × font 1.0/2.0;
+  `fake/RecordingLogger`; `robolectric.properties` pins **SDK 36** for every module's tests; README documents usage.
+- First screenshot test `core:ui/UiMessageScreenshotTest` (recorded locally and checked: dark + 200% font render correctly).
+  **Baselines are git-ignored** (`**/src/test/screenshots/`) until P3.5 records them on CI (Windows vs Linux pixels differ);
+  plain `test` renders without comparing.
+- Golden corpus: 14 generated files in `core/testing/src/main/resources/corpus/` (~240 KB): simple text, 300 pages, scanned
+  image-only, rotated, cropped, mixed sizes, AcroForm, XFA, AES-256, RC4-128, owner-restricted, corrupt, zero bytes, not-a-PDF.
+  Catalogue `CorpusFile` (+ `Corpus` constants, password "paperloom"); `CorpusTest` checks every file; generator
+  `GenerateCorpusTest` runs only with `PAPERLOOM_GENERATE_CORPUS=1`. PdfBox is `testImplementation` in core:testing.
+- **Important for P4.1:** PdfBox-Android's lenient parser opens files cut short and even "header + garbage" as a document
+  with 0 pages instead of throwing. The repository must map a 0-page result to E20 Corrupt (or E27 if structurally valid).
+- **Owner TODO:** real-world samples (WhatsApp-forwarded, government form, Hindi text) need files you're allowed to share.
+  Add them to the corpus folder + `CorpusFile`, or keep them local and untracked if they can't be shared.
+- Lint: Bouncy Castle `TrustAllX509TrustManager` (via PdfBox) appeared when PdfBox was on core:testing's main classpath;
+  fixed by test scope, no baseline change.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
+### 2026-12-02 — Session 2A (P2.1 + P2.2 + P2.3)
+- `core:common`: `AppResult` (+ map/flatMap/fold/onSuccess/onFailure), `DispatcherProvider` + `DefaultDispatcherProvider`,
+  `UiText` (Resource/Plural/Raw/FileSize), `ErrorCode` (all ADR-006 codes), sealed `AppError` (one subtype per code),
+  `ThrowableMapper` + `DefaultThrowableMapper` (FNF, Security, OOM, ENOSPC, IO), `runCatchingApp {}` (rethrows cancellation).
+- `core:ui`: `strings_errors.xml` (all titles/bodies/actions), `UiMessage` + `UiAction`, `AppError.toUiMessage()` (exhaustive),
+  `UiText.asString()`, `BaseViewModel<State, Event, Effect>` (StateFlow + Channel effects), `CollectEffects` (STARTED-aware).
+- `core:testing`: `MainDispatcherRule`, `TestDispatcherProvider`.
+- `:app`: `di/CoroutinesModule`; `navigation/` typed routes (Home/Files/Tools/Settings), `TopLevelDestination`, `PaperloomNavHost`
+  (tab save/restore rules), `PaperloomApp` (plain M3 bottom bar, labels only). Template greeting removed from MainActivity.
+- Tests: AppResultTest, ErrorMappingTest, ErrorMessageMapperTest (every code covered), BaseViewModelTest.
+- For P4.1: add `pdfCatching {}` in core:pdf = `runCatchingApp(mapper = PdfBox mapping ?: DefaultThrowableMapper)`.
+- Gotcha: lint `TypographyDashes` wanted an en dash in "1-3, 7"; kept the hyphen (what users type) with `tools:ignore`.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
+### 2026-12-02 — P1.6 + P1.7 Debug safety nets & logging
+- `core:common/logging`: `Logger` interface (lazy message lambdas, `LogLevel`), `NoOpLogger`, `LogRedactor`
+  (URIs, absolute paths, media/PDF file names, e-mails) + 7 unit tests.
+- `:app`: `TimberLogger` (bound by `di/LoggingModule`), `ReleaseTree` (WARN+ only, redacted; extends `DebugTree` so no
+  `android.util.Log` import). `PaperloomApplication` plants DebugTree/ReleaseTree and enables StrictMode (penaltyLog) in debug.
+  `buildConfig = true` in app. LeakCanary needs no code.
+- Deferred: component-gallery debug menu entry → P3.5 (gallery doesn't exist yet). Crash-reporting hook in `ReleaseTree` → when Firebase exists.
+- Gotchas: our package `com.paperloom.pdf` looks like a "*.pdf" file name — redactor uses `(?!\.?\w)` so stack frames survive;
+  Timber lint `TimberExceptionLogging` flags `d/i/w/e(throwable, msg)` in adapters → use `Timber.log(priority, t, msg)`.
+- Verified: `spotlessCheck detekt lint assembleDebug assembleRelease test` pass.
+
+### 2026-12-02 — P1.5 CI
+- `.github/workflows/ci.yml`: on push to main, every PR, and manual run. ubuntu-latest, JDK 25 (matches
+  `gradle-daemon-jvm.properties`), `gradle/actions/setup-gradle@v6` caching (PRs read-only).
+  Steps: `spotlessCheck detekt lint` → `assembleDebug assembleRelease` → `test`. Reports uploaded on failure (14 days);
+  debug APK uploaded on main (7 days). Concurrency cancels superseded runs; `permissions: contents: read`.
+- Release signing on CI: optional secrets `PAPERLOOM_KEYSTORE_BASE64`, `PAPERLOOM_KEYSTORE_PASSWORD`, `PAPERLOOM_KEY_ALIAS`,
+  `PAPERLOOM_KEY_PASSWORD`. Keystore decoded to `$RUNNER_TEMP`; without secrets the debug-key fallback from P1.3 is used.
+  **Owner TODO (when the upload key exists):** add those 4 secrets in GitHub → Settings → Secrets and variables → Actions
+  (`base64 -w0 keystore/paperloom-upload.jks` gives the first one).
+- Added `.gitattributes` (`* text=auto eol=lf`, `.bat` CRLF, binaries untouched). Reason: on this laptop `core.autocrlf=true`
+  checked files out as CRLF and `spotlessCheck` failed on files with no real change. Line endings renormalized
+  (only `.idea/*`, `gradle-wrapper.properties`, `gradlew.bat` changed in git).
+- Pulled P1.3/P1.4 from the home laptop first; synced the build-after-every-step rule.
+
+### 2026-12-01 — P1.4 Code quality
+- **Spotless 8.12.0 + ktlint 1.8.0** (android_studio style, max line 120) + Compose rules 0.6.10, applied once in the root
+  `build.gradle.kts` for all `*.kt` / `*.gradle.kts` incl. `build-logic`. Rules in `.editorconfig`.
+  ktlint's `kdoc` rule is **off** (it rejects the file-header KDoc CLAUDE.md requires).
+  `spotlessApply` reformatted the template theme files, MainActivity (preview now private), example tests (no wildcard imports).
+- **Detekt 2.0.0-alpha.7** (`dev.detekt`; 1.23.x can't read Kotlin 2.4) on every module via `configureDetekt()` in
+  `build-logic/.../CodeQuality.kt`. Config `config/detekt/detekt.yml` = defaults + Compose exceptions +
+  ADR-007 bans (`ForbiddenImport android.util.Log` — verified it fails the build; `ForbiddenMethodCall` for Log/println under type-resolution tasks).
+  Zero findings today, so no `detekt-baseline.xml` yet (`./gradlew detektBaseline` creates them).
+- **Android Lint** via `configureAndroidLint()`: `warningsAsErrors`, `abortOnError`, per-module `lint-baseline.xml`,
+  version-freshness checks off; app has `checkDependencies = true` and `LogNotTimber` as error.
+  App baseline: 7 × UnusedResources + 1 × RedundantLabel (template leftovers, go away in P3). Library baselines are empty.
+- Fixed a P1.3 regression: `ExampleInstrumentedTest` asserted package `com.paperloom.pdf`, but debug is now `.debug` — asserts the prefix.
+- Commands: `./gradlew spotlessApply` (format) · `spotlessCheck detekt lint` (checks CI will run in P1.5) · `updateLintBaseline` / `detektBaseline`.
+- Note: while generating baselines, lint printed `TrustAllX509TrustManager` for Bouncy Castle 1.72 (pulled in by PdfBox-Android); it doesn't fail `lint`. Revisit in P14 hardening.
+
+### 2026-12-01 — P1.3 Build variants
+- `debug`: `applicationIdSuffix = ".debug"`, `versionNameSuffix = "-debug"`, label "Paperloom Debug" via `app/src/debug/res/values/strings.xml`.
+- `release`: R8 via AGP 9 `optimization {}` (unchanged scope); new `app/src/main/keepRules/pdfbox.keep` (keep `com.tom_roush.**`, `-dontwarn com.gemalto.jp2.*`).
+- Signing: `app/build.gradle.kts` reads `keystore.properties` (root, git-ignored; template `keystore.properties.example`),
+  else env vars `PAPERLOOM_KEYSTORE_FILE / _KEYSTORE_PASSWORD / _KEY_ALIAS / _KEY_PASSWORD` (for CI in P1.5).
+  If neither is present, release is signed with the **debug key** (installable for smoke tests, rejected by Play) and Gradle prints a warning.
+- `.gitignore`: `keystore.properties`, `*.jks`, `*.keystore`, `/keystore/`.
+- **Owner TODO:** create the upload key (`keytool -genkeypair -v -keystore keystore/paperloom-upload.jks -alias paperloom-upload -keyalg RSA -keysize 4096 -validity 10000`), fill `keystore.properties`, back the key up outside the repo.
+- **Verified 2026-12-01** (also verifies P1.2): `assembleDebug assembleRelease test` → BUILD SUCCESSFUL, configuration cache stored.
+  Debug APK = `com.paperloom.pdf.debug` / `1.0-debug`; release APK signed (debug-key fallback) as `com.paperloom.pdf`.
+- `gradlew` was missing its executable bit (would break CI in P1.5) — fixed.
+- Harmless warning: "Failed to collect Compose stack trace mapping" for oss-licenses classes during release; Google-side, no action.
+- Owner rule changed: Claude now builds + tests after every step (CLAUDE.md → Testing).
+
+### 2026-12-01 — P1.2 Dependencies
+- Version catalog rewritten with grouped sections; Kotlin 2.2.10 → **2.4.21** (current stable, so newer libraries' metadata is readable); KSP 2.3.14.
+- Added: Hilt 2.60.1 (+ androidx.hilt 1.4.0), Navigation Compose 2.10.2 + kotlinx-serialization, coroutines 1.11.0,
+  Room 2.8.5, DataStore 1.3.0, WorkManager 2.12.0, Coil 3.6.3, PdfBox-Android 2.0.27.0, Timber 5.0.1, LeakCanary 2.14 (debug),
+  oss-licenses plugin 0.13.0 + library.
+- New convention plugins: `paperloom.hilt` (KSP + Hilt, Android modules only) and `paperloom.android.room` (KSP + Room, schemas in `schemas/`).
+  `paperloom.android.feature` now also applies Hilt, serialization, navigation and lifecycle-compose.
+- Module wiring: common→coroutines (api); ui→Coil; data→Hilt, Room, DataStore; pdf→Hilt, PdfBox; work→Hilt, WorkManager, hilt-work;
+  billing/analytics→Hilt; testing→coroutines-test; app→Hilt, navigation, Timber, oss-licenses, LeakCanary.
+- `PaperloomApplication` (@HiltAndroidApp) registered in the manifest; `MainActivity` is @AndroidEntryPoint.
+- **Deferred:** ML Kit is in the catalog only — attached to modules in P10.3 (scanner) and P15.1 (OCR).
+  Crash reporting (Crashlytics) needs a Firebase project + `google-services.json` from the owner; add when available.
+- Owner rule from now on: Claude doesn't run builds after a step (see CLAUDE.md → Testing).
+- If the build fails, likely suspects: KSP 2.3.14 with AGP 9 built-in Kotlin, oss-licenses plugin with AGP 9, R8 missing-class warnings from PdfBox.
+
+### 2026-12-01 — P1.1 Project & modules
+- `build-logic/` included build with convention plugins: `paperloom.android.application`,
+  `.android.application.compose`, `.android.library`, `.android.library.compose`,
+  `.android.feature`, `.jvm.library`. Constants in `ProjectConfig.kt` (compile/target 37, min 28, Java 17).
+- 10 empty core modules (ADR-005), each with a documented `build.gradle.kts` and `README.md`.
+  Pure Kotlin: `core:common`, `core:model`, `core:domain`. Android: `ui`, `data`, `pdf`, `work`, `billing`, `analytics`, `testing`.
+- `app` now uses the convention plugins and depends on all core modules; JVM target moved 11 → 17.
+- Typesafe project accessors on (`projects.core.domain`); root project renamed to `Paperloom` (accessors reject spaces).
+- Added a "Code documentation" section to `CLAUDE.md` (file headers, KDoc, comments on complex logic, module READMEs).
+- Verified: `assembleDebug`, `assembleRelease` (R8, unsigned until P1.3) and `test` all pass.
+- Gotcha: catalog plugin aliases where one name is a prefix of another (`...application` and `...application.compose`)
+  can't be read with `.get()` inside build-logic; plugin ids are written as strings there.
+
+### 2026-12-01 — Phase 0
+- Added `docs/BUILD_PLAN.md` (rev 2), ADR-001…009, `CLAUDE.md`, this file.
+- Project state: Android Studio template only (single `app` module, default theme). No feature code yet.
+- Notes for Phase 1: move JVM target 11 → 17 (ADR-003); add `.debug` suffix; create modules from ADR-005.

@@ -1,5 +1,5 @@
 /**
- * Opening a document, with or without a password (`feature:viewer`, P6.3).
+ * Opening a document, with or without a password (`feature:viewer`, P6.3; password for search P6.5).
  *
  * Kept out of `ViewerViewModel` so the ViewModel only turns outcomes into screen state. The order:
  * 1. Try the password that already worked in this screen (a Retry), else the one remembered for
@@ -45,6 +45,12 @@ class DocumentUnlocker @Inject constructor(
 ) {
     /** Password that opened the document in this screen; reused by Retry. Never logged. */
     private var knownPassword: String? = null
+
+    /**
+     * The password that opened the document, or null for an unprotected file (or before it is
+     * open). Search (P6.5) opens the file again with it. Never logged.
+     */
+    val openPassword: String? get() = knownPassword
 
     /**
      * Opens [document] with the best password available (see the file header).

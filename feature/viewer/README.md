@@ -27,6 +27,13 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Errors (P6.6):** every open failure fills the screen through kit `ErrorView`; Retry reloads, Enter password opens the
   dialog, Report shares a code-only report (`shareErrorReport`, core:ui), other actions leave the viewer. A single page
   that fails to render shows "Couldn't show this page · Tap to try again" in its sheet instead of a full-screen error.
-- **Not wired yet:** Search (P6.5), Bookmark, More, and the dock's Outline, Annotate (Phase 11), Sign
-  (Phase 12), Reader show "comes in a later update".
-- **Status:** P6.1, P6.3, P6.4, P6.6 written, not build-verified (2026-12-03).
+- **Search (P6.5, canvas `ViewerSearch`):** the top bar's Search opens search mode. `DocumentSearcher` owns
+  `SearchUiState` and runs `DocumentSearchRepository` (300 ms after typing stops; chips and Try again at once) with the
+  password that opened the file (`DocumentUnlocker.openPassword`); the ViewModel copies it into `ViewerUiState.search`
+  and scrolls to the current match when the user moves to one. `ViewerSearch.kt`: search bar (back, field, "2 of 6",
+  ↑/↓) and non-modal results sheet ("6 results in 3 pages", Aa / Whole word, rows with "P. 4" and a snippet);
+  `SearchHighlights.kt`: yellow / orange boxes over each page, inside the zoom layer. Scanned PDFs show the E26 message
+  with "Run OCR" (comes in Phase 15). System back closes search. Page text is released when the viewer closes.
+- **Not wired yet:** Bookmark, More, and the dock's Outline, Annotate (Phase 11), Sign (Phase 12), Reader show
+  "comes in a later update".
+- **Status:** P6.1–P6.6 build-verified (2026-12-03); not tried on a phone yet.

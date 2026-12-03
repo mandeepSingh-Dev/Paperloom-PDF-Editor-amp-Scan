@@ -1,5 +1,5 @@
 /**
- * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3, P4.6, P6.1).
+ * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3, P4.6, P6.1, P6.5 search).
  *
  * Installed in the singleton component: one repository, renderer, temp-file manager and cache
  * pair per process. `DispatcherProvider` and `Logger` come from the app's modules.
@@ -13,6 +13,7 @@ import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.pages.PageOpsRepository
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
+import com.paperloom.pdf.core.domain.viewer.DocumentSearchRepository
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.pdf.PdfBoxRepository
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
@@ -21,6 +22,7 @@ import com.paperloom.pdf.core.pdf.pages.PdfBoxPageOpsRepository
 import com.paperloom.pdf.core.pdf.render.PageRenderer
 import com.paperloom.pdf.core.pdf.render.PlatformPageRenderer
 import com.paperloom.pdf.core.pdf.render.SessionViewerRepository
+import com.paperloom.pdf.core.pdf.search.PdfBoxDocumentSearchRepository
 import com.paperloom.pdf.core.pdf.temp.CacheTempFileManager
 import com.paperloom.pdf.core.pdf.temp.StatFsStorageSpace
 import dagger.Binds
@@ -56,6 +58,11 @@ internal abstract class PdfModule {
     @Binds
     @Singleton
     abstract fun bindViewerRepository(impl: SessionViewerRepository): ViewerRepository
+
+    /** PdfBox text search for the viewer (P6.5). */
+    @Binds
+    @Singleton
+    abstract fun bindDocumentSearchRepository(impl: PdfBoxDocumentSearchRepository): DocumentSearchRepository
 
     /** Providers for classes that need construction parameters. */
     companion object {

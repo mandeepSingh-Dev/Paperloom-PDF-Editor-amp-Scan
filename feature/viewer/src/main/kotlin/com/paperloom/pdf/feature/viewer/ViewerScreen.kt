@@ -7,6 +7,8 @@
  * `ViewerPasswordDialog.kt`, P6.3), error (`ErrorView` with its actions, P6.6) or the pages
  * (`ViewerPages.kt`) under the floating controls (`ViewerChrome.kt`), crossfading between them.
  * The Report action opens the share sheet with a code-only report (`shareErrorReport`, core:ui).
+ * Search mode (P6.5, `ViewerSearch.kt`) swaps the top bar for the search bar and the page pill and
+ * dock for the results sheet; system back closes it.
  *
  * The viewer draws edge to edge (no bottom navigation, `:app` hides it on this route) and pads
  * the pages with the system-bar insets *ignoring visibility*, so hiding the bars on tap never
@@ -36,6 +38,7 @@ import androidx.compose.foundation.layout.navigationBarsIgnoringVisibility
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
@@ -87,8 +90,14 @@ fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: V
     LifecycleResumeEffect(viewModel) {
         onPauseOrDispose { viewModel.onEvent(ViewerEvent.Paused) }
     }
-    ImmersiveSystemBars(hidden = !state.showThumbnails && state.body == ViewerBody.Pages && !state.barsVisible)
+    // The thumbnails grid and search mode always show the system bars.
+    val overlayOpen = state.showThumbnails || state.search != null
+    ImmersiveSystemBars(hidden = !overlayOpen && state.body == ViewerBody.Pages && !state.barsVisible)
     BackHandler(enabled = state.showThumbnails) { viewModel.onEvent(ViewerEvent.ThumbnailsClosed) }
+    // Off while the grid (drawn on top) is open, so back closes the grid first.
+    BackHandler(enabled = state.search != null && !state.showThumbnails) {
+        viewModel.onEvent(ViewerEvent.Search.Close)
+    }
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -188,12 +197,7 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
     val zoom = remember { ViewerZoomState(state.initialZoom) }
     val onTool: (ViewerTool) -> Unit = { onEvent(ViewerEvent.ToolSelected(it)) }
 
-    LaunchedEffect(state.jumpToPage) {
-        state.jumpToPage?.let { index ->
-            listState.scrollToItem(index)
-            onEvent(ViewerEvent.JumpHandled)
-        }
-    }
+    JumpToPage(listState = listState, page = state.jumpToPage, onEvent = onEvent)
 
     Box(modifier = Modifier.fillMaxSize()) {
         ViewerPageList(
@@ -204,7 +208,8 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
             contentPadding = contentPadding
         )
         AnimatedVisibility(
-            visible = state.barsVisible && state.pageCount > 1,
+            // The results sheet covers the lower part of the handle's track while searching.
+            visible = state.barsVisible && state.pageCount > 1 && state.search == null,
             enter = fadeIn(motion.enter()),
             exit = fadeOut(motion.exit())
         ) {
@@ -217,7 +222,7 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
             )
         }
         AnimatedVisibility(
-            visible = state.barsVisible,
+            visible = state.barsVisible && state.search == null,
             enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { -it },
             exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { -it },
             modifier = Modifier.align(Alignment.TopCenter)
@@ -235,6 +240,21 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
             onOpenThumbnails = { onEvent(ViewerEvent.OpenThumbnails) },
             modifier = Modifier.align(Alignment.BottomCenter)
         )
+        ViewerSearchOverlay(search = state.search, onEvent = onEvent)
+    }
+}
+
+/**
+ * Scrolls the list to [page] once (thumbnail tap, P6.4, or a search match, P6.5), then reports
+ * the jump as handled so the same page can be asked for again later.
+ */
+@Composable
+private fun JumpToPage(listState: LazyListState, page: Int?, onEvent: (ViewerEvent) -> Unit) {
+    LaunchedEffect(page) {
+        page?.let { index ->
+            listState.scrollToItem(index)
+            onEvent(ViewerEvent.JumpHandled)
+        }
     }
 }
 
@@ -251,7 +271,8 @@ private fun BottomControls(
     val interaction = remember { MutableInteractionSource() }
     val cdOpen = stringResource(R.string.viewer_cd_open_thumbnails)
     AnimatedVisibility(
-        visible = state.barsVisible,
+        // The search sheet takes their place while searching (P6.5).
+        visible = state.barsVisible && state.search == null,
         enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { it },
         exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { it },
         modifier = modifier

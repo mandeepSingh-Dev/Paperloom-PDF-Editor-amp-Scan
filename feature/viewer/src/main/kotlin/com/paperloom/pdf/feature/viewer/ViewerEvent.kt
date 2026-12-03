@@ -1,5 +1,6 @@
 /**
- * User actions and one-off effects of the viewer (`feature:viewer`, P6.1; password P6.3, report P6.6).
+ * User actions and one-off effects of the viewer (`feature:viewer`, P6.1; password P6.3, thumbnails P6.4,
+ * search P6.5, report P6.6).
  *
  * Events go from `ViewerScreen` to `ViewerViewModel.onEvent`; effects come back once through
  * `CollectEffects` (snackbars, leaving the screen).
@@ -33,17 +34,23 @@ sealed interface ViewerEvent {
     /** A top-bar or dock button whose feature comes in a later step. */
     data class ToolSelected(val tool: ViewerTool) : ViewerEvent
 
+    /**
+     * Thumbnails grid and page jumps (P6.4). Grouped so the ViewModel handles them in one branch
+     * (`afterThumbnailEvent`), which keeps `onEvent` within Detekt's complexity limit.
+     */
+    sealed interface Thumbnails : ViewerEvent
+
     /** Open the thumbnails grid (P6.4) from the page pill. */
-    data object OpenThumbnails : ViewerEvent
+    data object OpenThumbnails : Thumbnails
 
     /** Close the thumbnails grid (P6.4). */
-    data object ThumbnailsClosed : ViewerEvent
+    data object ThumbnailsClosed : Thumbnails
 
     /** Jump to page [index] requested from the thumbnails grid (P6.4). */
-    data class PageJumpRequested(val index: Int) : ViewerEvent
+    data class PageJumpRequested(val index: Int) : Thumbnails
 
     /** Reset [ViewerUiState.jumpToPage] after scrolling the list. */
-    data object JumpHandled : ViewerEvent
+    data object JumpHandled : Thumbnails
 
     /** A button on the error view. */
     data class ErrorAction(val action: UiAction) : ViewerEvent
@@ -65,6 +72,42 @@ sealed interface ViewerEvent {
         /** Cancel, back or a tap outside: leave the viewer. */
         data object Cancel : Password
     }
+
+    /** Actions while searching the document (P6.5, canvas `ViewerSearch`); handled by `DocumentSearcher`. */
+    sealed interface Search : ViewerEvent {
+        /** The user edited the search text. */
+        class QueryChanged(val text: String) : Search {
+            /** Never prints the typed words (ADR-007). */
+            override fun toString(): String = "Search.QueryChanged"
+        }
+
+        /** The "Aa" (match case) chip. */
+        data object MatchCaseToggled : Search
+
+        /** The "Whole word" chip. */
+        data object WholeWordToggled : Search
+
+        /** The ↓ button or the keyboard's search key: next match (wraps to the first). */
+        data object Next : Search
+
+        /** The ↑ button: previous match (wraps to the last). */
+        data object Previous : Search
+
+        /** A row of the results sheet: make match [index] current. */
+        data class ResultTapped(val index: Int) : Search
+
+        /** The sheet's handle: show or hide the results list. */
+        data object ResultsToggled : Search
+
+        /** "Try again" after a failed search. */
+        data object Retry : Search
+
+        /** "Run OCR" on a scanned PDF without text (OCR comes in Phase 15). */
+        data object RunOcr : Search
+
+        /** Back arrow or system back: leave search mode. */
+        data object Close : Search
+    }
 }
 
 /** One-off things the screen does for the ViewModel. */
@@ -80,9 +123,10 @@ sealed interface ViewerEffect {
 }
 
 /**
- * Buttons of the top bar and the dock (canvas `Viewer`). Pages opens the thumbnails grid (P6.4);
- * others say "comes in a later update" until their step: search P6.5, outline and reader mode
- * Phase 15, annotate Phase 11, sign Phase 12, bookmarks and more options Phase 15.
+ * Buttons of the top bar and the dock (canvas `Viewer`). Pages opens the thumbnails grid (P6.4),
+ * Search opens search mode (P6.5); others say "comes in a later update" until their step:
+ * outline and reader mode Phase 15, annotate Phase 11, sign Phase 12, bookmarks and more options
+ * Phase 15.
  *
  * @property label text under the dock icon, or the button's content description.
  * @property icon stroke icon.

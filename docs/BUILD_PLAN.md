@@ -308,7 +308,9 @@ shows the canvas bottom bar. ✅ **Done 3 Dec 2026.**
   "couldn't show this page · tap to try again" state and `core:ui/error/shareErrorReport` (code-only report for the
   Report action, any screen) (P6.6); `ViewerThumbnails` (P6.4; 3-column page grid overlay with current page outlined and
   organize pill) and sizes `thumbnailsOrganizePillHeight`, `thumbnailsOrganizePillHorizontalPadding`,
-  `thumbnailsCurrentBorder`, `thumbnailsCurrentOffset` (P6.4).
+  `thumbnailsCurrentBorder`, `thumbnailsCurrentOffset` (P6.4); colours `searchHighlight`, `searchHighlightCurrent`,
+  `searchHighlightOutline` and sizes `searchResultsMaxHeight`, `searchCurrentOutline` (P6.5; the search bar, sheet and
+  highlights themselves are viewer-only, in `feature:viewer`).
 - Tokens added: colours (`outlineSubtle`, `divider`, `contentSubtle`, `primaryStrong`, `heroBase`, `pdfBadge`, PRO and
   page colours), gradients (`pro`, `brandVivid`, `quickActions`, `categoryTints`, `folder`, `neutral`), `PaperloomTheme.tones`,
   `PaperloomTheme.textStyles`, named radii (`tile`, `card`, `hero`, `button`, `iconButton`, `pill`) and canvas sizes.
@@ -354,6 +356,11 @@ Screens (5): PDF Viewer, Password dialog, Thumbnails, Search in document, Error 
   `jumpToPage`, `OpenThumbnails`, `ThumbnailsClosed`, `PageJumpRequested`, `JumpHandled`. Opened from dock Pages or the
   page pill; system Back closes the grid first.
 - **P6.5 Search in document.** Text positions → page coordinates (rotation and crop box aware), highlights with current match emphasised, "2 of 6" counter, results sheet; image-only PDFs show the "Run OCR" prompt (wired in Phase 15). *Canvas:* `ViewerSearch`
+  *As built:* `DocumentSearchRepository` (core:domain) → `PdfBoxDocumentSearchRepository` (core:pdf, PdfBox
+  `PDFTextStripper` subclass recording glyph boxes normalised to the rotated crop box; keeps the last document's page
+  text; progress `Flow`; 1000-match cap). Viewer: `DocumentSearcher` owns `SearchUiState` (300 ms typing pause),
+  `ViewerSearch.kt` search bar + non-modal results sheet, `SearchHighlights.kt` overlay in the zoom layer. Scanned PDFs
+  show the E26 message with "Run OCR" (snackbar "comes in a later update" until Phase 15). Build-verified 2026-12-03.
 - **P6.6 Error states.** Corrupt, moved/deleted, permission lost, out of memory, unsupported — all through `ErrorView` with actions. *Canvas:* `ErrorState`
   *As built:* open failures → kit `ErrorView` with catalogue actions (Retry reloads, Enter password, Report →
   `shareErrorReport` share sheet with code, app version, device and Android only; others leave the viewer). A page that

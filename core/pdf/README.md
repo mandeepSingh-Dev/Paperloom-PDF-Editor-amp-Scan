@@ -16,4 +16,7 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   - P6.1: `render/RenderSessionCache` (ref-counted shared sessions: the viewer holds a document, page fetches use it;
     one idle session kept) + `render/SessionViewerRepository` → `ViewerRepository` (core:domain: open = hold + read all
     page sizes, close = release in the background). The app's Coil `PdfPageFetcher` renders `PdfPageRequest`s on the cache.
+  - P6.5: `search/PdfBoxDocumentSearchRepository` → `DocumentSearchRepository` (core:domain). `PageTextExtractor`
+    (`PDFTextStripper` recording each glyph's box, normalised to the rotated crop box), `PageText`, `PageTextMatcher`
+    (case / whole word, one rect per line, snippets). Keeps the last document's page text; page text is never logged.
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.

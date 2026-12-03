@@ -1,5 +1,5 @@
 /**
- * Screen state of the viewer (`feature:viewer`, P6.1; password dialog P6.3).
+ * Screen state of the viewer (`feature:viewer`, P6.1; password dialog P6.3; search P6.5).
  *
  * Built only by `ViewerViewModel`; `ViewerScreen` renders it as is. Zoom and pan change every
  * frame during a gesture, so they live in the screen's `ViewerZoomState`; only the settled zoom is
@@ -30,6 +30,7 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  *   them, with the system bars).
  * @property showThumbnails true when the thumbnails grid overlay (P6.4) is open.
  * @property jumpToPage zero-based page index to jump to, or null when no jump is pending.
+ * @property search search mode (P6.5), or null when it is closed.
  */
 data class ViewerUiState(
     val document: PdfDocumentRef,
@@ -44,7 +45,8 @@ data class ViewerUiState(
     val currentPage: Int = 0,
     val barsVisible: Boolean = true,
     val showThumbnails: Boolean = false,
-    val jumpToPage: Int? = null
+    val jumpToPage: Int? = null,
+    val search: SearchUiState? = null
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size
@@ -66,7 +68,7 @@ data class ViewerUiState(
     /** Hides the name and any typed password (ADR-007). */
     override fun toString(): String =
         "ViewerUiState(pages=$pageCount, loading=$isLoading, error=${error?.code}, " +
-            "locked=${passwordPrompt != null}, page=$currentPage, thumbnails=$showThumbnails)"
+            "locked=${passwordPrompt != null}, page=$currentPage, thumbnails=$showThumbnails, search=$search)"
 }
 
 /**

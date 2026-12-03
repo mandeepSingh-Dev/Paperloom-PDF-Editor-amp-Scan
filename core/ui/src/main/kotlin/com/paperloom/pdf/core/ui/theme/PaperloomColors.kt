@@ -39,6 +39,10 @@ import androidx.compose.ui.graphics.Color
  * @property onProContainer text of that tag.
  * @property pagePaper paper colour of placeholder page thumbnails (white in light, deep grey in dark).
  * @property pageLine the grey "text lines" drawn on placeholder pages.
+ * @property searchHighlight translucent yellow over every search match on a page (canvas
+ *   `ViewerSearch`, #FACC15 at 50%); same in both themes because pages stay paper-white.
+ * @property searchHighlightCurrent translucent orange over the current match (#FB923C).
+ * @property searchHighlightOutline outline of the current match (#EA580C).
  * @property pageTints pastel accent colours for the first line of placeholder pages; a file's tint
  *   is picked from its name so the same file always looks the same (canvas `Files`, `Main`).
  * @property onPrimary text/icons drawn on solid [primary].
@@ -71,6 +75,9 @@ data class PaperloomColors(
     val onProContainer: Color,
     val pagePaper: Color,
     val pageLine: Color,
+    val searchHighlight: Color,
+    val searchHighlightCurrent: Color,
+    val searchHighlightOutline: Color,
     val pageTints: List<Color>,
     val onPrimary: Color,
     val onGradient: Color,
@@ -144,6 +151,10 @@ internal object BrandPalette {
     val Blue = Color(0xFF2563EB)
     val SkyDeep = Color(0xFF0EA5E9)
     val PdfRed = Color(0xFFE5483B)
+
+    // Added in P6.5 from the canvas `ViewerSearch`.
+    val HighlightYellow = Color(0x80FACC15)
+    val HighlightOrange = Color(0x99FB923C)
 }
 
 /** Pastel first-line tints of placeholder pages, same in both themes (canvas `Files`, `HomeDark`). */
@@ -177,6 +188,9 @@ val LightPaperloomColors = PaperloomColors(
     onProContainer = Color(0xFFB45309),
     pagePaper = BrandPalette.White,
     pageLine = Color(0xFFECECF3),
+    searchHighlight = BrandPalette.HighlightYellow,
+    searchHighlightCurrent = BrandPalette.HighlightOrange,
+    searchHighlightOutline = BrandPalette.Orange,
     pageTints = PageTints,
     onPrimary = BrandPalette.White,
     onGradient = BrandPalette.White,
@@ -214,6 +228,9 @@ val DarkPaperloomColors = PaperloomColors(
     onProContainer = Color(0xFFFBBF24),
     pagePaper = Color(0xFF1E1E2C),
     pageLine = Color(0xFF34344A),
+    searchHighlight = BrandPalette.HighlightYellow,
+    searchHighlightCurrent = BrandPalette.HighlightOrange,
+    searchHighlightOutline = BrandPalette.Orange,
     pageTints = PageTints,
     onPrimary = BrandPalette.Ink,
     onGradient = BrandPalette.White,

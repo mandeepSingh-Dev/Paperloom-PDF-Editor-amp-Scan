@@ -203,6 +203,14 @@ object PaperloomSizes {
 
     /** Offset of the current page outline from the thumbnail sheet. */
     val thumbnailsCurrentOffset = 3.dp
+
+    // --- Added in P6.5 (search, canvas `ViewerSearch`). ---
+
+    /** Tallest the results list in the search sheet grows before it scrolls (about four rows). */
+    val searchResultsMaxHeight = 260.dp
+
+    /** Outline of the current match's highlight on the page. */
+    val searchCurrentOutline = 1.5f.dp
 }
 
 /**

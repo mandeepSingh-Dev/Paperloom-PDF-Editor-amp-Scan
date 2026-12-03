@@ -1,5 +1,6 @@
 /**
- * ViewModel of the viewer (`feature:viewer`, P6.1; password P6.3; error actions P6.6).
+ * ViewModel of the viewer (`feature:viewer`, P6.1; password P6.3; thumbnails P6.4; search P6.5;
+ * error actions P6.6).
  *
  * Opens the document through [DocumentUnlocker] (which tries a known or remembered password and
  * calls `ViewerRepository`, keeping one render session open for the page images), restores the
@@ -11,6 +12,9 @@
  * Protected files (P6.3) show the password dialog: a wrong password shakes the field with the E22
  * message, Cancel leaves. Errors (P6.6) fill the screen through `ErrorView`; [onErrorAction] says
  * what each button does.
+ *
+ * Search (P6.5) lives in [DocumentSearcher]; this class mirrors its state into
+ * `ViewerUiState.search` and scrolls to the current match whenever the user moves to one.
  *
  * The reading position is saved a moment after the page or zoom settles (so a fast scroll writes
  * once, not per page) and again right away when the screen pauses or closes.
@@ -48,6 +52,7 @@ class ViewerViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val viewer: ViewerRepository,
     private val unlocker: DocumentUnlocker,
+    private val searcher: DocumentSearcher,
     private val files: FileRepository,
     private val recents: RecentFilesRepository,
     private val positions: ReadingPositionRepository
@@ -68,6 +73,23 @@ class ViewerViewModel @Inject constructor(
 
     init {
         load()
+        searcher.attach(viewModelScope, document) { sendEffect(ViewerEffect.ShowMessage(it)) }
+        viewModelScope.launch {
+            // Scroll to the current match only when the user moved to one (navigation changed),
+            // not on every progress update, so reading elsewhere isn't interrupted.
+            var navigation = 0
+            searcher.state.collect { search ->
+                val jump = search?.takeIf { it.navigation != navigation }?.current?.pageIndex
+                navigation = search?.navigation ?: 0
+                setState {
+                    if (jump == null || jump == currentPage) {
+                        copy(search = search)
+                    } else {
+                        copy(search = search, jumpToPage = jump, currentPage = jump)
+                    }
+                }
+            }
+        }
     }
 
     override fun onEvent(event: ViewerEvent) {
@@ -92,28 +114,18 @@ class ViewerViewModel @Inject constructor(
                 sendEffect(ViewerEffect.Close)
             }
 
-            is ViewerEvent.ToolSelected -> {
-                if (event.tool == ViewerTool.Pages) {
-                    setState { copy(showThumbnails = true) }
-                } else {
-                    sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
-                }
+            is ViewerEvent.ToolSelected -> onTool(event.tool)
+
+            is ViewerEvent.Thumbnails -> {
+                setState { afterThumbnailEvent(event) }
+                if (event is ViewerEvent.PageJumpRequested) scheduleSave()
             }
-
-            ViewerEvent.OpenThumbnails -> setState { copy(showThumbnails = true) }
-
-            ViewerEvent.ThumbnailsClosed -> setState { copy(showThumbnails = false) }
-
-            is ViewerEvent.PageJumpRequested -> {
-                setState { copy(showThumbnails = false, jumpToPage = event.index, currentPage = event.index) }
-                scheduleSave()
-            }
-
-            ViewerEvent.JumpHandled -> setState { copy(jumpToPage = null) }
 
             is ViewerEvent.ErrorAction -> onErrorAction(event.action)
 
             is ViewerEvent.Password -> onPasswordEvent(event)
+
+            is ViewerEvent.Search -> searcher.onEvent(event)
         }
     }
 
@@ -121,6 +133,8 @@ class ViewerViewModel @Inject constructor(
         // close() returns at once and releases the render session in the background; for a
         // protected file that also deletes its decrypted temp copy.
         if (isOpen) viewer.close(document)
+        // Drops the page text kept for search.
+        searcher.release()
         super.onCleared()
     }
 
@@ -134,7 +148,14 @@ class ViewerViewModel @Inject constructor(
             is ViewerEvent.Password.RememberChanged ->
                 setState { copy(passwordPrompt = prompt.copy(remember = event.remember)) }
 
-            ViewerEvent.Password.Submit -> submitPassword(prompt)
+            // Ignored while empty or while an attempt is running.
+            ViewerEvent.Password.Submit -> if (prompt.canSubmit) {
+                loadJob?.cancel()
+                setState { copy(passwordPrompt = prompt.copy(isChecking = true, error = null)) }
+                loadJob = viewModelScope.launch {
+                    onOutcome(unlocker.unlock(document, prompt.password, prompt.remember))
+                }
+            }
 
             ViewerEvent.Password.Cancel -> {
                 loadJob?.cancel()
@@ -160,21 +181,23 @@ class ViewerViewModel @Inject constructor(
         }
     }
 
+    /**
+     * A top-bar or dock button: Pages opens the thumbnails grid (P6.4), Search opens search mode
+     * (P6.5) with the password that opened the file; the rest come in later steps.
+     */
+    private fun onTool(tool: ViewerTool) {
+        when (tool) {
+            ViewerTool.Pages -> setState { copy(showThumbnails = true) }
+            ViewerTool.Search -> searcher.open(unlocker.openPassword)
+            else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+        }
+    }
+
     /** Opens the document (with a known or remembered password), then shows it or what's wrong. */
     private fun load() {
         loadJob?.cancel()
         setState { copy(isLoading = true, error = null, passwordPrompt = null) }
         loadJob = viewModelScope.launch { onOutcome(unlocker.open(document)) }
-    }
-
-    /** Tries the typed password; ignored while empty or while an attempt is running. */
-    private fun submitPassword(prompt: PasswordPrompt) {
-        if (!prompt.canSubmit) return
-        loadJob?.cancel()
-        setState { copy(passwordPrompt = prompt.copy(isChecking = true, error = null)) }
-        loadJob = viewModelScope.launch {
-            onOutcome(unlocker.unlock(document, prompt.password, prompt.remember))
-        }
     }
 
     /** Turns the result of an open attempt into screen state. */
@@ -275,6 +298,15 @@ private fun ViewerUiState.withPasswordPrompt(name: String, wrongPassword: Boolea
         shown.copy(isChecking = false)
     }
     return copy(title = name, isLoading = false, error = null, passwordPrompt = prompt)
+}
+
+/** This state after a thumbnails-grid event (P6.4). */
+private fun ViewerUiState.afterThumbnailEvent(event: ViewerEvent.Thumbnails): ViewerUiState = when (event) {
+    ViewerEvent.OpenThumbnails -> copy(showThumbnails = true)
+    ViewerEvent.ThumbnailsClosed -> copy(showThumbnails = false)
+    is ViewerEvent.PageJumpRequested ->
+        copy(showThumbnails = false, jumpToPage = event.index, currentPage = event.index)
+    ViewerEvent.JumpHandled -> copy(jumpToPage = null)
 }
 
 /** "3 pages · 2.4 MB", or just "3 pages" when the size is unknown. */
