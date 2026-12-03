@@ -5,12 +5,9 @@
 
 ## Current status
 - **Phase:** 6 — Viewer
-- **Last done:** P6.1 Viewer core — written 2026-12-03, **not build-verified** (owner builds in Android Studio and
-  pastes error lines; Claude ran no Gradle command and made no commit). P5.4 Home was build-verified 2026-12-03.
-- **Next step:** owner builds P6.1 and tries it on a phone (open from Files and Home, pinch/double tap, fast scroll,
-  tap to hide bars, reopen → same page and zoom, Home "Continue reading" appears). Then P6.2 Open from other apps.
-  Phase 5 gate items still worth a phone check: WhatsApp + Downloads PDFs in Files, rename/delete/undo, 500-file
-  scrolling. Optional: 3D screenshot baselines on CI.
+- **Last done:** P6.2 Open from other apps — written 2026-12-03, **not build-verified** (owner builds in Android Studio and
+  pastes error lines; Claude ran no Gradle command and made no commit). P6.1 also written, not build-verified.
+- **Next step:** owner builds P6.1 and P6.2 and tests on a phone (open from WhatsApp, Gmail, Files by Google; Back returns to calling app; rotate; non-PDF shows error). Then P6.3 Password dialog.
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -34,8 +31,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 6 checklist
-- [ ] P6.1 Viewer core (written 2026-12-03, not build-verified)
-- [ ] P6.2 Open from other apps
+- [x] P6.1 Viewer core (written 2026-12-03, not build-verified)
+- [x] P6.2 Open from other apps (written 2026-12-03, not build-verified)
 - [ ] P6.3 Password dialog
 - [ ] P6.4 Thumbnails
 - [ ] P6.5 Search in document
@@ -98,6 +95,19 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+### 2026-12-03 — P6.2 Open from other apps
+- **Status:** written, **not build-verified**. Claude ran no Gradle command and made no commit (owner rule). Owner:
+  build in Android Studio, paste error lines; nothing tried on a phone yet.
+- **What was built:**
+  - `AndroidManifest.xml`: added intent filters on `MainActivity` for `ACTION_VIEW` (`content://`, `file://`, mimeType `application/pdf`) and `ACTION_SEND` (`application/pdf`).
+  - `app/src/main/java/com/paperloom/pdf/intent/ExternalOpenParser.kt`: parses incoming `VIEW` and `SEND` intents securely using `IntentCompat.getParcelableExtra` into `PdfDocumentRef`.
+  - `app/src/main/java/com/paperloom/pdf/intent/ExternalOpenViewModel.kt`: activity-scoped ViewModel managing external open requests, invoking `FileRepository.keepAccess(ref)` off the main thread (ADR-002) and emitting navigation events.
+- **Wiring:**
+  - `MainActivity`: parses intent in `onCreate` (`savedInstanceState == null`) and `onNewIntent`, passing the result to `ExternalOpenViewModel`.
+  - `PaperloomApp` & `PaperloomNavHost`: observes `externalOpenRef`, navigates to the viewer via `navController.navigateToViewer(ref)`, and overrides Back (both top-bar arrow and system `BackHandler`) when opened externally to finish the activity (`finish()`) instead of returning to Home.
+- **Differences from plan:** None.
+- **Follow-ups:** Owner builds and tests on a phone with WhatsApp, Gmail, and Files by Google.
+
 ### 2026-12-03 — P6.1 Viewer core
 - **Status:** written, **not build-verified**. Claude ran no Gradle command and made no commit (owner rule). Owner:
   build in Android Studio, paste error lines; nothing tried on a phone yet.

@@ -62,7 +62,8 @@ import com.paperloom.pdf.feature.viewer.viewerScreen
 fun PaperloomNavHost(
     navController: NavHostController,
     contentPadding: PaddingValues,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onBack: () -> Unit = { navController.popBackStack() }
 ) {
     val motion = PaperloomTheme.motion
     val padded = Modifier.padding(contentPadding)
@@ -95,7 +96,7 @@ fun PaperloomNavHost(
             }
         }
         // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge.
-        viewerScreen(motion = motion, onBack = { navController.popBackStack() })
+        viewerScreen(motion = motion, onBack = onBack)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
     }
