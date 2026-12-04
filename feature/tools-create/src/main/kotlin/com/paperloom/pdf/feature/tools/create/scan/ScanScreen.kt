@@ -297,7 +297,7 @@ private fun ReviewTopBar(state: ScanUiState, onEvent: (ScanEvent) -> Unit) {
         Column(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = PaperloomTheme.sizes.minTouchTarget)
+                .heightIn(min = PaperloomTheme.spacing.minTouchTarget)
                 .debouncedClickable(onClickLabel = renameLabel, role = Role.Button) {
                     onEvent(ScanEvent.StartRename)
                 },
@@ -323,7 +323,7 @@ private fun ReviewTopBar(state: ScanUiState, onEvent: (ScanEvent) -> Unit) {
             onClick = { onEvent(ScanEvent.Done) },
             enabled = state.canFinish,
             gradient = state.tool.group.gradient,
-            modifier = Modifier.widthIn(min = PaperloomTheme.sizes.minTouchTarget * 2)
+            modifier = Modifier.widthIn(min = PaperloomTheme.spacing.minTouchTarget * 2)
         )
     }
 }
@@ -362,8 +362,8 @@ private fun Thumbnail(item: PictureItem, selected: Boolean, description: String,
     Box(
         modifier = Modifier
             .size(
-                width = sizes.minTouchTarget + PaperloomTheme.spacing.xs,
-                height = sizes.minTouchTarget + PaperloomTheme.spacing.md
+                width = PaperloomTheme.spacing.minTouchTarget + PaperloomTheme.spacing.xs,
+                height = PaperloomTheme.spacing.minTouchTarget + PaperloomTheme.spacing.md
             )
             .pressScale(interaction)
             .semantics { this.selected = selected }
@@ -404,8 +404,8 @@ private fun AddThumbnail(onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .size(
-                width = sizes.minTouchTarget + PaperloomTheme.spacing.xs,
-                height = sizes.minTouchTarget + PaperloomTheme.spacing.md
+                width = PaperloomTheme.spacing.minTouchTarget + PaperloomTheme.spacing.xs,
+                height = PaperloomTheme.spacing.minTouchTarget + PaperloomTheme.spacing.md
             )
             .pressScale(interaction)
             .debouncedClickable(
@@ -481,7 +481,7 @@ private fun FilterPreview(
     val interaction = remember { MutableInteractionSource() }
     Column(
         modifier = Modifier
-            .widthIn(min = sizes.minTouchTarget)
+            .widthIn(min = PaperloomTheme.spacing.minTouchTarget)
             .pressScale(interaction)
             .semantics { this.selected = selected }
             .debouncedClickable(role = Role.RadioButton, interactionSource = interaction, onClick = onClick),
@@ -558,8 +558,8 @@ private fun ActionItem(icon: Painter, label: String, enabled: Boolean = true, on
     val tint = if (enabled) colors.content else colors.contentSubtle
     Column(
         modifier = Modifier
-            .widthIn(min = PaperloomTheme.sizes.minTouchTarget)
-            .heightIn(min = PaperloomTheme.sizes.minTouchTarget)
+            .widthIn(min = PaperloomTheme.spacing.minTouchTarget)
+            .heightIn(min = PaperloomTheme.spacing.minTouchTarget)
             .pressScale(interaction)
             .debouncedClickable(
                 enabled = enabled,

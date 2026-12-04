@@ -18,7 +18,6 @@ import android.graphics.Bitmap
 import com.tom_roush.pdfbox.cos.COSName
 import com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceGray
 import com.tom_roush.pdfbox.pdmodel.graphics.color.PDDeviceRGB
-import com.tom_roush.pdfbox.pdmodel.graphics.color.PDICCBased
 import com.tom_roush.pdfbox.pdmodel.graphics.image.PDImageXObject
 import java.io.ByteArrayOutputStream
 import java.io.IOException
@@ -80,7 +79,7 @@ internal object ImageRecompressor {
     /** Stored in a format Android can decode and a JPEG can beat. */
     private fun isDecodable(image: PDImageXObject): Boolean = image.stream.filters.orEmpty().none { it in KEEP_FILTERS }
 
-    /** True for DeviceRGB, DeviceGray or an RGB / grey ICC profile (colour space read may fail). */
+    /** True for DeviceRGB, DeviceGray or an RGB / grey color space (colour space read may fail). */
     private fun hasRgbOrGrayColors(image: PDImageXObject): Boolean {
         val colorSpace = try {
             image.colorSpace
@@ -89,7 +88,7 @@ internal object ImageRecompressor {
         }
         return colorSpace is PDDeviceRGB ||
             colorSpace is PDDeviceGray ||
-            (colorSpace is PDICCBased && colorSpace.numberOfComponents in RGB_OR_GRAY_COMPONENTS)
+            colorSpace.numberOfComponents in RGB_OR_GRAY_COMPONENTS
     }
 
     /**

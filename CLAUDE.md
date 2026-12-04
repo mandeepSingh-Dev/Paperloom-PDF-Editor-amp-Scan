@@ -22,6 +22,9 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
 - Never log file names, URIs, contents, passwords or PINs (ADR-007). Use `Logger`, not `Log`.
 - Every user-facing string in `strings.xml`.
 - New tools follow `ToolScaffold`: pick → configure → process → result.
+- **Codex hand-over (2026-12-04):** if Claude's usage limit runs out mid-phase, the owner continues in Codex with
+  `AGENTS.md`. Keep `AGENTS.md` in step when owner rules here change. When Claude comes back after Codex work, review
+  Codex's diff before going on.
 - Steps marked *Owner: Android Studio agent* in the plan follow `docs/AGENT_MODE_RULES.md`; Claude reviews the agent's
   diff (PROGRESS.md history included) before the owner commits.
 

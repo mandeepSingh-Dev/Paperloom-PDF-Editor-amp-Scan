@@ -4,12 +4,16 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 10 — Tools C: create & scan — **written, not build-verified** (session 10A, 2026-12-04)
+- **Phase:** 10 — Tools C: create & scan — **build-verified and run on a phone** (session 10A, 2026-12-04; owner:
+  "Build success and Working fine in phone")
+- **Codex hand-over (2026-12-04):** if Claude Code's usage limit runs out mid-phase, the owner continues in Codex with
+  `AGENTS.md` (owner rules, code rules, PROGRESS.md rules, starter prompts in its §0).
 - **Last done:** session 10A (Claude Code): all of Phase 10 — P10.1 Images to PDF, P10.2 Create sheet (+ Blank PDF
   screen, Import), P10.3 Scan (ML Kit scanner + Scan review) in the new module `feature:tools-create` (+
   `ImagePdfProcessor` / `BlankPdfProcessor` in `core:pdf`, kit `PhotoView`, `CropFrame`, `NumberedImageTile`,
-  `ReorderableGrid`). **Not build-verified, not committed, not run on a phone.** Phone test plan and Phase 10 "Done
-  when" steps in the 10A log entry.
+  `ReorderableGrid`). Written as not build-verified; then **build-verified and run on a phone 2026-12-04** (owner),
+  after two compile fixes (`spacing.minTouchTarget` in ScanScreen, a stray import in PictureEditDialog). Not committed
+  yet. Phone test plan and Phase 10 "Done when" steps in the 10A log entry.
   Before that: session 9A — committed as `93c6e1a` (2026-12-04).
   Session 9A (Claude Code): all of Phase 9 — P9.1 Compress, P9.2 Protect, P9.3 Unlock in the new
   module `feature:tools-security` (+ processors in `core:pdf`, in-memory `ToolSecretStore` for passwords, ADR-010,
@@ -27,7 +31,10 @@
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** owner builds 10A in Android Studio (Gradle sync first: new module `:feature:tools-create`), pastes
+- **Next step:** owner commits 10A with the message in the 10A entry, and confirms the Phase 10 "Done when" (5-page
+  scan under 30 s; 40-photo Images to PDF) if not already covered by the phone test. Then **Phase 11 — Annotation
+  engine**, P11.1 CoordinateMapper (one step per session; Claude Code, or Codex via `AGENTS.md`).
+  Earlier next-step note: owner builds 10A in Android Studio (Gradle sync first: new module `:feature:tools-create`), pastes
   any error lines, then runs the 10A phone test plan and the Phase 10 "Done when"; commits with the message in the
   10A entry. Phase 9 "Done when" (25 MB scan; protected output in Chrome and Adobe Reader) still to confirm if not
   already covered. Then **Phase 11 — Annotation engine** (one step per session). Owner still owes the Phase 6 phone test (phase gate: each phase's "Done when" on a real phone).
@@ -64,13 +71,13 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 9A (Claude Code): P9.1 Compress + P9.2 Protect + P9.3 Unlock + Phase 9 "Done when" write-up, all in one session
   (new module `feature:tools-security`) ✅ (build-verified and run on a phone 2026-12-04).
 - 10A (Claude Code): P10.1 Images to PDF + P10.2 Create sheet + P10.3 Scan + Phase 10 "Done when" write-up, all in one
-  session (new module `feature:tools-create`) — written 2026-12-04, not build-verified.
+  session (new module `feature:tools-create`) ✅ (build-verified and run on a phone 2026-12-04).
 - Later: Phase 11 stays one step per session.
 
 ## Phase 10 checklist
-- [ ] P10.1 Images to PDF (Claude Code, 10A) — written 2026-12-04, not build-verified
-- [ ] P10.2 Create sheet + Blank PDF + Import (Claude Code, 10A) — written 2026-12-04, not build-verified
-- [ ] P10.3 Scan + Scan review (Claude Code, 10A) — written 2026-12-04, not build-verified
+- [x] P10.1 Images to PDF (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
+- [x] P10.2 Create sheet + Blank PDF + Import (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
+- [x] P10.3 Scan + Scan review (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
 - [ ] Phase 10 "Done when" — steps written in the 10A entry; not checked yet (5-page scan → one clean PDF in under
   30 s; 40-photo Images to PDF without running out of memory)
 
@@ -169,6 +176,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ## Log
 
 ### 2026-12-04 — P10.1 Images to PDF + P10.2 Create sheet + P10.3 Scan (session 10A)
+- **Update 2026-12-04:** owner: "Build success and Working fine in phone" — **build-verified and run on a phone**
+  after two compile fixes (ScanScreen used `PaperloomTheme.sizes.minTouchTarget`; it is on `spacing`. A stray
+  `matchParentSize` import in PictureEditDialog). `AGENTS.md` added for Codex hand-over.
 - **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed, not run on a phone.** No Gradle
   run, no commit, no tests by Claude (owner rules). Starts from `93c6e1a`. **New module** `:feature:tools-create`:
   Android Studio needs a Gradle sync before the build (`settings.gradle.kts`, `app/build.gradle.kts` and
