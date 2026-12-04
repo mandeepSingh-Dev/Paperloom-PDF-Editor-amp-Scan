@@ -1,8 +1,8 @@
 /**
  * Hilt bindings for the page tools' processors (`core:pdf`, session 8A, Phase 8).
  *
- * Adds Merge, Split and Extract to the `ToolProcessor` set that `ToolWorker` (`core:work`) picks
- * from by `ToolId`. They live in `core:pdf` because they need PdfBox. A processor in the set does
+ * Adds Merge, Split, Extract and (session 8C) the Page organizer to the `ToolProcessor` set that
+ * `ToolWorker` (`core:work`) picks from by `ToolId`. They live in `core:pdf` because they need PdfBox. A processor in the set does
  * nothing until its tool is marked Built in `ToolRegistry` and a screen starts it.
  */
 package com.paperloom.pdf.core.pdf.di
@@ -10,6 +10,7 @@ package com.paperloom.pdf.core.pdf.di
 import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.pdf.tools.ExtractProcessor
 import com.paperloom.pdf.core.pdf.tools.MergeProcessor
+import com.paperloom.pdf.core.pdf.tools.OrganizeProcessor
 import com.paperloom.pdf.core.pdf.tools.SplitProcessor
 import dagger.Binds
 import dagger.Module
@@ -36,4 +37,9 @@ internal abstract class PageToolsModule {
     @Binds
     @IntoSet
     abstract fun bindExtractProcessor(impl: ExtractProcessor): ToolProcessor
+
+    /** Page organizer (P8.2, session 8C). */
+    @Binds
+    @IntoSet
+    abstract fun bindOrganizeProcessor(impl: OrganizeProcessor): ToolProcessor
 }

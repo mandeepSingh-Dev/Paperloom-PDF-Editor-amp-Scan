@@ -8,9 +8,10 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
 - **Type:** `paperloom.android.feature`
 - **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature (not even
   `:feature:tools`), `core:data` or `core:pdf`.
-- **Used by:** `app` (`mergeScreen(...)`, `extractScreen(...)`, `splitScreen(...)` destinations; `navigateToPagesTool(tool, files)` from the picker's
+- **Used by:** `app` (`mergeScreen(...)`, `extractScreen(...)`, `splitScreen(...)`, `organizeScreen(...)` destinations; `navigateToPagesTool(tool, files)` from the picker's
   `onFilesPicked` and from Result's "Continue with"; `popPagesToolFlow()` after a run when there was no picker).
-- **Routes:** `MergeRoute(documentUris)`, `ExtractRoute(documentUri)`, `SplitRoute(documentUri)` — only URIs travel
+- **Routes:** `MergeRoute(documentUris)`, `ExtractRoute(documentUri)`, `SplitRoute(documentUri)`,
+  `OrganizeRoute(documentUri)` — only URIs travel
   (CLAUDE.md).
 
 ## Merge (P8.1, session 8A)
@@ -47,5 +48,15 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
   (mode tiles, preview strip with tappable gaps, range rows, helper card), `SplitPreviews.kt`, icons
   `ic_split_*`.
 
-## Next
-- 8C: Page organizer (P8.2), reusing `SelectablePageTile` and `PagesToolFile`.
+## Page organizer (P8.2, session 8C)
+- `organize/OrganizeEngine` (replays the screen's `PageOp` list through `core:domain` `PagePlanner`, adding a stable
+  key per page for the grid and drag; copies get new keys), `OrganizeUiState` (op list = undo history, redo list,
+  selection by key, drag preview, derived Save / Undo / Redo state, "Report.pdf · 24 pages"), `OrganizeViewModel`
+  (rotate right / left / 180°, duplicate, extract = keep only the selection, delete (never the last page), reverse,
+  All / Odd / Even / Clear by current position, one drag = one `Move`, TalkBack Move earlier / later, Undo / Redo,
+  "Discard changes?" on back, Save re-checks access and sends `ToolOptions.Organize` with `OrganizePages` text),
+  `OrganizeScreen` / `OrganizeContent` (own compact layout from the canvas, not `ToolScaffold`: title row with Undo /
+  Redo / Save, selection card, 3-column grid of kit `SelectablePageTile` with `rotation`, dark floating dock, "More"
+  sheet), `OrganizeComponents.kt`, `GridReorder.kt` (long press → lift, 2-D swap, edge auto-scroll),
+  `OrganizePreviews.kt`, icons `ic_undo`, `ic_redo`, `ic_duplicate`, `ic_delete`, `ic_more_horiz`, `ic_rotate_left`,
+  `ic_rotate_180`, `ic_reverse`. `core:pdf` `OrganizeProcessor` writes the order once with `PageOpsRepository`.

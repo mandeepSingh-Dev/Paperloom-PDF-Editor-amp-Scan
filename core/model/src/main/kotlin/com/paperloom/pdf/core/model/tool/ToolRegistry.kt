@@ -20,7 +20,13 @@ object ToolRegistry {
     /** Every tool, grouped and in display order. */
     val all: List<Tool> = listOf(
         // Organize
-        Tool(ToolId.Organize, ToolGroup.Organize, keywords = listOf("organize pages", "reorder", "delete pages")),
+        Tool(
+            ToolId.Organize,
+            ToolGroup.Organize,
+            // Built in session 8C (P8.2): own screen (page organizer) in feature:tools-pages.
+            status = ToolStatus.Built,
+            keywords = listOf("organize pages", "reorder", "delete pages")
+        ),
         Tool(ToolId.Rotate, ToolGroup.Organize, keywords = listOf("rotate", "turn")),
         Tool(ToolId.Crop, ToolGroup.Organize, isPro = true, keywords = listOf("crop", "margins", "trim")),
         Tool(ToolId.Resize, ToolGroup.Organize, keywords = listOf("resize", "page size", "a4", "letter")),

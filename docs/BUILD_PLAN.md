@@ -476,8 +476,17 @@ no Android Studio agent steps).** Run in order; screens read the canvas directly
   (`PageRangeField`), three switches, "3 files · 36 pages · about 7.1 MB", "Merge 3 files". Merge is Built in the
   registry; Split / Extract processors are bound but their tools stay "coming soon" until 8B.
 - **P8.2 Page organizer.** *Owner: Claude Code (8C).* Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save. *Canvas:* `Organize`
+  *As built (8C, build-verified and run on a phone 2026-12-04):* `OrganizeRoute` → `OrganizeScreen` (own compact layout
+  from the canvas: title row with Undo / Redo / gradient Save, white selection card with count circle and All / Odd /
+  Even / Clear, 3-column grid of kit `SelectablePageTile` (new `rotation` parameter), dark floating dock Rotate ·
+  Duplicate · Extract · Delete · More (Rotate left, Turn upside down, Reverse page order)). Ops are `PageOp`s kept in
+  memory (`OrganizeEngine` replays them through `PagePlanner` with stable keys; Undo / Redo; one drag = one `Move`;
+  long press lifts, edge auto-scroll; TalkBack Move earlier / later); "Discard changes?" on back. Save sends
+  `ToolOptions.Organize` (page order as `OrganizePages` text) → `core:pdf` `OrganizeProcessor` → `PageOpsRepository`
+  writes `<name>_organized.pdf` once. Organize is Built in the registry. Redo next to Undo and no drop-marker bar are
+  the differences from the canvas. Phase 8 "Done when" steps are in the 8C `PROGRESS.md` entry (not checked yet).
 - **P8.3 Split.** *Owner: Claude Code (8B).* Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
-  *As built (8B, written 2026-12-04, not build-verified):* `SplitRoute` → `SplitScreen` on `ToolScaffold` with
+  *As built (8B, build-verified and run on a phone 2026-12-04):* `SplitRoute` → `SplitScreen` on `ToolScaffold` with
   `ToolOptions.Split` to the 8A `SplitProcessor`. 2 × 2 mode tiles (group gradient when selected); preview strip of
   every page framed in its part's colour with gradient cut marks; "By ranges" is kept as cuts (parts always cover the
   file): tap between pages to cut, "+ Add range" halves the longest part, ✕ joins parts; "Pages per file" slider;
@@ -485,7 +494,7 @@ no Android Studio agent steps).** Run in order; screens read the canvas directly
   "Named X_part1.pdf, part2…" / "Saved as X_split.zip"; CTA "Split into 3 files". Result handles the ZIP output
   (Share / Delete only, no "Continue with"); saving a ZIP to Downloads is not built yet.
 - **P8.4 Extract pages.** *Owner: Claude Code (8B).* Grid selection synced with range field ("1–3, 7"); one PDF or one per page. *Canvas:* `Extract`
-  *As built (8B, written 2026-12-04, not build-verified):* `ExtractRoute` → `ExtractScreen` on `ToolScaffold`
+  *As built (8B, build-verified and run on a phone 2026-12-04):* `ExtractRoute` → `ExtractScreen` on `ToolScaffold`
   (`scrollable = false`) with `ToolOptions.Extract` to the 8A `ExtractProcessor`. Quick chips All / Odd / Even /
   Clear; 4-column lazy grid of the new kit `SelectablePageTile` (real page images via `PdfPageRequest`; reused by the
   organizer in 8C); "4 selected"; kit `PageRangeField` synced both ways through `PageRangeParser` /

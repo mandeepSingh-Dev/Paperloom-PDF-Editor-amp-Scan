@@ -5,17 +5,19 @@
 
 ## Current status
 - **Phase:** 8 — Tools A: page structure
-- **Last done:** session 8B (Claude): P8.4 Extract pages + P8.3 Split screens on the 8A processors (plus Result
-  handling a ZIP output) — written 2026-12-04, **not build-verified**; phone test plan in the log below.
+- **Last done:** session 8C (Claude): P8.2 Page organizer (in-memory ops with Undo / Redo, applied once on Save by
+  the new `OrganizeProcessor`) + Phase 8 "Done when" written up — **build-verified and run on a phone 2026-12-04**
+  (owner); Phase 8 "Done when" steps (log below) not yet confirmed.
+  Before that: session 8B (Claude): P8.4 Extract pages + P8.3 Split screens on the 8A processors (plus Result
+  handling a ZIP output) — **build-verified and run on a phone 2026-12-04** (owner), committed (`a5610d4`).
   Before that: session 8A (Claude): P8.1 Merge + Phase 8 groundwork (module `feature:tools-pages`, `ToolOptions`
   through route → job → processor, Merge / Split / Extract processors in `core:pdf`) — **build-verified 2026-12-04**
   (owner, Android Studio); phone test not run yet. Session 7D (debug picker shortcuts removed, Phase 7 "Done when" passed on the owner's phone) —
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** owner builds 8B in Android Studio (`spotlessApply`, then `spotlessCheck detekt lint assembleDebug
-  assembleRelease test`), pastes any error lines, runs the 8A and 8B phone test plans (log below) and commits; then
-  **session 8C (Claude): P8.2 Page organizer + Phase 8 "Done when"** (fresh session). Owner still owes the Phase 6
+- **Next step:** owner commits 8C and checks the Phase 8 "Done when" steps (big merge; every output opens in Chrome
+  and another PDF app; log below). After that: Phase 9 (one session). Owner still owes the Phase 6
   phone test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
@@ -44,16 +46,17 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   "Done when" ✅ (written 2026-12-03, not build-verified). Agent
   steps follow `docs/AGENT_MODE_RULES.md`.
 - 8A (Claude): P8.1 Merge + groundwork (module `feature:tools-pages`, tool options through the worker, Merge / Split /
-  Extract processors) ✅ (build-verified 2026-12-04) · 8B (Claude): P8.4 Extract + P8.3 Split ✅ (written 2026-12-04, not
-  build-verified) · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
-  when". Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
+  Extract processors) ✅ (build-verified 2026-12-04) · 8B (Claude): P8.4 Extract + P8.3 Split ✅ (build-verified and run on a
+  phone 2026-12-04) · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
+  when" ✅ (build-verified and run on a phone 2026-12-04). Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 8 checklist
 - [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; phone test pending
-- [ ] P8.2 Page organizer (Claude, 8C)
-- [x] P8.3 Split (Claude, 8B) — written 2026-12-04; not build-verified; phone test pending
-- [x] P8.4 Extract pages (Claude, 8B) — written 2026-12-04; not build-verified; phone test pending
+- [x] P8.2 Page organizer (Claude, 8C) — build-verified and run on a phone 2026-12-04
+- [x] P8.3 Split (Claude, 8B) — build-verified and run on a phone 2026-12-04
+- [x] P8.4 Extract pages (Claude, 8B) — build-verified and run on a phone 2026-12-04
+- [ ] Phase 8 "Done when" (8C) — written up 2026-12-04 (steps in the 8C log entry); not checked on a phone yet
 
 ## Phase 7 checklist
 - [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
@@ -133,9 +136,106 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-04 — P8.2 Page organizer + Phase 8 "Done when" (session 8C)
+- **Status:** written 2026-12-04 by Claude Code; **build-verified and run on a phone 2026-12-04** by the owner
+  (Android Studio). No Gradle run, no commit, no tests by Claude (owner rules). Starts from `a5610d4` (plus the uncommitted 8B status edits in
+  `PROGRESS.md` / `BUILD_PLAN.md`, kept). No new module (no Gradle sync needed beyond the usual).
+- **What was built:**
+  - `core:model`: `ToolOptions.Organize(pageCount, pages)` (`@SerialName("organize")`, never rename) and
+    `tool/OrganizePages` (page order ⇄ compact text: 1-based runs, ascending or descending, `r90/r180/r270`
+    suffix, e.g. "1-3,5r90,5,12-8"; decode refuses malformed text, pages outside the file, odd rotations).
+    `ToolRegistry`: **Organize is Built**.
+  - `core:pdf`: `tools/OrganizeProcessor` (decodes the order into a `PagePlan`, writes it once with the P4.6
+    `PageOpsRepository` → `PageTreeRebuilder`, so metadata / bookmarks / forms survive and owner-password-only files
+    keep their restrictions; E41 if the file's page count changed since the screen read it; output
+    `<name>_organized.pdf`), bound in `di/PageToolsModule`.
+  - `core:ui`: `SelectablePageTile(rotation = 0)` (new optional parameter: the page image turns the shorter way,
+    animated, instant with "Remove animations"; shrinks to fit when sideways; check circle and number stay upright);
+    sizes `organizeSaveHeight`, `organizeSavePadding`, `organizeSelectionBarHeight`, `organizeChipHeight`,
+    `organizeDockHeight`, `organizeDockIcon`.
+  - `feature:tools-pages`: `OrganizeRoute(documentUri)`, `navigateToPagesTool(Organize)`, `popPagesToolFlow` also
+    removes it, `organizeScreen(...)`; `organize/`: `OrganizeEngine` (replays the `PageOp` list through
+    `PagePlanner` with a stable key per page; copies get new keys deterministically), `OrganizeUiState` /
+    `OrganizeViewModel` / `OrganizeScreen` / `OrganizeComponents` / `GridReorder` / `OrganizePreviews`; 8 icons;
+    strings `organize_*`; README section.
+  - `:app` `PaperloomNavHost`: organizer destination in `pagesToolDestinations` (Save → Processing with the options).
+- **How it behaves:** tap = select; chips All / Odd / Even (by current position) / Clear; dock Rotate (90° right) ·
+  Duplicate (copy right after each page) · Extract (keep only the selected pages, in their current order) · Delete ·
+  More (Rotate left, Turn upside down, Reverse page order); long press lifts a page (tilts −4°, scales 1.06; flat
+  with "Remove animations") and drags it anywhere, the grid scrolls near its edges; one drag = one undo step;
+  TalkBack "Move earlier / later" actions. Undo / Redo in the title row; Save is enabled only when the result
+  differs from the file (undoing everything, or reversing twice, disables it again). Back with changes →
+  "Discard changes?". Deleting every page → "A PDF needs at least one page"; Extract with every page selected →
+  hint; an action with nothing selected → "Select pages first". Nothing touches the file until Save.
+- **Differences from the canvas / plan:** the canvas has only Undo; Redo sits next to it (plan asks for Undo/Redo).
+  No gradient drop-marker bar between tiles: the grid moves live under the lifted page instead. The organizer has its
+  own compact layout (no `ToolScaffold` header / bottom CTA), as the canvas draws it. Selection is per page copy
+  (key), not per original page.
+- **Known limits:** ops live in memory (process death = start again from the file). The page order travels in the
+  WorkManager job (10 KB limit): a fully shuffled *and* rotated file of ~1,000 pages could get near it; normal edits
+  are tiny. Same rebuild limits as P4.6 (`/PageLabels` not renumbered; form widgets dropped from duplicated pages;
+  outline entries to deleted pages keep those page objects in the file). The viewer's thumbnails "Organize" pill and
+  Files' "Organize pages" action still show their placeholders (they don't open the organizer yet).
+- **Phone test plan (8C, owner):** use a 12+ page PDF with distinct pages (numbers visible), a 1-page PDF, a
+  password-protected PDF and an owner-password-only (restricted) PDF if you have one.
+  1. Tools tab → Organize pages (no "comes in a later update") → pick the 12-page file → **Organize pages**: title
+     row with back, "Organize pages", "<name> · 12 pages", Undo / Redo greyed, Save greyed; white selection card
+     "0 selected  All Odd Even Clear"; 3-column grid with real page images numbered 1–12; dark dock at the bottom
+     (Rotate, Duplicate, Extract dimmed; Delete red, dimmed; More bright). The last row scrolls clear of the dock.
+  2. Tap pages 2, 4, 5 → purple outline + check, count circle "3". Chips: All (chip filled, all checked), Odd (1, 3,
+     5 …), Even, Clear. Tap a dimmed dock action with nothing selected → nothing happens.
+  3. Select page 3 → Rotate: the page image turns 90° right (animated), number stays upright; Rotate again → 180°.
+     More → Rotate left → back to 90°. More → Turn upside down. Undo steps back through each rotation; Redo forward.
+  4. Long-press page 6 → it lifts and tilts; drag it to the first slot → the other pages slide; release → it is page
+     1. Undo → back in place (one step for the whole drag). Drag a page down a long file → the grid scrolls by itself
+     near the bottom edge.
+  5. Select page 2 → Duplicate → a copy appears right after it (13 pages, subtitle "13 pages"). Select both copies →
+     Delete → 11 pages. Select all → Delete → snackbar "A PDF needs at least one page", nothing deleted.
+  6. Select pages 1, 3, 5 → Extract → only those 3 remain (in that order), selection cleared. Undo → all back.
+  7. More → Reverse page order → order flips (12 … 1); Reverse again → Save turns grey (no change), Undo still works.
+  8. Make a few changes → back arrow → "Discard changes?" → Keep editing (stays) → back again → Discard → picker.
+     With no changes, back leaves at once. System back behaves the same.
+  9. Do: move page 6 first, rotate page 3, duplicate page 2, delete page 12 → Save → Processing → Result
+     "<name>_organized.pdf" with the right page count → Open: the pages are in that order, page 3 turned, page 2
+     twice, page 12 gone. Save it with Save as; open it in Chrome and one other PDF app — same result.
+  10. Organize the restricted (owner-password-only) PDF → Save works; the output still opens without a password.
+      Password-protected PDF → error view "Password required"; Choose another file → back to the picker. 1-page PDF
+      → works; deleting its only page is refused.
+  11. Dark mode; font scale 2.0 (title ellipsises, chips and dock labels still readable, nothing clipped); TalkBack:
+      tiles read "Page 3 of 12, checked / not checked" and offer "Move earlier / Move later" actions, the count reads
+      "3 pages selected", Save / Undo / Redo are named; "Remove animations" on (no tilt / scale / turn animation).
+  12. Regression: Extract still shows its 4-column grid (tiles unrotated) and works; Merge and Split still work;
+      Result "Continue with" still opens its tools.
+- **Phase 8 "Done when" (BUILD_PLAN): written up, not checked yet.** On the owner's phone:
+  1. **Big merge:** Tools → Merge → pick 10 PDFs with 300+ pages in total (e.g. several 30–60 page files plus a big
+     scan) → Merge → Processing finishes without a crash or "out of memory"; leave the app mid-job (Home) and come
+     back → still running or done; Result shows one file with the summed page count; it opens and scrolls to the
+     last page.
+  2. **Every output opens elsewhere:** for each of Merge (`_merged.pdf`), Split (separate `_part1.pdf` … and the
+     `_split.zip`'s parts after unzipping in Files), Extract (`_extracted.pdf`, `_page3.pdf`) and Organize
+     (`_organized.pdf`): Save as → open the saved file in **Chrome** and in **one other PDF app** (e.g. Google Drive
+     viewer or Adobe Acrobat) → it opens, page count and order match, no "damaged file" message.
+  3. **Corpus tests:** no new tests (owner rule 2026-12-02); `./gradlew test` must still pass with the existing
+     tests. Corpus tests per tool are not written, so this part of "Done when" stays open.
+- **Commit message (ready to paste):**
+  ```
+  P8.2: Page organizer + Phase 8 "Done when" (session 8C, Claude Code)
+
+  - feature:tools-pages: Page organizer screen (grid select, All/Odd/Even/Clear, long-press drag to
+    reorder with edge auto-scroll, rotate, duplicate, extract, delete, reverse, Undo/Redo; ops kept
+    in memory as PageOps and applied once on Save; discard prompt), OrganizeRoute + organizeScreen
+  - core:pdf: OrganizeProcessor (writes the page order once via PageOpsRepository)
+  - core:model: ToolOptions.Organize + OrganizePages codec; Organize marked Built
+  - core:ui: SelectablePageTile rotation, organizer sizes
+  - app: organizer destination
+  - Docs: BUILD_PLAN As built, PROGRESS (8C log, phone test, Phase 8 Done when), README; 8B status
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
 ### 2026-12-04 — P8.4 Extract pages + P8.3 Split (session 8B)
-- **Status:** written 2026-12-04 by Claude Code; **not build-verified** (owner builds in Android Studio). No Gradle
-  run, no commit, no tests by Claude (owner rules). Starts from `288a3ef`; 8A's phone test still pending. No new
+- **Status:** written 2026-12-04 by Claude Code; **build-verified and run on a phone 2026-12-04** by the owner,
+  committed as `a5610d4`. No Gradle run, no commit, no tests by Claude (owner rules). Starts from `288a3ef`; 8A's phone test still pending. No new
   module (no Gradle sync needed beyond the usual).
 - **What was built:**
   - `core:common`: `pagerange/PageRangeFormatter` (pages → "1-3,7", or "1–3, 7" for display).

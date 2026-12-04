@@ -298,6 +298,26 @@ object PaperloomSizes {
 
     /** Height of the from / to page boxes. */
     val splitRangeBoxHeight = 32.dp
+
+    // --- Added in session 8C (Page organizer P8.2, canvas `Organize`). ---
+
+    /** The organizer's Save pill in the title row (canvas: 38). */
+    val organizeSaveHeight = 38.dp
+
+    /** Horizontal padding inside the Save pill (canvas: 18). */
+    val organizeSavePadding = 18.dp
+
+    /** The selection bar under the title (canvas: 48). */
+    val organizeSelectionBarHeight = 48.dp
+
+    /** A quick chip inside the selection bar (canvas: 34; the touch target is still 48). */
+    val organizeChipHeight = 34.dp
+
+    /** The floating action dock at the bottom (canvas: 76). */
+    val organizeDockHeight = 76.dp
+
+    /** Page icon in a dock action (canvas: 22). */
+    val organizeDockIcon = 22.dp
 }
 
 /**

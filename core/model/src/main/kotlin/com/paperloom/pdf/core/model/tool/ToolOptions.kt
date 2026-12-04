@@ -66,6 +66,20 @@ sealed interface ToolOptions {
     @SerialName("extract")
     data class Extract(val pages: String, val onePerPage: Boolean = false) : ToolOptions
 
+    /**
+     * Page organizer (P8.2, session 8C): the finished page order, built in memory on the screen
+     * and applied once by `core:pdf` `OrganizeProcessor`.
+     *
+     * @property pageCount pages in the file when the screen planned against it; the processor
+     *   fails with E41 if the file has a different count by then (it changed on disk).
+     * @property pages the result, page by page, in [OrganizePages] text ("1-3,5r90,5,12-8"):
+     *   1-based original pages, ascending or descending runs, `r90` / `r180` / `r270` for extra
+     *   clockwise rotation.
+     */
+    @Serializable
+    @SerialName("organize")
+    data class Organize(val pageCount: Int, val pages: String) : ToolOptions
+
     /** Encoding to and from the one-string form. */
     companion object {
 

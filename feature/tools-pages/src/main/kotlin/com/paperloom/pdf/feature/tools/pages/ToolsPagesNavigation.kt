@@ -2,8 +2,8 @@
  * Navigation entries of the page tools (`feature:tools-pages`, session 8A; conventions from P2.3).
  *
  * Each Phase 8 tool replaces the generic configure step of the tool framework with its own
- * screen: [MergeRoute] (P8.1), [ExtractRoute] (P8.4) and [SplitRoute] (P8.3, session 8B); the Page
- * organizer (8C) follows. `:app`
+ * screen: [MergeRoute] (P8.1), [ExtractRoute] (P8.4), [SplitRoute] (P8.3, session 8B) and
+ * [OrganizeRoute] (P8.2, session 8C; the organizer is the whole configure step, Save starts it). `:app`
  * opens them through [navigateToPagesTool] when the picker hands over files (falling back to the
  * generic configure screen of `feature:tools` for other tools) and decides where each screen leads:
  * `onStart` → Processing with the screen's `ToolOptions`, "Add files" → the picker. Only tool keys
@@ -21,6 +21,7 @@ import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.feature.tools.pages.extract.ExtractScreen
 import com.paperloom.pdf.feature.tools.pages.merge.MergeScreen
+import com.paperloom.pdf.feature.tools.pages.organize.OrganizeScreen
 import com.paperloom.pdf.feature.tools.pages.split.SplitScreen
 import kotlinx.serialization.Serializable
 
@@ -58,6 +59,17 @@ data class SplitRoute(val documentUri: String) {
 }
 
 /**
+ * The Page organizer (P8.2).
+ *
+ * @property documentUri the picked PDF (`PdfDocumentRef.uri`). Never logged.
+ */
+@Serializable
+data class OrganizeRoute(val documentUri: String) {
+    /** Hides the URI (ADR-007). */
+    override fun toString(): String = "OrganizeRoute(<redacted>)"
+}
+
+/**
  * Opens [tool]'s own configure screen with [files] (in order), if this module has one.
  *
  * @return true if a screen was opened; false for other tools (`:app` then opens the generic
@@ -74,7 +86,8 @@ fun NavController.navigateToPagesTool(tool: ToolId, files: List<PdfDocumentRef>)
 
     ToolId.Split -> files.firstOrNull()?.let { navigate(SplitRoute(it.uri)) } != null
 
-    // Organize (8C) is added here when its screen is built.
+    ToolId.Organize -> files.firstOrNull()?.let { navigate(OrganizeRoute(it.uri)) } != null
+
     else -> false
 }
 
@@ -87,7 +100,8 @@ fun NavController.navigateToPagesTool(tool: ToolId, files: List<PdfDocumentRef>)
 fun NavController.popPagesToolFlow(): Boolean =
     popBackStack<MergeRoute>(inclusive = true) ||
         popBackStack<ExtractRoute>(inclusive = true) ||
-        popBackStack<SplitRoute>(inclusive = true)
+        popBackStack<SplitRoute>(inclusive = true) ||
+        popBackStack<OrganizeRoute>(inclusive = true)
 
 /**
  * Adds the Merge destination (slides like every stack screen; draws edge to edge).
@@ -158,5 +172,29 @@ fun NavGraphBuilder.splitScreen(
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
         SplitScreen(onBack = onBack, onStart = onStart)
+    }
+}
+
+/**
+ * Adds the Page organizer destination (slides like every stack screen; draws edge to edge).
+ *
+ * @param motion the theme's motion values.
+ * @param onBack leaves the tool (back to the picker); the screen asks first if there are
+ *   unsaved changes.
+ * @param onStart Save: `:app` starts Processing with the file and the finished
+ *   [ToolOptions.Organize].
+ */
+fun NavGraphBuilder.organizeScreen(
+    motion: PaperloomMotion,
+    onBack: () -> Unit,
+    onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit
+) {
+    composable<OrganizeRoute>(
+        enterTransition = { PaperloomTransitions.screenEnter(motion) },
+        exitTransition = { PaperloomTransitions.screenExit(motion) },
+        popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
+        popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
+    ) {
+        OrganizeScreen(onBack = onBack, onStart = onStart)
     }
 }
