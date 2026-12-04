@@ -21,3 +21,7 @@ P1.1.
 - **New feature module:** add it to `settings.gradle.kts` and this module's `build.gradle.kts`, then wire its
   destinations in `PaperloomNavHost`; the owner runs Gradle sync before building.
 - **Status:** wiring for Phases 0–10 built, build-verified and run on the owner's phone 2026-12-04.
+- **P11.3 (2026-12-04, not build-verified):** new module `:feature:annotate` in `settings.gradle.kts` and
+  `build.gradle.kts`; `annotateScreen(...)` destination; opened from the viewer's dock (`viewerScreen(onAnnotate)`),
+  the Files sheet (`FilesScreen(onOpenAnnotate)`) and the Tools hub (`openConfigure` sends Annotate's picked file to
+  `navigateToAnnotate` and removes the picker). **Gradle sync needed.**

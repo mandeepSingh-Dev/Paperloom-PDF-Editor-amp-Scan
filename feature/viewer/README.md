@@ -39,3 +39,7 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Status:** P6.1–P6.6 build-verified (2026-12-03); not tried on a phone yet.
 
 - **Status update (2026-12-04):** P6.1–P6.6 run on the owner's phone 2026-12-04 (no longer "not tried on a phone").
+- **Annotate button (P11.3, 2026-12-04, not build-verified):** the dock's Annotate opens the Annotate screen
+  (`feature:annotate`) through `ViewerEffect.OpenAnnotate` → `ViewerScreen(onAnnotate)` → `viewerScreen(onAnnotate)`,
+  which `:app` wires. A protected file's open password travels as a short-lived `ToolSecretStore` handle (ADR-010).
+  Bookmark, More, Outline, Sign and Reader still show "comes in a later update".

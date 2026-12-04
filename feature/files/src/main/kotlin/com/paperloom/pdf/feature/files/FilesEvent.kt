@@ -97,8 +97,11 @@ sealed interface FilesEffect {
     /** Show [message] in a snackbar. */
     data class ShowMessage(val message: UiText) : FilesEffect
 
-    /** Open [ref] in the viewer (P6.1). */
-    data class OpenViewer(val ref: PdfDocumentRef) : FilesEffect
+    /**
+     * Open [ref] in the viewer (P6.1), or in Annotate when [annotate] is true (P11.3, the actions
+     * sheet's Annotate row).
+     */
+    data class OpenViewer(val ref: PdfDocumentRef, val annotate: Boolean = false) : FilesEffect
 
     /** Open the system share sheet for [uri] (a PDF other apps may read). */
     data class Share(val uri: String) : FilesEffect

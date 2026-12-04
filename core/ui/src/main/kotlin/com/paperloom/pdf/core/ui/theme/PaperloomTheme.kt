@@ -110,6 +110,9 @@ object PaperloomTheme {
 
     /** Elevation levels. */
     val elevation: PaperloomElevation get() = PaperloomElevation
+
+    /** Annotation ink colours (P11.3; page content, so the same in light and dark). */
+    val inks: PaperloomInks get() = PaperloomInks
 }
 
 /**

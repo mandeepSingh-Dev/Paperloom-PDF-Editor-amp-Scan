@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:annotate (Phase 11): the Annotate screen. P11.3 drawing layer. -->
+<resources>
+    <!-- Top bar -->
+    <string name="annotate_title">Annotate</string>
+    <string name="annotate_close">Close editor</string>
+    <string name="annotate_undo">Undo</string>
+    <string name="annotate_redo">Redo</string>
+
+    <!-- Tools (canvas order) -->
+    <string name="annotate_tool_hand">Hand</string>
+    <string name="annotate_tool_highlighter">Highlight</string>
+    <string name="annotate_tool_pen">Pen</string>
+    <string name="annotate_tool_text">Text</string>
+    <string name="annotate_tool_shapes">Shapes</string>
+    <string name="annotate_tool_note">Note</string>
+    <string name="annotate_tool_eraser">Eraser</string>
+    <string name="annotate_tool_selected">Selected</string>
+    <string name="annotate_tool_soon">Text and notes come in a later update</string>
+
+    <!-- Shapes -->
+    <string name="annotate_shape_rectangle">Rectangle</string>
+    <string name="annotate_shape_ellipse">Ellipse</string>
+    <string name="annotate_shape_line">Line</string>
+    <string name="annotate_shape_arrow">Arrow</string>
+
+    <!-- Colours (content descriptions of the colour dots) -->
+    <string name="annotate_color_violet">Violet</string>
+    <string name="annotate_color_black">Black</string>
+    <string name="annotate_color_blue">Blue</string>
+    <string name="annotate_color_coral">Coral</string>
+    <string name="annotate_color_amber">Amber</string>
+    <string name="annotate_color_green">Green</string>
+
+    <!-- Thickness -->
+    <string name="annotate_thickness">Thickness</string>
+    <!-- %1$s = a number such as "3" or "2.5" -->
+    <string name="annotate_thickness_value">%1$s pt</string>
+
+    <!-- Pages -->
+    <!-- %1$d = page number, %2$d = page count -->
+    <string name="annotate_cd_page">Page %1$d of %2$d, drawing area</string>
+
+    <!-- Leaving with drawings (saving to the PDF comes with P11.5 / P11.6) -->
+    <string name="annotate_discard_title">Discard your annotations?</string>
+    <string name="annotate_discard_body">Your drawings on this file will be lost.</string>
+    <string name="annotate_discard_confirm">Discard</string>
+    <string name="annotate_discard_keep">Keep editing</string>
+    <string name="annotate_report_none">No app can share the report</string>
+</resources>

@@ -600,10 +600,21 @@ Screens (3): Annotate, Save options, Discard changes.
   may use it, ADR-005): `PageGeometry` (crop box + `/Rotate`), `PageViewport` (zoom + scroll), `CoordinateMapper`; unit
   tests skipped under the owner's no-tests rule, formulas checked numerically instead.
 - **P11.2 Annotation model & undo/redo.** In-memory annotation document, command-based undo/redo, selection model. *Canvas:* —
-  *As built (11B, 2026-12-04, not build-verified):* types in `core:model` `annotation/` (sealed `Annotation`, page-space
+  *As built (11B, 2026-12-04, build-verified 2026-12-04):* types in `core:model` `annotation/` (sealed `Annotation`, page-space
   shapes, `@Serializable` for the P11.6 draft); editor in `core:domain` `annotation/` (`AnnotationEditor` immutable value:
   commands with apply/revert, 100-step history with saved marker, selection set, hit test, one undo step per gesture).
 - **P11.3 Drawing layer.** Canvas over each page: Pen, Highlighter, Eraser, Shapes; colour row, thickness slider; two fingers always pan/zoom. *Canvas:* `Annotate`
+  *As built (11C, 2026-12-04, not build-verified):* new module `feature:annotate` (`AnnotateRoute(documentUri,
+  passwordId)`), opened from the viewer's dock, the Files actions sheet and the Tools hub (after the picker; Annotate
+  is `Built`). Page geometry from the new `core:domain` `PageGeometryRepository` (PdfBox in `core:pdf`, on IO);
+  rendering through `ViewerRepository`; a protected file's password from the viewer via `ToolSecretStore` (ADR-010)
+  or the remembered one. Pages zoom with the new kit `PageListZoomState`; a `Canvas` per page gets touches in page
+  layout pixels (the `graphicsLayer` transform applies to input) and maps them with `CoordinateMapper`; strokes are
+  page space, one undo step per gesture (P11.2). Tools in canvas order: Hand, Highlight, Pen, Text*, Shapes
+  (rectangle / ellipse / line / arrow chips), Note*, Eraser (wipes ink and shapes); *Text and Note say "later update"
+  until P11.4. In memory only: ✕ / back with drawings asks "Discard your annotations?"; the canvas Save pill comes with
+  P11.6. Kit: `ChipRow`, `AppIconButton`, `PdfPageImage`, `ErrorView`, `SkeletonLoader`, `AppDialog`; tokens
+  `PaperloomTheme.inks`, sizes `annotate*`.
 - **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete. *Canvas:* `Annotate`
 - **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin. *Canvas:* —
 - **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash. *Canvas:* `SaveOptions`, `DiscardDialog`

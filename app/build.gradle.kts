@@ -124,6 +124,7 @@ dependencies {
     implementation(projects.feature.toolsPages)
     implementation(projects.feature.toolsSecurity)
     implementation(projects.feature.toolsCreate)
+    implementation(projects.feature.annotate)
     testImplementation(projects.core.testing)
     // P7.5: the Application supplies WorkManager's configuration with Hilt's worker factory.
     implementation(libs.androidx.work.runtime.ktx)

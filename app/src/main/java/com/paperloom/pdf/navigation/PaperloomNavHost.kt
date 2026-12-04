@@ -13,7 +13,8 @@
  * Phase 9) replace the generic configure step. The create & scan tools (Phase 10,
  * `feature:tools-create`: Scan, Images to PDF, Blank PDF) take no files: [openTool] skips the
  * picker and opens their screen straight from Home, the Create sheet or the Tools hub; they start
- * Processing with no inputs and their `ToolOptions`. Debug builds also get the
+ * Processing with no inputs and their `ToolOptions`. Annotate (P11.3, `feature:annotate`) opens from
+ * the viewer's dock, the Files actions sheet and the Tools hub (after the picker). Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -54,6 +55,8 @@ import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
+import com.paperloom.pdf.feature.annotate.annotateScreen
+import com.paperloom.pdf.feature.annotate.navigateToAnnotate
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.tools.create.blankPdfScreen
@@ -128,7 +131,13 @@ fun PaperloomNavHost(
                 onOpenTool = openTool
             )
         }
-        composable<FilesRoute> { FilesScreen(onOpenPdf = openPdf, modifier = padded) }
+        composable<FilesRoute> {
+            FilesScreen(
+                onOpenPdf = openPdf,
+                modifier = padded,
+                onOpenAnnotate = { ref -> navController.navigateToAnnotate(ref) }
+            )
+        }
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
         composable<SettingsRoute> {
             // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.
@@ -136,8 +145,15 @@ fun PaperloomNavHost(
                 DebugMenuEntries(onNavigate = { route -> navController.navigate(route) })
             }
         }
-        // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge.
-        viewerScreen(motion = motion, onBack = onBack)
+        // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge. Its
+        // Annotate button (P11.3) pushes Annotate with the open password's ToolSecretStore handle.
+        viewerScreen(
+            motion = motion,
+            onBack = onBack,
+            onAnnotate = { ref, passwordId -> navController.navigateToAnnotate(ref, passwordId) }
+        )
+        // Annotate (P11.3, feature:annotate): pushed, edge to edge, no bottom bar.
+        annotateScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion)
         // Debug-only routes (component gallery); a no-op in release builds.
@@ -304,9 +320,17 @@ private fun NavHostController.openTool(tool: ToolId) {
     if (ToolRegistry[tool].minFiles > 0 || !navigateToCreateTool(tool)) navigateToToolPicker(tool)
 }
 
-/** Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one. */
+/**
+ * Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one.
+ * Annotate (P11.3) isn't a run-and-save tool: the picked file opens in its editor, which replaces
+ * the picker so ✕ goes back to where the tool was opened.
+ */
 private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
-    if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {
+    val first = files.firstOrNull()
+    if (tool == ToolId.Annotate && first != null) {
+        popToolFlow()
+        navigateToAnnotate(first)
+    } else if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {
         navigateToToolConfigure(tool, files)
     }
 }

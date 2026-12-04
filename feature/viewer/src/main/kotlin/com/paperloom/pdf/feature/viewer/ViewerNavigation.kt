@@ -38,14 +38,21 @@ fun NavController.navigateToViewer(document: PdfDocumentRef) {
  *
  * @param motion the theme's motion values (read in the NavHost's composition).
  * @param onBack leaves the viewer (pops it).
+ * @param onAnnotate opens the document in Annotate (P11.3; `:app` pushes `feature:annotate`'s
+ *   route, since features can't navigate to each other); the second argument is a
+ *   `ToolSecretStore` password handle or null.
  */
-fun NavGraphBuilder.viewerScreen(motion: PaperloomMotion, onBack: () -> Unit) {
+fun NavGraphBuilder.viewerScreen(
+    motion: PaperloomMotion,
+    onBack: () -> Unit,
+    onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> }
+) {
     composable<ViewerRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
         exitTransition = { PaperloomTransitions.screenExit(motion) },
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ViewerScreen(onBack = onBack)
+        ViewerScreen(onBack = onBack, onAnnotate = onAnnotate)
     }
 }

@@ -1,6 +1,6 @@
 /**
  * ViewModel of the viewer (`feature:viewer`, P6.1; password P6.3; thumbnails P6.4; search P6.5;
- * error actions P6.6).
+ * error actions P6.6; Annotate button P11.3).
  *
  * Opens the document through [DocumentUnlocker] (which tries a known or remembered password and
  * calls `ViewerRepository`, keeping one render session open for the page images), restores the
@@ -30,6 +30,7 @@ import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
+import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.library.ReadingPosition
@@ -55,7 +56,8 @@ class ViewerViewModel @Inject constructor(
     private val searcher: DocumentSearcher,
     private val files: FileRepository,
     private val recents: RecentFilesRepository,
-    private val positions: ReadingPositionRepository
+    private val positions: ReadingPositionRepository,
+    private val secrets: ToolSecretStore
 ) : BaseViewModel<ViewerUiState, ViewerEvent, ViewerEffect>(
     ViewerUiState(document = PdfDocumentRef(savedStateHandle.toRoute<ViewerRoute>().documentUri))
 ) {
@@ -183,12 +185,18 @@ class ViewerViewModel @Inject constructor(
 
     /**
      * A top-bar or dock button: Pages opens the thumbnails grid (P6.4), Search opens search mode
-     * (P6.5) with the password that opened the file; the rest come in later steps.
+     * (P6.5) with the password that opened the file, Annotate opens the Annotate screen (P11.3)
+     * with that password behind a short-lived `ToolSecretStore` handle (ADR-010); the rest come in
+     * later steps.
      */
     private fun onTool(tool: ViewerTool) {
         when (tool) {
             ViewerTool.Pages -> setState { copy(showThumbnails = true) }
             ViewerTool.Search -> searcher.open(unlocker.openPassword)
+            ViewerTool.Annotate -> if (isOpen) {
+                saveNow()
+                sendEffect(ViewerEffect.OpenAnnotate(unlocker.openPassword?.let(secrets::put)))
+            }
             else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
         }
     }

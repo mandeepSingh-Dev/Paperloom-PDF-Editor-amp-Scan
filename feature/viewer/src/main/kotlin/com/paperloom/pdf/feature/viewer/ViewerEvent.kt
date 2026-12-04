@@ -120,13 +120,24 @@ sealed interface ViewerEffect {
 
     /** Open the share sheet with an error report for [code] (the Report action, P6.6). */
     data class ShareReport(val code: ErrorCode) : ViewerEffect
+
+    /**
+     * Open this document in Annotate (P11.3, the dock's Annotate button).
+     *
+     * @property passwordId a `ToolSecretStore` id for the password that opened the file, or null
+     *   for an unprotected file (ADR-010: never the password itself).
+     */
+    data class OpenAnnotate(val passwordId: String?) : ViewerEffect {
+        /** Hides the handle (ADR-007). */
+        override fun toString(): String = "OpenAnnotate(<redacted>)"
+    }
 }
 
 /**
  * Buttons of the top bar and the dock (canvas `Viewer`). Pages opens the thumbnails grid (P6.4),
- * Search opens search mode (P6.5); others say "comes in a later update" until their step:
- * outline and reader mode Phase 15, annotate Phase 11, sign Phase 12, bookmarks and more options
- * Phase 15.
+ * Search opens search mode (P6.5), Annotate opens the Annotate screen (P11.3); others say "comes
+ * in a later update" until their step: outline and reader mode Phase 15, sign Phase 12, bookmarks
+ * and more options Phase 15.
  *
  * @property label text under the dock icon, or the button's content description.
  * @property icon stroke icon.

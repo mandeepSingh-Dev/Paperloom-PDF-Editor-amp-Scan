@@ -1,0 +1,219 @@
+/**
+ * The Annotate screen (`feature:annotate`, P11.3 drawing layer, canvas `Annotate`).
+ *
+ * [AnnotateScreen] is the NavHost entry (ViewModel, effects, back handling, snackbar);
+ * [AnnotateContent] is the stateless layout: the compact top bar (✕ close, "Annotate", Undo,
+ * Redo), the zoomable pages with their drawing layers (`AnnotatePageList`) and the toolbar sheet
+ * (`AnnotateToolbar`). A file that can't be opened shows the kit `ErrorView`; while loading, the
+ * kit `SkeletonLoader`. Leaving with drawings asks first (kit `AppDialog`), because saving to the
+ * PDF arrives with P11.5 / P11.6 — the canvas' Save pill comes with it.
+ */
+package com.paperloom.pdf.feature.annotate
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.core.ui.component.AppDialog
+import com.paperloom.pdf.core.ui.component.AppIconButton
+import com.paperloom.pdf.core.ui.component.AppSnackbarHost
+import com.paperloom.pdf.core.ui.component.ErrorView
+import com.paperloom.pdf.core.ui.component.PageListZoomState
+import com.paperloom.pdf.core.ui.component.SkeletonLoader
+import com.paperloom.pdf.core.ui.error.shareErrorReport
+import com.paperloom.pdf.core.ui.state.CollectEffects
+import com.paperloom.pdf.core.ui.text.asString
+import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import kotlinx.coroutines.launch
+import com.paperloom.pdf.core.ui.R as UiR
+
+/**
+ * Annotate destination.
+ *
+ * @param onClose leaves the screen (pops it).
+ * @param modifier position; fills the screen, edge to edge.
+ * @param viewModel injected by Hilt; reads the document from the route.
+ */
+@Composable
+fun AnnotateScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: AnnotateViewModel = hiltViewModel()) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val snackbarHostState = remember { SnackbarHostState() }
+    // Snackbars are shown from this scope so they never block the effect collector.
+    val scope = rememberCoroutineScope()
+    val currentOnClose by rememberUpdatedState(onClose)
+    CollectEffects(viewModel.effects) { effect ->
+        when (effect) {
+            AnnotateEffect.Close -> currentOnClose()
+            is AnnotateEffect.ShowMessage -> scope.launch {
+                snackbarHostState.currentSnackbarData?.dismiss()
+                snackbarHostState.showSnackbar(effect.message.asString(context))
+            }
+            is AnnotateEffect.ShareReport -> if (!shareErrorReport(context, effect.code)) {
+                val message = context.getString(R.string.annotate_report_none)
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            }
+        }
+    }
+    // With drawings on the pages, back asks first (the ViewModel shows the discard dialog).
+    BackHandler(enabled = state.hasChanges && !state.showDiscard) { viewModel.onEvent(AnnotateEvent.Close) }
+    AnnotateContent(
+        state = state,
+        onEvent = viewModel::onEvent,
+        modifier = modifier,
+        snackbarHostState = snackbarHostState
+    )
+}
+
+/**
+ * Stateless Annotate layout.
+ *
+ * @param state what to show.
+ * @param onEvent every tap and finished gesture.
+ * @param modifier position; fills the screen.
+ * @param snackbarHostState host for the screen's messages, or null (previews).
+ */
+@Composable
+fun AnnotateContent(
+    state: AnnotateUiState,
+    onEvent: (AnnotateEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    snackbarHostState: SnackbarHostState? = null
+) {
+    val colors = PaperloomTheme.colors
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .background(colors.surfaceVariant)
+    ) {
+        AnnotateTopBar(canUndo = state.canUndo, canRedo = state.canRedo, onEvent = onEvent)
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            AnnotateBodyContent(state = state, onEvent = onEvent)
+            snackbarHostState?.let {
+                AppSnackbarHost(hostState = it, modifier = Modifier.align(Alignment.BottomCenter))
+            }
+        }
+        if (state.body == AnnotateBody.Pages) AnnotateToolbar(state = state, onEvent = onEvent)
+    }
+    if (state.showDiscard) {
+        AppDialog(
+            title = stringResource(R.string.annotate_discard_title),
+            body = stringResource(R.string.annotate_discard_body),
+            confirmText = stringResource(R.string.annotate_discard_confirm),
+            dismissText = stringResource(R.string.annotate_discard_keep),
+            destructive = true,
+            onConfirm = { onEvent(AnnotateEvent.ConfirmDiscard) },
+            onDismissRequest = { onEvent(AnnotateEvent.DismissDiscard) }
+        )
+    }
+}
+
+/** Loading skeleton, error view, or the pages. */
+@Composable
+private fun AnnotateBodyContent(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
+    val spacing = PaperloomTheme.spacing
+    when (state.body) {
+        AnnotateBody.Loading -> SkeletonLoader(
+            rowCount = SKELETON_ROWS,
+            modifier = Modifier.padding(horizontal = spacing.screenHorizontal, vertical = spacing.lg)
+        )
+
+        AnnotateBody.Error -> state.error?.let { error ->
+            ErrorView(
+                message = error,
+                onAction = { onEvent(AnnotateEvent.ErrorAction(it)) },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = spacing.screenHorizontal, vertical = spacing.lg)
+            )
+        }
+
+        AnnotateBody.Pages -> {
+            val listState = rememberLazyListState()
+            val zoom = remember { PageListZoomState() }
+            AnnotatePageList(
+                state = state,
+                listState = listState,
+                zoom = zoom,
+                onEvent = onEvent,
+                contentPadding = PaddingValues(vertical = spacing.lg)
+            )
+        }
+    }
+}
+
+/** ✕ close, "Annotate", Undo, Redo (canvas top bar; the Save pill arrives with P11.6). */
+@Composable
+private fun AnnotateTopBar(canUndo: Boolean, canRedo: Boolean, onEvent: (AnnotateEvent) -> Unit) {
+    val spacing = PaperloomTheme.spacing
+    val colors = PaperloomTheme.colors
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(colors.surface)
+            .statusBarsPadding()
+            .padding(start = spacing.xs, end = spacing.sm, top = spacing.xs, bottom = spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(spacing.xxs / 2)
+    ) {
+        AppIconButton(
+            icon = painterResource(UiR.drawable.ic_close),
+            contentDescription = stringResource(R.string.annotate_close),
+            onClick = { onEvent(AnnotateEvent.Close) }
+        )
+        Text(
+            text = stringResource(R.string.annotate_title),
+            style = PaperloomTheme.textStyles.sectionTitle,
+            color = colors.content,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f)
+                .semantics { heading() }
+        )
+        AppIconButton(
+            icon = painterResource(R.drawable.ic_annotate_undo),
+            contentDescription = stringResource(R.string.annotate_undo),
+            onClick = { onEvent(AnnotateEvent.Undo) },
+            enabled = canUndo
+        )
+        AppIconButton(
+            icon = painterResource(R.drawable.ic_annotate_redo),
+            contentDescription = stringResource(R.string.annotate_redo),
+            onClick = { onEvent(AnnotateEvent.Redo) },
+            enabled = canRedo
+        )
+    }
+}
+
+/** Rows of the loading skeleton. */
+private const val SKELETON_ROWS = 4

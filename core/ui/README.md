@@ -37,3 +37,8 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 
 - **Status update (2026-12-04):** no longer empty: theme, motion, components (Phase 3), canvas UI kit (Phase 4K) and
   the additions above; all built, build-verified and run on the owner's phone 2026-12-04 (Phases 0–10).
+- **Annotate (P11.3, 2026-12-04, not build-verified):** `component/PageListZoomState` (zoom + sideways pan of a scaled
+  page list, the viewer's model with configurable limits; the viewer keeps its own `ViewerZoomState` for now),
+  `theme/PaperloomInks` → `PaperloomTheme.inks` (the six Annotate ink colours, highlighter and eraser-trail opacity;
+  page content, same in light and dark), sizes `annotateSwatch`, `annotateSwatchGap`, `annotateSwatchRing`,
+  `annotateToolButton`, `annotateToolIcon`, `annotateEraserRadius`. No gallery entry or screenshot test (owner rule).

@@ -1,0 +1,34 @@
+# :feature:annotate
+
+The Annotate screen of Phase 11 (canvas `Annotate`). **P11.3 drawing layer** (session 11C, 2026-12-04): every page in
+a zoomable list with a drawing canvas on top — Pen, Highlighter, Shapes (rectangle, ellipse, line, arrow) and Eraser,
+the canvas colour row (six inks), a thickness slider in points, Undo / Redo. Two fingers always pan and zoom; with the
+Hand tool one finger scrolls. Text and Note (P11.4) show "come in a later update". Annotations are **in memory only**
+in this step: leaving with drawings asks "Discard your annotations?". Writing them into the PDF is P11.5, the Save
+sheet / discard dialog / auto-saved draft P11.6.
+
+- **Type:** `paperloom.android.feature`
+- **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature,
+  `core:data` or `core:pdf`.
+- **Used by:** `app` (`annotateScreen(...)` destination; `navigateToAnnotate(ref, passwordId)` from the viewer's
+  Annotate dock button, the Files actions sheet's Annotate row and the Tools hub's Annotate tile after the picker).
+- **Route:** `AnnotateRoute(documentUri, passwordId)` — the URI and, from the viewer, a `ToolSecretStore` handle for a
+  protected file's password (ADR-010). Never the password itself.
+- **Reads:** `ViewerRepository` (holds the render session for the page images, page sizes), `PageGeometryRepository`
+  (crop box + `/Rotate` per page, PdfBox in `core:pdf`), `RememberedPasswordRepository` + `ToolSecretStore`
+  (password). Writes nothing yet.
+
+## How it fits together
+- `AnnotateViewModel` → one immutable `AnnotateUiState` holding P11.2's `AnnotationEditor` (document + undo history).
+  `AnnotateEdits.kt` turns each finished gesture into one editor change (= one undo step).
+- `AnnotatePages.kt` — the `LazyColumn` zoomed with kit `PageListZoomState` (`graphicsLayer` around the centre, like the
+  viewer). The two-finger handler runs in the Initial pass and consumes touches once a second finger is down.
+- `AnnotationLayer.kt` — a `Canvas` over each page. Touches arrive in the page's unscaled layout pixels at any zoom (the
+  layer transform applies to input too), so P11.1's `CoordinateMapper` with a `PageViewport(0, 0, width / displayedWidth)`
+  turns them into page points; strokes are stored in page space and drawn with the canvas scaled to points.
+- `LiveGesture.kt` — the gesture under the finger (preview), sent once on finger up; `AnnotationDrawing.kt` paints
+  stored and live annotations (round caps / joins, highlighter at 40 % opacity, arrow head 28° wings).
+- `AnnotateToolbar.kt` — shape chips (kit `ChipRow`), colour dots, slider, tool buttons; `AnnotateScreen.kt` — top bar,
+  body, discard dialog.
+
+- **Status (2026-12-04):** P11.3 written, **not build-verified** (session 11C, Claude Code).

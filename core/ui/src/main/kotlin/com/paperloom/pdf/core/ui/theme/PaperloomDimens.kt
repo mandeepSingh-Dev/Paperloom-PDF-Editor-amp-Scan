@@ -361,6 +361,26 @@ object PaperloomSizes {
 
     /** Gradient icon square of a Create sheet row (canvas: 44). */
     val createRowIcon = 44.dp
+
+    // --- Annotate (P11.3, canvas `Annotate`) ---
+
+    /** A colour dot in the Annotate toolbar (canvas: 30; the touch target is still 48). */
+    val annotateSwatch = 30.dp
+
+    /** White gap between the selected colour dot and its ring (canvas: 3). */
+    val annotateSwatchGap = 3.dp
+
+    /** Ring around the selected colour dot (canvas: 2, outside the 3 dp gap). */
+    val annotateSwatchRing = 2.dp
+
+    /** A tool button in the Annotate toolbar (canvas: 46; the touch target is still 48). */
+    val annotateToolButton = 46.dp
+
+    /** Icon inside an Annotate tool button (canvas: 22). */
+    val annotateToolIcon = 22.dp
+
+    /** Radius of the eraser under the finger, on screen (about a fingertip). */
+    val annotateEraserRadius = 14.dp
 }
 
 /**

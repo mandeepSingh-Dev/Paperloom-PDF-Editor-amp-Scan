@@ -135,7 +135,13 @@ object ToolRegistry {
         Tool(ToolId.Watermark, ToolGroup.CreateConvert, keywords = listOf("watermark", "stamp text")),
         Tool(ToolId.ExtractImages, ToolGroup.CreateConvert, keywords = listOf("extract images", "save pictures")),
         // Edit
-        Tool(ToolId.Annotate, ToolGroup.Edit, keywords = listOf("annotate", "highlight", "draw", "comment")),
+        Tool(
+            ToolId.Annotate,
+            ToolGroup.Edit,
+            // Built in session 11C (P11.3 drawing layer): own screen in feature:annotate, after the picker.
+            status = ToolStatus.Built,
+            keywords = listOf("annotate", "highlight", "draw", "comment")
+        ),
         Tool(ToolId.FillSign, ToolGroup.Edit, keywords = listOf("fill and sign", "sign", "signature")),
         Tool(ToolId.FormFill, ToolGroup.Edit, keywords = listOf("form fill", "fill form")),
         Tool(ToolId.PageNumbers, ToolGroup.Edit, keywords = listOf("page numbers", "numbering")),

@@ -1,5 +1,6 @@
 /**
- * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3, P4.6, P6.1, P6.5 search).
+ * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3, P4.6, P6.1, P6.5 search, P11.3 page
+ * geometry).
  *
  * Installed in the singleton component: one repository, renderer, temp-file manager and cache
  * pair per process. `DispatcherProvider` and `Logger` come from the app's modules.
@@ -10,12 +11,14 @@ import android.app.ActivityManager
 import android.content.Context
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.logging.Logger
+import com.paperloom.pdf.core.domain.annotation.PageGeometryRepository
 import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.pages.PageOpsRepository
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
 import com.paperloom.pdf.core.domain.viewer.DocumentSearchRepository
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.pdf.PdfBoxRepository
+import com.paperloom.pdf.core.pdf.annotation.PdfBoxPageGeometryRepository
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
 import com.paperloom.pdf.core.pdf.cache.ThumbnailDiskCache
 import com.paperloom.pdf.core.pdf.pages.PdfBoxPageOpsRepository
@@ -63,6 +66,11 @@ internal abstract class PdfModule {
     @Binds
     @Singleton
     abstract fun bindDocumentSearchRepository(impl: PdfBoxDocumentSearchRepository): DocumentSearchRepository
+
+    /** PdfBox crop box + rotation reader for the Annotate screen (P11.3). */
+    @Binds
+    @Singleton
+    abstract fun bindPageGeometryRepository(impl: PdfBoxPageGeometryRepository): PageGeometryRepository
 
     /** Providers for classes that need construction parameters. */
     companion object {

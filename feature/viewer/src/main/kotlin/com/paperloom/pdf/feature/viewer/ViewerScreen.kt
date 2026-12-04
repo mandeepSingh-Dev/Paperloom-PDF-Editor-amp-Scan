@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.PdfPageImage
@@ -74,16 +75,24 @@ import kotlinx.coroutines.launch
  *
  * @param onBack leaves the viewer (pops it off the stack).
  * @param modifier applied to the screen root.
+ * @param onAnnotate opens the document in Annotate (P11.3, dock button); the second argument is a
+ *   `ToolSecretStore` handle for a protected file's password, or null.
  * @param viewModel injected by Hilt; scoped to this back-stack entry (reads the route's URI).
  */
 @Composable
-fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: ViewerViewModel = hiltViewModel()) {
+fun ViewerScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
+    viewModel: ViewerViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     // Snackbars are shown from this scope so they never block the effect collector.
     val scope = rememberCoroutineScope()
     val currentOnBack by rememberUpdatedState(onBack)
+    val currentOnAnnotate by rememberUpdatedState(onAnnotate)
 
     // Save the reading position whenever the viewer leaves the foreground or the screen closes
     // (system back included).
@@ -107,6 +116,8 @@ fun ViewerScreen(onBack: () -> Unit, modifier: Modifier = Modifier, viewModel: V
             }
 
             ViewerEffect.Close -> currentOnBack()
+
+            is ViewerEffect.OpenAnnotate -> currentOnAnnotate(state.document, effect.passwordId)
 
             is ViewerEffect.ShareReport -> {
                 if (!shareErrorReport(context, effect.code)) {

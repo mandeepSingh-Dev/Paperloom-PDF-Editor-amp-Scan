@@ -156,8 +156,11 @@ class FilesViewModel @Inject constructor(
 
             FileAction.Print -> sendEffect(FilesEffect.Print(item.name) { output -> files.copyTo(item.ref, output) })
 
+            // Annotate (P11.3): the NavHost opens feature:annotate.
+            FileAction.Annotate -> sendEffect(FilesEffect.OpenViewer(item.ref, annotate = true))
+
             // Their tools arrive in Phases 8–12 and 17.
-            FileAction.Annotate, FileAction.FillSign, FileAction.Organize, FileAction.Protect,
+            FileAction.FillSign, FileAction.Organize, FileAction.Protect,
             FileAction.Compress, FileAction.Vault, FileAction.Info ->
                 sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.files_action_soon)))
         }

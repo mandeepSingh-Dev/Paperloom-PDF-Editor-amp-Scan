@@ -15,3 +15,6 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 
 - **Status update (2026-12-04):** P5.1–P5.3 build-verified and run on the owner's phone 2026-12-04 (the flows
   above that were "not yet tried on a phone" are now tried).
+- **Annotate row (P11.3, 2026-12-04, not build-verified):** the actions sheet's Annotate opens the Annotate screen
+  (`FilesEffect.OpenViewer(ref, annotate = true)` → `FilesScreen(onOpenAnnotate)`, wired by `:app`). Fill & sign,
+  Organize, Protect, Compress, Vault and Info rows still say "coming soon".

@@ -4,8 +4,10 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 11 — Annotation engine — **P11.2 Annotation model & undo/redo written, not build-verified** (session 11B,
-  Claude Code, 2026-12-04). Before it: **P11.1 CoordinateMapper build-verified 2026-12-04** (session 11A, Claude
+- **Phase:** 11 — Annotation engine — **P11.3 Drawing layer written 2026-12-05, not build-verified** (session 11C,
+  Claude Code; first Annotate screen, new module `feature:annotate`). Before it: **P11.2 Annotation model & undo/redo
+  build-verified 2026-12-04** (session 11B,
+  Claude Code; owner: "Build passed"). Before it: **P11.1 CoordinateMapper build-verified 2026-12-04** (session 11A, Claude
   Code; owner: "Build passed"). Phase 10 before it:
   10 — Tools C: create & scan — **build-verified and run on a phone** (session 10A, 2026-12-04; owner:
   "Build success and Working fine in phone")
@@ -37,7 +39,12 @@
 - **All phases phone-tested (2026-12-04):** owner: "I have tested all phases" — every phase so far (0–10), including
   the Phase 6 viewer, the Phase 5 file actions, Phase 8A Merge and the Phase 9 and Phase 10 "Done when" lists, passed
   on the owner's phone. No phone test is owed.
-- **Next step (2026-12-04, after 11B):** owner builds 11B (no Gradle sync needed), pastes any error lines, commits (message
+- **Next step (2026-12-05, after 11C):** owner runs **Gradle sync** (new module `:feature:annotate`), builds in
+  Android Studio, pastes any error lines, runs the 11C phone test (steps in the 11C entry) and commits (message in the
+  11C entry; 11B is committed as `636dc78`). Then **P11.4 Text markup & objects** in a fresh session.
+  Earlier note (2026-12-04, 11B build passed): owner commits 11B (message in the 11B entry), then **P11.3 Drawing
+  layer** (first Annotate screen, canvas `Annotate`) in a fresh session.
+  Earlier note (after 11B): owner builds 11B (no Gradle sync needed), pastes any error lines, commits (message
   in the 11B entry; 11A is committed as `41ea689`). No phone test: no screen yet. Then **P11.3
   Drawing layer** (first Annotate screen, canvas `Annotate`) in a fresh session.
   Earlier note (2026-12-04, 11A build passed): owner commits 11A (message in the 11A entry), then **P11.2 Annotation
@@ -89,13 +96,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 11A (Claude Code): P11.1 CoordinateMapper (pure Kotlin in `core:model/geometry`) — written 2026-12-04, not
   build-verified → ✅ build-verified 2026-12-04. Docs sync of every rules `.md` file ran beside it in a separate session (2026-12-04).
 - 11B (Claude Code): P11.2 Annotation model & undo/redo (`core:model` `annotation/` + `core:domain` `annotation/`) —
-  written 2026-12-04, not build-verified.
+  written 2026-12-04, not build-verified → ✅ build-verified 2026-12-04.
+- 11C (Claude Code): P11.3 Drawing layer (new module `feature:annotate`, `PageGeometryRepository`, kit
+  `PageListZoomState` + `PaperloomTheme.inks`) — written 2026-12-05, not build-verified.
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
-- [ ] P11.2 Annotation model & undo/redo (Claude Code, 11B) — written 2026-12-04, not build-verified (no screen: no
-  phone test)
-- [ ] P11.3 Drawing layer
+- [x] P11.2 Annotation model & undo/redo (Claude Code, 11B) — written 2026-12-04, build-verified 2026-12-04 (no screen:
+  no phone test)
+- [ ] P11.3 Drawing layer (Claude Code, 11C) — written 2026-12-05, not build-verified; phone test owed (steps in the
+  11C entry)
 - [ ] P11.4 Text markup & objects
 - [ ] P11.5 Annotation writer
 - [ ] P11.6 Save flow
@@ -203,7 +213,106 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-05 — P11.3 Drawing layer (session 11C, Claude Code)
+- **Status:** written 2026-12-04/05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). **New module `:feature:annotate`: Gradle sync first.** No new library dependency.
+- **Canvas:** read `project/Annotate.dc.html`. Looks taken from it: top bar (✕ close, "Annotate", Undo, Redo), the white
+  toolbar sheet with six colour dots + thickness slider + "3 pt", seven tool buttons in canvas order with the active one
+  on the brand gradient. **Differences:** the canvas Save pill (with unsaved dot) is left out until P11.6 (saving
+  isn't possible yet); the selection pop-up (Style / Copy / Comment / Delete) and the text box are P11.4; Text and Note
+  buttons are shown (canvas) but say "Text and notes come in a later update". Shape kinds appear as a `ChipRow` above
+  the colours while Shapes is active (the canvas has no shape picker).
+- **Decisions:**
+  - **Where it lives:** new feature module `feature:annotate` (package `com.paperloom.pdf.feature.annotate`, already in
+    the BUILD_PLAN §3.1 graph). Depends only on `core:ui/domain/model/common` (ADR-005).
+  - **How it's reached:** (1) the viewer's dock Annotate button (`ViewerEffect.OpenAnnotate` → `viewerScreen(onAnnotate)`);
+    (2) the Files actions sheet's Annotate row (`FilesEffect.OpenViewer(ref, annotate = true)` →
+    `FilesScreen(onOpenAnnotate)`); (3) the Tools hub's Annotate tile → file picker → Annotate (`ToolRegistry` marks
+    Annotate `Built`; `openConfigure` in `:app` removes the picker and pushes Annotate, so ✕ returns to the hub). Route
+    `AnnotateRoute(documentUri, passwordId)`.
+  - **Page geometry:** new `core:domain` `annotation/PageGeometryRepository.pageGeometries(document, password)`,
+    implemented in `core:pdf` `annotation/PdfBoxPageGeometryRepository` (PdfBox on IO, temp job, crop box with
+    media-box / Letter fallback for zero-area boxes, `/Rotate` via `PageRotation.of`). `ViewerRepository` is unchanged
+    (the platform renderer can't read crop boxes); it still provides rendering + page sizes. A page-count mismatch
+    between the two readers is E20.
+  - **Passwords:** the viewer puts its open password into `ToolSecretStore` (in-memory, expiring, ADR-010) and only the
+    handle travels in the route; from Files / Tools the remembered password is tried. A protected file without either
+    shows the E21 error view (OK leaves). Never logged.
+  - **Gestures:** pages zoom with the new kit `PageListZoomState` (the viewer's model; the viewer keeps its own
+    `ViewerZoomState` untouched). Two fingers always pan + zoom (Initial-pass handler consumes once a second finger is
+    down, which cancels a stroke in progress). Drawing tools switch list scrolling off so one finger draws; Hand
+    scrolls, pans sideways when zoomed and double-tap zooms. Because the list is scaled with `graphicsLayer`, each
+    page's `Canvas` receives touches in its own unscaled layout pixels at any zoom, so `CoordinateMapper(geometry,
+    PageViewport(0, 0, width / displayedWidth))` gives page points directly (`forZoomedList` isn't needed here).
+    Strokes are stored in page space and drawn with the canvas scaled to points; zoom only divides the eraser radius
+    and the minimum stored step so they feel the same on screen.
+  - **Undo:** each gesture is one `AnnotationEditor` change on finger up (preview only while the finger is down).
+  - **Eraser:** wipes whole ink drawings *and shapes* — `erase(...)` (P11.2) got an optional `erasable` filter whose
+    default is still ink only.
+  - **Unsaved work (P11.6 dependency):** annotations are in memory only; ✕ / system back with drawings shows "Discard
+    your annotations?" (kit `AppDialog`, Discard / Keep editing). P11.6 replaces it with the Save options sheet and
+    the canvas Discard dialog, plus the 10 s draft.
+  - **Thickness:** points (1/72 in), half-point steps: Pen 0.5–12 (3), Highlighter 4–24 (12, 40 % opacity), Shapes
+    1–12 (3). Colours: canvas violet, black, blue, coral, amber, green (`PaperloomTheme.inks`, same in dark mode:
+    they're page content). Arrow heads: two 28° wings, 4× width (min 8 pt) — the P11.5 writer must match.
+- **What was built:**
+  - `feature:annotate`: `AnnotateNavigation.kt`, `AnnotateUiState.kt` (tools, colours, shapes, page, state),
+    `AnnotateEvent.kt`, `AnnotateViewModel.kt`, `AnnotateEdits.kt` (state changes per gesture), `LiveGesture.kt`,
+    `AnnotationDrawing.kt`, `AnnotationLayer.kt`, `AnnotatePages.kt`, `AnnotateToolbar.kt`, `AnnotateScreen.kt`,
+    `AnnotatePreviews.kt`; 9 stroke icons, `strings.xml`, README, empty `lint-baseline.xml`.
+  - `core:domain`: `annotation/PageGeometryRepository.kt`; `AnnotationEdits.erase` optional `erasable`.
+  - `core:pdf`: `annotation/PdfBoxPageGeometryRepository.kt`, binding in `di/PdfModule`.
+  - `core:ui`: `component/PageListZoomState.kt`, `theme/PaperloomInks.kt` + `PaperloomTheme.inks`, sizes `annotate*`.
+  - `core:model`: `ToolRegistry` Annotate → `Built`.
+  - `feature:viewer`: dock Annotate → `ViewerEffect.OpenAnnotate` (+ `ToolSecretStore`), `ViewerScreen` /
+    `viewerScreen` `onAnnotate`. `feature:files`: Annotate row → `OpenViewer(annotate = true)`, `FilesScreen`
+    `onOpenAnnotate`. `:app`: settings + dependency, `annotateScreen`, the three entry points.
+  - READMEs of every changed module; BUILD_PLAN P11.3 *As built*.
+- **Follow-ups (not this step):** the viewer could switch to the kit `PageListZoomState`; Files' Organize / Protect /
+  Compress rows still say "coming soon" although those tools exist (older gap, outside this step).
+- **Phone test (after the build passes):**
+  1. Open a PDF in the viewer and tap **Annotate** in the dock: the Annotate screen slides in with the pages, Pen
+     active, violet selected, "3 pt".
+  2. Draw with one finger on page 1: the line follows the finger and stays after lifting. Tap once: a dot.
+  3. Pick **Highlight** and amber, draw over a text line: a wide see-through stroke; the text stays readable.
+  4. Move the slider: the value changes in half points ("2.5 pt"); the next stroke is thinner/thicker. Each tool keeps
+     its own thickness.
+  5. Pick **Shapes**: chips Rectangle / Ellipse / Line / Arrow appear. Drag each one; the arrow head is at the end
+     where you lifted.
+  6. Pick **Eraser** and drag across a pen line and a shape: both disappear when you lift (colour row is dimmed).
+  7. **Undo** repeatedly: each tap undoes exactly one stroke / shape / erase; **Redo** brings them back; Redo greys out
+     after a new stroke.
+  8. With Pen active, put two fingers down and pinch: the pages zoom around your fingers with no stray line; drag with
+     two fingers to pan up/down and sideways. Draw at 3–4× zoom: the line lands exactly under the finger and keeps its
+     thickness relative to the page when you zoom back out.
+  9. Pick **Hand**: one finger scrolls; double-tap zooms in and out.
+  10. Open a **rotated** page (e.g. a PDF turned with Organize → Rotate 90° and saved) and a **cropped** PDF (crop box
+      not at 0,0): drawings land under the finger at any zoom, and stay put while scrolling.
+  11. Tap **Text** or **Note**: a snackbar says they come in a later update.
+  12. With drawings, tap ✕ (or system back): "Discard your annotations?" — Keep editing stays, Discard leaves. With no
+      drawings (or all undone), ✕ leaves at once.
+  13. Files tab → ⋯ on a PDF → **Annotate**: the same screen opens. Tools tab → **Annotate** → pick a file: the screen
+      opens; ✕ returns to the Tools tab.
+  14. A password-protected PDF opened in the viewer (typed password) → Annotate opens without asking again.
+  15. Dark mode and "Remove animations": the toolbar follows the theme, page ink colours stay the same, double-tap
+      zoom is instant.
+- **Commit message:**
+  ```
+  P11.3: Drawing layer — Annotate screen (session 11C, Claude Code)
+
+  - New module feature:annotate: zoomable pages with a drawing canvas per page (Pen, Highlighter, Shapes,
+    Eraser), canvas colour row, thickness slider in points, Undo/Redo (one step per gesture), two fingers
+    always pan/zoom, Hand tool scrolls; in-memory only with a discard confirmation
+  - core:domain PageGeometryRepository + core:pdf PdfBox implementation (crop box + /Rotate per page)
+  - core:ui PageListZoomState, PaperloomTheme.inks, annotate size tokens; erase() optional filter (shapes)
+  - Entry points: viewer dock (password via ToolSecretStore), Files actions sheet, Tools hub (Annotate built)
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
 ### 2026-12-04 — P11.2 Annotation model & undo/redo (session 11B, Claude Code)
+- **Update 2026-12-04:** owner: "Build passed" — **build-verified** (no phone test: no screen yet).
 - **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or dependency (core:model already has kotlinx-serialization): no Gradle
   sync. Delete + undo ordering checked numerically (2 000 random multi-selections: undo puts every annotation back at

@@ -47,11 +47,18 @@ fun AnnotationEditor.resizeSelected(target: PageRect): AnnotationEditor {
  * @param pageIndex zero-based page the eraser moved over.
  * @param path the eraser's points in page space, in order (one gesture).
  * @param radiusPt the eraser's radius in page points.
+ * @param erasable which annotations the eraser may remove; ink only by default. The drawing layer
+ *   (P11.3) also passes shapes, which are drawn with the same tools bar and expected to wipe too.
  * @return the edited editor (unchanged when nothing was hit).
  */
-fun AnnotationEditor.erase(pageIndex: Int, path: List<PagePoint>, radiusPt: Float): AnnotationEditor {
+fun AnnotationEditor.erase(
+    pageIndex: Int,
+    path: List<PagePoint>,
+    radiusPt: Float,
+    erasable: (Annotation) -> Boolean = { it is Annotation.Ink }
+): AnnotationEditor {
     val hitIds = path
-        .flatMap { document.allHits(pageIndex, it, radiusPt) { annotation -> annotation is Annotation.Ink } }
+        .flatMap { document.allHits(pageIndex, it, radiusPt, erasable) }
         .map { it.id }
         .toSet()
     if (hitIds.isEmpty()) return this

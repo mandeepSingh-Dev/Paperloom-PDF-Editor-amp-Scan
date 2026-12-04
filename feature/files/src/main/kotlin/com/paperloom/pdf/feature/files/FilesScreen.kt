@@ -91,12 +91,15 @@ import kotlinx.coroutines.launch
  *
  * @param onOpenPdf opens a tapped file in the viewer (the NavHost navigates, P6.1).
  * @param modifier applied to the screen root.
+ * @param onOpenAnnotate opens a file in Annotate from the actions sheet (P11.3; the NavHost
+ *   navigates to `feature:annotate`).
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  */
 @Composable
 fun FilesScreen(
     onOpenPdf: (PdfDocumentRef) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenAnnotate: (PdfDocumentRef) -> Unit = {},
     viewModel: FilesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -144,7 +147,8 @@ fun FilesScreen(
                 scope.launch { snackbarHostState.showSnackbar(message) }
             }
 
-            is FilesEffect.OpenViewer -> currentOnOpenPdf(effect.ref)
+            // CollectEffects always calls the latest lambda, so onOpenAnnotate is current here.
+            is FilesEffect.OpenViewer -> (if (effect.annotate) onOpenAnnotate else currentOnOpenPdf)(effect.ref)
 
             is FilesEffect.Share -> sharePdf(context, effect.uri) { message ->
                 scope.launch { snackbarHostState.showSnackbar(message) }
