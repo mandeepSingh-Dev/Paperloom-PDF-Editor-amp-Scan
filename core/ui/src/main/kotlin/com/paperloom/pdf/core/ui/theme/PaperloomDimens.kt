@@ -329,6 +329,38 @@ object PaperloomSizes {
 
     /** Leading icon of `NoticeCard` (canvas: 18–22). */
     val noticeIcon = 20.dp
+
+    // Phase 10 (create & scan tools, canvas ImagesToPdf / CreateSheet / Scan)
+
+    /** A picture tile in Images to PDF's grid (canvas: 128 tall). */
+    val imageTileHeight = 128.dp
+
+    /** The order badge on a picture tile (canvas: 24). */
+    val imageTileBadge = 24.dp
+
+    /** The ✕ on a picture tile (canvas: 28; the touch target is still 48). */
+    val imageTileRemove = 28.dp
+
+    /** A corner handle of the crop frame (drawn size). */
+    val cropHandle = 16.dp
+
+    /** How far from a crop corner a touch still grabs it. */
+    val cropHandleTouch = 40.dp
+
+    /** Page thumbnail in Scan review's strip (canvas: 42 × 54). */
+    val scanThumbWidth = 42.dp
+
+    /** Height of Scan review's page thumbnails. */
+    val scanThumbHeight = 54.dp
+
+    /** Filter preview square in Scan review (canvas: 54 tall). */
+    val scanFilterPreview = 54.dp
+
+    /** A row of the Create sheet (canvas: 66). */
+    val createRowHeight = 66.dp
+
+    /** Gradient icon square of a Create sheet row (canvas: 44). */
+    val createRowIcon = 44.dp
 }
 
 /**

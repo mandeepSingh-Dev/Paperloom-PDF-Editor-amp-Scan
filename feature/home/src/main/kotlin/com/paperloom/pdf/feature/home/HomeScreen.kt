@@ -2,14 +2,33 @@
  * The Home tab UI (`feature:home`, P5.4, canvas `Main`, dark: `HomeDark`).
  *
  * [HomeScreen] is the NavHost entry: it owns the ViewModel, effects (snackbar, switching to the
- * Files tab) and resume handling. [HomeContent] is stateless and renders a [HomeUiState] from the
- * parts in `HomeSections.kt`, with the kit's `CreateFab` in the bottom-right corner and a
- * placeholder Create sheet (`AppBottomSheet` + `ActionListRow`s) that the FAB opens.
+ * Files tab, opening tools, the "Import from device" picker) and resume handling. [HomeContent] is
+ * stateless and renders a [HomeUiState] from the parts in `HomeSections.kt`, with the kit's
+ * `CreateFab` in the bottom-right corner and the Create sheet (P10.2, canvas `CreateSheet` "Create
+ * PDF": gradient icon square, title, grey subtitle, chevron per row) that the FAB opens.
  *
  * Differences from the canvas are listed in `PROGRESS.md` (P5.4). Previews: `HomeScreenPreviews.kt`.
  */
 package com.paperloom.pdf.feature.home
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.ui.motion.debouncedClickable
+import com.paperloom.pdf.core.ui.motion.pressScale
+import com.paperloom.pdf.core.ui.theme.GradientPair
+import com.paperloom.pdf.core.ui.R as UiR
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,7 +52,6 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
-import com.paperloom.pdf.core.ui.component.ActionListRow
 import com.paperloom.pdf.core.ui.component.AppBottomSheet
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.CreateFab
@@ -46,8 +64,10 @@ import kotlinx.coroutines.launch
  * Home tab destination.
  *
  * @param onOpenFiles switches to the Files tab ("See all", "Browse files", access errors).
- * @param onOpenPdf opens a document in the viewer ("Continue", Recent rows; P6.1).
+ * @param onOpenPdf opens a document in the viewer ("Continue", Recent rows, Import; P6.1).
  * @param modifier applied to the screen root.
+ * @param onOpenTool opens a built tool (quick actions, tool chips, Create sheet; P10.2). `:app`
+ *   sends tools without files to their screen and the rest to the file picker.
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  */
 @Composable
@@ -55,6 +75,7 @@ fun HomeScreen(
     onOpenFiles: () -> Unit,
     onOpenPdf: (PdfDocumentRef) -> Unit,
     modifier: Modifier = Modifier,
+    onOpenTool: (ToolId) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -64,6 +85,11 @@ fun HomeScreen(
     val scope = rememberCoroutineScope()
     val currentOnOpenFiles by rememberUpdatedState(onOpenFiles)
     val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
+    val currentOnOpenTool by rememberUpdatedState(onOpenTool)
+    // "Import from device": the system picker for one PDF (no storage permission needed).
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        viewModel.onEvent(HomeEvent.Imported(uri?.toString()))
+    }
 
     // Refresh the greeting, the saved page and the listing whenever the user comes back.
     LifecycleResumeEffect(viewModel) {
@@ -81,6 +107,10 @@ fun HomeScreen(
             HomeEffect.OpenFiles -> currentOnOpenFiles()
 
             is HomeEffect.OpenViewer -> currentOnOpenPdf(effect.ref)
+
+            is HomeEffect.OpenTool -> currentOnOpenTool(effect.tool)
+
+            HomeEffect.PickPdf -> importLauncher.launch(arrayOf(PDF_MIME))
         }
     }
 
@@ -144,19 +174,83 @@ fun HomeContent(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modi
     }
 }
 
+/** MIME type the Import picker asks for. */
+private const val PDF_MIME = "application/pdf"
+
 /**
- * Placeholder Create sheet: the ways to make a new PDF, each "coming in a later update" until
- * Phase 10's create & scan tools.
+ * The Create sheet (canvas `CreateSheet`): Scan, Images to PDF, Text to PDF (Phase 18, "coming
+ * soon"), Blank PDF and Import from device.
  */
 @Composable
 private fun CreateSheet(onSelect: (CreateOption) -> Unit, onDismissRequest: () -> Unit) {
     AppBottomSheet(onDismissRequest = onDismissRequest, title = stringResource(R.string.home_create_title)) {
-        CreateOption.entries.forEach { option ->
-            ActionListRow(
-                label = stringResource(option.label),
-                icon = painterResource(option.icon),
-                onClick = { onSelect(option) }
+        CreateOption.entries.forEachIndexed { index, option ->
+            CreateRow(
+                option = option,
+                onClick = { onSelect(option) },
+                showDivider = index < CreateOption.entries.lastIndex
             )
         }
+    }
+}
+
+/** The row's gradient: the Home quick-action colour where the canvas reuses it, else its group's. */
+@Composable
+private fun CreateOption.gradient(): GradientPair {
+    val gradients = PaperloomTheme.gradients
+    return quickAction?.let(gradients::forQuickAction) ?: gradients.forCategory(category)
+}
+
+/** One Create row: gradient icon square, title + subtitle, chevron; a divider under all but the last. */
+@Composable
+private fun CreateRow(option: CreateOption, onClick: () -> Unit, showDivider: Boolean) {
+    val colors = PaperloomTheme.colors
+    val sizes = PaperloomTheme.sizes
+    val spacing = PaperloomTheme.spacing
+    val interaction = remember { MutableInteractionSource() }
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .heightIn(min = sizes.createRowHeight)
+                .pressScale(interaction)
+                .debouncedClickable(role = Role.Button, interactionSource = interaction, onClick = onClick),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(spacing.sm + spacing.xxs / 2)
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(sizes.createRowIcon)
+                    .clip(RoundedCornerShape(PaperloomTheme.radii.md + spacing.xxs / 2))
+                    .background(option.gradient().linear()),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    painter = painterResource(option.icon),
+                    contentDescription = null,
+                    tint = colors.onGradient,
+                    modifier = Modifier.size(sizes.iconSm + spacing.xxs / 2)
+                )
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(spacing.xxs / 2)) {
+                Text(
+                    text = stringResource(option.label),
+                    style = PaperloomTheme.typography.titleSmall,
+                    color = colors.content
+                )
+                Text(
+                    text = stringResource(option.subtitle),
+                    style = PaperloomTheme.typography.bodySmall,
+                    color = colors.contentMuted
+                )
+            }
+            Icon(
+                painter = painterResource(UiR.drawable.ic_chevron_right),
+                contentDescription = null,
+                tint = colors.contentSubtle,
+                modifier = Modifier.size(sizes.iconSm)
+            )
+        }
+        if (showDivider) HorizontalDivider(color = colors.divider, thickness = sizes.border)
     }
 }

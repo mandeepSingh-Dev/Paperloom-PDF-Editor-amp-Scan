@@ -95,7 +95,15 @@ object ToolRegistry {
         Tool(ToolId.Grayscale, ToolGroup.SecurityOptimize, keywords = listOf("grayscale", "black and white")),
         Tool(ToolId.CleanUp, ToolGroup.SecurityOptimize, keywords = listOf("clean up", "remove hidden data")),
         // Create & Convert
-        Tool(ToolId.Scan, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("scan", "camera")),
+        Tool(
+            ToolId.Scan,
+            ToolGroup.CreateConvert,
+            minFiles = 0,
+            maxFiles = 0,
+            // Built in Phase 10 (P10.3): ML Kit scanner + Scan review in feature:tools-create.
+            status = ToolStatus.Built,
+            keywords = listOf("scan", "camera")
+        ),
         Tool(
             ToolId.Ocr,
             ToolGroup.CreateConvert,
@@ -107,10 +115,20 @@ object ToolRegistry {
             ToolGroup.CreateConvert,
             minFiles = 0,
             maxFiles = 0,
+            // Built in Phase 10 (P10.1): own screen in feature:tools-create.
+            status = ToolStatus.Built,
             keywords = listOf("images to pdf", "photos", "jpg to pdf")
         ),
         Tool(ToolId.TextToPdf, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("text to pdf")),
-        Tool(ToolId.BlankPdf, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("blank pdf")),
+        Tool(
+            ToolId.BlankPdf,
+            ToolGroup.CreateConvert,
+            minFiles = 0,
+            maxFiles = 0,
+            // Built in Phase 10 (P10.2, Create sheet): own screen in feature:tools-create.
+            status = ToolStatus.Built,
+            keywords = listOf("blank pdf", "empty pages")
+        ),
         Tool(ToolId.PdfToImages, ToolGroup.CreateConvert, keywords = listOf("pdf to jpg", "pdf to images", "png")),
         Tool(ToolId.PdfToText, ToolGroup.CreateConvert, keywords = listOf("pdf to text", "txt")),
         Tool(ToolId.Translate, ToolGroup.CreateConvert, keywords = listOf("translate", "language")),

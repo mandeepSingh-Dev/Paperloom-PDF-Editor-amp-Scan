@@ -35,4 +35,9 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
     form XObject images) and `tools/compress/PdfBoxCompressRepository` → `CompressRepository` (estimates from up to 4
     sampled images). Bound in `di/SecurityToolsModule`; passwords come from `ToolSecretStore` (ADR-010).
     `runPageTool` gained `passwordSupplied` (E22 instead of E21 for a typed password).
+- **Phase 10 (create & scan):** `tools/ImagePdfProcessor` (Images to PDF and Scan: one JPEG page per picture;
+  `tools/create/PictureLoader` decodes only the needed region with `BitmapRegionDecoder` + `inSampleSize`, applies EXIF,
+  the user's turn, crop and filter, one bitmap at a time, document in temp files via `PdfMemory.heavy`; E20 for an
+  unreadable picture, E41 for bad options), `tools/create/PicturePageLayout` (Fit image / A4 / Letter, margins,
+  landscape for wide pictures), `tools/BlankPdfProcessor`. Bound in `di/CreateToolsModule`.
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.

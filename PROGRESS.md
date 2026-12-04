@@ -4,11 +4,17 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 9 — Tools B: size & security — **written, not build-verified** (session 9A, 2026-12-04)
-- **Last done:** session 9A (Claude Code): all of Phase 9 — P9.1 Compress, P9.2 Protect, P9.3 Unlock in the new
+- **Phase:** 10 — Tools C: create & scan — **written, not build-verified** (session 10A, 2026-12-04)
+- **Last done:** session 10A (Claude Code): all of Phase 10 — P10.1 Images to PDF, P10.2 Create sheet (+ Blank PDF
+  screen, Import), P10.3 Scan (ML Kit scanner + Scan review) in the new module `feature:tools-create` (+
+  `ImagePdfProcessor` / `BlankPdfProcessor` in `core:pdf`, kit `PhotoView`, `CropFrame`, `NumberedImageTile`,
+  `ReorderableGrid`). **Not build-verified, not committed, not run on a phone.** Phone test plan and Phase 10 "Done
+  when" steps in the 10A log entry.
+  Before that: session 9A — committed as `93c6e1a` (2026-12-04).
+  Session 9A (Claude Code): all of Phase 9 — P9.1 Compress, P9.2 Protect, P9.3 Unlock in the new
   module `feature:tools-security` (+ processors in `core:pdf`, in-memory `ToolSecretStore` for passwords, ADR-010,
-  kit `NoticeCard`). **Not build-verified, not committed, not run on a phone.** Owner: Gradle sync (new module), then
-  build; phone test plan and Phase 9 "Done when" steps in the 9A log entry.
+  kit `NoticeCard`). **Build-verified and run on a phone 2026-12-04** (owner: "build passed and working fine in
+  phone"); not committed yet. Phase 9 "Done when" steps are in the 9A log entry.
   Before that: Phase 8 — Tools A: page structure — **done** (Phase 8 "Done when" passed on the owner's phone
   2026-12-04). Session 8C (Claude): P8.2 Page organizer (in-memory ops with Undo / Redo, applied once on Save by
   the new `OrganizeProcessor`) + Phase 8 "Done when" written up — **build-verified and run on a phone 2026-12-04**
@@ -21,9 +27,10 @@
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** owner builds 9A in Android Studio (sync first: new module `:feature:tools-security`), pastes any
-  error lines, then runs the 9A phone test plan and the Phase 9 "Done when". After that: **Phase 10 — Tools C:
-  create & scan**. Owner still owes the Phase 6 phone test (phase gate: each phase's "Done when" on a real phone).
+- **Next step:** owner builds 10A in Android Studio (Gradle sync first: new module `:feature:tools-create`), pastes
+  any error lines, then runs the 10A phone test plan and the Phase 10 "Done when"; commits with the message in the
+  10A entry. Phase 9 "Done when" (25 MB scan; protected output in Chrome and Adobe Reader) still to confirm if not
+  already covered. Then **Phase 11 — Annotation engine** (one step per session). Owner still owes the Phase 6 phone test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -55,13 +62,22 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   phone 2026-12-04) · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
   when" ✅ (build-verified and run on a phone 2026-12-04). Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
 - 9A (Claude Code): P9.1 Compress + P9.2 Protect + P9.3 Unlock + Phase 9 "Done when" write-up, all in one session
-  (new module `feature:tools-security`) — written 2026-12-04, not build-verified.
+  (new module `feature:tools-security`) ✅ (build-verified and run on a phone 2026-12-04).
+- 10A (Claude Code): P10.1 Images to PDF + P10.2 Create sheet + P10.3 Scan + Phase 10 "Done when" write-up, all in one
+  session (new module `feature:tools-create`) — written 2026-12-04, not build-verified.
 - Later: Phase 11 stays one step per session.
 
+## Phase 10 checklist
+- [ ] P10.1 Images to PDF (Claude Code, 10A) — written 2026-12-04, not build-verified
+- [ ] P10.2 Create sheet + Blank PDF + Import (Claude Code, 10A) — written 2026-12-04, not build-verified
+- [ ] P10.3 Scan + Scan review (Claude Code, 10A) — written 2026-12-04, not build-verified
+- [ ] Phase 10 "Done when" — steps written in the 10A entry; not checked yet (5-page scan → one clean PDF in under
+  30 s; 40-photo Images to PDF without running out of memory)
+
 ## Phase 9 checklist
-- [x] P9.1 Compress (Claude Code, 9A) — written 2026-12-04, not build-verified, not run on a phone
-- [x] P9.2 Protect (Claude Code, 9A) — written 2026-12-04, not build-verified, not run on a phone
-- [x] P9.3 Unlock (Claude Code, 9A) — written 2026-12-04, not build-verified, not run on a phone
+- [x] P9.1 Compress (Claude Code, 9A) — build-verified and run on a phone 2026-12-04
+- [x] P9.2 Protect (Claude Code, 9A) — build-verified and run on a phone 2026-12-04
+- [x] P9.3 Unlock (Claude Code, 9A) — build-verified and run on a phone 2026-12-04
 - [ ] Phase 9 "Done when" — steps written in the 9A entry; not checked yet (25 MB scan smaller and never larger;
   protected output asks for its password in Chrome and Adobe Reader)
 
@@ -152,7 +168,116 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-04 — P10.1 Images to PDF + P10.2 Create sheet + P10.3 Scan (session 10A)
+- **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed, not run on a phone.** No Gradle
+  run, no commit, no tests by Claude (owner rules). Starts from `93c6e1a`. **New module** `:feature:tools-create`:
+  Android Studio needs a Gradle sync before the build (`settings.gradle.kts`, `app/build.gradle.kts` and
+  `.idea/gradle.xml` already list it). ML Kit Document Scanner was already declared in `libs.versions.toml`
+  (`mlkit-document-scanner`); only the new module uses it.
+- **Design:** these tools take no files (`minFiles = 0`). `:app` `openTool` sends them from Home, the Create sheet and
+  the Tools hub straight to their screen (no picker); they start Processing with **no inputs** and picture URIs
+  inside `ToolOptions` (`ImagePage`: URI + rotation + crop + filter). The 50-picture cap keeps the options under
+  ~8 KB of WorkManager `Data` (10 KB limit). Memory: `PictureLoader` decodes only the cropped region with
+  `BitmapRegionDecoder` + power-of-two `inSampleSize` (target long side 4096 / 2480 / 1600 px by quality), one bitmap
+  at a time, recycled after each page; PdfBox keeps the document in temp files (`PdfMemory.heavy`).
+- **What was built:**
+  - `core:model`: `tool/ImagePage`, `CropRect`, `PdfPageSize`, `PageMargin`, `ImageQuality`, `ScanFilter` (colour
+    matrices); `ToolOptions.ImagesToPdf` (`"images_to_pdf"`), `ToolOptions.Scan` (`"scan"`), `ToolOptions.BlankPdf`
+    (`"blank_pdf"`). `ToolRegistry`: **Scan, Images to PDF and Blank PDF are Built**.
+  - `core:pdf`: `tools/ImagePdfProcessor` (Images to PDF + Scan), `tools/create/PictureLoader`,
+    `tools/create/PicturePageLayout`, `tools/BlankPdfProcessor`; bound in `di/CreateToolsModule`.
+  - `core:ui` kit: `PhotoView`, `CropFrame`, `NumberedImageTile`, `ReorderableGrid` (public version of the organizer's
+    drag reorder); Phase 10 sizes in `PaperloomDimens`.
+  - `feature:tools-create` (new): `ToolsCreateNavigation` (`ImagesToPdfRoute`, `ScanRoute`, `BlankPdfRoute`,
+    `navigateToCreateTool`, `popCreateToolFlow`, destinations); `common/` (`PictureItem` / `PictureEdit`,
+    `PictureEditDialog` crop / rotate editor, `DocumentScanner` launcher, `SettingRow`); `images/`, `scan/`, `blank/`
+    (UiState / ViewModel / Screen each); strings; README.
+  - `feature:home`: Create sheet as on canvas `CreateSheet` (5 rows: Scan document, Images to PDF, Text to PDF,
+    Blank PDF, Import from device); `HomeEffect.OpenTool` / `PickPdf`, `HomeEvent.Imported`, `HomeScreen(onOpenTool)`;
+    quick actions, tool chips and Create rows open built tools, others still "later update".
+  - `:app`: `createToolDestinations`, `openTool` (Home + Tools hub), `popCreateToolFlow` after a run, Processing's
+    "choose another file" just goes back for no-file tools.
+- **Differences from the canvas:** Images to PDF has no "Date taken" sort chip (Photo Picker gives no reliable capture
+  date); its summary sits at the end of the grid. Scan review shows Page size / Quality under the filters and hides
+  the OCR switch (Phase 15). Text to PDF row says "later update" (Phase 18). "Save to Scans": the scan's PDF is named
+  "Scan_…" (what the Files Scans filter looks for) and saved through Result / Save as like every tool — there is no
+  separate Scans folder. No gallery entry was added for the new kit components (owner rule: no new screenshot tests).
+- **Known limits:** Photo Picker read grants are temporary — if Android kills the app while a job is queued, the run
+  can fail with E02 and the user picks again. Picture lists live in memory (start empty after process death).
+  Retake keeps the page's filter but resets its rotation and crop. Result never offers "Replace original" here
+  (there is no original PDF).
+- **Phone test plan (after the build):**
+  1. **Create sheet:** Home → FAB → sheet titled "Create PDF" with 5 rows (gradient square, title, grey subtitle,
+     chevron). Text to PDF → snackbar "This comes in a later update." Swipe down closes it.
+  2. **Import from device:** Create → Import from device → system picker shows PDFs → pick one → it opens in the
+     viewer; reopen the app later → it still opens from Recent.
+  3. **Images to PDF opens the picker:** Create → Images to PDF (or the Home quick action, or Tools hub → Images to
+     PDF) → Photo Picker opens straight away, no permission prompt. Pick 5 photos → grid of 5 numbered tiles + "Add".
+  4. **Arrange:** long-press a tile and drag it → numbers update; ✕ removes one; TalkBack offers "Move earlier /
+     later". "Add" opens the picker again; picking the same photo twice doesn't add it twice.
+  5. **Crop / rotate:** tap a tile → full-screen editor → rotate left / right, drag a corner and the middle of the
+     frame, Reset crop, Done → the tile shows the change; ✕ / Back drops the changes.
+  6. **Settings:** Page size Fit image dims Margin; A4 / Letter + Margin None / Small / Large; Quality changes the
+     "about N MB" summary. "Create PDF" → Processing → Result → Open: pages in the grid's order, crop / rotation
+     applied, landscape photos on landscape A4 pages, margins as chosen.
+  7. **Scan:** Create → Scan document (or the Home quick action) → Google's scanner opens; scan 3 pages (also try
+     its gallery import) → Done → dark Scan review: name "Scan_<date>_<time> · 3 pages · tap name to rename".
+  8. **Review edits:** tap thumbnails to switch pages; filters Original / Auto / B/W / Gray / Magic change the big
+     page and the thumbnail; Rotate turns it; Crop opens the editor; Retake opens the scanner for one page and
+     replaces it; "+" scans more pages; Reorder opens a grid, drag to reorder, Done; Delete removes the page (off
+     when one page is left).
+  9. **Rename:** tap the name → dialog; a name with `/` or empty → error, field shakes; a valid name → shown on top.
+  10. **Back:** Back on review → "Discard this scan?" → Keep editing stays, Discard leaves. Cancelling the scanner
+      before any page leaves the flow.
+  11. **Finish:** Done → Processing → Result → the PDF is named like the scan, pages in order with filters, rotation
+      and crop; Page size Fit image keeps each page's own shape, A4 / Letter fits it on the page. Save as works.
+  12. **Scanner unavailable (if you have a phone or emulator without Google Play):** Scan → E60 "Scanner
+      unavailable" with "Make a PDF from photos" → opens Images to PDF.
+  13. **Blank PDF:** Create → Blank PDF → A4 / Letter, Portrait / Landscape, slider 1–50 ("Create 3 blank pages") →
+      Result → open: that many empty pages, right size and orientation.
+  14. **Shortcuts:** Home quick actions Merge / Compress and the chips Protect / Split / Rotate now open their tools
+      (picker); Sign / OCR still say "later update". Tools hub → Scan / Images to PDF / Blank PDF open without the
+      picker.
+  15. Dark mode, font scale 2.0, TalkBack (tiles read "Image 2 of 5", filters are selectable, actions labelled),
+      "Remove animations" on (no lift / tilt while dragging).
+  16. Regression: Merge / Split / Extract / Organize / Compress / Protect / Unlock still run; Result "Continue with"
+      still works; viewer, Files and Home Recent unchanged.
+- **Phase 10 "Done when" (BUILD_PLAN): written up, not checked yet.** On the owner's phone, after the build:
+  1. **5-page scan in under 30 s:** start a timer when you tap Done on Scan review with 5 scanned pages (Quality
+     Balanced) → Result appears in under 30 s; open the PDF → 5 clean, upright, readable pages, one PDF.
+  2. **40 photos without running out of memory:** Images to PDF → pick 40 full-size camera photos (12 MP or more) →
+     Quality Original, A4 → Create PDF → Processing finishes without a crash or E40 "Not enough memory"; the PDF has
+     40 pages. Repeat with Balanced (faster, smaller).
+  3. Corpus tests: none written (owner rule 2026-12-02); `./gradlew test` must still pass with the existing tests.
+- **Commit message (ready to paste):**
+  ```
+  Phase 10: Images to PDF, Create sheet and Scan (session 10A, Claude Code)
+
+  - feature:tools-create (new module): Images to PDF (Photo Picker, drag
+    reorder grid, crop/rotate editor, page size/margin/quality, size
+    estimate), Scan (ML Kit Document Scanner + dark Scan review: rename,
+    thumbnails, filters, rotate/crop/retake/reorder/delete, E60 fallback),
+    Blank PDF; routes, navigateToCreateTool, popCreateToolFlow
+  - core:pdf: ImagePdfProcessor (region decode + sampling, EXIF, crop,
+    filters, one bitmap at a time), PicturePageLayout, BlankPdfProcessor;
+    CreateToolsModule
+  - core:model: ImagePage, CropRect, PdfPageSize, PageMargin, ImageQuality,
+    ScanFilter; ToolOptions ImagesToPdf/Scan/BlankPdf; tools marked Built
+  - core:ui: PhotoView, CropFrame, NumberedImageTile, ReorderableGrid, sizes
+  - feature:home: canvas Create sheet (Scan, Images, Text soon, Blank,
+    Import); quick actions, chips and Create rows open built tools
+  - app: create tool destinations, openTool skips the picker for no-file
+    tools, module dependency
+  - Docs: BUILD_PLAN As built, PROGRESS (10A log, phone tests, Phase 10
+    Done when), READMEs
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
 ### 2026-12-04 — P9.1 Compress + P9.2 Protect + P9.3 Unlock (session 9A)
+- **Update 2026-12-04 (10A):** committed as `93c6e1a`.
+- **Update 2026-12-04:** owner built 9A in Android Studio (build passed) and ran it on the phone ("working fine");
+  not committed yet.
 - **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed, not run on a phone.** No Gradle
   run, no commit, no tests by Claude (owner rules). Starts from `09a1c35`. **New module** `:feature:tools-security`:
   Android Studio needs a Gradle sync before the build (`settings.gradle.kts`, `app/build.gradle.kts` and

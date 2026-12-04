@@ -10,3 +10,8 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   `ToolOptions.Protect` (`secretId`, `aes128`) and `ToolOptions.Unlock` (`secretId`) — passwords never go in options,
   only a `ToolSecretStore` handle (ADR-010); `tool/CompressEstimate` (estimated size per level, `levelFor(target)`).
   Compress, Protect and Unlock marked Built in `ToolRegistry`.
+- **Phase 10:** `tool/ImagePage` (picture URI + rotation, `CropRect`, `ScanFilter`; `MAX_PAGES` = 50 keeps the options
+  under WorkManager's 10 KB `Data` limit), `PdfPageSize` (Fit image / A4 / Letter), `PageMargin`, `ImageQuality`,
+  `ScanFilter` (colour matrices); `ToolOptions.ImagesToPdf` (`"images_to_pdf"`), `ToolOptions.Scan` (`"scan"`, name
+  redacted in `toString`), `ToolOptions.BlankPdf` (`"blank_pdf"`, `BLANK_MAX_PAGES` = 50). Scan, Images to PDF and
+  Blank PDF marked Built in `ToolRegistry` (all `minFiles = 0`: no picker, picture URIs travel in the options).

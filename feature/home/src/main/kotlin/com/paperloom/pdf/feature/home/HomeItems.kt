@@ -12,6 +12,7 @@ import androidx.annotation.StringRes
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.theme.QuickAction
 import com.paperloom.pdf.core.ui.theme.ToolCategory
+import com.paperloom.pdf.core.ui.R as UiR
 
 /**
  * The greeting above "Your documents".
@@ -79,13 +80,67 @@ enum class HomeTool(@param:StringRes val label: Int, val category: ToolCategory,
 }
 
 /**
- * A row in the Create sheet the FAB opens (placeholder until Phase 10's create & scan tools).
+ * A row in the Create sheet the FAB opens (P10.2, canvas `CreateSheet` "Create PDF").
  *
- * @property label row text.
- * @property icon row icon.
+ * @property label row title.
+ * @property subtitle the grey line under it ("Use your camera").
+ * @property icon white stroke icon on the gradient square.
+ * @property toolId the registry tool the row opens, or null for Import (opens a PDF in the viewer).
+ * @property quickAction gradient source when the canvas reuses a Home quick-action colour, else null.
+ * @property category gradient source otherwise (the canvas colours match the tool groups).
  */
-enum class CreateOption(@param:StringRes val label: Int, @param:DrawableRes val icon: Int) {
-    Scan(R.string.home_create_scan, R.drawable.ic_home_scan),
-    Images(R.string.home_create_images, R.drawable.ic_home_images),
-    Blank(R.string.home_create_blank, R.drawable.ic_home_blank)
+enum class CreateOption(
+    @param:StringRes val label: Int,
+    @param:StringRes val subtitle: Int,
+    @param:DrawableRes val icon: Int,
+    val toolId: ToolId?,
+    val quickAction: QuickAction? = null,
+    val category: ToolCategory = ToolCategory.CreateConvert
+) {
+    Scan(
+        R.string.home_create_scan,
+        R.string.home_create_scan_subtitle,
+        R.drawable.ic_home_scan,
+        ToolId.Scan,
+        quickAction = QuickAction.Scan
+    ),
+    Images(
+        R.string.home_create_images,
+        R.string.home_create_images_subtitle,
+        R.drawable.ic_home_images,
+        ToolId.ImagesToPdf,
+        category = ToolCategory.CreateConvert
+    ),
+
+    /** Phase 18: the row shows "coming soon" until Text to PDF is built. */
+    Text(
+        R.string.home_create_text,
+        R.string.home_create_text_subtitle,
+        UiR.drawable.ic_tool_text,
+        ToolId.TextToPdf,
+        category = ToolCategory.MergeSplit
+    ),
+    Blank(
+        R.string.home_create_blank,
+        R.string.home_create_blank_subtitle,
+        R.drawable.ic_home_blank,
+        ToolId.BlankPdf,
+        category = ToolCategory.Edit
+    ),
+    Import(
+        R.string.home_create_import,
+        R.string.home_create_import_subtitle,
+        UiR.drawable.ic_folder,
+        toolId = null,
+        category = ToolCategory.SecurityOptimize
+    )
 }
+
+/** The registry tool a Home quick action opens (P10: Scan and Images to PDF are built). */
+internal val QuickAction.toolId: ToolId
+    get() = when (this) {
+        QuickAction.Scan -> ToolId.Scan
+        QuickAction.Images -> ToolId.ImagesToPdf
+        QuickAction.Merge -> ToolId.Merge
+        QuickAction.Compress -> ToolId.Compress
+    }

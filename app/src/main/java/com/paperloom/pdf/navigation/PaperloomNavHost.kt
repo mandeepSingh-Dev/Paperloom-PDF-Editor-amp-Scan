@@ -10,7 +10,10 @@
  * screen, Processing and Result; `:app` chains them: picker → configure → Processing (P7.5) →
  * Result (P7.6, with the Save as sheet of P7.7). Tools with their own configure screen (Merge,
  * `feature:tools-pages`, session 8A; Compress / Protect / Unlock, `feature:tools-security`,
- * Phase 9) replace the generic configure step. Debug builds also get the
+ * Phase 9) replace the generic configure step. The create & scan tools (Phase 10,
+ * `feature:tools-create`: Scan, Images to PDF, Blank PDF) take no files: [openTool] skips the
+ * picker and opens their screen straight from Home, the Create sheet or the Tools hub; they start
+ * Processing with no inputs and their `ToolOptions`. Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -53,6 +56,11 @@ import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
+import com.paperloom.pdf.feature.tools.create.blankPdfScreen
+import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
+import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
+import com.paperloom.pdf.feature.tools.create.popCreateToolFlow
+import com.paperloom.pdf.feature.tools.create.scanScreen
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
 import com.paperloom.pdf.feature.tools.pages.extractScreen
@@ -99,6 +107,7 @@ fun PaperloomNavHost(
     val motion = PaperloomTheme.motion
     val padded = Modifier.padding(contentPadding)
     val openPdf: (PdfDocumentRef) -> Unit = { ref -> navController.navigateToViewer(ref) }
+    val openTool: (ToolId) -> Unit = { tool -> navController.openTool(tool) }
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -115,11 +124,12 @@ fun PaperloomNavHost(
             HomeScreen(
                 onOpenFiles = { navController.navigateToTopLevel(TopLevelDestination.Files) },
                 onOpenPdf = openPdf,
-                modifier = padded
+                modifier = padded,
+                onOpenTool = openTool
             )
         }
         composable<FilesRoute> { FilesScreen(onOpenPdf = openPdf, modifier = padded) }
-        composable<ToolsRoute> { ToolsHubRoute(onOpenTool = { navController.navigateToToolPicker(it) }, modifier = padded) }
+        composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
         composable<SettingsRoute> {
             // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.
             PlaceholderScreen(R.string.nav_settings, modifier = padded) {
@@ -146,7 +156,9 @@ fun PaperloomNavHost(
  * Configure step by `ToolId` ([openConfigure]): tools with their own screen open it (Phase 8 page
  * tools in `feature:tools-pages`: Merge (8A), Extract pages and Split (8B), Page organizer (8C);
  * Phase 9 tools in `feature:tools-security`: Compress, Protect, Unlock), all others the generic
- * one. Later phases add their feature's `navigateTo…Tool` there the same way.
+ * one. Later phases add their feature's `navigateTo…Tool` there the same way. Tools without files
+ * (Phase 10) never reach configure: [openTool] opens their screen, and a finished run pops it with
+ * `popCreateToolFlow`.
  */
 private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     toolPickerScreen(
@@ -156,6 +168,7 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
     )
     pagesToolDestinations(navController, motion)
     securityToolDestinations(navController, motion)
+    createToolDestinations(navController, motion)
     toolConfigureScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
@@ -166,15 +179,19 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
         motion = motion,
         onFinished = { tool, inputs, outputs ->
             // Picker / generic configure first; a tool screen opened without the picker otherwise.
-            if (!navController.popToolFlow() && !navController.popPagesToolFlow()) {
-                navController.popSecurityToolFlow()
+            if (!navController.popToolFlow() &&
+                !navController.popPagesToolFlow() &&
+                !navController.popSecurityToolFlow()
+            ) {
+                navController.popCreateToolFlow()
             }
             navController.navigateToToolResult(tool, inputs, outputs)
         },
         onLeave = { navController.popBackStack() },
         onChangeFiles = { tool, files ->
             navController.popBackStack()
-            navController.returnToToolPicker(tool, files)
+            // Tools without files (Phase 10) go back to their own screen, which is now on top.
+            if (ToolRegistry[tool].minFiles > 0) navController.returnToToolPicker(tool, files)
         }
     )
     toolResultScreen(
@@ -249,6 +266,42 @@ private fun NavGraphBuilder.securityToolDestinations(navController: NavHostContr
         onBack = { navController.popBackStack() },
         onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
     )
+}
+
+/**
+ * The create & scan tools' screens (Phase 10, `feature:tools-create`): Images to PDF (P10.1),
+ * Blank PDF (P10.2) and Scan (P10.3). They start Processing with no files and their `ToolOptions`
+ * (picture URIs travel inside the options). Scan's E60 fallback replaces the Scan screen with
+ * Images to PDF.
+ */
+private fun NavGraphBuilder.createToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+    imagesToPdfScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    blankPdfScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    scanScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) },
+        onOpenImagesToPdf = {
+            navController.popBackStack()
+            navController.navigateToCreateTool(ToolId.ImagesToPdf)
+        }
+    )
+}
+
+/**
+ * Opens [tool] from Home, the Create sheet or the Tools hub: tools without files (Phase 10) go
+ * straight to their screen, every other tool to the file picker.
+ */
+private fun NavHostController.openTool(tool: ToolId) {
+    if (ToolRegistry[tool].minFiles > 0 || !navigateToCreateTool(tool)) navigateToToolPicker(tool)
 }
 
 /** Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one. */

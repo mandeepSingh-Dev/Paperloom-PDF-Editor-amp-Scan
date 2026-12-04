@@ -123,8 +123,71 @@ sealed interface ToolOptions {
         override fun toString(): String = "Unlock"
     }
 
+    /**
+     * Images to PDF (P10.1, Phase 10): one page per picture, in the user's order.
+     *
+     * Takes no input PDF (the job's inputs are empty): the pictures' URIs travel here, with each
+     * picture's rotation and crop ([ImagePage]); at most [ImagePage.MAX_PAGES].
+     *
+     * @property images the pictures, in page order.
+     * @property pageSize Fit image / A4 / Letter.
+     * @property margin white border on A4 / Letter pages (ignored for Fit image).
+     * @property quality how much big photos are shrunk ([ImageQuality]).
+     */
+    @Serializable
+    @SerialName("images_to_pdf")
+    data class ImagesToPdf(
+        val images: List<ImagePage>,
+        val pageSize: PdfPageSize = PdfPageSize.A4,
+        val margin: PageMargin = PageMargin.Small,
+        val quality: ImageQuality = ImageQuality.Balanced
+    ) : ToolOptions {
+        /** Hides the URIs (ADR-007). */
+        override fun toString(): String = "ImagesToPdf(${images.size} images, $pageSize, $margin, $quality)"
+    }
+
+    /**
+     * Scan (P10.3, Phase 10): the scanner's pages after Scan review.
+     *
+     * @property name the file name the user chose on Scan review, without ".pdf" (default
+     *   "Scan_2026-12-04_18-42"). The one name that travels in options: the user typed it for the
+     *   new file; it is kept in WorkManager's app-private database and never logged (ADR-007).
+     * @property pages the scanned pages (the scanner's JPEGs) with rotation, crop and filter.
+     * @property pageSize Fit image (default: the page keeps the scanned paper's shape) / A4 / Letter.
+     * @property quality how much the pages are shrunk ([ImageQuality]).
+     */
+    @Serializable
+    @SerialName("scan")
+    data class Scan(
+        val name: String,
+        val pages: List<ImagePage>,
+        val pageSize: PdfPageSize = PdfPageSize.FitImage,
+        val quality: ImageQuality = ImageQuality.Balanced
+    ) : ToolOptions {
+        /** Hides the name and URIs (ADR-007). */
+        override fun toString(): String = "Scan(${pages.size} pages, $pageSize, $quality)"
+    }
+
+    /**
+     * Blank PDF (Create sheet, P10.2, Phase 10): empty pages.
+     *
+     * @property pageCount pages, 1–[BLANK_MAX_PAGES].
+     * @property pageSize A4 or Letter ([PdfPageSize.FitImage] is treated as A4).
+     * @property landscape wide pages instead of tall ones.
+     */
+    @Serializable
+    @SerialName("blank_pdf")
+    data class BlankPdf(
+        val pageCount: Int = 1,
+        val pageSize: PdfPageSize = PdfPageSize.A4,
+        val landscape: Boolean = false
+    ) : ToolOptions
+
     /** Encoding to and from the one-string form. */
     companion object {
+
+        /** Most pages a Blank PDF can start with (the screen's slider maximum). */
+        const val BLANK_MAX_PAGES = 50
 
         /** Lenient enough for options written by an older version (unknown keys are ignored). */
         private val json = Json {

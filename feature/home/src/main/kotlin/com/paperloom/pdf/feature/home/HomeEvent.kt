@@ -8,6 +8,7 @@ package com.paperloom.pdf.feature.home
 
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.theme.QuickAction
 
@@ -48,6 +49,15 @@ sealed interface HomeEvent {
 
     /** A button on the Recent card's error view. */
     data class ErrorAction(val action: UiAction) : HomeEvent
+
+    /**
+     * The system file picker of "Import from device" returned [uri] (null when cancelled).
+     * User data: never logged.
+     */
+    data class Imported(val uri: String?) : HomeEvent {
+        /** Hides the URI (ADR-007). */
+        override fun toString(): String = "Imported(${uri != null})"
+    }
 }
 
 /** One-off things the screen does for the ViewModel. */
@@ -60,4 +70,10 @@ sealed interface HomeEffect {
 
     /** Open [ref] in the viewer (P6.1). */
     data class OpenViewer(val ref: PdfDocumentRef) : HomeEffect
+
+    /** Open a built tool (P10: tools without files open their screen, others the file picker). */
+    data class OpenTool(val tool: ToolId) : HomeEffect
+
+    /** "Import from device": open the system picker for one PDF. */
+    data object PickPdf : HomeEffect
 }

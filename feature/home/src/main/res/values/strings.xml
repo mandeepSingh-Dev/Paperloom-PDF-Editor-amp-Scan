@@ -34,10 +34,17 @@
     <string name="home_tool_ocr">OCR</string>
     <string name="home_tool_rotate">Rotate</string>
 
-    <string name="home_create_title">Create</string>
-    <string name="home_create_scan">Scan a document</string>
+    <string name="home_create_title">Create PDF</string>
+    <string name="home_create_scan">Scan document</string>
+    <string name="home_create_scan_subtitle">Use your camera</string>
     <string name="home_create_images">Images to PDF</string>
+    <string name="home_create_images_subtitle">From your gallery</string>
+    <string name="home_create_text">Text to PDF</string>
+    <string name="home_create_text_subtitle">Type or paste text</string>
     <string name="home_create_blank">Blank PDF</string>
+    <string name="home_create_blank_subtitle">Start with empty pages</string>
+    <string name="home_create_import">Import from device</string>
+    <string name="home_create_import_subtitle">Open a PDF from storage</string>
 
     <string name="home_soon">This comes in a later update.</string>
 </resources>

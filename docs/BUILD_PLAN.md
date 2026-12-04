@@ -512,7 +512,7 @@ Screens (3): Compress, Protect, Unlock.
 `feature:tools-security` (named in §3.1), on the Phase 7 framework and the Phase 8 pattern.
 
 - **P9.1 Compress.** Light / Balanced / Extreme with size estimates from sampled images, target-size chips (<1, <2, <5 MB), before → after on Result; **keep the original if output isn't smaller**. *Canvas:* `Compress`
-  *As built (9A, not build-verified):* `CompressRoute` → `CompressScreen` on `ToolScaffold`: file card ("24 pages",
+  *As built (9A, build-verified and run on a phone 2026-12-04):* `CompressRoute` → `CompressScreen` on `ToolScaffold`: file card ("24 pages",
   big size), three kit `OptionCard`s (new `value` / `valueLoading`: "~8.4 MB", shimmer while estimating, "Little
   saving"), Balanced "Recommended" by default; "Fit an upload limit" chips Under 1 / 2 / 5 MB (only those below the
   file's size; tap again to clear); "Sizes are estimates" note; CTA "Compress to ~ 8.4 MB" / "Compress to under
@@ -524,7 +524,7 @@ Screens (3): Compress, Protect, Unlock.
   target tries stronger profiles (two beyond Extreme) until it fits, keeping the smallest. Output not smaller → E42
   "we kept the original". Result's existing before → after line and "% smaller" pill show the saving.
 - **P9.2 Protect.** Password + confirm, strength meter, AES-256 default, warning card, new copy vs replace. *Canvas:* `Protect`
-  *As built (9A, not build-verified):* `ProtectRoute` → `ProtectScreen` on `ToolScaffold` (not the canvas's dark hero:
+  *As built (9A, build-verified and run on a phone 2026-12-04):* `ProtectRoute` → `ProtectScreen` on `ToolScaffold` (not the canvas's dark hero:
   the shared configure layout P7.4 made for Protect): file card, kit `PasswordField` ×2, 4-segment strength meter
   (`PasswordStrength`: length + variety; minimum 6 characters), "Passwords match" tick / "Passwords don't match",
   amber kit `NoticeCard` (new), Advanced row "AES-256 · no print or copy limits" opening AES-256 / AES-128. Password
@@ -532,7 +532,7 @@ Screens (3): Compress, Protect, Unlock.
   `ProtectProcessor` (standard security, password = open + owner password, no limits). New copy vs replace: the
   Result's Save as sheet (P7.7) already offers Replace original; no switch on this screen.
 - **P9.3 Unlock.** Only encrypted files enabled in the picker; removes the password when the user knows it. *Canvas:* `Unlock`
-  *As built (9A, not build-verified):* picker rule `EncryptedOnly` (P7.3) unchanged. `UnlockRoute` → `UnlockScreen` on
+  *As built (9A, build-verified and run on a phone 2026-12-04):* picker rule `EncryptedOnly` (P7.3) unchanged. `UnlockRoute` → `UnlockScreen` on
   `ToolScaffold`: file card "Locked · 1.9 MB" with Change (no thumbnail), "Current password" field, green
   `NoticeCard` "The new copy will open without a password.", CTA "Remove password". The screen learns the lock first
   (open password / limits only → "Owner password" / no password); the typed password is checked with
@@ -548,10 +548,26 @@ Screens (3): Compress, Protect, Unlock.
 Screens (3): Images to PDF, Create sheet, Scan review.
 
 - **P10.1 Images to PDF.** Android Photo Picker (no permission), arrange grid with order badges, crop/rotate per image, page size, margin, quality; downscale huge photos before embedding. *Canvas:* `ImagesToPdf`
+  *As built (10A, 2026-12-04, not build-verified):* `feature:tools-create` (new module) `images/ImagesToPdf*`: Photo
+  Picker (images only, up to 50, opens on entry), 3-column grid of kit `NumberedImageTile`s with long-press drag (kit
+  `ReorderableGrid`), tap → crop / rotate editor (`common/PictureEditDialog`, kit `PhotoView` + `CropFrame`), Page size
+  Fit image / A4 / Letter, Margin, Quality, "about N MB" estimate; `ToolOptions.ImagesToPdf` → `core:pdf`
+  `ImagePdfProcessor` (region decode + sampling, EXIF, one bitmap at a time, JPEG pages). No "Date taken" sort chip.
 - **P10.2 Create sheet.** Home FAB sheet: Scan, Images to PDF, Text to PDF (Phase 18, "coming soon"), Blank PDF, Import. *Canvas:* `CreateSheet`
+  *As built (10A):* `feature:home` Create sheet rows as on the canvas (gradient square, subtitle, chevron); Text to PDF
+  says "later update"; Import = system `OpenDocument` → keep access → viewer. New Blank PDF screen
+  (`feature:tools-create` `blank/`: A4 / Letter, Portrait / Landscape, 1–50 pages; `BlankPdfProcessor`). Home quick
+  actions, tool chips and the Tools hub open built tools; `:app` `openTool` skips the picker for `minFiles = 0` tools.
 - **P10.3 Scan.** ML Kit Document Scanner (full mode, gallery import, page limit), then Scan review: rename, reorder, filters, page size, quality, save to Scans; OCR switch hidden until Phase 15; "Scanner unavailable" fallback without Play services (E6x). *Canvas:* `Scan`
+  *As built (10A):* `feature:tools-create` `scan/`: scanner opens on entry (full mode, gallery import, up to 50 pages,
+  JPEG), dark Scan review: rename (E06), current page big, thumbnails + "Scan more", filters Original / Auto / B/W /
+  Gray / Magic (colour matrices, applied again in the processor), Page size (default Fit image) / Quality, Rotate ·
+  Crop · Retake · Reorder · Delete, discard confirmation; Done → `ToolOptions.Scan` → `ImagePdfProcessor`, output
+  named after the scan ("Scan_…", what the Files Scans filter looks for), saved through Result / Save as like every
+  tool. OCR switch hidden. No Play services → E60 with "Make a PDF from photos" (opens Images to PDF).
 
 **Done when:** scanning 5 pages gives one clean PDF in under 30 s; a 40-photo Images to PDF doesn't run out of memory.
+*Written 2026-12-04 (10A):* phone steps in the 10A `PROGRESS.md` entry; not checked yet (needs the build first).
 
 ### Phase 11 — Annotation engine & Annotate
 

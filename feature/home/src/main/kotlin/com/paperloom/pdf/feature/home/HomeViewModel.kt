@@ -10,8 +10,10 @@
  *   viewer through the screen's `onOpenPdf` callback.
  * - **Recent:** the last [RECENT_ROWS] opened documents. While nothing has been opened yet, the
  *   newest PDFs on the phone fill the card, so Home isn't empty on first launch.
- * - Quick actions, popular tools, PRO, Search and the Create options say "comes in a later
- *   update" until their phases exist.
+ * - Quick actions, popular tools and the Create sheet open their tool when the registry marks it
+ *   built (P10.2, `HomeEffect.OpenTool`) and say "comes in a later update" otherwise; PRO and
+ *   Search still say it. "Import from device" opens the system picker, keeps access and opens the
+ *   viewer.
  */
 package com.paperloom.pdf.feature.home
 
@@ -24,7 +26,11 @@ import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
 import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.library.RecentFile
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfThumbnailRequest
+import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolRegistry
+import com.paperloom.pdf.core.model.tool.ToolStatus
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.error.UiMessage
 import com.paperloom.pdf.core.ui.error.toUiMessage
@@ -93,14 +99,42 @@ class HomeViewModel @Inject constructor(
 
             is HomeEvent.CreateSelected -> {
                 setState { copy(showCreateSheet = false) }
-                showMessage(R.string.home_soon)
+                val tool = event.option.toolId
+                if (tool == null) sendEffect(HomeEffect.PickPdf) else openTool(tool)
             }
 
-            // Tools (Phases 7–12), paywall (Phase 13) and search (Phase 15) come later.
-            is HomeEvent.QuickActionSelected, is HomeEvent.ToolSelected, HomeEvent.Upgrade, HomeEvent.Search ->
-                showMessage(R.string.home_soon)
+            is HomeEvent.Imported -> event.uri?.let(::openImported)
+
+            // Built tools open (P10.2); the rest still say "later update".
+            is HomeEvent.QuickActionSelected -> openTool(event.action.toolId)
+
+            is HomeEvent.ToolSelected -> openTool(event.tool.toolId)
+
+            // Paywall (Phase 13) and search (Phase 15) come later.
+            HomeEvent.Upgrade, HomeEvent.Search -> showMessage(R.string.home_soon)
 
             is HomeEvent.ErrorAction -> onErrorAction(event.action)
+        }
+    }
+
+    /** Opens [tool] when it is built, otherwise says it comes in a later update. */
+    private fun openTool(tool: ToolId) {
+        if (ToolRegistry[tool].status == ToolStatus.Built) {
+            sendEffect(HomeEffect.OpenTool(tool))
+        } else {
+            showMessage(R.string.home_soon)
+        }
+    }
+
+    /**
+     * "Import from device": keeps the picked PDF readable across restarts when the provider allows
+     * it (a refused grant still opens it for now), then opens it in the viewer.
+     */
+    private fun openImported(uri: String) {
+        val ref = PdfDocumentRef(uri)
+        viewModelScope.launch {
+            files.keepAccess(ref)
+            sendEffect(HomeEffect.OpenViewer(ref))
         }
     }
 

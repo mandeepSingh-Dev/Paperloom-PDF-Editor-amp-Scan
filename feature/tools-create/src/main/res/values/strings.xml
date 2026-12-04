@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:tools-create (Phase 10): Images to PDF, Scan review, Blank PDF. -->
+<resources>
+    <!-- Shared by the create tools -->
+    <string name="create_page_size">Page size</string>
+    <string name="create_size_fit">Fit image</string>
+    <string name="create_size_a4">A4</string>
+    <string name="create_size_letter">Letter</string>
+    <string name="create_quality">Quality</string>
+    <string name="create_quality_original">Original</string>
+    <string name="create_quality_balanced">Balanced</string>
+    <string name="create_quality_small">Small</string>
+    <string name="create_move_earlier">Move earlier</string>
+    <string name="create_move_later">Move later</string>
+
+    <!-- Crop / rotate editor -->
+    <string name="create_edit_title">Crop &amp; rotate</string>
+    <string name="create_edit_cancel">Cancel</string>
+    <string name="create_edit_done">Done</string>
+    <string name="create_edit_rotate_left">Rotate left</string>
+    <string name="create_edit_rotate_right">Rotate right</string>
+    <string name="create_edit_reset_crop">Reset crop</string>
+    <string name="create_edit_crop_description">Crop frame, %1$d%% wide and %2$d%% tall. Drag a corner to resize or the middle to move.</string>
+
+    <!-- Images to PDF (P10.1) -->
+    <string name="images_title">Images to PDF</string>
+    <string name="images_hint">Hold and drag to reorder. Tap to crop or rotate.</string>
+    <string name="images_add">Add</string>
+    <string name="images_add_first">Add at least 1 image</string>
+    <string name="images_cta">Create PDF</string>
+    <string name="images_remove">Remove image</string>
+    <string name="images_tile_description">Image %1$d of %2$d. Tap to crop or rotate.</string>
+    <string name="images_limit">Up to %1$d images per PDF</string>
+    <string name="images_margin">Margin</string>
+    <string name="images_margin_none">None</string>
+    <string name="images_margin_small">Small</string>
+    <string name="images_margin_large">Large</string>
+    <string name="images_summary_two">%1$s · %2$s</string>
+    <string name="images_summary">%1$s · %2$s · about %3$s</string>
+    <plurals name="images_count">
+        <item quantity="one">%1$d image</item>
+        <item quantity="other">%1$d images</item>
+    </plurals>
+    <plurals name="images_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+
+    <!-- Scan review (P10.3) -->
+    <string name="scan_opening">Opening the scanner…</string>
+    <string name="scan_back">Back</string>
+    <string name="scan_done">Done</string>
+    <string name="scan_subtitle">%1$s · tap name to rename</string>
+    <plurals name="scan_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="scan_rename_action">rename</string>
+    <string name="scan_rename_title">Rename scan</string>
+    <string name="scan_rename_confirm">Save</string>
+    <string name="scan_page_description">Page %1$d of %2$d</string>
+    <string name="scan_add_pages">Scan more pages</string>
+    <string name="scan_filter_original">Original</string>
+    <string name="scan_filter_auto">Auto</string>
+    <string name="scan_filter_bw">B/W</string>
+    <string name="scan_filter_gray">Gray</string>
+    <string name="scan_filter_magic">Magic</string>
+    <string name="scan_action_rotate">Rotate</string>
+    <string name="scan_action_crop">Crop</string>
+    <string name="scan_action_retake">Retake</string>
+    <string name="scan_action_reorder">Reorder</string>
+    <string name="scan_action_delete">Delete</string>
+    <string name="scan_reorder_title">Reorder pages</string>
+    <string name="scan_reorder_hint">Hold and drag to reorder.</string>
+    <string name="scan_discard_title">Discard this scan?</string>
+    <string name="scan_discard_body">The scanned pages haven\'t been saved and will be lost.</string>
+    <string name="scan_discard_confirm">Discard</string>
+    <string name="scan_discard_keep">Keep editing</string>
+
+    <!-- Blank PDF (P10.2) -->
+    <string name="blank_title">Blank PDF</string>
+    <string name="blank_hint">Start a new PDF with empty pages.</string>
+    <string name="blank_orientation">Orientation</string>
+    <string name="blank_portrait">Portrait</string>
+    <string name="blank_landscape">Landscape</string>
+    <string name="blank_pages">Pages</string>
+    <plurals name="blank_pages_value">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="blank_cta">
+        <item quantity="one">Create %1$d blank page</item>
+        <item quantity="other">Create %1$d blank pages</item>
+    </plurals>
+</resources>

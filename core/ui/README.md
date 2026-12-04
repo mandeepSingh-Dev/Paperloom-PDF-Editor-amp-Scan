@@ -28,3 +28,9 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   warning, Unlock's note; gallery "Size & security"), `OptionCard` gained `value` / `valueLoading` (Compress's
   estimated size per level, shimmer while estimating), icon `ic_warning`, sizes `optionValueWidth`,
   `strengthBarHeight`, `noticeIcon`.
+- **Create & scan (Phase 10):** kit components `PhotoView` (one picture with rotation, crop and `ScanFilter`, Coil
+  request capped at `PhotoViewDefaults` pixels, shimmer while loading), `CropFrame` (crop rectangle with corner and
+  move grips, dims outside), `NumberedImageTile` (picture tile with order badge, optional ✕ and TalkBack actions),
+  `ReorderableGrid` (long-press drag reorder for `LazyVerticalGrid`: `rememberReorderableGridState`,
+  `reorderableGridItem` / `reorderableGridHandle`, auto-scroll); sizes `imageTile*`, `cropHandle*`, `scanThumb*`,
+  `scanFilterPreview`, `createRow*`. No gallery entries or screenshot tests added (owner rule: no new tests).

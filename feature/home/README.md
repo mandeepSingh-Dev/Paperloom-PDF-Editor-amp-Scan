@@ -13,4 +13,9 @@ chips and the Create button, which opens a placeholder Create sheet.
 - **Opening files (P6.1):** "Continue" and Recent rows open the viewer through the `onOpenPdf` callback (NavHost).
 - **Not wired yet:** quick actions, popular tools, PRO, Search and Create options show "comes in a later
   update" until their phases (tools 7–12, paywall 13, search 15).
+- **Phase 10 (P10.2):** the Create sheet follows canvas `CreateSheet` ("Create PDF": Scan document, Images to PDF,
+  Text to PDF — "later update" until Phase 18 —, Blank PDF, Import from device; gradient icon square, subtitle,
+  chevron). Quick actions, tool chips and Create rows now open their tool when `ToolRegistry` marks it Built
+  (`HomeEffect.OpenTool` → `HomeScreen(onOpenTool)`, `:app` decides picker vs tool screen); the rest still show
+  "later update". Import opens the system picker (`OpenDocument`, PDFs), keeps access and opens the viewer.
 - **Status:** P5.4 done and build-verified (owner, 2026-12-03).
