@@ -600,6 +600,9 @@ Screens (3): Annotate, Save options, Discard changes.
   may use it, ADR-005): `PageGeometry` (crop box + `/Rotate`), `PageViewport` (zoom + scroll), `CoordinateMapper`; unit
   tests skipped under the owner's no-tests rule, formulas checked numerically instead.
 - **P11.2 Annotation model & undo/redo.** In-memory annotation document, command-based undo/redo, selection model. *Canvas:* —
+  *As built (11B, 2026-12-04, not build-verified):* types in `core:model` `annotation/` (sealed `Annotation`, page-space
+  shapes, `@Serializable` for the P11.6 draft); editor in `core:domain` `annotation/` (`AnnotationEditor` immutable value:
+  commands with apply/revert, 100-step history with saved marker, selection set, hit test, one undo step per gesture).
 - **P11.3 Drawing layer.** Canvas over each page: Pen, Highlighter, Eraser, Shapes; colour row, thickness slider; two fingers always pan/zoom. *Canvas:* `Annotate`
 - **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete. *Canvas:* `Annotate`
 - **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin. *Canvas:* —

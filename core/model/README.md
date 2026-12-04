@@ -22,3 +22,8 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   `PdfPoint` / `PdfRect` (PDF user space, y up), `PagePoint` / `PageRect` (displayed crop box after `/Rotate`, y down),
   `ScreenPoint`, `PageGeometry` (PDF ↔ page), `PageViewport` (page ↔ screen at the current zoom and scroll,
   `forZoomedList` for the viewer) and `CoordinateMapper` (chains them). Here, not in `core:pdf`, so features can use it.
+- **Phase 11 (P11.2, 2026-12-04, not build-verified):** `annotation/` — `Annotation` (sealed, `@Serializable`: `Ink`,
+  `Shape`, `TextMarkup`, `FreeText`, `StickyNote`, `Stamp`, `Image`; all in page space; text and URIs hidden in
+  `toString`), `AnnotationId`, `InkKind` / `ShapeKind` / `MarkupKind` / `StampKind`, `AnnotationDocument` (drawing order,
+  never-reused ids; the P11.6 draft format — never rename serial names) and `translated` / `fittedTo` (move, resize).
+  `geometry/` point and rect types are now `@Serializable`.

@@ -14,12 +14,14 @@
  *
  * [PageGeometry] converts PDF ↔ page space, [PageViewport] page ↔ screen space, and
  * [CoordinateMapper] chains the two. Separate types per space let the compiler catch a PDF point
- * passed where a screen point is expected. Pure Kotlin, no Android types.
+ * passed where a screen point is expected. Pure Kotlin, no Android types. The PDF and page types
+ * are `@Serializable` so the annotation draft (P11.6) can be saved as JSON.
  */
 package com.paperloom.pdf.core.model.geometry
 
 import kotlin.math.max
 import kotlin.math.min
+import kotlinx.serialization.Serializable
 
 /**
  * A point in PDF user space.
@@ -27,6 +29,7 @@ import kotlin.math.min
  * @property x points from the media box's left edge.
  * @property y points from the media box's bottom edge (up is positive).
  */
+@Serializable
 data class PdfPoint(val x: Float, val y: Float)
 
 /**
@@ -37,6 +40,7 @@ data class PdfPoint(val x: Float, val y: Float)
  * @property right largest x.
  * @property top largest y.
  */
+@Serializable
 data class PdfRect(val left: Float, val bottom: Float, val right: Float, val top: Float) {
 
     /** Width in points (never negative for a rectangle built with [spanning]). */
@@ -65,6 +69,7 @@ data class PdfRect(val left: Float, val bottom: Float, val right: Float, val top
  * @property x points from the displayed left edge.
  * @property y points from the displayed top edge (down is positive).
  */
+@Serializable
 data class PagePoint(val x: Float, val y: Float)
 
 /**
@@ -75,6 +80,7 @@ data class PagePoint(val x: Float, val y: Float)
  * @property right right edge.
  * @property bottom bottom edge (larger y).
  */
+@Serializable
 data class PageRect(val left: Float, val top: Float, val right: Float, val bottom: Float) {
 
     /** Width in points. */

@@ -11,3 +11,9 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 
 - **Status update (2026-12-04):** everything above built, build-verified and run on the owner's phone 2026-12-04
   (Phases 0–10).
+- **Phase 11 (P11.2, 2026-12-04, not build-verified):** `annotation/` — the in-memory annotation editor, pure Kotlin:
+  `AnnotationCommand` (Add / Remove / Update / Group, each with apply + revert), `AnnotationHistory` (undo / redo stacks,
+  100 steps, saved marker → unsaved changes), `AnnotationEditor` (document + history + selection; `add`, `update`,
+  `deleteSelected`, `undo`, `redo`, `markSaved`, `restored`), `AnnotationSelection.kt` (select, toggle, clear, tap /
+  long-press hit), `AnnotationEdits.kt` (`moveSelected`, `resizeSelected`, `erase` — one undo step per gesture),
+  `AnnotationHitTest.kt` (near-the-line hits for ink and lines, inside-bounds for the rest).

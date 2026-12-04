@@ -4,7 +4,8 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 11 — Annotation engine — **P11.1 CoordinateMapper build-verified 2026-12-04** (session 11A, Claude
+- **Phase:** 11 — Annotation engine — **P11.2 Annotation model & undo/redo written, not build-verified** (session 11B,
+  Claude Code, 2026-12-04). Before it: **P11.1 CoordinateMapper build-verified 2026-12-04** (session 11A, Claude
   Code; owner: "Build passed"). Phase 10 before it:
   10 — Tools C: create & scan — **build-verified and run on a phone** (session 10A, 2026-12-04; owner:
   "Build success and Working fine in phone")
@@ -36,7 +37,10 @@
 - **All phases phone-tested (2026-12-04):** owner: "I have tested all phases" — every phase so far (0–10), including
   the Phase 6 viewer, the Phase 5 file actions, Phase 8A Merge and the Phase 9 and Phase 10 "Done when" lists, passed
   on the owner's phone. No phone test is owed.
-- **Next step (2026-12-04, 11A build passed):** owner commits 11A (message in the 11A entry), then **P11.2 Annotation
+- **Next step (2026-12-04, after 11B):** owner builds 11B (no Gradle sync needed), pastes any error lines, commits (message
+  in the 11B entry; 11A is committed as `41ea689`). No phone test: no screen yet. Then **P11.3
+  Drawing layer** (first Annotate screen, canvas `Annotate`) in a fresh session.
+  Earlier note (2026-12-04, 11A build passed): owner commits 11A (message in the 11A entry), then **P11.2 Annotation
   model & undo/redo** in a fresh session.
   Earlier note: owner builds 11A (no Gradle sync needed: no new module), pastes any error
   lines, and commits (message in the 11A entry; the PROGRESS.md-only phone-test update can go in the same commit).
@@ -84,10 +88,13 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - Later: Phase 11 stays one step per session.
 - 11A (Claude Code): P11.1 CoordinateMapper (pure Kotlin in `core:model/geometry`) — written 2026-12-04, not
   build-verified → ✅ build-verified 2026-12-04. Docs sync of every rules `.md` file ran beside it in a separate session (2026-12-04).
+- 11B (Claude Code): P11.2 Annotation model & undo/redo (`core:model` `annotation/` + `core:domain` `annotation/`) —
+  written 2026-12-04, not build-verified.
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
-- [ ] P11.2 Annotation model & undo/redo
+- [ ] P11.2 Annotation model & undo/redo (Claude Code, 11B) — written 2026-12-04, not build-verified (no screen: no
+  phone test)
 - [ ] P11.3 Drawing layer
 - [ ] P11.4 Text markup & objects
 - [ ] P11.5 Annotation writer
@@ -195,6 +202,49 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-04 — P11.2 Annotation model & undo/redo (session 11B, Claude Code)
+- **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or dependency (core:model already has kotlinx-serialization): no Gradle
+  sync. Delete + undo ordering checked numerically (2 000 random multi-selections: undo puts every annotation back at
+  its old depth).
+- **Design:**
+  - Annotations are immutable values in **page space** (P11.1 `PagePoint` / `PageRect`), so they stay put through
+    zoom and scroll; the writer (P11.5) converts to PDF space once at save via `CoordinateMapper`.
+  - `AnnotationEditor` is one immutable value (document + history + selection) that the Annotate ViewModel keeps in
+    its `UiState` and replaces per event (MVVM, no logic in composables). Every change is an `AnnotationCommand`
+    (Add / Remove / Update / Group) holding full before/after copies; undo = revert, redo = apply.
+  - History: 100 undo steps; a new edit clears redo; "unsaved changes" compares the top entry id with the id saved
+    at the last save (stays right after undo + new edit). `restored(document)` starts dirty (draft not in the PDF yet).
+  - Selection is state, not an undoable edit (Undo undoes the last edit, like Docs / Adobe). Tap = select top-most
+    hit or clear; long press = toggle in a multi-selection.
+  - Gestures are one undo step each: the drawing layer previews a drag with `translated` / `fittedTo` and calls
+    `moveSelected` / `resizeSelected` / `erase` once on finger up. The eraser removes whole ink drawings only.
+  - Hit test: ink and line/arrow shapes only near the line (point-to-segment distance + half the width + slop);
+    other kinds anywhere inside their bounds; top-most wins.
+- **What was built:**
+  - `core:model` `annotation/`: `AnnotationStyle.kt` (`AnnotationId`, `InkKind`, `ShapeKind`, `MarkupKind`,
+    `StampKind`), `Annotation.kt` (sealed: `Ink`, `Shape`, `TextMarkup`, `FreeText`, `StickyNote`, `Stamp`, `Image`;
+    `bounds`; text / URI hidden in `toString`), `AnnotationDocument.kt`, `AnnotationTransforms.kt`. `geometry/`
+    `PdfPoint`, `PdfRect`, `PagePoint`, `PageRect` got `@Serializable` (for the P11.6 draft).
+  - `core:domain` `annotation/`: `AnnotationCommand.kt`, `AnnotationHistory.kt`, `AnnotationEditor.kt`,
+    `AnnotationSelection.kt`, `AnnotationEdits.kt`, `AnnotationHitTest.kt`.
+  - READMEs of `core:model` and `core:domain`; BUILD_PLAN P11.2 *As built*.
+- **Deviation from the plan:** none in behaviour. All annotation kinds of P11.3–P11.4 (shapes, markup, text box,
+  note, stamp, image) are modelled now so the writer (P11.5) and draft (P11.6) have one format; their UI comes later.
+- **Phone test:** none — no screen yet (first used by P11.3). The build passing is the check.
+- **Commit message:**
+  ```
+  P11.2: Annotation model & undo/redo (session 11B, Claude Code)
+
+  - core:model annotation: sealed Annotation (ink, shape, markup, text box, note, stamp, image) in page space,
+    AnnotationDocument, move/resize transforms; geometry types @Serializable for the draft
+  - core:domain annotation: AnnotationCommand (add/remove/update/group), 100-step AnnotationHistory with saved
+    marker, immutable AnnotationEditor (document + history + selection), hit test, move/resize/erase
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-04 — P11.1 CoordinateMapper (session 11A, Claude Code)
 - **Update 2026-12-04:** owner: "Build passed" — **build-verified** (no phone test: no screen yet).
