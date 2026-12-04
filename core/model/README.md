@@ -15,3 +15,10 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   `ScanFilter` (colour matrices); `ToolOptions.ImagesToPdf` (`"images_to_pdf"`), `ToolOptions.Scan` (`"scan"`, name
   redacted in `toString`), `ToolOptions.BlankPdf` (`"blank_pdf"`, `BLANK_MAX_PAGES` = 50). Scan, Images to PDF and
   Blank PDF marked Built in `ToolRegistry` (all `minFiles = 0`: no picker, picture URIs travel in the options).
+
+- **Status update (2026-12-04):** everything above built, build-verified and run on the owner's phone 2026-12-04
+  (Phases 0–10).
+- **Phase 11 (P11.1, 2026-12-04, build-verified):** `geometry/` — `PageRotation` (folds any `/Rotate`),
+  `PdfPoint` / `PdfRect` (PDF user space, y up), `PagePoint` / `PageRect` (displayed crop box after `/Rotate`, y down),
+  `ScreenPoint`, `PageGeometry` (PDF ↔ page), `PageViewport` (page ↔ screen at the current zoom and scroll,
+  `forZoomedList` for the viewer) and `CoordinateMapper` (chains them). Here, not in `core:pdf`, so features can use it.

@@ -34,3 +34,6 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   `ReorderableGrid` (long-press drag reorder for `LazyVerticalGrid`: `rememberReorderableGridState`,
   `reorderableGridItem` / `reorderableGridHandle`, auto-scroll); sizes `imageTile*`, `cropHandle*`, `scanThumb*`,
   `scanFilterPreview`, `createRow*`. No gallery entries or screenshot tests added (owner rule: no new tests).
+
+- **Status update (2026-12-04):** no longer empty: theme, motion, components (Phase 3), canvas UI kit (Phase 4K) and
+  the additions above; all built, build-verified and run on the owner's phone 2026-12-04 (Phases 0–10).

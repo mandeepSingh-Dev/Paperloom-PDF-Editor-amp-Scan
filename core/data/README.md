@@ -14,3 +14,6 @@ Repository implementations for files and persistence: MediaStore / All files acc
   - `security/InMemoryToolSecretStore` (Phase 9, ADR-010): `ToolSecretStore` in process memory only (random UUID
     handles, 30-minute expiry), so Protect / Unlock passwords never reach WorkManager's database or saved state.
   - `di/DataModule` binds everything.
+
+- **Status update (2026-12-04):** everything above built, build-verified and run on the owner's phone 2026-12-04
+  (Phases 0–10).

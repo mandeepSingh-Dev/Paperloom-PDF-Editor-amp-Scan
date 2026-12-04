@@ -6,3 +6,5 @@ Crash reporting and privacy-safe analytics behind an `Analytics` interface; no-o
 - **May depend on:** `core:common`
 - **Used by:** `app`
 - **Status:** created empty in P1.1; content arrives in the step named in `docs/BUILD_PLAN.md`.
+
+- **Status update (2026-12-04):** still empty; no BUILD_PLAN step has filled it yet.

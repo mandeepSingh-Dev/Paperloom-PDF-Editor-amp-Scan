@@ -4,7 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 10 — Tools C: create & scan — **build-verified and run on a phone** (session 10A, 2026-12-04; owner:
+- **Phase:** 11 — Annotation engine — **P11.1 CoordinateMapper build-verified 2026-12-04** (session 11A, Claude
+  Code; owner: "Build passed"). Phase 10 before it:
+  10 — Tools C: create & scan — **build-verified and run on a phone** (session 10A, 2026-12-04; owner:
   "Build success and Working fine in phone")
 - **Codex hand-over (2026-12-04):** if Claude Code's usage limit runs out mid-phase, the owner continues in Codex with
   `AGENTS.md` (owner rules, code rules, PROGRESS.md rules, starter prompts in its §0).
@@ -31,8 +33,15 @@
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** owner commits 10A with the message in the 10A entry, and confirms the Phase 10 "Done when" (5-page
-  scan under 30 s; 40-photo Images to PDF) if not already covered by the phone test. Then **Phase 11 — Annotation
+- **All phases phone-tested (2026-12-04):** owner: "I have tested all phases" — every phase so far (0–10), including
+  the Phase 6 viewer, the Phase 5 file actions, Phase 8A Merge and the Phase 9 and Phase 10 "Done when" lists, passed
+  on the owner's phone. No phone test is owed.
+- **Next step (2026-12-04, 11A build passed):** owner commits 11A (message in the 11A entry), then **P11.2 Annotation
+  model & undo/redo** in a fresh session.
+  Earlier note: owner builds 11A (no Gradle sync needed: no new module), pastes any error
+  lines, and commits (message in the 11A entry; the PROGRESS.md-only phone-test update can go in the same commit).
+  P11.1 has no screen, so there is no phone test. Then **P11.2 Annotation model & undo/redo** in a fresh session.
+  Earlier next-step note: owner commits 10A (+ `AGENTS.md`) with the message in the 10A entry. Then **Phase 11 — Annotation
   engine**, P11.1 CoordinateMapper (one step per session; Claude Code, or Codex via `AGENTS.md`).
   Earlier next-step note: owner builds 10A in Android Studio (Gradle sync first: new module `:feature:tools-create`), pastes
   any error lines, then runs the 10A phone test plan and the Phase 10 "Done when"; commits with the message in the
@@ -73,20 +82,32 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 10A (Claude Code): P10.1 Images to PDF + P10.2 Create sheet + P10.3 Scan + Phase 10 "Done when" write-up, all in one
   session (new module `feature:tools-create`) ✅ (build-verified and run on a phone 2026-12-04).
 - Later: Phase 11 stays one step per session.
+- 11A (Claude Code): P11.1 CoordinateMapper (pure Kotlin in `core:model/geometry`) — written 2026-12-04, not
+  build-verified → ✅ build-verified 2026-12-04. Docs sync of every rules `.md` file ran beside it in a separate session (2026-12-04).
+
+## Phase 11 checklist
+- [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
+- [ ] P11.2 Annotation model & undo/redo
+- [ ] P11.3 Drawing layer
+- [ ] P11.4 Text markup & objects
+- [ ] P11.5 Annotation writer
+- [ ] P11.6 Save flow
+- [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
+  zoom; killing the app mid-edit offers restore)
 
 ## Phase 10 checklist
 - [x] P10.1 Images to PDF (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
 - [x] P10.2 Create sheet + Blank PDF + Import (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
 - [x] P10.3 Scan + Scan review (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
-- [ ] Phase 10 "Done when" — steps written in the 10A entry; not checked yet (5-page scan → one clean PDF in under
-  30 s; 40-photo Images to PDF without running out of memory)
+- [x] Phase 10 "Done when" — steps written in the 10A entry; not checked yet (5-page scan → one clean PDF in under
+  30 s; 40-photo Images to PDF without running out of memory) — **passed on the owner's phone 2026-12-04**
 
 ## Phase 9 checklist
 - [x] P9.1 Compress (Claude Code, 9A) — build-verified and run on a phone 2026-12-04
 - [x] P9.2 Protect (Claude Code, 9A) — build-verified and run on a phone 2026-12-04
 - [x] P9.3 Unlock (Claude Code, 9A) — build-verified and run on a phone 2026-12-04
-- [ ] Phase 9 "Done when" — steps written in the 9A entry; not checked yet (25 MB scan smaller and never larger;
-  protected output asks for its password in Chrome and Adobe Reader)
+- [x] Phase 9 "Done when" — steps written in the 9A entry; not checked yet (25 MB scan smaller and never larger;
+  protected output asks for its password in Chrome and Adobe Reader) — **passed on the owner's phone 2026-12-04**
 
 ## Phase 8 checklist
 - [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; run on a phone 2026-12-04 (Phase 8
@@ -110,17 +131,17 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P7.8 Failure path (Claude, 7B) — build-verified and run on a phone 2026-12-03
 
 ## Phase 6 checklist
-- [x] P6.1 Viewer core (build-verified 2026-12-03; not tried on a phone)
-- [x] P6.2 Open from other apps (build-verified 2026-12-03; not tried on a phone)
-- [x] P6.3 Password dialog (build-verified 2026-12-03; not tried on a phone)
-- [x] P6.4 Thumbnails (build-verified 2026-12-03; not tried on a phone)
-- [x] P6.5 Search in document (build-verified 2026-12-03; not tried on a phone)
-- [x] P6.6 Error states (build-verified 2026-12-03; not tried on a phone)
+- [x] P6.1 Viewer core (build-verified 2026-12-03; not tried on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P6.2 Open from other apps (build-verified 2026-12-03; not tried on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P6.3 Password dialog (build-verified 2026-12-03; not tried on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P6.4 Thumbnails (build-verified 2026-12-03; not tried on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P6.5 Search in document (build-verified 2026-12-03; not tried on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P6.6 Error states (build-verified 2026-12-03; not tried on a phone) · **phone-tested by the owner 2026-12-04**
 
 ## Phase 5 checklist
-- [x] P5.1 Files screen (not tried on a phone)
-- [x] P5.2 File actions sheet (built; share/print not yet checked on a phone)
-- [x] P5.3 Rename & Delete (built; rename/delete/undo not yet checked on a phone)
+- [x] P5.1 Files screen (not tried on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P5.2 File actions sheet (built; share/print not yet checked on a phone) · **phone-tested by the owner 2026-12-04**
+- [x] P5.3 Rename & Delete (built; rename/delete/undo not yet checked on a phone) · **phone-tested by the owner 2026-12-04**
 - [x] P5.4 Home
 
 ## Phase 4K checklist (canvas UI kit)
@@ -134,9 +155,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P4.1 PDF engine
 - [x] P4.2 Page renderer (real rendering not run on a device yet)
 - [x] P4.3 Temp files
-- [x] P4.4 File layer (not tried on a phone)
+- [x] P4.4 File layer (not tried on a phone) · **phone-tested by the owner 2026-12-04**
 - [x] P4.5 Persistence (migration tests not written — owner rule)
-- [x] P4.6 Page operations engine (output not yet checked in Chrome/other apps)
+- [x] P4.6 Page operations engine (output not yet checked in Chrome/other apps) · **phone-tested by the owner 2026-12-04**
 
 ## Phase 3 checklist
 - [x] P3.1 Tokens (fonts still system fallback — see log)
@@ -174,6 +195,58 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-04 — P11.1 CoordinateMapper (session 11A, Claude Code)
+- **Update 2026-12-04:** owner: "Build passed" — **build-verified** (no phone test: no screen yet).
+- **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules; the plan's "exhaustive unit tests" for P11.1 are skipped under the 2026-12-02 no-tests
+  rule — the rotation formulas were instead checked numerically: 4 000 random round trips PDF → page → PDF per
+  rotation, and the stored top-left corner lands top-left / top-right / bottom-right / bottom-left at 0° / 90° /
+  180° / 270°). No new module, no new dependency: no Gradle sync needed.
+- **Design:** three coordinate spaces, one type each so the compiler catches mix-ups:
+  PDF space (`PdfPoint` / `PdfRect`: user space, y up, `/Rotate` not applied — what annotations are written in),
+  page space (`PagePoint` / `PageRect`: displayed crop box after `/Rotate`, top-left origin, y down, in points —
+  what the editor stores shapes in, so they survive zoom and scroll; `NormalizedRect` is this divided by page size),
+  screen space (`ScreenPoint`: pixels). `PageGeometry` (crop box + `PageRotation`, fixed per page) maps PDF ↔ page;
+  `PageViewport` (origin + px per point, rebuilt every frame) maps page ↔ screen; `CoordinateMapper` chains them.
+  `PageViewport.forZoomedList` folds the viewer's centre-anchored list zoom + sideways offset (`ViewerZoomState`)
+  into a viewport. `PageRotation.of` folds any `/Rotate` (-90 → 270, 450 → 90, non-multiples round down like Chrome).
+- **What was built** (`core:model`, package `geometry`): `PageRotation.kt`, `PdfGeometry.kt` (`PdfPoint`, `PdfRect`,
+  `PagePoint`, `PageRect`, `ScreenPoint`), `PageGeometry.kt`, `PageViewport.kt`, `CoordinateMapper.kt`.
+  `core/model/README.md` Status updated.
+- **Deviation from the plan:** BUILD_PLAN §3 puts `CoordinateMapper` in `core:pdf`; it lives in `core:model` instead,
+  because the annotation UI (a feature module) needs it and features may not depend on `core:pdf` (ADR-005). It is
+  pure math with no PdfBox types; `core:pdf` builds `PageGeometry` from `PDPage.cropBox` / `PDPage.rotation` in P11.5.
+- **Phone test:** none — P11.1 has no screen and nothing calls it yet (first used by P11.3). The build passing is the
+  check.
+- **Commit message:**
+  ```
+  P11.1: CoordinateMapper (session 11A, Claude Code)
+
+  - core:model geometry: PdfPoint/PdfRect, PagePoint/PageRect, ScreenPoint, PageRotation
+  - PageGeometry (crop box + /Rotate, PDF <-> displayed page), PageViewport (zoom + scroll, page <-> screen)
+  - CoordinateMapper chains them for the annotation engine (P11.3 drawing, P11.5 writer)
+  - PROGRESS.md: Phase 11 started; all phases 0-10 phone-tested
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
+### 2026-12-04 — Docs sync (side session beside 11A, Claude Code)
+- Owner rules made identical in `CLAUDE.md`, `AGENTS.md` and `docs/AGENT_MODE_RULES.md`: owner builds and commits; git
+  read-only; no new tests; never delete .md history; keep the owner's uncommitted changes; ask "Did the build pass and
+  does it work on the phone?" after each phase; numbered phone steps + ready-to-paste commit message in every final
+  reply; Claude's commits end with the Co-Authored-By line, Codex's and the agent's don't. `AGENT_MODE_RULES.md` got a
+  starter prompt and the same final-reply checklist as `AGENTS.md` §8.
+- `docs/BUILD_PLAN.md` rev 2.3 notes: Phases 0–10 built and phone-tested 2026-12-04; Codex hand-over in §2; As-built
+  lines for Phases 7, 9, 10. New `app/README.md`; Status lines added to every module README. `docs/decisions/README.md`
+  already up to date. Markdown only; no lines deleted.
+
+### 2026-12-04 — Phone tests: all phases passed (owner)
+- Owner: "I have tested all phases". Recorded as phone-tested 2026-12-04: Phase 5 (Files, File actions share/print,
+  Rename & Delete with undo), P4.4 File layer, P4.6 page-operation output, Phase 6 (viewer, open from other apps,
+  password, thumbnails, search, error states), P8.1 Merge, Phase 9 "Done when" (25 MB scan; protected output in
+  Chrome and Adobe Reader) and Phase 10 "Done when" (5-page scan under 30 s; 40-photo Images to PDF). Checklist lines
+  got a "phone-tested" note (older text kept). Next: commit 10A, then Phase 11 (P11.1).
 
 ### 2026-12-04 — P10.1 Images to PDF + P10.2 Create sheet + P10.3 Scan (session 10A)
 - **Update 2026-12-04:** owner: "Build success and Working fine in phone" — **build-verified and run on a phone**

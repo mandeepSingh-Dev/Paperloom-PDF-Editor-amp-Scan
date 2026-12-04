@@ -45,3 +45,6 @@ UI states and events override `toString` so a password never reaches a log.
   password with `PdfRepository.inspect` — wrong → E22 under the field with a shake; files with limits need a password
   that grants every permission — then `ToolSecretStore.put`, `ToolOptions.Unlock`), `UnlockScreen` / `UnlockContent`
   (file card with Change, kit `PasswordField`, kit `NoticeCard`).
+
+- **Status:** Phase 9 (P9.1 Compress, P9.2 Protect, P9.3 Unlock; session 9A) build-verified and run on the owner's
+  phone 2026-12-04, including the Phase 9 "Done when" list.

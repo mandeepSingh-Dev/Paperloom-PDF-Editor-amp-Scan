@@ -1,0 +1,23 @@
+# :app
+
+The application module: the single `MainActivity`, `PaperloomApplication` (Hilt, PdfBox init, `HiltWorkerFactory`),
+and the wiring that joins the feature modules together. Added 2026-12-04 (docs sync); the module itself exists since
+P1.1.
+
+- **Type:** Android application (`com.paperloom.pdf`; debug adds `.debug`)
+- **May depend on:** every `core:*` module and every `feature:*` module (it is the only module allowed to see them
+  all, ADR-005); `core:testing` for tests only.
+- **Used by:** nothing (top of the module graph).
+- **What lives here:**
+  - `navigation/`: `PaperloomApp`, `PaperloomNavHost` (every feature's destinations, the shared NavHost transitions,
+    tool routing by `ToolId`: picker vs a tool's own configure screen, `minFiles = 0` tools skip the picker),
+    `TopLevelDestination` (bottom bar tabs).
+  - `intent/`: `ExternalOpenParser` + `ExternalOpenViewModel` (open a PDF from `ACTION_VIEW` / `ACTION_SEND`, P6.2).
+  - `thumbnail/`: Coil fetchers `PdfThumbnailFetcher` and `PdfPageFetcher` (render `PdfThumbnailRequest` /
+    `PdfPageRequest` from `core:model`).
+  - `logging/`: `TimberLogger` (the `Logger` implementation) and `ReleaseTree` (redaction in release, ADR-007).
+  - `di/`: application scope, coroutines and logging Hilt modules.
+  - R8 keep rules for PdfBox in `src/main/keepRules/pdfbox.keep`.
+- **New feature module:** add it to `settings.gradle.kts` and this module's `build.gradle.kts`, then wire its
+  destinations in `PaperloomNavHost`; the owner runs Gradle sync before building.
+- **Status:** wiring for Phases 0–10 built, build-verified and run on the owner's phone 2026-12-04.

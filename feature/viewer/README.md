@@ -37,3 +37,5 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Not wired yet:** Bookmark, More, and the dock's Outline, Annotate (Phase 11), Sign (Phase 12), Reader show
   "comes in a later update".
 - **Status:** P6.1–P6.6 build-verified (2026-12-03); not tried on a phone yet.
+
+- **Status update (2026-12-04):** P6.1–P6.6 run on the owner's phone 2026-12-04 (no longer "not tried on a phone").

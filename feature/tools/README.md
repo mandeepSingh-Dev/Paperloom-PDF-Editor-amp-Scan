@@ -66,3 +66,6 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
   Share (as `application/zip`) and Delete, no Rename; no "Continue with" chips for a run with a ZIP. Not
   build-verified.
   7D (2026-12-03): debug picker shortcuts removed, Phase 7 "Done when" checked.
+
+- **Status update (2026-12-04):** everything above (Phase 7, and the Phase 8 additions marked "Not build-verified")
+  is build-verified and run on the owner's phone 2026-12-04.

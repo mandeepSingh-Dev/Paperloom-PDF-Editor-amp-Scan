@@ -60,3 +60,6 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
   sheet), `OrganizeComponents.kt`, `GridReorder.kt` (long press → lift, 2-D swap, edge auto-scroll),
   `OrganizePreviews.kt`, icons `ic_undo`, `ic_redo`, `ic_duplicate`, `ic_delete`, `ic_more_horiz`, `ic_rotate_left`,
   `ic_rotate_180`, `ic_reverse`. `core:pdf` `OrganizeProcessor` writes the order once with `PageOpsRepository`.
+
+- **Status:** Phase 8 (P8.1 Merge 8A, P8.3 Split + P8.4 Extract 8B, P8.2 Page organizer 8C) build-verified and run on
+  the owner's phone 2026-12-04, including the Phase 8 "Done when" list.

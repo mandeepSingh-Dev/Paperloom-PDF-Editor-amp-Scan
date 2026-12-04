@@ -12,3 +12,6 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - **Thumbnails:** items carry a `PdfThumbnailRequest` (core:model) as the image model; the app's Coil fetcher renders it.
 - **Print:** `PdfPrintAdapter` (in `core:ui` `system/` since P7.6) streams the file into the print spooler through `FileRepository.copyTo`.
 - **Status:** P5.1 done; P5.2 + P5.3 done and building (flows not yet tried on a phone).
+
+- **Status update (2026-12-04):** P5.1–P5.3 build-verified and run on the owner's phone 2026-12-04 (the flows
+  above that were "not yet tried on a phone" are now tried).

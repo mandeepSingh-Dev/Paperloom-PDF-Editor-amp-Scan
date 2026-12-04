@@ -24,3 +24,6 @@ Background processing for tools (P7.5): the "process" step of pick → configure
   for notifications only).
 - **Used by:** `app` (Hilt graph, `HiltWorkerFactory` in `PaperloomApplication`).
 - **Status:** P7.5 written 2026-12-03 (session 7B); not build-verified.
+
+- **Status update (2026-12-04):** P7.5 build-verified and run on a phone 2026-12-03; the Phase 8 tool-options
+  additions build-verified and run on the owner's phone 2026-12-04.

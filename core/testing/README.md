@@ -15,3 +15,6 @@ Test helpers shared by all modules: fakes for repository interfaces, coroutine t
 - `corpus/CorpusFile` — golden PDF corpus in `src/main/resources/corpus/` (generated, committed).
   Regenerate: `PAPERLOOM_GENERATE_CORPUS=1 ./gradlew :core:testing:testDebugUnitTest --tests "*GenerateCorpusTest"`.
 - `robolectric.properties` pins Robolectric to SDK 36 for every module's tests.
+
+- **Status update (2026-12-04):** no longer empty (see "What's here"). Owner rule 2026-12-02: no new tests are written
+  in any phase; existing tests stay and still run in the owner's build.

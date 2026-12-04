@@ -49,6 +49,13 @@ Phone feedback:
    `PROGRESS.md` (§6) to "build-verified and run on a phone <date>".
 8. **Privacy:** never log, print or send file names, URIs, file contents, passwords or PINs (ADR-007). Use `Logger`,
    never `android.util.Log` or `println`.
+9. **Every final reply** has numbered phone test steps (in the reply itself, not only in `PROGRESS.md`) and a
+   ready-to-paste commit message (§8). Commit-message attribution: Claude Code's messages end with
+   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`; Codex's and the Android Studio agent's messages have no
+   Claude line.
+
+*Sync note (2026-12-04):* the same owner rules are in `CLAUDE.md` (Claude Code) and `docs/AGENT_MODE_RULES.md`
+(Android Studio agent). When an owner rule changes, change all three files.
 
 ## 2. Where things are
 

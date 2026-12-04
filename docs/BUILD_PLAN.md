@@ -2,6 +2,8 @@
 
 > Revised 1 Dec 2026; **rev 2.1 (2 Dec 2026):** screens mapped to the design canvas (§1a), new Phase 4K (canvas UI kit), canvas items in the Step DoD.
 > **rev 2.2 (3 Dec 2026):** Phase 4K done; "as built" component list in Phase 4K; feature steps name the kit components they use (`*Kit:*`); owner's no-new-tests rule noted in the Step DoD.
+> **rev 2.3 (4 Dec 2026):** Phases 0–10 built and phone-tested by the owner on 2026-12-04; owner build/commit rules
+> and the Codex hand-over (`AGENTS.md`) noted in §2 and §10. Notes only; no plan text removed.
 > Supersedes "Paperloom — Phased Build Plan (Android)" (rev 1) and the earlier short phase list.
 > Every screen and feature from rev 1 is kept. What changed is the **order**, the **size of each phase**, and a set of
 > **engineering phases** (architecture, error handling, testing, CI, release hardening) that a product company would do
@@ -55,6 +57,10 @@
 | 17 | Security & vault | 5 | 1–1.5 weeks | v1.3 |
 | 18 | Extra tools, settings pages & polish | 22 | 3–4 weeks | v1.4 (batches) |
 
+*As built (2026-12-04):* Phases 0–10 (with 4K) are built, build-verified in Android Studio and tested on the owner's
+phone (owner, 2026-12-04: every phase so far, including each "Done when" list). Phase 11 is next. Current step and
+history: `PROGRESS.md`.
+
 Every step below has an ID such as **P8.2**. Use these IDs in `PROGRESS.md` and to start sessions:
 *"Continue Paperloom. Read CLAUDE.md and PROGRESS.md. Do P8.2."*
 
@@ -80,6 +86,18 @@ Every step below has an ID such as **P8.2**. Use these IDs in `PROGRESS.md` and 
 3. **Point at existing code:** "Build Split like `MergeScreen`, using `ToolScaffold`."
 4. **The session isn't finished until the Step DoD (below) passes.** Then commit, update `PROGRESS.md`, push.
 5. **Phase gate:** don't start the next phase until the phase's *Done when* list passes **on a real phone**.
+
+*As built (owner rules, 2026-12-03 / 2026-12-04):* step 4's "commit, push" is now the owner's job. Claude Code, Codex
+and the Android Studio agent edit files and update `PROGRESS.md` only: they run no Gradle, write no new tests, use git
+only to look, never delete history from any `.md` file, keep the owner's uncommitted changes, and end each session
+with numbered phone test steps, a ready-to-paste commit message and the question "Did the build pass and does it
+work on the phone?". The owner builds in Android Studio and commits. A step stays "not build-verified" until the
+owner says yes. Full rules: `CLAUDE.md` (Claude Code), `AGENTS.md` (Codex), `docs/AGENT_MODE_RULES.md` (agent).
+6. **Codex hand-over (2026-12-04):** if Claude Code's usage limit runs out partway through a phase, Codex can take over
+   a step (or finish a half-done phase) by following `AGENTS.md`, which has the starter prompts (§0). When Claude Code
+   comes back, it reviews Codex's diff before going on.
+7. **Agent steps:** steps marked *Owner: Android Studio agent* follow `docs/AGENT_MODE_RULES.md`; Claude reviews the
+   agent's diff before the owner commits.
 
 ### Step Definition of Done (applies to every feature step)
 
@@ -447,6 +465,7 @@ diff before the owner commits.
 **Done when:** a dummy "Copy PDF" tool passes all four steps; leaving the app mid-job still finishes with a notification; cancel leaves no partial file; "Continue with" passes the output to the next tool.
 *Checked 2026-12-03 (7D):* all four passed on the owner's phone (7B test plan steps 1–3, 7C-2 test plan step 8); the
 debug "Try file picker" shortcuts are gone. Phase 7 is done once the 7D build passes.
+*As built:* the 7D build passed; Phase 7 is done (owner, build-verified and phone-tested by 2026-12-04).
 
 ### Phase 8 — Tools A: page structure
 
@@ -542,6 +561,7 @@ Screens (3): Compress, Protect, Unlock.
 
 **Done when:** a 25 MB scanned PDF gets meaningfully smaller and never larger; a protected file asks for its password in Chrome and Adobe Reader.
 *Written 2026-12-04 (9A):* phone steps in the 9A `PROGRESS.md` entry; not checked yet (needs the build first).
+*As built:* build-verified, and Phase 9 "Done when" passed on the owner's phone 2026-12-04.
 
 ### Phase 10 — Tools C: create & scan
 
@@ -553,6 +573,7 @@ Screens (3): Images to PDF, Create sheet, Scan review.
   `ReorderableGrid`), tap → crop / rotate editor (`common/PictureEditDialog`, kit `PhotoView` + `CropFrame`), Page size
   Fit image / A4 / Letter, Margin, Quality, "about N MB" estimate; `ToolOptions.ImagesToPdf` → `core:pdf`
   `ImagePdfProcessor` (region decode + sampling, EXIF, one bitmap at a time, JPEG pages). No "Date taken" sort chip.
+  *As built (update):* P10.1–P10.3 build-verified and run on a phone 2026-12-04 (owner).
 - **P10.2 Create sheet.** Home FAB sheet: Scan, Images to PDF, Text to PDF (Phase 18, "coming soon"), Blank PDF, Import. *Canvas:* `CreateSheet`
   *As built (10A):* `feature:home` Create sheet rows as on the canvas (gradient square, subtitle, chevron); Text to PDF
   says "later update"; Import = system `OpenDocument` → keep access → viewer. New Blank PDF screen
@@ -568,12 +589,16 @@ Screens (3): Images to PDF, Create sheet, Scan review.
 
 **Done when:** scanning 5 pages gives one clean PDF in under 30 s; a 40-photo Images to PDF doesn't run out of memory.
 *Written 2026-12-04 (10A):* phone steps in the 10A `PROGRESS.md` entry; not checked yet (needs the build first).
+*As built:* build-verified, and Phase 10 "Done when" passed on the owner's phone 2026-12-04.
 
 ### Phase 11 — Annotation engine & Annotate
 
 Screens (3): Annotate, Save options, Discard changes.
 
 - **P11.1 CoordinateMapper.** Screen ↔ PDF points handling zoom, scroll, rotation (0/90/180/270) and crop box. **Exhaustive unit tests before anything else.** *Canvas:* —
+  *As built (11A, 2026-12-04, build-verified 2026-12-04):* pure Kotlin in `core:model` `geometry/` (not `core:pdf`, so features
+  may use it, ADR-005): `PageGeometry` (crop box + `/Rotate`), `PageViewport` (zoom + scroll), `CoordinateMapper`; unit
+  tests skipped under the owner's no-tests rule, formulas checked numerically instead.
 - **P11.2 Annotation model & undo/redo.** In-memory annotation document, command-based undo/redo, selection model. *Canvas:* —
 - **P11.3 Drawing layer.** Canvas over each page: Pen, Highlighter, Eraser, Shapes; colour row, thickness slider; two fingers always pan/zoom. *Canvas:* `Annotate`
 - **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete. *Canvas:* `Annotate`
@@ -718,3 +743,6 @@ Done when: every canvas screen is built or deliberately dropped; Hindi ships; cr
 - Pass URIs between screens and workers, never bytes or bitmaps.
 - Never log file names, URIs, contents or passwords.
 - A step is done only when the Step DoD (`docs/BUILD_PLAN.md` §2) passes; then update `PROGRESS.md` and commit.
+
+*As built (2026-12-04):* the live rules are in `CLAUDE.md`; since 2026-12-03 the owner builds and commits (see the
+§2 note), and `AGENTS.md` (Codex) and `docs/AGENT_MODE_RULES.md` (Android Studio agent) carry the same owner rules.

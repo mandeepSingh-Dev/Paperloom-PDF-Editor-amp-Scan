@@ -36,3 +36,6 @@ A4 / Letter, Portrait / Landscape, 1–50 pages. Start sends `ToolOptions.BlankP
 ## Privacy (ADR-007)
 UI states, events and effects override `toString` so names and URIs never reach a log. Photo Picker grants are
 temporary: after process death a queued run can fail with E02, and the user picks again.
+
+- **Status:** Phase 10 (P10.1 Images to PDF, P10.2 Blank PDF, P10.3 Scan; session 10A) written 2026-12-04, then
+  build-verified and run on the owner's phone 2026-12-04, including the Phase 10 "Done when" list.

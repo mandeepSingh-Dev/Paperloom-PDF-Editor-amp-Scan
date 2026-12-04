@@ -19,3 +19,6 @@ chips and the Create button, which opens a placeholder Create sheet.
   (`HomeEffect.OpenTool` → `HomeScreen(onOpenTool)`, `:app` decides picker vs tool screen); the rest still show
   "later update". Import opens the system picker (`OpenDocument`, PDFs), keeps access and opens the viewer.
 - **Status:** P5.4 done and build-verified (owner, 2026-12-03).
+
+- **Status update (2026-12-04):** P5.4 and the Phase 10 Create sheet / Import changes build-verified and run on the
+  owner's phone 2026-12-04.

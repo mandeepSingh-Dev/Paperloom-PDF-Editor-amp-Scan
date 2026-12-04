@@ -41,3 +41,6 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   unreadable picture, E41 for bad options), `tools/create/PicturePageLayout` (Fit image / A4 / Letter, margins,
   landscape for wide pictures), `tools/BlankPdfProcessor`. Bound in `di/CreateToolsModule`.
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.
+
+- **Status update (2026-12-04):** everything above (Phases 4, 6, 8, 9, 10) built, build-verified and run on the
+  owner's phone 2026-12-04.
