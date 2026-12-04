@@ -4,7 +4,8 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 11 — Annotation engine — **P11.3 Drawing layer written 2026-12-05, not build-verified** (session 11C,
+- **Phase:** 11 — Annotation engine — **P11.3 Drawing layer written 2026-12-05, build passed 2026-12-05 (owner),
+  committed as `2c4d3ce`; works on the phone 2026-12-05 (owner)** (session 11C,
   Claude Code; first Annotate screen, new module `feature:annotate`). Before it: **P11.2 Annotation model & undo/redo
   build-verified 2026-12-04** (session 11B,
   Claude Code; owner: "Build passed"). Before it: **P11.1 CoordinateMapper build-verified 2026-12-04** (session 11A, Claude
@@ -39,7 +40,9 @@
 - **All phases phone-tested (2026-12-04):** owner: "I have tested all phases" — every phase so far (0–10), including
   the Phase 6 viewer, the Phase 5 file actions, Phase 8A Merge and the Phase 9 and Phase 10 "Done when" lists, passed
   on the owner's phone. No phone test is owed.
-- **Next step (2026-12-05, after 11C):** owner runs **Gradle sync** (new module `:feature:annotate`), builds in
+- **Next step (2026-12-05, 11C verified):** P11.3 built, committed (`2c4d3ce`) and works on the phone. Owner commits the
+  PROGRESS.md update, then **P11.4 Text markup & objects** in a fresh session.
+  Earlier note (2026-12-05, after 11C): owner runs **Gradle sync** (new module `:feature:annotate`), builds in
   Android Studio, pastes any error lines, runs the 11C phone test (steps in the 11C entry) and commits (message in the
   11C entry; 11B is committed as `636dc78`). Then **P11.4 Text markup & objects** in a fresh session.
   Earlier note (2026-12-04, 11B build passed): owner commits 11B (message in the 11B entry), then **P11.3 Drawing
@@ -98,14 +101,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 11B (Claude Code): P11.2 Annotation model & undo/redo (`core:model` `annotation/` + `core:domain` `annotation/`) —
   written 2026-12-04, not build-verified → ✅ build-verified 2026-12-04.
 - 11C (Claude Code): P11.3 Drawing layer (new module `feature:annotate`, `PageGeometryRepository`, kit
-  `PageListZoomState` + `PaperloomTheme.inks`) — written 2026-12-05, not build-verified.
+  `PageListZoomState` + `PaperloomTheme.inks`) — written 2026-12-05, not build-verified → ✅ build passed 2026-12-05
+  (owner, `2c4d3ce`); ✅ works on the phone 2026-12-05 (owner).
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
 - [x] P11.2 Annotation model & undo/redo (Claude Code, 11B) — written 2026-12-04, build-verified 2026-12-04 (no screen:
   no phone test)
-- [ ] P11.3 Drawing layer (Claude Code, 11C) — written 2026-12-05, not build-verified; phone test owed (steps in the
-  11C entry)
+- [x] P11.3 Drawing layer (Claude Code, 11C) — written 2026-12-05, not build-verified; phone test owed (steps in the
+  11C entry). Build passed 2026-12-05 (owner), committed `2c4d3ce`; tick once the phone test is confirmed.
+  ✅ Works on the phone 2026-12-05 (owner).
 - [ ] P11.4 Text markup & objects
 - [ ] P11.5 Annotation writer
 - [ ] P11.6 Save flow
@@ -216,6 +221,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ### 2026-12-05 — P11.3 Drawing layer (session 11C, Claude Code)
 - **Status:** written 2026-12-04/05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). **New module `:feature:annotate`: Gradle sync first.** No new library dependency.
+- **Update 2026-12-05:** owner reports **build passed**; committed as `2c4d3ce`. Phone test (steps below) not yet
+  confirmed.
+- **Update 2026-12-05:** owner confirms it **works on the phone**. P11.3 done; next is P11.4 Text markup & objects.
 - **Canvas:** read `project/Annotate.dc.html`. Looks taken from it: top bar (✕ close, "Annotate", Undo, Redo), the white
   toolbar sheet with six colour dots + thickness slider + "3 pt", seven tool buttons in canvas order with the active one
   on the brand gradient. **Differences:** the canvas Save pill (with unsaved dot) is left out until P11.6 (saving
