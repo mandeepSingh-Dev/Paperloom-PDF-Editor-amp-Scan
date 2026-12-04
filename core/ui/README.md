@@ -24,3 +24,7 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   `ZIP_MIME_TYPE` (Split's ZIP output); sizes `pageTileCheck`, `pageTileCheckGlyph`, `splitModeTileHeight`,
   `splitStripPageWidth/Height`, `splitCutMarkWidth/Height`, `splitRangeDot`, `splitRangeBoxWidth/Height`; string
   `page_tile_description`.
+- **Size & security (Phase 9):** new kit component `NoticeCard` (`NoticeTone` Info / Success / Warning; Protect's
+  warning, Unlock's note; gallery "Size & security"), `OptionCard` gained `value` / `valueLoading` (Compress's
+  estimated size per level, shimmer while estimating), icon `ic_warning`, sizes `optionValueWidth`,
+  `strengthBarHeight`, `noticeIcon`.

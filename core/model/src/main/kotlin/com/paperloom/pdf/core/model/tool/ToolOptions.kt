@@ -4,7 +4,8 @@
  * The configure step (e.g. the Merge screen in `feature:tools-pages`) builds one [ToolOptions];
  * it travels as a single string ([encode]) in the Processing route and in the WorkManager job's
  * input (`core:work` `ToolWorkData`), and the tool's `ToolProcessor` reads it back from
- * `ToolRunInput.options`. Only settings go in: never file names, contents or passwords (ADR-007),
+ * `ToolRunInput.options`. Only settings go in: never file names, contents or passwords (ADR-007;
+ * password tools send a handle into the in-memory `ToolSecretStore` instead, ADR-010),
  * and pages are stored as compact range text ("1-3,7") so a long selection stays far under
  * WorkManager's 10 KB `Data` limit.
  *
@@ -79,6 +80,48 @@ sealed interface ToolOptions {
     @Serializable
     @SerialName("organize")
     data class Organize(val pageCount: Int, val pages: String) : ToolOptions
+
+    /**
+     * Compress (P9.1, Phase 9).
+     *
+     * @property level how hard images are squeezed ([CompressLevel]).
+     * @property targetBytes "Fit an upload limit": when above 0, `CompressProcessor` starts at
+     *   [level] (the screen's estimate for the limit) and keeps going stronger until the file is
+     *   at most this many bytes or there is nothing stronger left. 0 = just [level].
+     */
+    @Serializable
+    @SerialName("compress")
+    data class Compress(val level: CompressLevel = CompressLevel.Balanced, val targetBytes: Long = 0) : ToolOptions
+
+    /**
+     * Protect with password (P9.2, Phase 9).
+     *
+     * The password itself never goes in here (ADR-007, ADR-010): WorkManager stores a job's input
+     * on disk. The screen puts it into the in-memory `ToolSecretStore` (`core:domain`) and sends
+     * only the random id it got back.
+     *
+     * @property secretId handle of the new password in `ToolSecretStore`; not secret itself.
+     * @property aes128 use AES-128 instead of the default AES-256 (for very old PDF readers).
+     */
+    @Serializable
+    @SerialName("protect")
+    data class Protect(val secretId: String, val aes128: Boolean = false) : ToolOptions {
+        /** Hides the handle (it isn't secret, but there's no reason to print it). */
+        override fun toString(): String = "Protect(aes128=$aes128)"
+    }
+
+    /**
+     * Remove password (P9.3, Phase 9). Like [Protect], only a handle travels (ADR-010).
+     *
+     * @property secretId handle of the file's current password in `ToolSecretStore`; the stored
+     *   value may be empty for files that open without a password and carry no limits.
+     */
+    @Serializable
+    @SerialName("unlock")
+    data class Unlock(val secretId: String) : ToolOptions {
+        /** Hides the handle. */
+        override fun toString(): String = "Unlock"
+    }
 
     /** Encoding to and from the one-string form. */
     companion object {
@@ -158,4 +201,20 @@ sealed interface SplitMode {
     @Serializable
     @SerialName("size")
     data class BySize(val maxBytes: Long) : SplitMode
+}
+
+/**
+ * Compression strength (P9.1, canvas `Compress`: Light / Balanced / Extreme). The names are
+ * stored in queued jobs: **never rename them**.
+ */
+@Serializable
+enum class CompressLevel {
+    /** Best quality, small saving: only images sharper than needed are scaled down. */
+    Light,
+
+    /** Sharp text, lighter images (recommended, the default). */
+    Balanced,
+
+    /** Smallest file, softer images. */
+    Extreme
 }

@@ -3,7 +3,9 @@
  *
  * The "configure" step of tools: compression level, page size, output format. Title, optional
  * description, icon and badge, with a radio-style indicator. Use several in a column wrapped in
- * `Modifier.selectableGroup()`. Press-scaled and debounced like every card.
+ * `Modifier.selectableGroup()`. Press-scaled and debounced like every card. An optional value on
+ * the right (Phase 9: Compress's "~8.4 MB" per level, canvas `Compress`) can shimmer while it's
+ * being worked out.
  */
 package com.paperloom.pdf.core.ui.component
 
@@ -41,6 +43,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.paperloom.pdf.core.ui.R
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
+import com.paperloom.pdf.core.ui.motion.shimmer
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
@@ -54,6 +57,9 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param icon optional leading icon in the brand colour.
  * @param badge optional pill next to the title, e.g. "PRO".
  * @param enabled false dims the card and ignores taps.
+ * @param value optional short value before the indicator ("~8.4 MB"), brand-coloured when
+ *   selected; null shows nothing (Phase 9).
+ * @param valueLoading true shows a shimmering placeholder instead of [value] (Phase 9).
  */
 @Composable
 fun OptionCard(
@@ -64,7 +70,9 @@ fun OptionCard(
     modifier: Modifier = Modifier,
     icon: Painter? = null,
     badge: String? = null,
-    enabled: Boolean = true
+    enabled: Boolean = true,
+    value: String? = null,
+    valueLoading: Boolean = false
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -121,7 +129,29 @@ fun OptionCard(
                 Text(text = description, style = PaperloomTheme.typography.bodySmall, color = colors.contentMuted)
             }
         }
+        OptionValue(value = value, loading = valueLoading, selected = selected)
         SelectionIndicator(selected = selected)
+    }
+}
+
+/** The optional value on the right: text, a shimmer while loading, or nothing. */
+@Composable
+private fun OptionValue(value: String?, loading: Boolean, selected: Boolean) {
+    val colors = PaperloomTheme.colors
+    when {
+        loading -> Box(
+            modifier = Modifier
+                .size(PaperloomTheme.sizes.optionValueWidth, PaperloomTheme.sizes.skeletonLine)
+                .clip(RoundedCornerShape(PaperloomTheme.radii.sm))
+                .background(colors.surfaceVariant)
+                .shimmer()
+        )
+
+        value != null -> Text(
+            text = value,
+            style = PaperloomTheme.typography.titleSmall,
+            color = if (selected) colors.primary else colors.contentMuted
+        )
     }
 }
 
@@ -168,6 +198,13 @@ private fun OptionCardPreview() {
                     selected = false,
                     onClick = {},
                     badge = "PRO"
+                )
+                OptionCard(
+                    title = "Balanced",
+                    description = "Sharp text, lighter images",
+                    selected = false,
+                    onClick = {},
+                    value = "~8.4 MB"
                 )
             }
         }

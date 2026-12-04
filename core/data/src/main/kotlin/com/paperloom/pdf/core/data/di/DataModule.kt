@@ -1,5 +1,6 @@
 /**
- * Hilt bindings for the file layer and persistence (`core:data`, P4.4–P4.5; remembered passwords P6.3).
+ * Hilt bindings for the file layer and persistence (`core:data`, P4.4–P4.5; remembered passwords P6.3;
+ * tool passwords in memory, Phase 9).
  *
  * Installed in the singleton component: one database, one DataStore and one instance of each
  * repository per process. `DispatcherProvider` and `Logger` come from the app's modules.
@@ -26,6 +27,7 @@ import com.paperloom.pdf.core.data.library.RoomReadingPositionRepository
 import com.paperloom.pdf.core.data.library.RoomRecentFilesRepository
 import com.paperloom.pdf.core.data.library.RoomSignatureIndexRepository
 import com.paperloom.pdf.core.data.library.RoomToolHistoryRepository
+import com.paperloom.pdf.core.data.security.InMemoryToolSecretStore
 import com.paperloom.pdf.core.data.security.TinkRememberedPasswordRepository
 import com.paperloom.pdf.core.data.settings.DataStoreSettingsRepository
 import com.paperloom.pdf.core.domain.file.FileRepository
@@ -35,6 +37,7 @@ import com.paperloom.pdf.core.domain.library.RecentFilesRepository
 import com.paperloom.pdf.core.domain.library.SignatureIndexRepository
 import com.paperloom.pdf.core.domain.library.ToolHistoryRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
+import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
 import dagger.Binds
 import dagger.Module
@@ -88,6 +91,11 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindRememberedPasswords(impl: TinkRememberedPasswordRepository): RememberedPasswordRepository
+
+    /** Phase 9 (ADR-010): passwords handed from Protect / Unlock to their background job, memory only. */
+    @Binds
+    @Singleton
+    abstract fun bindToolSecrets(impl: InMemoryToolSecretStore): ToolSecretStore
 
     /** Providers for framework-built objects. */
     companion object {

@@ -26,4 +26,13 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
     page). Shared: `ToolDocuments` (open with checks; owner-password-only files are saved once without encryption into
     the job folder, E25 when page assembly is forbidden, E21 for files needing a password), `PageSubsetWriter`
     (shallow page copies via `PageTreeRebuilder.copyOf`, now internal), `PageToolSupport` (`runPageTool`, `describeAll`).
+  - Phase 9 (size & security): `tools/CompressProcessor` (P9.1: images above the level's dpi cap scaled down and
+    re-encoded as JPEG by `tools/compress/ImageRecompressor`, shared images once; raw content streams deflated;
+    `/Thumb` dropped; "fit an upload limit" tries stronger `CompressProfile`s until it fits; E42 when not smaller,
+    the original is kept), `tools/ProtectProcessor` (P9.2: AES-256 / AES-128 standard security, the password is open
+    and owner password), `tools/UnlockProcessor` (P9.3: owner password removes all security; open password only
+    keeps the limits), `tools/PdfProtection` (protect / `keepLimits`), `tools/compress/PageImageWalker` (page and
+    form XObject images) and `tools/compress/PdfBoxCompressRepository` → `CompressRepository` (estimates from up to 4
+    sampled images). Bound in `di/SecurityToolsModule`; passwords come from `ToolSecretStore` (ADR-010).
+    `runPageTool` gained `passwordSupplied` (E22 instead of E21 for a typed password).
 - **R8:** PdfBox keep rules live in `app/src/main/keepRules/pdfbox.keep` (the app is the only R8 consumer). Update them there if this module adds reflection or resources.

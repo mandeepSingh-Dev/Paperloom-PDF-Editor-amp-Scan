@@ -508,11 +508,40 @@ no Android Studio agent steps).** Run in order; screens read the canvas directly
 
 Screens (3): Compress, Protect, Unlock.
 
+**Session (decided 2026-12-04):** all of Phase 9 in one Claude Code session (9A), in a new module
+`feature:tools-security` (named in §3.1), on the Phase 7 framework and the Phase 8 pattern.
+
 - **P9.1 Compress.** Light / Balanced / Extreme with size estimates from sampled images, target-size chips (<1, <2, <5 MB), before → after on Result; **keep the original if output isn't smaller**. *Canvas:* `Compress`
+  *As built (9A, not build-verified):* `CompressRoute` → `CompressScreen` on `ToolScaffold`: file card ("24 pages",
+  big size), three kit `OptionCard`s (new `value` / `valueLoading`: "~8.4 MB", shimmer while estimating, "Little
+  saving"), Balanced "Recommended" by default; "Fit an upload limit" chips Under 1 / 2 / 5 MB (only those below the
+  file's size; tap again to clear); "Sizes are estimates" note; CTA "Compress to ~ 8.4 MB" / "Compress to under
+  2 MB". Estimates: `core:domain` `CompressRepository` → `core:pdf` `PdfBoxCompressRepository` (4 biggest eligible
+  images decoded once, encoded per level). Work: `core:pdf` `CompressProcessor` with `ToolOptions.Compress(level,
+  targetBytes)`: images above the level's dpi cap (200 / 150 / 110 dpi of the page's long side) scaled down and
+  re-encoded as JPEG (q 85 / 70 / 50; Light only touches images it scales) by `ImageRecompressor`, each shared image
+  once; masked, 1-bit, JBIG2 / CCITT / JPX and CMYK images kept; raw content streams deflated; `/Thumb` dropped; a
+  target tries stronger profiles (two beyond Extreme) until it fits, keeping the smallest. Output not smaller → E42
+  "we kept the original". Result's existing before → after line and "% smaller" pill show the saving.
 - **P9.2 Protect.** Password + confirm, strength meter, AES-256 default, warning card, new copy vs replace. *Canvas:* `Protect`
+  *As built (9A, not build-verified):* `ProtectRoute` → `ProtectScreen` on `ToolScaffold` (not the canvas's dark hero:
+  the shared configure layout P7.4 made for Protect): file card, kit `PasswordField` ×2, 4-segment strength meter
+  (`PasswordStrength`: length + variety; minimum 6 characters), "Passwords match" tick / "Passwords don't match",
+  amber kit `NoticeCard` (new), Advanced row "AES-256 · no print or copy limits" opening AES-256 / AES-128. Password
+  → in-memory `ToolSecretStore` (ADR-010, new), only its handle in `ToolOptions.Protect` → `core:pdf`
+  `ProtectProcessor` (standard security, password = open + owner password, no limits). New copy vs replace: the
+  Result's Save as sheet (P7.7) already offers Replace original; no switch on this screen.
 - **P9.3 Unlock.** Only encrypted files enabled in the picker; removes the password when the user knows it. *Canvas:* `Unlock`
+  *As built (9A, not build-verified):* picker rule `EncryptedOnly` (P7.3) unchanged. `UnlockRoute` → `UnlockScreen` on
+  `ToolScaffold`: file card "Locked · 1.9 MB" with Change (no thumbnail), "Current password" field, green
+  `NoticeCard` "The new copy will open without a password.", CTA "Remove password". The screen learns the lock first
+  (open password / limits only → "Owner password" / no password); the typed password is checked with
+  `PdfRepository.inspect` before the job (wrong → E22 under the field, shake). `ToolOptions.Unlock` (handle only) →
+  `core:pdf` `UnlockProcessor`: owner password removes all security; the open password alone removes it but keeps
+  print / copy / edit limits. New copy vs replace as in P9.2.
 
 **Done when:** a 25 MB scanned PDF gets meaningfully smaller and never larger; a protected file asks for its password in Chrome and Adobe Reader.
+*Written 2026-12-04 (9A):* phone steps in the 9A `PROGRESS.md` entry; not checked yet (needs the build first).
 
 ### Phase 10 — Tools C: create & scan
 

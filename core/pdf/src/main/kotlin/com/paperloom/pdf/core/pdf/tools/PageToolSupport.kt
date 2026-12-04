@@ -32,16 +32,19 @@ internal const val WORK_SHARE = 0.9f
  * Runs [block] on IO, maps PdfBox failures to catalogue errors and logs failures without user data.
  *
  * @param tool for the log line.
+ * @param passwordSupplied true when [block] opens the file with a password the user typed
+ *   (Unlock, Phase 9): a rejected password then maps to E22 `WrongPassword` instead of E21.
  * @param block the blocking PDF work; may suspend for progress and cancellation checks.
- * @return [block]'s result or the mapped error (E04, E10, E20, E21, E25, E03, E40 …).
+ * @return [block]'s result or the mapped error (E04, E10, E20, E21, E22, E25, E03, E40 …).
  */
 internal suspend fun <T> runPageTool(
     tool: ToolId,
     dispatchers: DispatcherProvider,
     logger: Logger,
+    passwordSupplied: Boolean = false,
     block: suspend () -> AppResult<T>
 ): AppResult<T> = withContext(dispatchers.io) {
-    pdfCatching { block() }.flatMap { it }
+    pdfCatching(passwordSupplied) { block() }.flatMap { it }
 }.onFailure { error ->
     logger.w(PAGE_TOOLS_TAG) { "${tool.key} failed: ${error.code} (${error.cause?.javaClass?.simpleName})" }
 }

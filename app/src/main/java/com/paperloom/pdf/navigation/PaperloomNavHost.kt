@@ -9,7 +9,8 @@
  * The tool framework (P7.3–P7.7, `feature:tools`) adds the file picker, the generic configure
  * screen, Processing and Result; `:app` chains them: picker → configure → Processing (P7.5) →
  * Result (P7.6, with the Save as sheet of P7.7). Tools with their own configure screen (Merge,
- * `feature:tools-pages`, session 8A) replace the generic configure step. Debug builds also get the
+ * `feature:tools-pages`, session 8A; Compress / Protect / Unlock, `feature:tools-security`,
+ * Phase 9) replace the generic configure step. Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -65,6 +66,11 @@ import com.paperloom.pdf.feature.tools.navigateToToolProcessing
 import com.paperloom.pdf.feature.tools.navigateToToolResult
 import com.paperloom.pdf.feature.tools.popToolFlow
 import com.paperloom.pdf.feature.tools.returnToToolPicker
+import com.paperloom.pdf.feature.tools.security.compressScreen
+import com.paperloom.pdf.feature.tools.security.navigateToSecurityTool
+import com.paperloom.pdf.feature.tools.security.popSecurityToolFlow
+import com.paperloom.pdf.feature.tools.security.protectScreen
+import com.paperloom.pdf.feature.tools.security.unlockScreen
 import com.paperloom.pdf.feature.tools.toolConfigureScreen
 import com.paperloom.pdf.feature.tools.toolPickerScreen
 import com.paperloom.pdf.feature.tools.toolProcessingScreen
@@ -138,8 +144,9 @@ fun PaperloomNavHost(
  * picker with the files preselected, the others go straight to configure.
  *
  * Configure step by `ToolId` ([openConfigure]): tools with their own screen open it (Phase 8 page
- * tools in `feature:tools-pages`: Merge (8A), Extract pages and Split (8B), Page organizer (8C)),
- * all others the generic one. Later phases add their feature's `navigateTo…Tool` there the same way.
+ * tools in `feature:tools-pages`: Merge (8A), Extract pages and Split (8B), Page organizer (8C);
+ * Phase 9 tools in `feature:tools-security`: Compress, Protect, Unlock), all others the generic
+ * one. Later phases add their feature's `navigateTo…Tool` there the same way.
  */
 private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     toolPickerScreen(
@@ -148,6 +155,7 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
         onFilesPicked = { tool, files -> navController.openConfigure(tool, files) }
     )
     pagesToolDestinations(navController, motion)
+    securityToolDestinations(navController, motion)
     toolConfigureScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
@@ -158,7 +166,9 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
         motion = motion,
         onFinished = { tool, inputs, outputs ->
             // Picker / generic configure first; a tool screen opened without the picker otherwise.
-            if (!navController.popToolFlow()) navController.popPagesToolFlow()
+            if (!navController.popToolFlow() && !navController.popPagesToolFlow()) {
+                navController.popSecurityToolFlow()
+            }
             navController.navigateToToolResult(tool, inputs, outputs)
         },
         onLeave = { navController.popBackStack() },
@@ -218,9 +228,34 @@ private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostControll
     )
 }
 
+/**
+ * The size & security tools' own configure screens (Phase 9, `feature:tools-security`): Compress
+ * (P9.1), Protect (P9.2) and Unlock (P9.3). Start hands the screen's `ToolOptions` to Processing
+ * (Protect / Unlock carry only a `ToolSecretStore` handle, ADR-010). Back returns to the picker.
+ */
+private fun NavGraphBuilder.securityToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+    compressScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    protectScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    unlockScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+}
+
 /** Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one. */
 private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
-    if (!navigateToPagesTool(tool, files)) navigateToToolConfigure(tool, files)
+    if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {
+        navigateToToolConfigure(tool, files)
+    }
 }
 
 /**

@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Strings of :feature:tools-security (Phase 9 size & security tools). Compress = P9.1 (canvas `Compress`),
+     Protect = P9.2 (canvas `Protect`), Unlock / Remove password = P9.3 (canvas `Unlock`). -->
+<resources>
+    <!-- Shared -->
+    <plurals name="security_tool_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <!-- File card line: "24 pages · 24.6 MB". -->
+    <string name="security_tool_two">%1$s · %2$s</string>
+    <!-- TalkBack state of an expandable row. -->
+    <string name="security_expanded">Expanded</string>
+    <string name="security_collapsed">Collapsed</string>
+
+    <!-- Compress (P9.1) -->
+    <string name="compress_title">Compress PDF</string>
+    <string name="compress_level_light">Light</string>
+    <string name="compress_level_light_desc">Best quality, small saving</string>
+    <string name="compress_level_balanced">Balanced</string>
+    <string name="compress_level_balanced_desc">Sharp text, lighter images</string>
+    <string name="compress_level_extreme">Extreme</string>
+    <string name="compress_level_extreme_desc">Smallest file, softer images</string>
+    <string name="compress_recommended">Recommended</string>
+    <!-- %1$s = an estimated file size, e.g. "8.4 MB". -->
+    <string name="compress_estimate">~%1$s</string>
+    <string name="compress_little_saving">Little saving</string>
+    <string name="compress_fit_limit">Fit an upload limit</string>
+    <!-- %1$d = megabytes, e.g. "Under 2 MB". -->
+    <string name="compress_under_mb">Under %1$d MB</string>
+    <string name="compress_target_hint">We\'ll pick the strength that fits, and go stronger if needed.</string>
+    <string name="compress_estimates_note">Sizes are estimates. The result can differ a little.</string>
+    <string name="compress_cta">Compress PDF</string>
+    <!-- %1$s = an estimated file size, e.g. "8.4 MB". -->
+    <string name="compress_cta_estimate">Compress to ~ %1$s</string>
+    <!-- %1$d = megabytes. -->
+    <string name="compress_cta_target">Compress to under %1$d MB</string>
+
+    <!-- Protect (P9.2) -->
+    <string name="protect_title">Protect with password</string>
+    <string name="protect_password">Password</string>
+    <string name="protect_confirm">Confirm password</string>
+    <string name="protect_strength_too_short">Too short</string>
+    <string name="protect_strength_weak">Weak</string>
+    <string name="protect_strength_fair">Fair</string>
+    <string name="protect_strength_strong">Strong</string>
+    <string name="protect_strength_very_strong">Very strong</string>
+    <!-- TalkBack for the strength meter. %1$s = one of the strength words above. -->
+    <string name="protect_strength_description">Password strength: %1$s</string>
+    <string name="protect_match">Passwords match</string>
+    <string name="protect_mismatch">Passwords don\'t match</string>
+    <string name="protect_warning">If you forget this password, the file can\'t be opened. Nobody can recover it for you.</string>
+    <string name="protect_advanced">Advanced</string>
+    <string name="protect_advanced_aes256">AES-256 · no print or copy limits</string>
+    <string name="protect_advanced_aes128">AES-128 · no print or copy limits</string>
+    <string name="protect_encryption">Encryption</string>
+    <string name="protect_aes256">AES-256 (recommended)</string>
+    <string name="protect_aes128">AES-128 (older apps)</string>
+    <string name="protect_cta">Protect PDF</string>
+    <string name="protect_enter_password">Enter a password</string>
+    <!-- %1$d = minimum number of characters. -->
+    <string name="protect_too_short">Use at least %1$d characters</string>
+    <string name="protect_confirm_reason">Type the same password twice</string>
+
+    <!-- Unlock / Remove password (P9.3) -->
+    <string name="unlock_title">Remove password</string>
+    <string name="unlock_current_password">Current password</string>
+    <string name="unlock_owner_password">Owner password</string>
+    <string name="unlock_locked">Locked</string>
+    <string name="unlock_limited">Has limits</string>
+    <string name="unlock_note_open">The new copy will open without a password.</string>
+    <string name="unlock_note_limits">This file opens without a password but limits printing, copying or editing. Enter its owner password to remove the limits.</string>
+    <string name="unlock_note_none">This file opens without a password. The new copy will be saved without encryption.</string>
+    <string name="unlock_cta">Remove password</string>
+    <string name="unlock_enter_password">Enter the password</string>
+    <string name="unlock_not_protected">This file isn\'t password-protected</string>
+</resources>

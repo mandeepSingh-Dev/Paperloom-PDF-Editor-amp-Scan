@@ -61,15 +61,25 @@ object ToolRegistry {
             ToolId.Protect,
             ToolGroup.SecurityOptimize,
             accepts = AcceptedFiles.NotEncrypted,
+            // Built in Phase 9 (P9.2): own configure screen in feature:tools-security.
+            status = ToolStatus.Built,
             keywords = listOf("protect", "password", "encrypt", "lock")
         ),
         Tool(
             ToolId.Unlock,
             ToolGroup.SecurityOptimize,
             accepts = AcceptedFiles.EncryptedOnly,
+            // Built in Phase 9 (P9.3): own configure screen in feature:tools-security.
+            status = ToolStatus.Built,
             keywords = listOf("unlock", "remove password", "decrypt")
         ),
-        Tool(ToolId.Compress, ToolGroup.SecurityOptimize, keywords = listOf("compress", "reduce size", "smaller")),
+        Tool(
+            ToolId.Compress,
+            ToolGroup.SecurityOptimize,
+            // Built in Phase 9 (P9.1): own configure screen in feature:tools-security.
+            status = ToolStatus.Built,
+            keywords = listOf("compress", "reduce size", "smaller")
+        ),
         Tool(
             ToolId.DigitalSignature,
             ToolGroup.SecurityOptimize,

@@ -318,6 +318,17 @@ object PaperloomSizes {
 
     /** Page icon in a dock action (canvas: 22). */
     val organizeDockIcon = 22.dp
+
+    // Phase 9 (size & security tools, canvas Compress / Protect / Unlock)
+
+    /** Width of `OptionCard`'s value placeholder while it loads ("~8.4 MB"). */
+    val optionValueWidth = 56.dp
+
+    /** Height of one segment of Protect's password strength meter (canvas: 5). */
+    val strengthBarHeight = 5.dp
+
+    /** Leading icon of `NoticeCard` (canvas: 18–22). */
+    val noticeIcon = 20.dp
 }
 
 /**

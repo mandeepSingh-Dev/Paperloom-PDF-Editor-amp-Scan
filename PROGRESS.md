@@ -4,8 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 8 — Tools A: page structure — **done** (Phase 8 "Done when" passed on the owner's phone 2026-12-04)
-- **Last done:** session 8C (Claude): P8.2 Page organizer (in-memory ops with Undo / Redo, applied once on Save by
+- **Phase:** 9 — Tools B: size & security — **written, not build-verified** (session 9A, 2026-12-04)
+- **Last done:** session 9A (Claude Code): all of Phase 9 — P9.1 Compress, P9.2 Protect, P9.3 Unlock in the new
+  module `feature:tools-security` (+ processors in `core:pdf`, in-memory `ToolSecretStore` for passwords, ADR-010,
+  kit `NoticeCard`). **Not build-verified, not committed, not run on a phone.** Owner: Gradle sync (new module), then
+  build; phone test plan and Phase 9 "Done when" steps in the 9A log entry.
+  Before that: Phase 8 — Tools A: page structure — **done** (Phase 8 "Done when" passed on the owner's phone
+  2026-12-04). Session 8C (Claude): P8.2 Page organizer (in-memory ops with Undo / Redo, applied once on Save by
   the new `OrganizeProcessor`) + Phase 8 "Done when" written up — **build-verified and run on a phone 2026-12-04**
   (owner), committed (`48f6de8`); Phase 8 "Done when" passed on the owner's phone 2026-12-04.
   Before that: session 8B (Claude): P8.4 Extract pages + P8.3 Split screens on the 8A processors (plus Result
@@ -16,8 +21,9 @@
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** **Phase 9 — Tools B: size & security** (one session, fresh). Owner still owes the Phase 6
-  phone test (phase gate: each phase's "Done when" on a real phone).
+- **Next step:** owner builds 9A in Android Studio (sync first: new module `:feature:tools-security`), pastes any
+  error lines, then runs the 9A phone test plan and the Phase 9 "Done when". After that: **Phase 10 — Tools C:
+  create & scan**. Owner still owes the Phase 6 phone test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
 - **Owner rule (2026-12-02):** don't write new tests (unit, screenshot, instrumented) in any phase; still run the full
@@ -48,7 +54,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   Extract processors) ✅ (build-verified 2026-12-04) · 8B (Claude): P8.4 Extract + P8.3 Split ✅ (build-verified and run on a
   phone 2026-12-04) · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
   when" ✅ (build-verified and run on a phone 2026-12-04). Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
-- Later: Phase 9 in one session; Phase 11 stays one step per session.
+- 9A (Claude Code): P9.1 Compress + P9.2 Protect + P9.3 Unlock + Phase 9 "Done when" write-up, all in one session
+  (new module `feature:tools-security`) — written 2026-12-04, not build-verified.
+- Later: Phase 11 stays one step per session.
+
+## Phase 9 checklist
+- [x] P9.1 Compress (Claude Code, 9A) — written 2026-12-04, not build-verified, not run on a phone
+- [x] P9.2 Protect (Claude Code, 9A) — written 2026-12-04, not build-verified, not run on a phone
+- [x] P9.3 Unlock (Claude Code, 9A) — written 2026-12-04, not build-verified, not run on a phone
+- [ ] Phase 9 "Done when" — steps written in the 9A entry; not checked yet (25 MB scan smaller and never larger;
+  protected output asks for its password in Chrome and Adobe Reader)
 
 ## Phase 8 checklist
 - [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; run on a phone 2026-12-04 (Phase 8
@@ -136,6 +151,148 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-04 — P9.1 Compress + P9.2 Protect + P9.3 Unlock (session 9A)
+- **Status:** written 2026-12-04 by Claude Code; **not build-verified, not committed, not run on a phone.** No Gradle
+  run, no commit, no tests by Claude (owner rules). Starts from `09a1c35`. **New module** `:feature:tools-security`:
+  Android Studio needs a Gradle sync before the build (`settings.gradle.kts`, `app/build.gradle.kts` and
+  `.idea/gradle.xml` already list it).
+- **Decision (ADR-010, new):** passwords never travel in `ToolOptions` (the Processing route is saved state and
+  WorkManager keeps a job's input `Data` in its database). Protect / Unlock put the password into
+  `core:domain` `ToolSecretStore` (implemented by `core:data` `InMemoryToolSecretStore`: process memory only, random
+  UUID handles, 30-minute expiry) and send only the handle; the processor reads it and drops it after a successful
+  run. Process death in between → E21 "Password needed" → back to the tool screen to type it again.
+- **What was built:**
+  - `core:model`: `ToolOptions.Compress(level, targetBytes)` (`@SerialName("compress")`), `CompressLevel` (Light /
+    Balanced / Extreme; names stored in jobs, never rename), `ToolOptions.Protect(secretId, aes128)`
+    (`"protect"`), `ToolOptions.Unlock(secretId)` (`"unlock"`); `tool/CompressEstimate` (size per level,
+    `isLittleSaving`, `levelFor(target)`). `ToolRegistry`: **Compress, Protect and Unlock are Built**.
+  - `core:domain`: `tool/ToolSecretStore`, `tool/CompressRepository`.
+  - `core:data`: `security/InMemoryToolSecretStore`, bound in `di/DataModule`.
+  - `core:pdf`: `tools/CompressProcessor`, `tools/ProtectProcessor`, `tools/UnlockProcessor`, `tools/PdfProtection`,
+    `tools/compress/` (`CompressProfile`, `ImageRecompressor`, `PageImageWalker`, `PdfBoxCompressRepository`), bound
+    in the new `di/SecurityToolsModule`; `runPageTool` gained `passwordSupplied` (default false, existing callers
+    unchanged).
+  - `core:ui`: kit `NoticeCard` (+ `NoticeTone`; light/dark preview; gallery "Size & security (canvas, Phase 9)"),
+    `OptionCard(value, valueLoading)` (optional, existing callers unchanged), icon `ic_warning`, sizes
+    `optionValueWidth`, `strengthBarHeight`, `noticeIcon`.
+  - `feature:tools-security` (new): routes `CompressRoute` / `ProtectRoute` / `UnlockRoute`, `navigateToSecurityTool`,
+    `popSecurityToolFlow`, `compressScreen` / `protectScreen` / `unlockScreen`; `common/SecurityToolFile`;
+    `compress/`, `protect/` (+ `PasswordStrength`), `unlock/` (UiState, ViewModel, Screen with previews each);
+    strings; README.
+  - `:app`: `PaperloomNavHost` `securityToolDestinations`, `openConfigure` tries the security tools after the page
+    tools, a finished run also pops a security tool screen; dependency on the new module; gallery demo.
+  - Docs: ADR-010 (+ index), BUILD_PLAN Phase 9 *As built*, READMEs of `core:model`, `core:domain`, `core:data`,
+    `core:pdf`, `core:ui`, `feature:tools-security`.
+- **How it behaves:**
+  - **Compress:** estimates appear a moment after the screen opens (sizes shimmer meanwhile; if estimating fails the
+    sizes just stay hidden). Levels cap images at 200 / 150 / 110 dpi of the page's long side with JPEG quality 85 /
+    70 / 50; Light only touches images it scales down. Text, vector art, links, bookmarks and forms are untouched;
+    black-and-white (1-bit / JBIG2 / CCITT), JPEG 2000, masked and CMYK images are kept as they are. An upload limit
+    starts at the gentlest level the estimate expects to fit and keeps going stronger (up to two steps past Extreme,
+    each a full pass from the original) until it fits; the smallest result wins even if the limit can't be reached.
+    A result that isn't smaller → E42 "Already as small as it gets … we kept the original" (OK → back to the screen).
+    Owner-password-only files stay restricted; files that forbid changes → E25.
+  - **Protect:** password ≥ 6 characters, typed twice; meter Weak / Fair / Strong / Very strong; the button says why
+    it's off. Output `<name>_protected.pdf` opens only with that password in any reader; AES-256 (AES-128 under
+    Advanced); no print / copy limits; the password is also the owner password.
+  - **Unlock:** the picker already allows only protected files. Kinds: needs an open password ("Locked", "Current
+    password"); opens freely but has limits ("Has limits", "Owner password" + explanation); encrypted without
+    either (no field, "saved without encryption"). Wrong password → E22 under the field + shake, before any job.
+    Owner password → all security removed; open password only → opens without a password but keeps its limits.
+    Output `<name>_unlocked.pdf`.
+- **Differences from the canvas / plan:**
+  - Protect uses the shared `ToolScaffold` header (group glow + big title) instead of the canvas's dark hero with a
+    lock badge (P7.4 made the scaffold the configure layout for Protect too).
+  - "New copy vs replace original" (Protect plan line, Unlock canvas) is not a switch on these screens: the Result's
+    Save as sheet (P7.7) already offers New copy / Replace original for one-in one-out runs.
+  - Protect's "Advanced" opens an AES-256 / AES-128 choice (print / copy limits belong to the later Permissions
+    tool). Compress hides upload-limit chips at or above the file's size and shows a hint line when one is chosen.
+    Unlock shows no page thumbnail (a locked file can't be drawn).
+- **Known limits / watch-outs:**
+  - Compress can't shrink fonts or pack objects into object streams (PdfBox 2 can't write them), so text-only PDFs
+    often end in E42; that's the intended "keep the original". Upload limits on big scans can take several passes.
+  - Estimates sample the 4 biggest eligible images; files with very mixed images can differ more.
+  - Protect / Unlock jobs can't finish after process death (by design, ADR-010): E21, type the password again.
+  - The Processing failure for E21 shows "Password needed" (catalogue); its button leaves back to the tool screen.
+  - Possible build findings to fix (don't baseline): detekt `LongMethod` / `CyclomaticComplexMethod` on
+    `UnlockViewModel.start` or `CompressProcessor`, `ReturnCount`, compose-rules on the screens, import order
+    (spotlessApply fixes it), `TooManyFunctions` in `ProtectScreen.kt`.
+- **Phone test plan (9A, owner; debug build):** have a big scanned PDF (ideally ~25 MB, photographed / colour scan),
+  a text-only PDF (e.g. exported from a word processor), a PDF that's not protected, a PDF with an open password you
+  know, and (if you have one) a PDF that opens freely but blocks printing/copying, plus its owner password.
+  1. **Tools hub:** Compress, Protect PDF and Unlock open their picker (no "comes in a later update"). In Unlock's
+     picker unprotected files are greyed "Not password-protected"; in Protect's picker protected files are greyed
+     "Already password-protected".
+  2. **Compress screen:** pick the big scan → glow, "Compress PDF", file card with "N pages" and the size on the
+     right; three cards Light / Balanced (badge "Recommended", selected) / Extreme; their sizes shimmer, then show
+     "~X MB" decreasing Light → Extreme; chips "Under 1 MB / 2 MB / 5 MB" (only those smaller than the file); note
+     "Sizes are estimates…"; button "Compress to ~ X MB" matching the selected card.
+  3. Tap Light / Extreme → selection and button text follow. Tap "Under 2 MB" → chip filled, no card selected, hint
+     line, button "Compress to under 2 MB"; tap the chip again → back to the last level.
+  4. Balanced → Compress → Processing ("Working on page 7 of 24") → Result "<name>_compressed.pdf" with "24.6 MB →
+     X MB" and a green "% smaller" pill; Open → pages look right (text sharp, photos a bit softer). Save as works.
+  5. Extreme on the same file → smaller still; "Under 1 MB" → result ≤ 1 MB if possible, otherwise the smallest it
+     could make (still smaller than the original).
+  6. Compress the text-only PDF (any level) → either a small saving, or the failure view "Already as small as it gets
+     — … we kept the original" with OK → back to the Compress screen. Never a bigger file.
+  7. Leave the app during a big compress (Home) → notification progress; come back → Result.
+  8. **Protect screen:** pick the unprotected PDF → "Protect with password", file card with size; type "abc" →
+     meter red "Too short", button disabled "Use at least 6 characters"; "abcdefgh" → Weak; "Delhi@2026" → Strong
+     (3 bars, green); keyboard Next jumps to Confirm; type a different confirm → "Passwords don't match" once it's as
+     long (or on Done) and button "Type the same password twice"; matching → green "Passwords match", button enabled.
+  9. Amber warning card visible; Advanced row "AES-256 · no print or copy limits" → tap → AES-256 / AES-128 switch
+     appears; pick AES-128 → summary changes; tap row again → collapses.
+  10. Protect PDF → Processing → Result "<name>_protected.pdf" → Open → the app's password dialog appears; the
+      password opens it. Save as → open the saved file in **Chrome** and **Adobe Reader** → both ask for the password
+      and open with it.
+  11. **Unlock screen:** pick the PDF with an open password → "Remove password", card "Locked · size" with Change
+      (back to the picker), "Current password" field, green "The new copy will open without a password.", button
+      disabled "Enter the password". Type a wrong password → Remove password → "That password didn't work. Check it and
+      try again." under the field + shake, no Processing. Right password → Processing → Result "<name>_unlocked.pdf" → opens without a password
+      in the app, Chrome and another PDF app.
+  12. The PDF with limits only (if you have one): card "Has limits", field "Owner password", the explanation note;
+      a wrong password → error under the field; the owner password → output opens and prints without limits.
+  13. Unlock the file you protected in step 10 with its password → output opens freely (round trip).
+  14. Dark mode, font scale 2.0 (cards and fields grow, nothing clipped), TalkBack (level cards are radio buttons
+      with their sizes; the meter reads "Password strength: Strong"; the Advanced row says Expanded / Collapsed;
+      password fields offer show/hide), "Remove animations" on (no shimmer motion, sections appear without sliding).
+  15. Regression: Merge / Split / Extract / Organize still open their screens and run; Result "Continue with →
+      Compress / Protect" now opens these screens with the output; the generic configure screen still works for the
+      dev Copy PDF tool (debug menu); gallery shows "Size & security (canvas, Phase 9)".
+- **Phase 9 "Done when" (BUILD_PLAN): written up, not checked yet.** On the owner's phone, after the build:
+  1. **25 MB scan smaller, never larger:** Compress the ~25 MB scanned PDF with Balanced → Result shows a clear saving
+     (expect well over 30 % on photo / colour scans); Extreme → smaller again; open both, every page present and
+     readable. Then compress a file that can't shrink (text-only, or the Extreme output again) → E42 "we kept the
+     original" and no output file; nothing on Result is ever larger than the input.
+  2. **Protected file asks for its password elsewhere:** Protect any PDF (AES-256) → Save as → open the saved file in
+     **Chrome** and in **Adobe Acrobat Reader** → both ask for the password, a wrong one is refused, the right one
+     opens it. Optional: repeat with AES-128.
+  3. Corpus tests: none written (owner rule 2026-12-02); `./gradlew test` must still pass with the existing tests.
+- **Commit message (ready to paste):**
+  ```
+  Phase 9: Compress, Protect and Unlock (session 9A, Claude Code)
+
+  - feature:tools-security (new module): Compress screen (Light/Balanced/Extreme
+    with estimated sizes, upload-limit chips), Protect screen (password + confirm,
+    strength meter, warning, AES-256/AES-128), Unlock screen (lock kind check,
+    password verified before the job); routes, navigateToSecurityTool,
+    popSecurityToolFlow
+  - core:pdf: CompressProcessor (image downscale + JPEG re-encode, content
+    deflate, upload-limit ladder, E42 keeps the original), ProtectProcessor,
+    UnlockProcessor, PdfProtection, compress/ helpers, PdfBoxCompressRepository
+    estimates; SecurityToolsModule
+  - core:domain/core:data: ToolSecretStore + in-memory implementation (ADR-010:
+    passwords never in ToolOptions, routes or WorkManager data)
+  - core:model: ToolOptions Compress/Protect/Unlock, CompressLevel,
+    CompressEstimate; Compress, Protect, Unlock marked Built
+  - core:ui: NoticeCard kit component, OptionCard value/valueLoading, sizes
+  - app: security tool destinations and dependency, gallery demo
+  - Docs: ADR-010, BUILD_PLAN As built, PROGRESS (9A log, phone tests,
+    Phase 9 Done when), READMEs
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-04 — P8.2 Page organizer + Phase 8 "Done when" (session 8C)
 - **Status:** written 2026-12-04 by Claude Code; **build-verified and run on a phone 2026-12-04** by the owner

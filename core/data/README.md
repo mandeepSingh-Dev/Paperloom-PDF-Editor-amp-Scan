@@ -11,4 +11,6 @@ Repository implementations for files and persistence: MediaStore / All files acc
   - `library/`: Room repositories for recents, favourites, reading positions, signature index, tool history.
   - `settings/`: `DataStoreSettingsRepository` (Preferences DataStore, corrupt file → defaults).
   - `security/` (P6.3): `TinkRememberedPasswordRepository` — "Remember for this file" passwords, AES-256-GCM via a Tink keyset whose master key lives in the Android Keystore (ADR-007; not the deprecated `EncryptedSharedPreferences`). Own DataStore file `remembered_passwords`, keyed by SHA-256 of the URI (no URIs stored there). Dependency `tink-android`.
+  - `security/InMemoryToolSecretStore` (Phase 9, ADR-010): `ToolSecretStore` in process memory only (random UUID
+    handles, 30-minute expiry), so Protect / Unlock passwords never reach WorkManager's database or saved state.
   - `di/DataModule` binds everything.

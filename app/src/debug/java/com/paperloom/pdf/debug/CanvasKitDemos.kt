@@ -2,7 +2,8 @@
  * Gallery demos for the canvas UI kit (`:app` debug, Phase 4K).
  *
  * One function per kit step, so each P4K step adds its pieces here next to the canvas they copy.
- * Kit pieces added by feature steps join here too (P6.1: `PdfPageImage`; 8B: `SelectablePageTile`).
+ * Kit pieces added by feature steps join here too (P6.1: `PdfPageImage`; 8B: `SelectablePageTile`;
+ * Phase 9: `NoticeCard`, `OptionCard` with a value).
  * Debug-only: the gallery never ships in release builds.
  */
 package com.paperloom.pdf.debug
@@ -32,6 +33,9 @@ import com.paperloom.pdf.core.ui.component.CreateFab
 import com.paperloom.pdf.core.ui.component.FileRow
 import com.paperloom.pdf.core.ui.component.FolderRow
 import com.paperloom.pdf.core.ui.component.IconButtonStyle
+import com.paperloom.pdf.core.ui.component.NoticeCard
+import com.paperloom.pdf.core.ui.component.NoticeTone
+import com.paperloom.pdf.core.ui.component.OptionCard
 import com.paperloom.pdf.core.ui.component.PaperloomBottomBar
 import com.paperloom.pdf.core.ui.component.PdfPageImage
 import com.paperloom.pdf.core.ui.component.ProBadge
@@ -93,6 +97,27 @@ internal fun PageTilesDemo() {
                 selected = page in selected,
                 onClick = { selected = if (page in selected) selected - page else selected + page },
                 modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+/** Phase 9: notice cards (Protect, Unlock) and option cards with a size value (Compress). */
+@Composable
+internal fun SecurityToolsDemo() {
+    var level by remember { mutableIntStateOf(1) }
+    Column(verticalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.sm)) {
+        NoticeCard(text = "If you forget this password, the file can't be opened.", tone = NoticeTone.Warning)
+        NoticeCard(text = "The new copy will open without a password.", tone = NoticeTone.Success)
+        val levels = listOf("Light" to "~20.1 MB", "Balanced" to "~8.4 MB", "Extreme" to null)
+        levels.forEachIndexed { index, (title, size) ->
+            OptionCard(
+                title = title,
+                description = null,
+                selected = level == index,
+                onClick = { level = index },
+                value = size,
+                valueLoading = size == null
             )
         }
     }

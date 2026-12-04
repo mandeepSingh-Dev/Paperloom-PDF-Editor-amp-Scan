@@ -16,3 +16,4 @@ To change a decision, add a new ADR that supersedes the old one; don't rewrite h
 | [007](ADR-007-privacy.md) | Privacy and data handling | Accepted |
 | [008](ADR-008-analytics-events.md) | Analytics events | Accepted |
 | [009](ADR-009-design-system-and-motion.md) | Design system, reusable components and motion | Accepted |
+| [010](ADR-010-tool-passwords.md) | Passwords for background tool jobs | Accepted (Phase 9) |
