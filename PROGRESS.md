@@ -4,10 +4,10 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
-- **Phase:** 8 — Tools A: page structure
+- **Phase:** 8 — Tools A: page structure — **done** (Phase 8 "Done when" passed on the owner's phone 2026-12-04)
 - **Last done:** session 8C (Claude): P8.2 Page organizer (in-memory ops with Undo / Redo, applied once on Save by
   the new `OrganizeProcessor`) + Phase 8 "Done when" written up — **build-verified and run on a phone 2026-12-04**
-  (owner); Phase 8 "Done when" steps (log below) not yet confirmed.
+  (owner), committed (`48f6de8`); Phase 8 "Done when" passed on the owner's phone 2026-12-04.
   Before that: session 8B (Claude): P8.4 Extract pages + P8.3 Split screens on the 8A processors (plus Result
   handling a ZIP output) — **build-verified and run on a phone 2026-12-04** (owner), committed (`a5610d4`).
   Before that: session 8A (Claude): P8.1 Merge + Phase 8 groundwork (module `feature:tools-pages`, `ToolOptions`
@@ -16,8 +16,7 @@
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** owner commits 8C and checks the Phase 8 "Done when" steps (big merge; every output opens in Chrome
-  and another PDF app; log below). After that: Phase 9 (one session). Owner still owes the Phase 6
+- **Next step:** **Phase 9 — Tools B: size & security** (one session, fresh). Owner still owes the Phase 6
   phone test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
@@ -52,11 +51,13 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 8 checklist
-- [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; phone test pending
+- [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; run on a phone 2026-12-04 (Phase 8
+  "Done when")
 - [x] P8.2 Page organizer (Claude, 8C) — build-verified and run on a phone 2026-12-04
 - [x] P8.3 Split (Claude, 8B) — build-verified and run on a phone 2026-12-04
 - [x] P8.4 Extract pages (Claude, 8B) — build-verified and run on a phone 2026-12-04
-- [ ] Phase 8 "Done when" (8C) — written up 2026-12-04 (steps in the 8C log entry); not checked on a phone yet
+- [x] Phase 8 "Done when" (8C) — passed on the owner's phone 2026-12-04 (big merge, outputs open in Chrome and
+  another PDF app); per-tool corpus tests not written (owner rule)
 
 ## Phase 7 checklist
 - [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
@@ -206,6 +207,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
       "3 pages selected", Save / Undo / Redo are named; "Remove animations" on (no tilt / scale / turn animation).
   12. Regression: Extract still shows its 4-column grid (tiles unrotated) and works; Merge and Split still work;
       Result "Continue with" still opens its tools.
+- **Update 2026-12-04:** owner built 8C, ran it on the phone ("everything working fine") and committed it as
+  `48f6de8`; the Phase 8 "Done when" steps below passed on the owner's phone the same day (part 3, corpus tests, stays
+  open: no new tests by owner rule).
 - **Phase 8 "Done when" (BUILD_PLAN): written up, not checked yet.** On the owner's phone:
   1. **Big merge:** Tools → Merge → pick 10 PDFs with 300+ pages in total (e.g. several 30–60 page files plus a big
      scan) → Merge → Processing finishes without a crash or "out of memory"; leave the app mid-job (Home) and come

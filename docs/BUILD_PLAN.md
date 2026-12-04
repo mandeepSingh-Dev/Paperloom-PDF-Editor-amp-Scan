@@ -484,7 +484,8 @@ no Android Studio agent steps).** Run in order; screens read the canvas directly
   long press lifts, edge auto-scroll; TalkBack Move earlier / later); "Discard changes?" on back. Save sends
   `ToolOptions.Organize` (page order as `OrganizePages` text) → `core:pdf` `OrganizeProcessor` → `PageOpsRepository`
   writes `<name>_organized.pdf` once. Organize is Built in the registry. Redo next to Undo and no drop-marker bar are
-  the differences from the canvas. Phase 8 "Done when" steps are in the 8C `PROGRESS.md` entry (not checked yet).
+  the differences from the canvas. Phase 8 "Done when" steps are in the 8C `PROGRESS.md` entry (passed on the owner's
+  phone 2026-12-04; corpus tests not written, owner rule).
 - **P8.3 Split.** *Owner: Claude Code (8B).* Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
   *As built (8B, build-verified and run on a phone 2026-12-04):* `SplitRoute` → `SplitScreen` on `ToolScaffold` with
   `ToolOptions.Split` to the 8A `SplitProcessor`. 2 × 2 mode tiles (group gradient when selected); preview strip of
