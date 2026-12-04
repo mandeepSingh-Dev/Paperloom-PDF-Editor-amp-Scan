@@ -5,13 +5,17 @@
 
 ## Current status
 - **Phase:** 8 — Tools A: page structure
-- **Last done:** session 8A (Claude): P8.1 Merge + Phase 8 groundwork (module `feature:tools-pages`, `ToolOptions`
+- **Last done:** session 8B (Claude): P8.4 Extract pages + P8.3 Split screens on the 8A processors (plus Result
+  handling a ZIP output) — written 2026-12-04, **not build-verified**; phone test plan in the log below.
+  Before that: session 8A (Claude): P8.1 Merge + Phase 8 groundwork (module `feature:tools-pages`, `ToolOptions`
   through route → job → processor, Merge / Split / Extract processors in `core:pdf`) — **build-verified 2026-12-04**
   (owner, Android Studio); phone test not run yet. Session 7D (debug picker shortcuts removed, Phase 7 "Done when" passed on the owner's phone) —
   committed (`3b2ff1e`); its small debug-only change is checked by the same build.
   Session 7C-2: P7.6 Result + P7.7 Save as sheet — build-verified and phone-tested 2026-12-03 (commit `9a20e10`).
   Sessions 7A, 7B, 7C-1 build-verified and run on a phone 2026-12-03.
-- **Next step:** owner runs the 8A phone test plan (log below) and commits 8A; then **session 8B (Claude): P8.4 Extract + P8.3 Split** (fresh session). Owner still owes the Phase 6
+- **Next step:** owner builds 8B in Android Studio (`spotlessApply`, then `spotlessCheck detekt lint assembleDebug
+  assembleRelease test`), pastes any error lines, runs the 8A and 8B phone test plans (log below) and commits; then
+  **session 8C (Claude): P8.2 Page organizer + Phase 8 "Done when"** (fresh session). Owner still owes the Phase 6
   phone test (phase gate: each phase's "Done when" on a real phone).
 - **Owner rule (2026-12-03):** Claude edits files only and runs no Gradle builds; it tells the owner when to build in
   Android Studio, fixes pasted errors, and doesn't commit. Use a fresh session per step.
@@ -40,15 +44,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   "Done when" ✅ (written 2026-12-03, not build-verified). Agent
   steps follow `docs/AGENT_MODE_RULES.md`.
 - 8A (Claude): P8.1 Merge + groundwork (module `feature:tools-pages`, tool options through the worker, Merge / Split /
-  Extract processors) ✅ (build-verified 2026-12-04) · 8B (Claude): P8.4 Extract + P8.3 Split · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
+  Extract processors) ✅ (build-verified 2026-12-04) · 8B (Claude): P8.4 Extract + P8.3 Split ✅ (written 2026-12-04, not
+  build-verified) · 8C (Claude): P8.2 Page organizer + Phase 8 "Done
   when". Decided 2026-12-03, revised the same day: the owner wants Claude Code for all of Phase 8 (no agent steps).
 - Later: Phase 9 in one session; Phase 11 stays one step per session.
 
 ## Phase 8 checklist
 - [x] P8.1 Merge (Claude, 8A, with Phase 8 groundwork) — build-verified 2026-12-04; phone test pending
 - [ ] P8.2 Page organizer (Claude, 8C)
-- [ ] P8.3 Split (Claude, 8B)
-- [ ] P8.4 Extract pages (Claude, 8B)
+- [x] P8.3 Split (Claude, 8B) — written 2026-12-04; not build-verified; phone test pending
+- [x] P8.4 Extract pages (Claude, 8B) — written 2026-12-04; not build-verified; phone test pending
 
 ## Phase 7 checklist
 - [x] P7.1 Tool registry (Claude, 7A) — build-verified and phone-tested 2026-12-03
@@ -127,6 +132,125 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-04 — P8.4 Extract pages + P8.3 Split (session 8B)
+- **Status:** written 2026-12-04 by Claude Code; **not build-verified** (owner builds in Android Studio). No Gradle
+  run, no commit, no tests by Claude (owner rules). Starts from `288a3ef`; 8A's phone test still pending. No new
+  module (no Gradle sync needed beyond the usual).
+- **What was built:**
+  - `core:common`: `pagerange/PageRangeFormatter` (pages → "1-3,7", or "1–3, 7" for display).
+  - `core:ui`: kit component `SelectablePageTile` (page image, check circle, number; selected = brand border, shadow,
+    filled check; Role.Checkbox + "Page 3 of 12"; light/dark preview; gallery "Page tiles (canvas, 8B)");
+    `PdfThumbnail(contentScale = …)` (default Crop, unchanged for existing callers; Fit for page grids);
+    `sharePdf(…, mimeType)` + `ZIP_MIME_TYPE`; sizes `pageTileCheck`, `pageTileCheckGlyph`, `splitModeTileHeight`,
+    `splitStripPageWidth/Height`, `splitCutMarkWidth/Height`, `splitRangeDot`, `splitRangeBoxWidth/Height`; string
+    `page_tile_description`.
+  - `core:model` `ToolRegistry`: Split and Extract pages are **Built**.
+  - `feature:tools-pages`: `common/PagesToolFile` + `loadPagesToolFile` (name, size, page count, "Report.pdf · 12
+    pages · 5.8 MB", page image requests); routes `ExtractRoute(documentUri)` / `SplitRoute(documentUri)`,
+    `navigateToPagesTool` opens them, `popPagesToolFlow` also removes them, `extractScreen` / `splitScreen`.
+    `extract/` (`ExtractUiState`, `ExtractViewModel`, `ExtractScreen` / `ExtractContent`, `ExtractPreviews`) and
+    `split/` (`SplitUiState`, `SplitViewModel`, `SplitScreen` / `SplitContent`, `SplitComponents.kt`,
+    `SplitRangeList.kt`, `SplitPreviews`), icons `ic_split_ranges/every/single/size`, strings `pages_tool_*`,
+    `extract_*`, `split_*`.
+  - `feature:tools` Result: a ZIP output (`ResultFile.isZip`, by `.zip` URI) shows only Share (sent as
+    `application/zip`) and Delete — no Open, Rename, Save to, Print — and the run gets no "Continue with" chips.
+  - `:app`: `PaperloomNavHost` adds `extractScreen` / `splitScreen` (Back = pop to the picker, Start = Processing with
+    options); gallery entry.
+  - Docs: BUILD_PLAN P8.3 / P8.4 *As built*; READMEs of `core:common`, `core:ui`, `feature:tools`,
+    `feature:tools-pages`.
+- **Extract (canvas `Extract`):** title + "name · 12 pages · size", chips All · Odd · Even · Clear (the chip matching
+  the selection is highlighted), 4-column lazy grid of `SelectablePageTile`s with the real pages, "4 selected" pill,
+  kit `PageRangeField` synced both ways (tapping pages rewrites it as "1–3, 7"; valid typing re-selects the grid;
+  invalid text keeps the last selection and shows E43 + shake only on Done / Start), segmented One PDF / One PDF per
+  page, CTA "Extract 4 pages" (disabled "Select pages to extract" with nothing selected).
+- **Split (canvas `Split`):** title + file line, 2 × 2 mode tiles (selected = group gradient; "Every 4 pages" and "Max
+  2 MB each" show the current values), "Preview" strip of every page (real page images, framed in their part's
+  pastel) with gradient cut marks, then per mode: range rows "● File 1 · Pages 1 to 3 · ✕" + "+ Add range" / a
+  "Pages per file" slider / size chips 1 · 2 · 5 · 10 MB; helper card ("12 pages → 3 files of 4 pages each.",
+  "Creates 12 files, one for each page.", "About 3 files, each under 2 MB. Pages are never split."); segmented
+  Separate PDFs / One ZIP; naming line "Named X_part1.pdf, part2…" or "Saved as X_split.zip"; CTA "Split into 3
+  files" ("Split into about 3 files" by size).
+- **Differences from the canvas / plan:**
+  - "By ranges" is kept as cuts: parts always run from page 1 to the end with no gaps or overlaps. The range rows show
+    their pages but aren't typed into; cuts are made by tapping between pages in the strip, "+ Add range" halves the
+    longest part, ✕ joins a part to its neighbour. The screen opens with one cut in the middle (two halves).
+  - The canvas doesn't draw controls for N, the size limit or ZIP: added a slider (hidden for 2-page files), size
+    chips and a Separate PDFs / One ZIP switch. The naming line moved from above the button into the options (the
+    scaffold's CTA has no slot for it).
+  - Strip gaps in "By ranges" are 24 dp wide × 48 dp tall buttons (not 48 × 48) so about a dozen pages fit across;
+    TalkBack reads "Cut after page 3" / "Remove cut after page 3". Strip pages are 34 × 46 dp (canvas 19 × 26) so the
+    real page reads.
+  - Extract's "4 selected" pill sits above the field (the kit field has no trailing slot); the page tile shape is
+    portrait 3:4 with the page fitted inside.
+  - Single-file tools show no selected-file card or "Change" (canvas draws none); Back returns to the picker. A file
+    that can't be read (password, damaged, gone) shows the kit `ErrorView` with Retry / Choose another file.
+  - Disabled reasons: "This file has only one page", "Tap between pages to add a cut" (ranges with no cut), "The whole
+    file is already under 2 MB" (by size). By size with an unknown file size: "Split by size", helper "Each file
+    under 2 MB where possible".
+  - ZIP results can't be saved to Downloads or opened from the Result card (only shared or deleted): saving a ZIP
+    needs a non-PDF path in `DownloadsWriter` / Save as — left for later.
+- **Notes / watch-outs:**
+  - Possible build findings (fix, don't baseline): compose-rules on composables with several emitters (wrapped in
+    Columns already), detekt `TooManyFunctions` (Split pieces split over two files), `CyclomaticComplexMethod` on
+    `SplitViewModel.onEvent` (9 branches) or the `SplitUiState` getters, `ReturnCount` in `PageRangeFormatter`.
+  - Every page image uses the app's `PdfPageFetcher` (`PdfPageRequest`) through `RenderSessionCache`, so a long file
+    renders lazily from one open session; Extract tiles use 240 px, strip pages 120 px.
+  - Settings aren't kept across process death (same as Merge).
+- **Phone test plan (debug build; a 12+ page PDF, a 1-page PDF, a password-protected PDF, a big scan ≥ 6 MB):**
+  1. Tools tab → Extract pages (no "comes in a later update") → pick the 12-page file → **Extract pages** screen:
+     glow, title, "name · 12 pages · size", chips, 4-column grid with real page images, "0 selected", empty field,
+     One PDF selected, button disabled with "Select pages to extract".
+  2. Tap pages 1, 2, 3, 7: purple border + check, numbers purple; field shows "1–3, 7", pill "4 selected", button
+     "Extract 4 pages". Tap 7 again: deselected, field "1–3".
+  3. Chips: All (chip highlighted, all pages checked), Odd, Even, Clear. Type "2-4, 9" in the field: grid follows at
+     once. Type "0" or "99" → nothing changes while typing; keyboard Done → E43 text under the field + shake; Start
+     → same.
+  4. Select 1–3, 7 → Extract → Processing → Result "<name>_extracted.pdf", 4 pages; open it: pages 1, 2, 3, 7.
+  5. Again with "One PDF per page" and 3 pages → Result lists 3 files `<name>_page1.pdf` … each one page.
+  6. Tools → Split → the 12-page file → **Split PDF** screen: four tiles (By ranges selected, gradient), preview strip
+     of all pages with one cut in the middle (two colours), rows "File 1 · Pages 1 to 6", "File 2 · Pages 7 to 12",
+     "Named <name>_part1.pdf, part2…", button "Split into 2 files".
+  7. Tap between pages 3 and 4 in the strip → new cut mark, three rows, "Split into 3 files"; tap it again → removed.
+     "+ Add range" halves the longest part; ✕ on a row joins it to the next one (last row: to the one before); with
+     one part left ✕ is disabled and the button says "Tap between pages to add a cut".
+  8. Split by ranges into 3 → Result "3 files ready" with `<name>_part1.pdf` … `_part3.pdf`, page counts matching
+     the rows; each opens.
+  9. Every N: tile shows "Every 4 pages", slider "Pages per file 4 pages", helper "12 pages → 3 files of 4 pages
+     each."; set 5 → "… (the last one shorter)", tile "Every 5 pages", strip cuts after 5 and 10. Run it.
+  10. Single pages: helper "Creates 12 files, one for each page.", 12 cuts in the strip; run → 12 outputs.
+  11. By file size on the big scan: chips 1 / 2 / 5 / 10 MB, helper "About N files, each under 2 MB…", button "Split
+      into about N files"; run → every part ≤ 2 MB where a single page allows (check sizes on the Result cards). On a
+      small file with 10 MB → button disabled "The whole file is already under 10 MB".
+  12. One ZIP + any mode → naming line "Saved as <name>_split.zip" → Result shows one card `<name>_split.zip` with
+      size, only Share and Delete (no Open / Rename / Save to / Print) and no "Continue with"; Share → share sheet
+      offers ZIP targets (e.g. Files / Drive), the ZIP holds the parts.
+  13. The 1-page PDF in Split → button disabled "This file has only one page". The password-protected PDF in Extract
+      or Split → error view "Password required" with its actions; Choose another file → back to the picker.
+  14. Outputs open in Chrome and one other PDF app. Dark mode; font scale 2.0 (tiles and rows grow, nothing clipped);
+      TalkBack: page tiles read "Page 3 of 12, checked/not checked", mode tiles are radio buttons, strip gaps read
+      "Cut after page 3"; "Remove animations" on.
+  15. Regression: Merge still works (8A plan steps 1, 5); Result for a normal PDF still shows all buttons and
+      "Continue with"; Result "Continue with → Merge" still opens the picker; Compress still says "comes in a later
+      update".
+- **Commit message (ready to paste):**
+  ```
+  P8.3 + P8.4: Split and Extract pages screens (session 8B, Claude Code)
+
+  - feature:tools-pages: Extract pages screen (page grid synced with the range field, All/Odd/Even/
+    Clear, one PDF or one per page) and Split screen (by ranges with cuts in a preview strip, every N
+    pages, single pages, by size; separate PDFs or one ZIP; naming line); ExtractRoute/SplitRoute,
+    shared PagesToolFile loader
+  - core:ui: SelectablePageTile kit component (+ gallery), PdfThumbnail contentScale, sharePdf
+    mimeType + ZIP_MIME_TYPE, Split/Extract sizes
+  - core:common: PageRangeFormatter
+  - core:model: Split and Extract pages marked Built
+  - feature:tools: Result handles a ZIP output (Share/Delete only, no Continue with)
+  - app: Extract/Split destinations
+  - Docs: BUILD_PLAN As built, PROGRESS, READMEs
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-03 — P8.1 Merge + Phase 8 groundwork (session 8A)
 - **Status:** written 2026-12-03; **build-verified 2026-12-04** by the owner in Android Studio (build passed);

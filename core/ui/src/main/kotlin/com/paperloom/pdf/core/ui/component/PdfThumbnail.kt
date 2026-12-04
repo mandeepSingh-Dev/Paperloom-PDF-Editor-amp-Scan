@@ -5,7 +5,8 @@
  * Shows the real first-page thumbnail when one is cached; until then (or if loading fails) a
  * drawn placeholder page: paper, one pastel accent line and a few grey text lines, like the
  * canvas. A small red "PDF" tag can sit on the bottom-right corner, half outside the page.
- * Used by file rows, file cards, pickers and tool screens.
+ * Used by file rows, file cards, pickers and tool screens; with a page model (`PdfPageRequest`)
+ * it shows any page, e.g. the page grids of Extract and Split (session 8B).
  */
 package com.paperloom.pdf.core.ui.component
 
@@ -45,9 +46,17 @@ import kotlin.math.absoluteValue
  * @param tintKey any stable value (e.g. the file name) that picks the placeholder's accent
  *   colour, so one file always gets the same colour; null uses the first tint.
  * @param showPdfTag draws the red "PDF" tag on the corner.
+ * @param contentScale how the loaded image fills the page: [ContentScale.Crop] (default, file
+ *   thumbnails) or [ContentScale.Fit] where the whole page must show (page grids, session 8B).
  */
 @Composable
-fun PdfThumbnail(model: Any?, modifier: Modifier = Modifier, tintKey: Any? = null, showPdfTag: Boolean = true) {
+fun PdfThumbnail(
+    model: Any?,
+    modifier: Modifier = Modifier,
+    tintKey: Any? = null,
+    showPdfTag: Boolean = true,
+    contentScale: ContentScale = ContentScale.Crop
+) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
     val shape = RoundedCornerShape(PaperloomTheme.radii.sm)
@@ -68,7 +77,7 @@ fun PdfThumbnail(model: Any?, modifier: Modifier = Modifier, tintKey: Any? = nul
                     model = model,
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
-                    contentScale = ContentScale.Crop
+                    contentScale = contentScale
                 )
             }
         }

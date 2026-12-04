@@ -2,7 +2,7 @@
  * Gallery demos for the canvas UI kit (`:app` debug, Phase 4K).
  *
  * One function per kit step, so each P4K step adds its pieces here next to the canvas they copy.
- * Kit pieces added by feature steps join here too (P6.1: `PdfPageImage`).
+ * Kit pieces added by feature steps join here too (P6.1: `PdfPageImage`; 8B: `SelectablePageTile`).
  * Debug-only: the gallery never ships in release builds.
  */
 package com.paperloom.pdf.debug
@@ -41,6 +41,7 @@ import com.paperloom.pdf.core.ui.component.QuickActionTile
 import com.paperloom.pdf.core.ui.component.ScreenTitleBar
 import com.paperloom.pdf.core.ui.component.SearchField
 import com.paperloom.pdf.core.ui.component.SectionHeader
+import com.paperloom.pdf.core.ui.component.SelectablePageTile
 import com.paperloom.pdf.core.ui.component.SelectedFileCard
 import com.paperloom.pdf.core.ui.component.SettingsGroup
 import com.paperloom.pdf.core.ui.component.SettingsRow
@@ -77,6 +78,30 @@ internal fun ViewerPageDemo() {
 private object ViewerDemo {
     /** A4 portrait width ÷ height. */
     const val PORTRAIT = 0.707f
+}
+
+/** Session 8B: selectable page tiles (Extract's grid, the organizer next); tap to toggle. */
+@Composable
+internal fun PageTilesDemo() {
+    var selected by remember { mutableStateOf(setOf(1, 3)) }
+    Row(horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.sm)) {
+        (1..PageTilesDemoValues.PAGES).forEach { page ->
+            SelectablePageTile(
+                model = null,
+                pageNumber = page,
+                pageCount = PageTilesDemoValues.PAGES,
+                selected = page in selected,
+                onClick = { selected = if (page in selected) selected - page else selected + page },
+                modifier = Modifier.weight(1f)
+            )
+        }
+    }
+}
+
+/** Demo values for [PageTilesDemo]. */
+private object PageTilesDemoValues {
+    /** Tiles in the row (one grid row of Extract). */
+    const val PAGES = 4
 }
 
 /** P4K.2: title bar with outlined actions, both section header looks, create button, bottom bar. */

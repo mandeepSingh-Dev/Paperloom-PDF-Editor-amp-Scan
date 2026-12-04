@@ -477,7 +477,20 @@ no Android Studio agent steps).** Run in order; screens read the canvas directly
   registry; Split / Extract processors are bound but their tools stay "coming soon" until 8B.
 - **P8.2 Page organizer.** *Owner: Claude Code (8C).* Grid select, drag to reorder, rotate, delete, duplicate, extract, reverse, odd/even, Undo/Redo; operations kept in memory and applied once on Save. *Canvas:* `Organize`
 - **P8.3 Split.** *Owner: Claude Code (8B).* Ranges, every N pages, single pages, by size; cut-mark preview strip; output naming; separate files or ZIP. *Canvas:* `Split`
+  *As built (8B, written 2026-12-04, not build-verified):* `SplitRoute` → `SplitScreen` on `ToolScaffold` with
+  `ToolOptions.Split` to the 8A `SplitProcessor`. 2 × 2 mode tiles (group gradient when selected); preview strip of
+  every page framed in its part's colour with gradient cut marks; "By ranges" is kept as cuts (parts always cover the
+  file): tap between pages to cut, "+ Add range" halves the longest part, ✕ joins parts; "Pages per file" slider;
+  size chips 1 / 2 / 5 / 10 MB (estimate like the processor); helper card; Separate PDFs / One ZIP; naming line
+  "Named X_part1.pdf, part2…" / "Saved as X_split.zip"; CTA "Split into 3 files". Result handles the ZIP output
+  (Share / Delete only, no "Continue with"); saving a ZIP to Downloads is not built yet.
 - **P8.4 Extract pages.** *Owner: Claude Code (8B).* Grid selection synced with range field ("1–3, 7"); one PDF or one per page. *Canvas:* `Extract`
+  *As built (8B, written 2026-12-04, not build-verified):* `ExtractRoute` → `ExtractScreen` on `ToolScaffold`
+  (`scrollable = false`) with `ToolOptions.Extract` to the 8A `ExtractProcessor`. Quick chips All / Odd / Even /
+  Clear; 4-column lazy grid of the new kit `SelectablePageTile` (real page images via `PdfPageRequest`; reused by the
+  organizer in 8C); "4 selected"; kit `PageRangeField` synced both ways through `PageRangeParser` /
+  the new `PageRangeFormatter` (E43 on Done / Start only); One PDF / One PDF per page; CTA "Extract 4 pages". Shared
+  `PagesToolFile` loader; unreadable files show the kit `ErrorView`.
 
 **Done when:** merge of 10 files / 300+ pages doesn't crash; every output opens in Chrome and another PDF app; corpus tests for each tool pass.
 

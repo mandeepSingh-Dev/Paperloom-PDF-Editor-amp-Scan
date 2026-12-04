@@ -266,6 +266,38 @@ object PaperloomSizes {
 
     /** Number badge on a Merge file's thumbnail (canvas: 22). */
     val mergeOrderBadge = 22.dp
+
+    // --- Added in session 8B (Extract P8.4, Split P8.3; canvas `Extract`, `Split`). ---
+
+    /** Check circle on a selectable page tile (canvas `Extract`: 18). */
+    val pageTileCheck = 18.dp
+
+    /** Check mark inside [pageTileCheck] (canvas: 10). */
+    val pageTileCheckGlyph = 10.dp
+
+    /** Split mode tile in the 2 × 2 grid (canvas `Split`: 64). */
+    val splitModeTileHeight = 64.dp
+
+    /** Page in Split's preview strip (canvas draws 19 × 26; larger so the real page reads). */
+    val splitStripPageWidth = 34.dp
+
+    /** Height of a page in Split's preview strip. */
+    val splitStripPageHeight = 46.dp
+
+    /** The gradient cut mark between two parts in the strip (canvas: 3 × 38). */
+    val splitCutMarkWidth = 3.dp
+
+    /** Height of the cut mark. */
+    val splitCutMarkHeight = 38.dp
+
+    /** Coloured part marker in a Split range row (canvas: 10). */
+    val splitRangeDot = 10.dp
+
+    /** From / to page boxes in a Split range row (canvas: 34 × 32). */
+    val splitRangeBoxWidth = 34.dp
+
+    /** Height of the from / to page boxes. */
+    val splitRangeBoxHeight = 32.dp
 }
 
 /**

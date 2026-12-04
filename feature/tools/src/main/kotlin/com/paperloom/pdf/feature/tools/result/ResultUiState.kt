@@ -12,6 +12,7 @@ import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.Tool
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.ui.system.PDF_MIME_TYPE
 import com.paperloom.pdf.feature.tools.saveas.SaveAsRequest
 import com.paperloom.pdf.feature.tools.saveas.SaveLocation
 import java.io.OutputStream
@@ -45,6 +46,12 @@ data class ResultFile(
 ) {
     /** The file Open, Share, Print and Rename act on: the saved copy once there is one. */
     val current: PdfDocumentRef get() = saved?.ref ?: ref
+
+    /**
+     * True for a ZIP output (Split's "one ZIP", P8.3): it can only be shared or deleted, since the
+     * viewer, printing, renaming and the Save as sheet handle PDFs only.
+     */
+    val isZip: Boolean get() = isZipUri(ref.uri)
 
     /** Hides the ref and name (ADR-007). */
     override fun toString(): String = "ResultFile(size=$sizeBytes, pages=$pageCount, saved=$saved)"
@@ -183,8 +190,11 @@ sealed interface ResultEffect {
         override fun toString(): String = "Open(<redacted>)"
     }
 
-    /** Open the share sheet for [uri] (already a shareable URI). */
-    data class Share(val uri: String) : ResultEffect {
+    /**
+     * Open the share sheet for [uri] (already a shareable URI) as [mimeType] (`application/zip`
+     * for a ZIP output).
+     */
+    data class Share(val uri: String, val mimeType: String = PDF_MIME_TYPE) : ResultEffect {
         /** Hides the URI (ADR-007). */
         override fun toString(): String = "Share(<redacted>)"
     }
@@ -207,3 +217,9 @@ sealed interface ResultEffect {
         override fun toString(): String = "ContinueWith($tool, ${files.size} files)"
     }
 }
+
+/** File-name extension of Split's ZIP output (`ToolOutputStore` keeps it, session 8A). */
+private const val ZIP_EXTENSION = ".zip"
+
+/** True when [uri] (an app-private output, `file://…/name.zip`) is a ZIP. */
+internal fun isZipUri(uri: String): Boolean = uri.endsWith(ZIP_EXTENSION, ignoreCase = true)

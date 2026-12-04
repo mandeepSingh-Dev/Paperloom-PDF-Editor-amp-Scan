@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Strings of :feature:tools-pages (Phase 8 page tools). Merge = P8.1 (session 8A), canvas `Merge`. -->
+<!-- Strings of :feature:tools-pages (Phase 8 page tools). Merge = P8.1 (session 8A), canvas `Merge`;
+     Extract pages = P8.4 and Split = P8.3 (session 8B), canvas `Extract`, `Split`. -->
 <resources>
     <string name="merge_title">Merge PDFs</string>
     <string name="merge_subtitle">Drag to set the order. Tap a file to pick pages.</string>
@@ -43,4 +44,94 @@
     <string name="merge_pages_sheet_title">Pages from %1$s</string>
     <string name="merge_pages_done">Done</string>
     <string name="merge_pages_use_all">Use all pages</string>
+    <!-- Shared by the single-file page tools (8B): the line under the title.
+         "Report.pdf · 12 pages · 5.8 MB"; %1$s = file name, %2$s = "12 pages", %3$s = file size. -->
+    <string name="pages_tool_summary_three">%1$s · %2$s · %3$s</string>
+    <string name="pages_tool_summary_two">%1$s · %2$s</string>
+    <plurals name="pages_tool_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+
+    <!-- Extract pages (P8.4, canvas `Extract`). -->
+    <string name="extract_title">Extract pages</string>
+    <string name="extract_quick_all">All</string>
+    <string name="extract_quick_odd">Odd</string>
+    <string name="extract_quick_even">Even</string>
+    <string name="extract_quick_clear">Clear</string>
+    <!-- %1$d = number of selected pages. -->
+    <string name="extract_selected_count">%1$d selected</string>
+    <string name="extract_one_pdf">One PDF</string>
+    <string name="extract_one_per_page">One PDF per page</string>
+    <plurals name="extract_cta">
+        <item quantity="one">Extract %d page</item>
+        <item quantity="other">Extract %d pages</item>
+    </plurals>
+    <string name="extract_cta_none">Extract pages</string>
+    <string name="extract_select_pages">Select pages to extract</string>
+
+    <!-- Split (P8.3, canvas `Split`). -->
+    <string name="split_title">Split PDF</string>
+    <string name="split_mode_ranges">By ranges</string>
+    <string name="split_mode_ranges_sub">Choose page ranges</string>
+    <plurals name="split_mode_every">
+        <item quantity="one">Every page</item>
+        <item quantity="other">Every %d pages</item>
+    </plurals>
+    <string name="split_mode_every_sub">Equal parts</string>
+    <string name="split_mode_single">Single pages</string>
+    <string name="split_mode_single_sub">One file per page</string>
+    <string name="split_mode_size">By file size</string>
+    <!-- %1$s = size limit, e.g. "2 MB". -->
+    <string name="split_mode_size_sub">Max %1$s each</string>
+    <string name="split_preview">Preview</string>
+    <string name="split_preview_hint">Tap between pages to add a cut</string>
+    <!-- %1$d = part number. -->
+    <string name="split_range_name">File %1$d</string>
+    <string name="split_range_pages">Pages</string>
+    <string name="split_range_to">to</string>
+    <string name="split_add_range">+ Add range</string>
+    <string name="split_every_label">Pages per file</string>
+    <!-- %1$d = megabytes. -->
+    <string name="split_size_mb">%1$d MB</string>
+    <plurals name="split_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="split_files">
+        <item quantity="one">%d file</item>
+        <item quantity="other">%d files</item>
+    </plurals>
+    <!-- "12 pages → 3 files of 4 pages each."; %1$s = "12 pages", %2$s = "3 files", %3$s = "4 pages". -->
+    <string name="split_helper_every">%1$s → %2$s of %3$s each.</string>
+    <string name="split_helper_every_rest">%1$s → %2$s of %3$s each (the last one shorter).</string>
+    <plurals name="split_helper_single">
+        <item quantity="one">Creates %d file, one for each page.</item>
+        <item quantity="other">Creates %d files, one for each page.</item>
+    </plurals>
+    <!-- %1$s = "3 files", %2$s = "2 MB". -->
+    <string name="split_helper_size">About %1$s, each under %2$s. Pages are never split.</string>
+    <string name="split_helper_size_unknown">Each file under %1$s where possible. Pages are never split.</string>
+    <string name="split_output_pdfs">Separate PDFs</string>
+    <string name="split_output_zip">One ZIP</string>
+    <!-- %1$s = the file name without .pdf. -->
+    <string name="split_named_parts">Named %1$s_part1.pdf, part2…</string>
+    <string name="split_named_zip">Saved as %1$s_split.zip</string>
+    <plurals name="split_cta">
+        <item quantity="one">Split into %d file</item>
+        <item quantity="other">Split into %d files</item>
+    </plurals>
+    <plurals name="split_cta_about">
+        <item quantity="one">Split into about %d file</item>
+        <item quantity="other">Split into about %d files</item>
+    </plurals>
+    <string name="split_cta_by_size">Split by size</string>
+    <string name="split_one_page">This file has only one page</string>
+    <!-- %1$s = size limit, e.g. "2 MB". -->
+    <string name="split_size_fits">The whole file is already under %1$s</string>
+    <string name="split_add_cut">Tap between pages to add a cut</string>
+    <!-- TalkBack. %1$d = page number; %1$s = "File 2". -->
+    <string name="split_cd_add_cut">Cut after page %1$d</string>
+    <string name="split_cd_remove_cut">Remove cut after page %1$d</string>
+    <string name="split_cd_remove_range">Remove %1$s</string>
 </resources>

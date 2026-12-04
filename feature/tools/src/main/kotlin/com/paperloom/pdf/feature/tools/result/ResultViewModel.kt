@@ -8,6 +8,8 @@
  * working copy). The user's original input is never deleted. "Save to" opens the Save as sheet
  * (P7.7, its own ViewModel), which reports back with [ResultEvent.Saved]. All file and PDF work
  * runs on IO inside the repositories; errors become catalogue texts (ADR-006).
+ * A ZIP output (Split's "one ZIP", 8B) can only be shared (as `application/zip`) or deleted and
+ * offers no "Continue with" chips.
  */
 package com.paperloom.pdf.feature.tools.result
 
@@ -27,6 +29,8 @@ import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolRegistry
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.state.BaseViewModel
+import com.paperloom.pdf.core.ui.system.PDF_MIME_TYPE
+import com.paperloom.pdf.core.ui.system.ZIP_MIME_TYPE
 import com.paperloom.pdf.core.ui.tool.labelRes
 import com.paperloom.pdf.feature.tools.R
 import com.paperloom.pdf.feature.tools.ToolResultRoute
@@ -109,6 +113,8 @@ class ResultViewModel @Inject constructor(
     private fun onFile(index: Int, action: FileAction) {
         val state = currentState
         val file = state.files.getOrNull(index)?.takeIf { it.name.isNotEmpty() && !state.isBusy } ?: return
+        // A ZIP (Split, P8.3) can only be shared or deleted; its card hides the other buttons.
+        if (file.isZip && action != FileAction.Share && action != FileAction.Delete) return
         when (action) {
             FileAction.Open -> sendEffect(ResultEffect.Open(file.current))
             FileAction.Share -> share(file)
@@ -127,7 +133,9 @@ class ResultViewModel @Inject constructor(
     private fun share(file: ResultFile) {
         viewModelScope.launch {
             when (val uri = fileRepository.shareableUri(file.current)) {
-                is AppResult.Success -> sendEffect(ResultEffect.Share(uri.value))
+                is AppResult.Success -> sendEffect(
+                    ResultEffect.Share(uri.value, if (file.isZip) ZIP_MIME_TYPE else PDF_MIME_TYPE)
+                )
                 is AppResult.Failure -> sendEffect(ResultEffect.ShowMessage(uri.error.toUiMessage().title))
             }
         }
@@ -251,7 +259,12 @@ class ResultViewModel @Inject constructor(
                 tool = tool,
                 inputs = route.inputUris.map(::PdfDocumentRef),
                 files = route.outputUris.map { ResultFile(PdfDocumentRef(it)) },
-                continueWith = continueWithFor(tool.id, route.outputUris.size)
+                // A ZIP can't be handed to another tool (they all take PDFs), so it gets no chips.
+                continueWith = if (route.outputUris.any(::isZipUri)) {
+                    emptyList()
+                } else {
+                    continueWithFor(tool.id, route.outputUris.size)
+                }
             )
         }
     }

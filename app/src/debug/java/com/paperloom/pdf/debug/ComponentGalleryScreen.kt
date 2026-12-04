@@ -81,6 +81,7 @@ fun ComponentGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             item { GallerySection("Library pieces (canvas)") { LibraryPiecesDemo() } }
             item { GallerySection("Sheets, lists & tools (canvas)") { SheetsListsDemo() } }
             item { GallerySection("Viewer page (canvas)") { ViewerPageDemo() } }
+            item { GallerySection("Page tiles (canvas, 8B)") { PageTilesDemo() } }
             item { GallerySection("Tool framework (P7.3, P7.4, P7.7)") { ToolFrameworkDemo() } }
             item { GallerySection("Hero") { HeroDemo() } }
             item { GallerySection("Buttons") { ButtonsDemo() } }

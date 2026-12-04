@@ -18,3 +18,9 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   `resultSuccessHalo`, `resultContinueIcon`; strings `share_pdf_*`, `print_pdf_failed`, `file_name_label`.
 - **Merge (P8.1, session 8A):** tokens `PaperloomMotion.LIFTED_SCALE` (drag-to-reorder lift, also for the page
   organizer), sizes `mergeRowHeight`, `mergeOrderBadge`.
+- **Extract + Split (P8.4, P8.3, session 8B):** new kit component `SelectablePageTile` (page image, check circle,
+  number; Extract's grid, the organizer next; gallery "Page tiles"); `PdfThumbnail` gained `contentScale` (default
+  Crop; Fit for page grids) and takes a `PdfPageRequest` to show any page; `sharePdf(…, mimeType)` +
+  `ZIP_MIME_TYPE` (Split's ZIP output); sizes `pageTileCheck`, `pageTileCheckGlyph`, `splitModeTileHeight`,
+  `splitStripPageWidth/Height`, `splitCutMarkWidth/Height`, `splitRangeDot`, `splitRangeBoxWidth/Height`; string
+  `page_tile_description`.

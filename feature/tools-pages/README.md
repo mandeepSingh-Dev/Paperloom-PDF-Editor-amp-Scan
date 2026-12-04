@@ -8,9 +8,10 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
 - **Type:** `paperloom.android.feature`
 - **May depend on:** `core:ui`, `core:domain`, `core:model`, `core:common` (ADR-005). Never another feature (not even
   `:feature:tools`), `core:data` or `core:pdf`.
-- **Used by:** `app` (`mergeScreen(...)` destination; `navigateToPagesTool(tool, files)` from the picker's
+- **Used by:** `app` (`mergeScreen(...)`, `extractScreen(...)`, `splitScreen(...)` destinations; `navigateToPagesTool(tool, files)` from the picker's
   `onFilesPicked` and from Result's "Continue with"; `popPagesToolFlow()` after a run when there was no picker).
-- **Routes:** `MergeRoute(documentUris)` — only URIs travel (CLAUDE.md).
+- **Routes:** `MergeRoute(documentUris)`, `ExtractRoute(documentUri)`, `SplitRoute(documentUri)` — only URIs travel
+  (CLAUDE.md).
 
 ## Merge (P8.1, session 8A)
 - `merge/MergeUiState` (`MergeItem` per file: name, size, pages, range text, error; `PageRangeEditor`; derived CTA
@@ -24,7 +25,27 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
 - Order, page selections and switches are kept in memory (not across process death); "Add files" opens a fresh
   picker with the current files preselected, which starts the screen again (selections reset).
 
+## Shared (session 8B)
+- `common/PagesToolFile` (name, size, page count, `baseName`, "Report.pdf · 12 pages · 5.8 MB", `page(index, px)` →
+  `PdfPageRequest`) and `loadPagesToolFile(files, pdf, ref)` for the single-file tools (Extract, Split; the organizer
+  can reuse it).
+
+## Extract pages (P8.4, session 8B)
+- `extract/ExtractUiState` (selection as a `Set` of 1-based pages, range text, E43 only after Done / Start, quick
+  chip highlight, CTA "Extract 4 pages" / disabled "Select pages to extract", `options` = `ToolOptions.Extract` with
+  `PageRangeFormatter` text), `ExtractViewModel` (grid ↔ field sync with `PageRangeParser`; All / Odd / Even / Clear;
+  One PDF / One PDF per page; load errors as kit `ErrorView` with Retry / back to the picker; Start re-checks
+  access), `ExtractScreen` / `ExtractContent` (`ToolScaffold`, `scrollable = false`, 4-column lazy grid of kit
+  `SelectablePageTile`), `ExtractPreviews.kt`.
+
+## Split (P8.3, session 8B)
+- `split/SplitUiState` (`SplitChoice` Ranges / EveryN / Single / BySize; "By ranges" kept as cuts so parts always
+  cover the file; derived parts, cut marks, range rows, helper line, naming line, CTA "Split into 3 files" /
+  "about 3 files" by size; `options` = `ToolOptions.Split`), `SplitViewModel` (opens on two halves; toggle cut,
+  "+ Add range" halves the longest part, ✕ joins a part to its neighbour; slider for every N; size chips 1 / 2 / 5 /
+  10 MB; Separate PDFs / One ZIP), `SplitScreen` / `SplitContent` (scrolling `ToolScaffold`), `SplitComponents.kt`
+  (mode tiles, preview strip with tappable gaps, range rows, helper card), `SplitPreviews.kt`, icons
+  `ic_split_*`.
+
 ## Next
-- 8B: Extract pages (P8.4) and Split (P8.3) on the `core:pdf` `ExtractProcessor` / `SplitProcessor` (already
-  bound); add them to `navigateToPagesTool` and mark them Built in `ToolRegistry`.
-- 8C: Page organizer (P8.2).
+- 8C: Page organizer (P8.2), reusing `SelectablePageTile` and `PagesToolFile`.

@@ -54,9 +54,11 @@ import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
+import com.paperloom.pdf.feature.tools.pages.extractScreen
 import com.paperloom.pdf.feature.tools.pages.mergeScreen
 import com.paperloom.pdf.feature.tools.pages.navigateToPagesTool
 import com.paperloom.pdf.feature.tools.pages.popPagesToolFlow
+import com.paperloom.pdf.feature.tools.pages.splitScreen
 import com.paperloom.pdf.feature.tools.navigateToToolPicker
 import com.paperloom.pdf.feature.tools.navigateToToolProcessing
 import com.paperloom.pdf.feature.tools.navigateToToolResult
@@ -135,8 +137,8 @@ fun PaperloomNavHost(
  * picker with the files preselected, the others go straight to configure.
  *
  * Configure step by `ToolId` ([openConfigure]): tools with their own screen open it (Phase 8 page
- * tools in `feature:tools-pages`, session 8A: Merge), all others the generic one. Later phases add
- * their feature's `navigateTo…Tool` there the same way.
+ * tools in `feature:tools-pages`: Merge (8A), Extract pages and Split (8B)), all others the generic
+ * one. Later phases add their feature's `navigateTo…Tool` there the same way.
  */
 private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     toolPickerScreen(
@@ -183,9 +185,10 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
 }
 
 /**
- * The page tools' own configure screens (Phase 8, `feature:tools-pages`): Merge (P8.1). Start
- * hands the screen's `ToolOptions` to Processing; "Add files" replaces the flow with a fresh picker
- * that has the current files preselected in the current order.
+ * The page tools' own configure screens (Phase 8, `feature:tools-pages`): Merge (P8.1), Extract
+ * pages (P8.4) and Split (P8.3). Start hands the screen's `ToolOptions` to Processing; Merge's
+ * "Add files" replaces the flow with a fresh picker that has the current files preselected in the
+ * current order. Back returns to the picker.
  */
 private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     mergeScreen(
@@ -195,6 +198,16 @@ private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostControll
             if (!navController.popToolFlow()) navController.popPagesToolFlow()
             navController.navigateToToolPicker(tool, files)
         },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    extractScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    splitScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
         onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
     )
 }

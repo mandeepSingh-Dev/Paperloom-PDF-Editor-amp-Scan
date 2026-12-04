@@ -36,8 +36,19 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("merge", "combine", "join")
         ),
-        Tool(ToolId.Split, ToolGroup.MergeSplit, keywords = listOf("split", "separate", "divide")),
-        Tool(ToolId.ExtractPages, ToolGroup.MergeSplit, keywords = listOf("extract pages", "pick pages")),
+        // Split and Extract pages: built in session 8B (P8.3, P8.4), own screens in feature:tools-pages.
+        Tool(
+            ToolId.Split,
+            ToolGroup.MergeSplit,
+            status = ToolStatus.Built,
+            keywords = listOf("split", "separate", "divide")
+        ),
+        Tool(
+            ToolId.ExtractPages,
+            ToolGroup.MergeSplit,
+            status = ToolStatus.Built,
+            keywords = listOf("extract pages", "pick pages")
+        ),
         Tool(ToolId.OddEven, ToolGroup.MergeSplit, keywords = listOf("odd even", "odd pages", "even pages")),
         // Security & Optimize
         Tool(

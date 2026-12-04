@@ -58,7 +58,8 @@ import com.paperloom.pdf.feature.tools.saveas.SaveLocation
 
 /**
  * One output: thumbnail, name, "24 pages · Not saved yet", Rename; Open / Share; Save to / Print /
- * Delete. Shows skeleton lines until the details are loaded.
+ * Delete. Shows skeleton lines until the details are loaded. A ZIP output (Split, P8.3) shows
+ * only Share and Delete: the other actions work on PDFs.
  *
  * @param file the output.
  * @param enabled false while a delete runs.
@@ -86,16 +87,19 @@ internal fun ResultFileCard(
         verticalArrangement = Arrangement.spacedBy(spacing.md)
     ) {
         FileHeader(file = file, enabled = ready, onRename = { onAction(FileAction.Rename) })
+        val pdf = !file.isZip
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm)) {
-            CardButton(
-                text = stringResource(R.string.result_open),
-                icon = painterResource(R.drawable.ic_result_open),
-                background = Brush.linearGradient(listOf(colors.inverseSurface, colors.inverseSurface)),
-                contentColor = colors.onInverseSurface,
-                enabled = ready,
-                onClick = { onAction(FileAction.Open) },
-                modifier = Modifier.weight(1f)
-            )
+            if (pdf) {
+                CardButton(
+                    text = stringResource(R.string.result_open),
+                    icon = painterResource(R.drawable.ic_result_open),
+                    background = Brush.linearGradient(listOf(colors.inverseSurface, colors.inverseSurface)),
+                    contentColor = colors.onInverseSurface,
+                    enabled = ready,
+                    onClick = { onAction(FileAction.Open) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
             val brand = PaperloomTheme.gradients.brand
             CardButton(
                 text = stringResource(R.string.result_share),
@@ -109,22 +113,24 @@ internal fun ResultFileCard(
         }
         HorizontalDivider(color = colors.divider)
         Row(modifier = Modifier.fillMaxWidth()) {
-            SmallAction(
-                labelRes = R.string.result_save_to,
-                iconRes = R.drawable.ic_result_save,
-                tint = colors.content,
-                enabled = ready,
-                onClick = { onAction(FileAction.SaveTo) },
-                modifier = Modifier.weight(1f)
-            )
-            SmallAction(
-                labelRes = R.string.result_print,
-                iconRes = R.drawable.ic_result_print,
-                tint = colors.content,
-                enabled = ready,
-                onClick = { onAction(FileAction.Print) },
-                modifier = Modifier.weight(1f)
-            )
+            if (pdf) {
+                SmallAction(
+                    labelRes = R.string.result_save_to,
+                    iconRes = R.drawable.ic_result_save,
+                    tint = colors.content,
+                    enabled = ready,
+                    onClick = { onAction(FileAction.SaveTo) },
+                    modifier = Modifier.weight(1f)
+                )
+                SmallAction(
+                    labelRes = R.string.result_print,
+                    iconRes = R.drawable.ic_result_print,
+                    tint = colors.content,
+                    enabled = ready,
+                    onClick = { onAction(FileAction.Print) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
             SmallAction(
                 labelRes = R.string.result_delete,
                 iconRes = R.drawable.ic_result_delete,
@@ -167,13 +173,16 @@ private fun FileHeader(file: ResultFile, enabled: Boolean, onRename: () -> Unit)
                 )
             }
         }
-        AppIconButton(
-            icon = painterResource(R.drawable.ic_result_rename),
-            contentDescription = stringResource(R.string.result_cd_rename, file.name),
-            onClick = onRename,
-            enabled = enabled,
-            style = IconButtonStyle.Outlined
-        )
+        // Rename normalises to a ".pdf" name, so a ZIP keeps the name the tool gave it.
+        if (!file.isZip) {
+            AppIconButton(
+                icon = painterResource(R.drawable.ic_result_rename),
+                contentDescription = stringResource(R.string.result_cd_rename, file.name),
+                onClick = onRename,
+                enabled = enabled,
+                style = IconButtonStyle.Outlined
+            )
+        }
     }
 }
 

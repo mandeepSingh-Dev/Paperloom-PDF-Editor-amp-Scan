@@ -96,7 +96,7 @@ fun ResultScreen(
             ResultEffect.Close -> onClose()
             ResultEffect.BackToHome -> onBackToHome()
             is ResultEffect.Open -> onOpen(effect.ref)
-            is ResultEffect.Share -> sharePdf(context, effect.uri, showMessage)
+            is ResultEffect.Share -> sharePdf(context, effect.uri, showMessage, effect.mimeType)
             is ResultEffect.Print -> printPdf(context, scope, effect.jobName, effect.write)
             is ResultEffect.ShowMessage -> showMessage(effect.message.asString(context))
             is ResultEffect.ContinueWith -> currentOnContinueWith(effect.tool, effect.files)

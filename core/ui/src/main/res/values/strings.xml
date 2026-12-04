@@ -39,6 +39,8 @@
     <string name="file_date_today">Today</string>
     <string name="file_date_yesterday">Yesterday</string>
 
+    <!-- SelectablePageTile (session 8B): TalkBack label. %1$d = page number, %2$d = page count. -->
+    <string name="page_tile_description">Page %1$d of %2$d</string>
     <!-- PdfPageImage (P6.6): a page whose image failed to render (e.g. out of memory). Tapping retries. -->
     <string name="page_image_failed">Couldn\'t show this page</string>
     <string name="page_image_retry">Tap to try again</string>
