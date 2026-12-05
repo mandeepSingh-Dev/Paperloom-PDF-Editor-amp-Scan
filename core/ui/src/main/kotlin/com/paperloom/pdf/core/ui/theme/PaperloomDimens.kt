@@ -409,6 +409,32 @@ object PaperloomSizes {
 
     /** Smallest height of the multi-line field in `TextEntryDialog` (about four lines). */
     val textEntryMinHeight = 96.dp
+
+    // --- Signature pad (P12.1, canvas `Sign`) ---
+
+    /** Height of the drawing pad (canvas: 170). */
+    val signaturePadHeight = 170.dp
+
+    /** Height of a saved-signature tile and side of the Add tile (canvas: 70). */
+    val signatureTile = 70.dp
+
+    /** Width of a saved-signature tile (canvas: the default tile fills the row, about 120 on a phone). */
+    val signatureTileWidth = 120.dp
+
+    /** An ink dot on the pad (canvas: 26; the touch target is still 48). */
+    val signatureInkDot = 26.dp
+
+    /** The check badge on the default signature's tile (canvas: 18). */
+    val signatureBadge = 18.dp
+
+    /** Thinnest pen line, drawn when the finger moves fast. */
+    val signaturePenMin = 1.6.dp
+
+    /** Thickest pen line, drawn when the finger moves slowly (canvas stroke: 3.2 at writing speed). */
+    val signaturePenMax = 4.4.dp
+
+    /** The dotted "sign above" line (canvas: 1.5). */
+    val signatureBaseline = 1.5.dp
 }
 
 /**

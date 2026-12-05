@@ -27,3 +27,6 @@ P1.1.
   `navigateToAnnotate` and removes the picker). **Gradle sync needed.**
 - **P11.4 (2026-12-05, not build-verified):** debug gallery only — `TextEntryDemo` (kit `TextEntryDialog`) in
   `CanvasKitDemos.kt`, listed in `ComponentGalleryScreen`. No navigation change.
+- **P12.1 (2026-12-05, not build-verified):** new module `:feature:sign` in `settings.gradle.kts` and
+  `app/build.gradle.kts`; `signScreen` destination; Fill & Sign opens `navigateToSign()` from `openTool` (Tools hub,
+  Home) and `openConfigure` (Result's "Continue with") without a file until P12.2. **Gradle sync needed.**

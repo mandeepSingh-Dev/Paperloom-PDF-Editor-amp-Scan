@@ -31,3 +31,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
   delete Annotate's auto-saved draft; implemented in `core:data`); `AnnotationWriteRequest.sessionTag` (saving the same
   session again replaces its annotations instead of doubling them); `ViewerRepository.refresh` (reread a document after
   the app replaced its bytes; default no-op).
+- **Phase 12 (P12.1, 2026-12-05, not build-verified):** `signature/SignatureRepository` (observe / save / set default /
+  delete saved signatures as PNG + vector strokes; implemented in `core:data` on top of `SignatureIndexRepository`).

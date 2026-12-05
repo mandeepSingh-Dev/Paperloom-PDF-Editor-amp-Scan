@@ -48,3 +48,8 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Annotate save flow (P11.6, 2026-12-05, not build-verified):** sizes `annotateSavePill`, `annotateSaveDot`,
   `annotateSaveDotRing`, `saveChangesIcon` (canvas `Annotate`, `DiscardDialog`). No new component (the dialogs and the
   pill live in `feature:annotate`); no screenshot test (owner rule).
+- **Signature pad (P12.1, 2026-12-05, not build-verified):** `PaperloomInks.signatureSwatches` (black / blue / red,
+  canvas `Sign`), `signatureGuide`, `signatureHint`; `BrandPalette.SignatureRed` / `SignatureGuide`; sizes
+  `signaturePadHeight`, `signatureTile`, `signatureTileWidth`, `signatureInkDot`, `signatureBadge`, `signaturePenMin`,
+  `signaturePenMax`, `signatureBaseline`. No new component (the pad and tiles live in `feature:sign`); no screenshot
+  test (owner rule).

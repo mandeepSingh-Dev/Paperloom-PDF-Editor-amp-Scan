@@ -159,6 +159,10 @@ internal object BrandPalette {
     // Added in P7.6 from the canvas `Result` (success badge and "smaller" pill).
     val EmeraldLight = Color(0xFF34D399)
     val EmeraldDeep = Color(0xFF059669)
+
+    // Added in P12.1 from the canvas `Sign` (the signature pad's red ink).
+    val SignatureRed = Color(0xFFDC2626)
+    val SignatureGuide = Color(0xFFC4C4D4)
 }
 
 /** Pastel first-line tints of placeholder pages, same in both themes (canvas `Files`, `HomeDark`). */

@@ -651,6 +651,16 @@ Screens (3): Annotate, Save options, Discard changes.
 Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Watermark, Page numbers.
 
 - **P12.1 Signature pad.** Velocity-based stroke width, ink colours, stored as transparent PNG + vector strokes (app-private storage), saved signatures with a default. *Canvas:* `Sign`
+  *As built (12A, 2026-12-05, not build-verified):* new module `feature:sign` (`SignRoute`, no document yet), opened
+  from the Tools hub, Home's Sign chip and Result's "Continue with" (Fill & Sign is `Built`; no picker until P12.2).
+  The canvas "Your signatures" sheet: saved tiles (default badge, selection border), Manage (tap = make default, ✕ =
+  delete with a dialog), Add tile, a paper-white pad with the dotted line and black / blue / red ink dots, Clear and
+  "Save signature"; Draw / Type / Image tabs left out (drawing only). Velocity pen in `VelocityPen` (width per point
+  between `signaturePenMin` and `signaturePenMax`, smoothed). Storage: `core:domain` `SignatureRepository` →
+  `core:data` `FileSignatureRepository`: `filesDir/signatures/sig-<UUID>.png` (transparent, cropped to the ink, by
+  `SignaturePng`) + `.json` strokes (`core:model` `SignatureDrawingCodec`), registered in the P4.5 Room index (first
+  saved = default). Kit: `AppBottomSheet`, `PrimaryButton`, `SecondaryButton`, `AppIconButton`, `AppDialog`,
+  `EmptyView`, `AppTopBar`; tokens `PaperloomTheme.inks.signature*`, sizes `signature*`.
 - **P12.2 Signature placement.** Drop, drag, pinch-resize with locked ratio, "apply to all pages" for initials, flatten by default. *Canvas:* `SignPlacement`
 - **P12.3 Form fill.** AcroForm fields tinted, previous/next bar above keyboard, text/checkbox/radio/dropdown/date, required-field check, flatten option; XFA detected → Unsupported error. *Canvas:* `FormFill`
 - **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold). *Canvas:* `Watermark`

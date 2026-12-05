@@ -142,7 +142,14 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("annotate", "highlight", "draw", "comment")
         ),
-        Tool(ToolId.FillSign, ToolGroup.Edit, keywords = listOf("fill and sign", "sign", "signature")),
+        Tool(
+            ToolId.FillSign,
+            ToolGroup.Edit,
+            // Built in session 12A (P12.1 signature pad): own screen in feature:sign, opened without the
+            // picker until P12.2 adds placement on a document.
+            status = ToolStatus.Built,
+            keywords = listOf("fill and sign", "sign", "signature")
+        ),
         Tool(ToolId.FormFill, ToolGroup.Edit, keywords = listOf("form fill", "fill form")),
         Tool(ToolId.PageNumbers, ToolGroup.Edit, keywords = listOf("page numbers", "numbering")),
         Tool(ToolId.HeaderFooter, ToolGroup.Edit, keywords = listOf("header", "footer")),

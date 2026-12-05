@@ -14,7 +14,9 @@
  * `feature:tools-create`: Scan, Images to PDF, Blank PDF) take no files: [openTool] skips the
  * picker and opens their screen straight from Home, the Create sheet or the Tools hub; they start
  * Processing with no inputs and their `ToolOptions`. Annotate (P11.3, `feature:annotate`) opens from
- * the viewer's dock, the Files actions sheet and the Tools hub (after the picker). Debug builds also get the
+ * the viewer's dock, the Files actions sheet and the Tools hub (after the picker). Fill & Sign (P12.1,
+ * `feature:sign`) opens from the Tools hub and Home's popular tools without a file: in P12.1 it manages
+ * saved signatures only (P12.2 adds the document). Debug builds also get the
  * component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
@@ -59,6 +61,8 @@ import com.paperloom.pdf.feature.annotate.annotateScreen
 import com.paperloom.pdf.feature.annotate.navigateToAnnotate
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
+import com.paperloom.pdf.feature.sign.navigateToSign
+import com.paperloom.pdf.feature.sign.signScreen
 import com.paperloom.pdf.feature.tools.create.blankPdfScreen
 import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
 import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
@@ -154,6 +158,8 @@ fun PaperloomNavHost(
         )
         // Annotate (P11.3, feature:annotate): pushed, edge to edge, no bottom bar.
         annotateScreen(motion = motion, onClose = { navController.popBackStack() })
+        // Fill & Sign (P12.1, feature:sign): pushed, edge to edge, no bottom bar.
+        signScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion)
         // Debug-only routes (component gallery); a no-op in release builds.
@@ -314,22 +320,30 @@ private fun NavGraphBuilder.createToolDestinations(navController: NavHostControl
 
 /**
  * Opens [tool] from Home, the Create sheet or the Tools hub: tools without files (Phase 10) go
- * straight to their screen, every other tool to the file picker.
+ * straight to their screen, every other tool to the file picker. Fill & Sign (P12.1) opens its
+ * signature screen without a file for now; P12.2 (placement) will send it through the picker.
  */
 private fun NavHostController.openTool(tool: ToolId) {
-    if (ToolRegistry[tool].minFiles > 0 || !navigateToCreateTool(tool)) navigateToToolPicker(tool)
+    if (tool == ToolId.FillSign) {
+        navigateToSign()
+    } else if (ToolRegistry[tool].minFiles > 0 || !navigateToCreateTool(tool)) {
+        navigateToToolPicker(tool)
+    }
 }
 
 /**
  * Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one.
  * Annotate (P11.3) isn't a run-and-save tool: the picked file opens in its editor, which replaces
- * the picker so ✕ goes back to where the tool was opened.
+ * the picker so ✕ goes back to where the tool was opened. Fill & Sign (P12.1, e.g. Result's
+ * "Continue with") opens its signature screen; the file is used once placement exists (P12.2).
  */
 private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
     val first = files.firstOrNull()
     if (tool == ToolId.Annotate && first != null) {
         popToolFlow()
         navigateToAnnotate(first)
+    } else if (tool == ToolId.FillSign) {
+        navigateToSign()
     } else if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {
         navigateToToolConfigure(tool, files)
     }

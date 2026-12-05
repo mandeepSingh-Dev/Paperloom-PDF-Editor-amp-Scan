@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- feature:sign (Phase 12): Fill & Sign. P12.1 signature pad (canvas `Sign`). -->
+<resources>
+    <!-- Screen -->
+    <string name="sign_title">Fill &amp; Sign</string>
+    <string name="sign_empty_title">Your signatures</string>
+    <string name="sign_empty_body">Draw your signature once and keep it here. Placing it on a PDF comes in the next update.</string>
+    <string name="sign_open_pad">Open signatures</string>
+
+    <!-- Sheet -->
+    <string name="sign_sheet_title">Your signatures</string>
+    <string name="sign_manage">Manage</string>
+    <string name="sign_manage_done">Done</string>
+    <string name="sign_manage_hint">Tap a signature to make it your default.</string>
+    <string name="sign_tile_saved">Saved signature</string>
+    <string name="sign_tile_default">Saved signature, default</string>
+    <string name="sign_tile_selected">Selected</string>
+    <string name="sign_add">New signature</string>
+    <string name="sign_delete">Delete signature</string>
+
+    <!-- Pad -->
+    <string name="sign_pad_hint">Sign above the line</string>
+    <string name="sign_pad_description">Signature pad. Draw your signature with one finger.</string>
+    <string name="sign_ink_black">Black ink</string>
+    <string name="sign_ink_blue">Blue ink</string>
+    <string name="sign_ink_red">Red ink</string>
+    <string name="sign_clear">Clear</string>
+    <string name="sign_save">Save signature</string>
+
+    <!-- Messages -->
+    <string name="sign_saved">Signature saved</string>
+    <string name="sign_default_set">Default signature changed</string>
+    <string name="sign_deleted">Signature deleted</string>
+    <string name="sign_delete_title">Delete this signature?</string>
+    <string name="sign_delete_body">It will be removed from this phone. PDFs you already signed don\'t change.</string>
+    <string name="sign_delete_confirm">Delete</string>
+</resources>

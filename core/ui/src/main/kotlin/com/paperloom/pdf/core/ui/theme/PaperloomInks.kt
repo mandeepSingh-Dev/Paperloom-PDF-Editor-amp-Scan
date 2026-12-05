@@ -31,4 +31,16 @@ object PaperloomInks {
 
     /** Paper white for marks drawn inside coloured annotations (a sticky note's fold and lines, P11.4). */
     val paper: Color = BrandPalette.White
+
+    /**
+     * The three ink dots of the signature pad (P12.1, canvas `Sign`), in canvas order: black (deep
+     * indigo ink), blue, red. The first is the default.
+     */
+    val signatureSwatches: List<Color> = listOf(BrandPalette.HeroBase, BrandPalette.Blue, BrandPalette.SignatureRed)
+
+    /** The pad's dotted "sign above" line and empty-tile dashes, on [paper] in both themes (P12.1). */
+    val signatureGuide: Color = BrandPalette.SignatureGuide
+
+    /** The pad's "Sign above the line" hint, readable on [paper] in both themes (P12.1). */
+    val signatureHint: Color = BrandPalette.Muted
 }

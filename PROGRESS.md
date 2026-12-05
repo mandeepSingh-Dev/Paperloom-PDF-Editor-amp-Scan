@@ -4,6 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 12A, Claude Code):** **P12.1 Signature pad written, not build-verified, not
+  committed.** New module `feature:sign`: **Gradle sync needed** first. Build in Android Studio, then run the 12A phone
+  test (steps in the 12A log entry). Next: **P12.2 Signature placement** in a fresh session.
 - **Latest (2026-12-05, session 11F, Claude Code):** **P11.6 Save flow written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 11F phone test and the Phase 11
   "Done when" (steps in the 11F log entry). Next: **Phase 12 — P12.1 Signature pad** in a fresh session.
@@ -131,6 +134,19 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 11F (Claude Code): P11.6 Save flow (`feature:annotate` save sheet / dialogs / draft, `core:data` draft repository,
   writer session tag, `RenderSessionCache.refresh`) — written 2026-12-05, not build-verified → ✅ build passed and works
   on the phone 2026-12-05 (owner, `c3ca06c`, `2f0555a`).
+- 12A (Claude Code): P12.1 Signature pad (new module `feature:sign`, `core:domain` `SignatureRepository`, `core:data`
+  `FileSignatureRepository` + `SignaturePng`, `core:model` `signature/`, signature inks and sizes in `core:ui`) —
+  written 2026-12-05, not build-verified.
+
+## Phase 12 checklist
+- [ ] P12.1 Signature pad
+  (Claude Code, 12A) — written 2026-12-05, not build-verified; phone test owed (steps in the 12A entry).
+- [ ] P12.2 Signature placement
+- [ ] P12.3 Form fill
+- [ ] P12.4 Watermark
+- [ ] P12.5 Page numbers
+- [ ] Phase 12 "Done when" (a signed + flattened offer letter can't be edited in another app; a government form
+  fills, saves and reopens with values intact)
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -252,6 +268,96 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-05 — P12.1 Signature pad (session 12A, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). New module `:feature:sign` (in `settings.gradle.kts` and `app/build.gradle.kts`):
+  **Gradle sync needed** before building. No new library dependency. Started after `3387f76` (P11.6 verified); the
+  last commits were Claude Code's own, so no other tool's diff to review.
+- **Canvas:** `Sign` (read from the canvas project; `SignPlacement` only as background for P12.2).
+  - Taken: the "Your signatures" bottom sheet — title with the grey **Manage** pill, saved-signature tiles (70 dp,
+    radius 16, the selected one with a 2 dp primary border, the default with an 18 dp check badge), the dashed **+**
+    tile, the 170 dp pad with the dotted "sign above" line, "Sign above the line" and three ink dots top right (black
+    = deep indigo `#1E1B4B`, blue `#2563EB`, red `#DC2626`; the selected dot ringed), then **Clear** (kit
+    `SecondaryButton`) and the gradient main button (kit `PrimaryButton`).
+  - Differences: the **Draw / Type / Image** tabs are left out (the plan builds drawing only; follow-up). The main
+    button says **"Save signature"**, not "Save & place signature", because placement is P12.2. Behind the sheet there
+    is no form yet (P12.2/P12.3): the screen shows the top bar "Fill & Sign" (kit back arrow, not ✕) and an empty
+    state "Your signatures" with an **Open signatures** button that reopens the sheet. The saved-initials tile ("AM")
+    isn't separate: initials are just another saved signature. The pad and tiles are paper white in both themes (ink
+    goes on white paper).
+- **Decisions:**
+  - **Storage:** each signature = `filesDir/signatures/sig-<UUID>.png` (transparent, cropped to the ink + 8 px
+    margin, pad pixel scale, longest side ≤ 2048 px) + `sig-<UUID>.json` (vector strokes, `SignatureDrawingCodec`).
+    Both written through a `.part` file + rename; the existing P4.5 Room index (`SignatureIndexRepository`) stores the
+    PNG name, so its "first saved becomes default" rule is reused. A failed save deletes both files; delete removes the
+    index row first, then the files. Names are random (ADR-007); nothing logs signatures or names.
+  - **Velocity pen:** each point stores its own width. Speed since the last point (px/ms) sets a target between
+    `signaturePenMax` (4.4 dp, slow) and `signaturePenMin` (1.6 dp, at ≥ 3 dp/ms); the width moves 30 % of the way
+    there per point, so lines swell and thin smoothly. Moves under 1 dp are skipped. Segments are drawn as lines with
+    the mean width of their ends and round caps — the same in Compose (pad, tiles) and in the PNG (`SignaturePng`).
+  - **One ink per signature:** the ink dots recolour the whole pad (a signature is stored with one ARGB colour).
+  - **Default:** the first saved signature becomes default (index rule). **Manage** → tap a tile = make it default
+    ("Default signature changed"), ✕ on a tile = "Delete this signature?" (destructive kit `AppDialog`). Outside
+    Manage a tap selects the tile (P12.2 will place the selected one); the selection starts on the default.
+  - **Entry:** `ToolRegistry` marks Fill & Sign `Built`. `:app` `openTool` opens `SignRoute` straight away (no
+    picker) from the Tools hub and Home's "Sign" chip; Result's "Continue with → Sign" (`openConfigure`) opens it too
+    instead of the generic configure screen. The Files actions sheet's "Fill & sign" row still says "later" (P12.2
+    adds the document).
+  - **Pad in a sheet:** the pad consumes every touch, so drawing downwards never drags the modal sheet.
+- **What was built:**
+  - `core:model` — `signature/SignatureDrawing.kt` (`SignaturePoint` with width, `SignatureStroke`,
+    `SignatureDrawing` with `bounds()`, `SignatureBounds`, `SignatureDrawingCodec`), `signature/StoredSignature.kt`
+    (index record + drawing + PNG `file://` URI). `tool/ToolRegistry.kt`: Fill & Sign `Built`.
+  - `core:domain` — `signature/SignatureRepository.kt` (`observeSignatures`, `save`, `setDefault`, `delete`).
+  - `core:data` — `signature/FileSignatureRepository.kt`, `signature/SignaturePng.kt`, `di/SignatureDataModule.kt`.
+  - `core:ui` — `PaperloomInks.signatureSwatches` / `signatureGuide` / `signatureHint`; `BrandPalette.SignatureRed` /
+    `SignatureGuide`; sizes `signaturePadHeight`, `signatureTile`, `signatureTileWidth`, `signatureInkDot`,
+    `signatureBadge`, `signaturePenMin`, `signaturePenMax`, `signatureBaseline`.
+  - `feature:sign` (new) — `build.gradle.kts`, `README.md`, `lint-baseline.xml` (empty), `res/values/strings.xml`,
+    `SignNavigation.kt` (`SignRoute`, `navigateToSign`, `signScreen`), `SignUiState.kt` (state, events, effects),
+    `SignViewModel.kt`, `VelocityPen.kt` (`PenSpec`, `LiveStroke`, `movedTo`), `SignatureInk.kt` (DrawScope
+    helpers), `SignaturePad.kt`, `SignatureTiles.kt`, `SignatureSheet.kt`, `SignScreen.kt` (`SignScreen`,
+    `SignContent`), `SignPreviews.kt`.
+  - `:app` — `settings.gradle.kts` / `app/build.gradle.kts` (module), `PaperloomNavHost.kt` (`signScreen`,
+    Fill & Sign in `openTool` and `openConfigure`).
+- **Follow-ups (not this step):** Type and Image tabs of the canvas sheet; the Files actions sheet's "Fill & sign" row
+  and the viewer's sign button (with P12.2); keeping strokes in scale if the pad is resized mid-drawing (rotation).
+- **Phone test:**
+  1. **Tools** tab → **Fill & Sign** (or Home → **Sign** chip): the "Fill & Sign" screen opens with the "Your
+     signatures" sheet already up: only the dashed **+** tile, the pad, Clear and Save disabled, no Manage pill.
+  2. Draw a signature with one finger: the line follows the finger; quick strokes are thinner, slow ones fuller.
+     Drawing downwards does **not** drag the sheet down.
+  3. Tap the blue dot, then the red one: the whole signature changes colour and the ring moves. Back to black.
+  4. **Clear**: the pad empties. Draw again → **Save signature**: snackbar "Signature saved", the pad empties, a tile
+     with your signature appears with the check badge (first = default) and a coloured border (selected).
+  5. Draw a second signature in blue → Save: a second tile; the first keeps the badge. Tap each tile: the border
+     moves.
+  6. **Manage** → hint "Tap a signature to make it your default."; tap the blue one: snackbar "Default signature
+     changed", the badge moves to it once you tap **Done** (the list re-sorts, default first).
+  7. **Manage** → ✕ on a tile → "Delete this signature?" → **Cancel** keeps it; again → **Delete**: snackbar
+     "Signature deleted", the tile goes.
+  8. Swipe the sheet down: the screen shows "Your signatures" with **Open signatures**; tap it: the sheet comes back.
+     Back arrow leaves the screen.
+  9. Kill the app, reopen Fill & Sign: the saved signatures are still there (same colours and shapes).
+  10. Dark theme: pad and tiles stay white with dark ink; text around them follows the theme.
+  11. On a Result screen (e.g. after Compress), **Continue with → Sign** opens Fill & Sign.
+- **Commit message:**
+  ```
+  P12.1: Signature pad (session 12A, Claude Code)
+
+  - New module feature:sign: Fill & Sign screen with the "Your signatures" sheet (canvas Sign):
+    saved tiles with default badge, Manage (make default / delete), pad with velocity-based pen,
+    black / blue / red ink, Clear and Save signature
+  - core:model signature/ (SignatureDrawing + codec, StoredSignature); core:domain
+    SignatureRepository; core:data FileSignatureRepository (transparent PNG + vector JSON in
+    filesDir/signatures, registered in the P4.5 Room index) and SignaturePng
+  - core:ui signature inks and size tokens; ToolRegistry: Fill & Sign built
+  - app: module wiring, Fill & Sign opens from Tools hub, Home and Result's Continue with
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-05 — P11.6 Save flow (session 11F, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no

@@ -33,3 +33,7 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **Phase 11 (P11.6, 2026-12-05, not build-verified):** `annotation/AnnotationDraft` (session tag + annotations) and
   `AnnotationDraftCodec` (one JSON string and back, with the module's kotlinx JSON) — Annotate's auto-saved draft,
   stored by `core:data`.
+- **Phase 12 (P12.1, 2026-12-05, not build-verified):** `signature/SignatureDrawing` (`SignaturePoint` with its own pen
+  width, `SignatureStroke`, `SignatureDrawing` + `bounds()`, `SignatureDrawingCodec` — the vector half of a saved
+  signature; never rename serial names) and `signature/StoredSignature` (index record + drawing + PNG `file://` URI).
+  `ToolRegistry` marks Fill & Sign `Built`.

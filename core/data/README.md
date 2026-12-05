@@ -20,3 +20,7 @@ Repository implementations for files and persistence: MediaStore / All files acc
 - **Phase 11 (P11.6, 2026-12-05, not build-verified):** `annotation/FileAnnotationDraftRepository` — Annotate's
   auto-saved draft in `filesDir/annotation-drafts/<sha-256 of URI>/` (`draft.json` via temp file + rename, copies of
   placed pictures, drafts older than 7 days pruned); bound in the new `di/AnnotationDataModule`.
+- **Phase 12 (P12.1, 2026-12-05, not build-verified):** `signature/FileSignatureRepository` — saved signatures in
+  `filesDir/signatures/` (`sig-<UUID>.png` transparent and cropped to the ink, drawn by `signature/SignaturePng`, plus
+  `sig-<UUID>.json` strokes; temp file + rename; registered in the P4.5 Room index); bound in the new
+  `di/SignatureDataModule`.
