@@ -7,6 +7,8 @@
 - **Latest (2026-12-05, session 11F, Claude Code):** **P11.6 Save flow written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 11F phone test and the Phase 11
   "Done when" (steps in the 11F log entry). Next: **Phase 12 — P12.1 Signature pad** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-05 (owner); committed as `c3ca06c` + build fix `2f0555a`.**
+  P11.6 done and Phase 11 done; next is **P12.1 Signature pad** in a fresh session.
 - **Latest (2026-12-05, session 11E, Claude Code):** **P11.5 Annotation writer written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio; no screen uses the writer yet (the
   P11.6 save flow will), so the phone check is a smoke test only (steps in the 11E log entry). Next: **P11.6 Save
@@ -127,7 +129,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   `annotation/write/`) — written 2026-12-05, not build-verified → ✅ build passed and works on the phone 2026-12-05
   (owner, `e064c4b`).
 - 11F (Claude Code): P11.6 Save flow (`feature:annotate` save sheet / dialogs / draft, `core:data` draft repository,
-  writer session tag, `RenderSessionCache.refresh`) — written 2026-12-05, not build-verified.
+  writer session tag, `RenderSessionCache.refresh`) — written 2026-12-05, not build-verified → ✅ build passed and works
+  on the phone 2026-12-05 (owner, `c3ca06c`, `2f0555a`).
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -142,10 +145,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P11.5 Annotation writer
   (Claude Code, 11E) — written 2026-12-05, not build-verified; no screen yet (P11.6 calls it): smoke test only.
   ✅ Build passed and works on the phone 2026-12-05 (owner), committed `e064c4b`.
-- [ ] P11.6 Save flow
+- [x] P11.6 Save flow
   (Claude Code, 11F) — written 2026-12-05, not build-verified; phone test owed (steps in the 11F entry).
-- [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
+  ✅ Build passed and works on the phone 2026-12-05 (owner), committed `c3ca06c` + build fix `2f0555a`.
+- [x] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
   zoom; killing the app mid-edit offers restore)
+  ✅ Owner confirms the build passed and P11.6 works on the phone 2026-12-05 (Phase 11 complete).
 
 ## Phase 10 checklist
 - [x] P10.1 Images to PDF (Claude Code, 10A) — written 2026-12-04, build-verified and run on a phone 2026-12-04
@@ -252,6 +257,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Phase 11 ends with
   this step ("Done when" steps below).
+- **Update 2026-12-05:** owner confirms build passed and it works on the phone (`c3ca06c`, build fix `2f0555a`);
+  P11.6 done, Phase 11 done; next is P12.1 Signature pad.
 - **Build fix 2026-12-05:** resource compile failed (aapt NullPointerException in `parsePlural`): the
   `annotate_saved_pictures_skipped` plural had an unescaped apostrophe (`couldn't`); now `couldn\'t` in both items.
 - **Canvas:** `Annotate` (Save pill), `SaveOptions`, `DiscardDialog` (read from the canvas project).
