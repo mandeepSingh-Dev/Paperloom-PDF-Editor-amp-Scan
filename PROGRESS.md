@@ -7,6 +7,8 @@
 - **Latest (2026-12-05, session 12D, Claude Code):** **P12.4 Watermark written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 12D phone test (steps in the 12D
   log entry). Next: **P12.5 Page numbers** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-05 (owner).** P12.4 done; next is **P12.5 Page numbers** in a
+  fresh session.
 - **Latest (2026-12-05, session 12C, Claude Code):** **P12.3 Form fill written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 12C phone test (steps in the 12C
   log entry; includes a real fillable PDF form, saving and reopening). Next: **P12.4 Watermark** in a fresh session.
@@ -162,7 +164,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 12D (Claude Code): P12.4 Watermark (`feature:tools-security` `watermark/` screen and `WatermarkRoute`; `core:model`
   `Watermark.kt` + `ToolOptions.Watermark`; `core:pdf` `WatermarkProcessor` + `watermark/WatermarkStamp` +
   `di/StampToolsModule`; watermark ink and sizes in `core:ui`; `:app` destination) — written 2026-12-05, not
-  build-verified.
+  build-verified. → ✅ build passed and works on the phone 2026-12-05 (owner).
 
 ## Phase 12 checklist
 - [x] P12.1 Signature pad
@@ -174,8 +176,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P12.3 Form fill
   (Claude Code, 12C) — written 2026-12-05, not build-verified; phone test owed (steps in the 12C entry).
   ✅ Build passed and works on the phone 2026-12-05 (owner).
-- [ ] P12.4 Watermark
+- [x] P12.4 Watermark
   (Claude Code, 12D) — written 2026-12-05, not build-verified; phone test owed (steps in the 12D entry).
+  ✅ Build passed and works on the phone 2026-12-05 (owner).
 - [ ] P12.5 Page numbers
 - [ ] Phase 12 "Done when" (a signed + flattened offer letter can't be edited in another app; a government form
   fills, saves and reopens with values intact)
@@ -306,6 +309,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Started after
   `50f542d` (P12.3, Claude Code's own), so no other tool's diff to review; the owner's uncommitted `PROGRESS.md` lines
   (P12.3 verified) were kept.
+- **Update 2026-12-05:** owner confirms build passed and it works on the phone; P12.4 done; next is P12.5 Page
+  numbers.
 - **Canvas:** `Watermark` (helpful: `Protect`, `Result`), read from the local canvas project.
   - Taken: title "Watermark" with "Page 1 of 8" (as the `ToolScaffold` subtitle), the white page preview (266 dp
     tall) with the rose watermark text at 32 % and −35°, the Text / Image switch, the preset chips (Confidential /
