@@ -4,7 +4,28 @@ Codex reads this file automatically. It is the hand-over file for when Claude Co
 through a phase. Added 2026-12-04 at the owner's request. These rules sit on top of `CLAUDE.md`: read `CLAUDE.md` too.
 Where the two differ, this file wins for Codex.
 
+**Updated 2026-12-05 (owner):** Codex may start or continue **any** step at any time, not only when Claude's limit
+runs out, and works exactly like Claude Code and the Android Studio agent. The shared process — how to start, which
+`.md` files to update when a step is done, the final reply, and how to record "build passed" — is in
+**`docs/WORKFLOW.md`**: read it every session. Where an older line below differs from `docs/WORKFLOW.md`, the
+workflow file wins.
+
 ## 0. How to start a Codex session (the owner pastes this)
+
+Any step, any time (2026-12-05; use this one by default):
+
+> Read AGENTS.md, docs/WORKFLOW.md, CLAUDE.md and PROGRESS.md first and follow them exactly. Check `git status` and
+> `git log` (read-only); if another tool left work unfinished or committed last, review it first. Then do the next
+> step PROGRESS.md names (one step per session). Edit files only: run no Gradle, no git that changes anything, write
+> no tests. When you finish, update every .md file docs/WORKFLOW.md §4 lists, give the final reply in §5 and ask me
+> whether the build passed.
+
+Record a passed build (after the owner tested):
+
+> Read AGENTS.md and docs/WORKFLOW.md. Build passed and it works on the phone (commit <hash>). Record it in the .md
+> files as docs/WORKFLOW.md §6 says, adding lines only, and give me the "verified" commit message.
+
+Older prompts (still valid):
 
 Start a new phase:
 
@@ -56,6 +77,7 @@ Phone feedback:
 
 *Sync note (2026-12-04):* the same owner rules are in `CLAUDE.md` (Claude Code) and `docs/AGENT_MODE_RULES.md`
 (Android Studio agent). When an owner rule changes, change all three files.
+*Sync note (2026-12-05):* `docs/WORKFLOW.md` is the fourth file: change all four together.
 
 ## 2. Where things are
 
@@ -135,6 +157,11 @@ Phone feedback:
 
 ## 6. Updating PROGRESS.md (only these places)
 
+*Updated 2026-12-05:* follow `docs/WORKFLOW.md` §4 (when the step is written) and §6 (when the owner confirms the
+build). In short: a new **Latest** line at the top of `## Current status` (older status lines stay untouched), your
+session plan line, an indented line under your checklist line, one log entry under `## Log`, the *As built* line in
+BUILD_PLAN, and a line in each changed module's README. The list below is the older version of the same rule.
+
 1. `## Current status`: update **Phase**, **Last done** and **Next step**. Keep the older "Before that: …" lines
    (add, don't delete).
 2. Your step's checklist line(s) under `## Phase NN checklist`: `[ ]` → note "written <date>, not build-verified". Only
@@ -158,6 +185,8 @@ Never touch any other line of `PROGRESS.md`.
   so first.
 - If something is unclear, or seems to need a change outside the step, **stop and ask the owner**.
 - Steps marked *Owner: Android Studio agent* in BUILD_PLAN follow `docs/AGENT_MODE_RULES.md` instead.
+- *2026-12-05:* that mark is now only a suggestion: Codex, Claude Code and the agent may each do any step, all with
+  `docs/WORKFLOW.md`. When Codex starts after another tool, it reviews that tool's last diff first (WORKFLOW §2).
 
 ## 8. When you finish a session (your final reply must have all of these)
 
@@ -184,3 +213,5 @@ Never touch any other line of `PROGRESS.md`.
 4. Commit with the given message.
 5. When Claude Code is back, start with: *"Read CLAUDE.md and PROGRESS.md and continue. Codex did <steps>; review its
    diff (`git show <commit>`) before going on."*
+6. *2026-12-05:* to switch to the Android Studio agent instead, use its starter prompt in `docs/AGENT_MODE_RULES.md`
+   §0. Whichever tool comes next reviews the previous one's work first (`docs/WORKFLOW.md` §2 and §7).

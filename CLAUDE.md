@@ -7,6 +7,9 @@ Native Android app, package `com.paperloom.pdf`. Plan: `docs/BUILD_PLAN.md`. Dec
 2. Read only the plan section and ADRs that step needs.
 3. Work on **one step**. Finish it to the Step DoD (`docs/BUILD_PLAN.md` §2), then update `PROGRESS.md` and commit.
    *(Since 2026-12-03 the owner builds and commits, not Claude: see "Owner rules" below and Testing.)*
+4. *(2026-12-05)* Follow `docs/WORKFLOW.md`: the shared process Claude Code, Codex and the Android Studio agent all use
+   (start checks, the `.md` files to update when a step is done, final reply, recording "build passed"). If another
+   tool committed last or left work unfinished, review its diff first.
 
 ## Stack
 Kotlin · Jetpack Compose · Material 3 · MVVM + Clean Architecture · Hilt · Coroutines/Flow · Navigation Compose (type-safe) · Room · DataStore · WorkManager · PdfBox-Android · platform PdfRenderer · ML Kit.
@@ -28,9 +31,13 @@ minSdk 28, target/compile 37, AGP 9.5.3, versions only in `gradle/libs.versions.
   Codex's diff before going on.
 - Steps marked *Owner: Android Studio agent* in the plan follow `docs/AGENT_MODE_RULES.md`; Claude reviews the agent's
   diff (PROGRESS.md history included) before the owner commits.
+- **Any tool, any step (2026-12-05):** the owner may do any step in Claude Code, Codex (`AGENTS.md`) or the Android
+  Studio agent (`docs/AGENT_MODE_RULES.md`), switching at any time; all follow `docs/WORKFLOW.md`. The next tool
+  reviews the previous tool's last diff before going on.
 
 ## Owner rules (2026-12-04)
 The same rules are in `AGENTS.md` §1/§8 and `docs/AGENT_MODE_RULES.md`; change all three files together.
+Since 2026-12-05 the shared process is in `docs/WORKFLOW.md` too: change all four files together.
 - The owner builds in Android Studio; Claude, Codex and the agent run no Gradle (details under Testing).
 - Nobody but the owner commits. Git is used only to look (`git status`, `git diff`, `git log`, `git show`); no
   commit, push, stash, reset, checkout, restore, clean or branch switching.

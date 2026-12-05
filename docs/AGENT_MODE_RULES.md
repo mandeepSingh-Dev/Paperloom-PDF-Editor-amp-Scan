@@ -6,8 +6,29 @@ Every agent prompt starts with: *"Read docs/AGENT_MODE_RULES.md first and follow
 of `PROGRESS.md` history.
 Updated 2026-12-04: the owner rules here now match `AGENTS.md` (Codex) and `CLAUDE.md` (Claude Code); when an owner
 rule changes, change all three files.
+**Updated 2026-12-05 (owner):** the agent may start or continue **any** step at any time (not only steps marked
+*Owner: Android Studio agent*) and works exactly like Claude Code and Codex. The shared process — how to start,
+which `.md` files to update when a step or phase is done, the final reply, and how to record "build passed" — is in
+**`docs/WORKFLOW.md`**: read it every session. `docs/WORKFLOW.md` is the fourth rules file: change `CLAUDE.md`,
+`AGENTS.md`, this file and `docs/WORKFLOW.md` together. Where an older line below differs from `docs/WORKFLOW.md`,
+the workflow file wins.
 
 ## 0. Starter prompt (the owner pastes this)
+
+Any step, any time (2026-12-05; use this one by default):
+
+> Read docs/AGENT_MODE_RULES.md and docs/WORKFLOW.md first and follow them exactly. Then read CLAUDE.md and
+> PROGRESS.md. Check `git status` and `git log` (read-only); if another tool left work unfinished or committed last,
+> review it first. Then do the next step PROGRESS.md names (one step per session). Edit files only: run no Gradle, no
+> git that changes anything, write no tests. When you finish, update every .md file docs/WORKFLOW.md §4 lists
+> (PROGRESS.md, BUILD_PLAN *As built*, module READMEs), give the final reply in §5 and ask me whether the build passed.
+
+Record a passed build (after the owner tested):
+
+> Read docs/AGENT_MODE_RULES.md and docs/WORKFLOW.md. Build passed and it works on the phone (commit <hash>). Record
+> it in the .md files as docs/WORKFLOW.md §6 says, adding lines only, and give me the "verified" commit message.
+
+Older prompt (for a step marked *Owner: Android Studio agent*, still valid):
 
 > Read docs/AGENT_MODE_RULES.md first and follow it exactly. Then read CLAUDE.md and PROGRESS.md and do step PNN.N
 > (marked *Owner: Android Studio agent* in docs/BUILD_PLAN.md). Read only that step's section of docs/BUILD_PLAN.md and
@@ -22,6 +43,12 @@ rule changes, change all three files.
 - **README.md files:** only the README of a module you changed, and only add to it (update its Status line).
 - **Any other `.md` file** (`docs/canvas/*.md`, `docs/*.md`, …): read only; never edit, shorten or delete it. Added
   2026-12-03.
+- *Updated 2026-12-05:* when a step is finished the agent updates the same `.md` files Claude Code and Codex do
+  (`docs/WORKFLOW.md` §4): in `PROGRESS.md` a new **Latest** line at the top of `## Current status`, its session plan
+  line, an indented line under its checklist line and one log entry under `## Log`; the *As built* line in BUILD_PLAN;
+  a line in each changed module's README. When the owner confirms the build, it records that as WORKFLOW §6 says. The
+  four rule files (`CLAUDE.md`, `AGENTS.md`, this file, `docs/WORKFLOW.md`) are edited only when the owner changes a
+  rule, and then all four together. Every edit adds lines (or is the smallest edit WORKFLOW names).
 - Never delete, rename or move existing files, classes, functions, properties, strings, resources or comments. Add new
   ones, or make the smallest change needed to an existing one.
 - Don't reformat, re-indent or reorder code you didn't need to change. Change only the lines your task needs.
@@ -36,6 +63,9 @@ rule changes, change all three files.
 - A feature module never depends on another feature module (ADR-005). PDF and file work stays in repositories on the
   IO dispatcher, never in a ViewModel or composable.
 - If the task seems to need a change outside this scope, **stop and say so** instead of doing it.
+- *Updated 2026-12-05:* like Codex, the agent may add `settings.gradle.kts` / `app/build.gradle.kts` lines and a
+  README when the step adds a new module (then tell the owner to run Gradle sync). New libraries or versions in
+  `libs.versions.toml`, the baselines and `.editorconfig` still need the owner's OK first.
 
 ## 3. Tools and process
 - No git commands. No commits.
@@ -47,6 +77,9 @@ rule changes, change all three files.
 - **After every step or phase, ask the owner: "Did the build pass and does it work on the phone?"** Your step stays
   "written, not build-verified" in `PROGRESS.md` until the owner says yes. Added 2026-12-04.
 - Keep a live checklist in your replies (`[ ]` to do, `[>]` doing, `[x]` done) for the prompt's tasks.
+- *Added 2026-12-05:* start every session as `docs/WORKFLOW.md` §2 says (read-only `git status` / `git log`; finish
+  or review another tool's work first; one step per session; session id = next letter in the phase, with your tool
+  name: `(session 11F, Android Studio agent)`). Build on existing code and grep every symbol before finishing (§3).
 
 ## 4. Code rules (from CLAUDE.md)
 - Every Kotlin file starts with a KDoc header (what, which module/layer, how it's used); KDoc on every class, function
@@ -91,3 +124,6 @@ rule changes, change all three files.
    Claude to restore.
 2. Build in Android Studio.
 3. Tell Claude Code "agent finished <step>". Claude reviews the whole diff and fixes problems; then the owner commits.
+4. *2026-12-05:* the review in 3. is no longer required before every commit: if the build passes and the phone test
+   works, tell the agent so it records it (`docs/WORKFLOW.md` §6) and commit. Whichever tool comes next reviews the
+   agent's last commit first (WORKFLOW §2).

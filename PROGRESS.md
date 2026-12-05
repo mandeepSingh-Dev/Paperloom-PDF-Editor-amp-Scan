@@ -8,6 +8,9 @@
   committed** (no new module or library: no Gradle sync). Build in Android Studio; no screen uses the writer yet (the
   P11.6 save flow will), so the phone check is a smoke test only (steps in the 11E log entry). Next: **P11.6 Save
   flow** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-05 (owner); committed as `e064c4b`.** P11.5 done; next is
+  **P11.6 Save flow** in a fresh session (Claude Code, Codex or the Android Studio agent: all follow
+  `docs/WORKFLOW.md` since 2026-12-05).
 - **Latest (2026-12-05, session 11D, Claude Code):** **P11.4 Text markup & objects written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 11D phone test (steps
   in the 11D log entry). → ✅ **Build passed and works on the phone 2026-12-05 (owner); committed as `2c7735b`.**
@@ -118,7 +121,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   `AnnotationContentRepository` / `snapToTextLines`, `core:pdf` reader, kit `TextEntryDialog`) — written 2026-12-05,
   not build-verified → ✅ build passed 2026-12-05 (owner, `2c7735b`); ✅ works on the phone 2026-12-05 (owner).
 - 11E (Claude Code): P11.5 Annotation writer (`core:domain` `AnnotationWriterRepository`, `core:pdf`
-  `annotation/write/`) — written 2026-12-05, not build-verified.
+  `annotation/write/`) — written 2026-12-05, not build-verified → ✅ build passed and works on the phone 2026-12-05
+  (owner, `e064c4b`).
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -130,8 +134,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P11.4 Text markup & objects
   (Claude Code, 11D) — written 2026-12-05, not build-verified; phone test owed (steps in the 11D entry).
   ✅ Build passed and works on the phone 2026-12-05 (owner), committed `2c7735b`.
-- [ ] P11.5 Annotation writer
+- [x] P11.5 Annotation writer
   (Claude Code, 11E) — written 2026-12-05, not build-verified; no screen yet (P11.6 calls it): smoke test only.
+  ✅ Build passed and works on the phone 2026-12-05 (owner), committed `e064c4b`.
 - [ ] P11.6 Save flow
 - [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
   zoom; killing the app mid-edit offers restore)
@@ -240,6 +245,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ### 2026-12-05 — P11.5 Annotation writer (session 11E, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.**
+- **Update 2026-12-05:** owner confirms **build passed and it works on the phone**; committed as `e064c4b`. P11.5
+  done; next is P11.6 Save flow.
 - **Canvas:** none (P11.5 has no screen). No UI or strings added: the save flow, Save options sheet, Discard dialog
   and crash-restore draft are P11.6.
 - **Decisions:**
