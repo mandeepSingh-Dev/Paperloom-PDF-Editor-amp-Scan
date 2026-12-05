@@ -33,3 +33,6 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
   the app replaced its bytes; default no-op).
 - **Phase 12 (P12.1, 2026-12-05, not build-verified):** `signature/SignatureRepository` (observe / save / set default /
   delete saved signatures as PNG + vector strokes; implemented in `core:data` on top of `SignatureIndexRepository`).
+- **Phase 12 (P12.3, 2026-12-05, not build-verified):** `form/FormRepository` (`readFields`: fillable AcroForm fields,
+  E23 for a dynamic XFA form; `fill`: changed values into a copy of the PDF, optional flatten, values that can't be
+  written counted as skipped; `FormFillRequest` / `FormFillResult`). Implemented in `core:pdf`.

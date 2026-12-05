@@ -672,6 +672,17 @@ Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Waterm
   signatures" on by default). Written by the P11.5 writer as `Annotation.Image(transparent = true)`, which `core:pdf`
   embeds losslessly with alpha (`TransparentPicture.kt`). Back with placed signatures asks "Discard signatures?".
 - **P12.3 Form fill.** AcroForm fields tinted, previous/next bar above keyboard, text/checkbox/radio/dropdown/date, required-field check, flatten option; XFA detected → Unsupported error. *Canvas:* `FormFill`
+  *As built (12C, 2026-12-05, not build-verified):* in `feature:sign` (package `form/`, own `FormFillRoute`), opened
+  from the Tools hub's Form fill after the picker. `core:domain` `FormRepository` → `core:pdf` `PdfBoxFormRepository`
+  (`FormFieldReader` / `FormFieldWriter`): text, date (`AFDate_FormatEx` script or a "date" / "dob" name), tick box,
+  radio and single-choice drop-down / list fields that aren't read-only; a dynamic XFA form → E23, a static XFA form
+  is filled as an AcroForm and its XFA copy dropped on save. Pages with opaque tinted field boxes (focused: indigo ring
+  + glow), banner "This PDF has N fillable fields", the bar above the keyboard (focused field's editor, ↑ / ↓, "Field
+  3 of 6 · 2 required left", Done). Done checks required fields once (focus + snackbar, Done again saves anyway), then
+  the save sheet (overwrite / copy "_filled", "Flatten form" off by default). Values written with appearance streams
+  (Latin text; refused values skipped and counted). Kit: `AppTopBar`, `AppIconButton`, `NoticeCard`, `PdfPageImage`,
+  `AppSwitch`, `ActionListRow`, `PrimaryButton`, `AppBottomSheet`, `OptionCard`, `FileNameField`, `AppDialog`,
+  `EmptyView`, `ErrorView`, `SkeletonLoader`; inks `formText` / `formField` / `formFieldBorder`.
 - **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold). *Canvas:* `Watermark`
 - **P12.5 Page numbers.** Formats, six positions, start number, skip cover page, live preview (ToolScaffold). *Canvas:* `PageNumbers`
 

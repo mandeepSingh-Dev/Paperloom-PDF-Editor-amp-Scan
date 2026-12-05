@@ -67,3 +67,10 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   (`embedTransparentPicture`): an `Annotation.Image` marked `transparent` (a signature PNG) is decoded as ARGB and
   embedded with `LosslessFactory` (colour + `/SMask` alpha) instead of JPEG on white, so the page shows around the ink;
   `PdfBoxAnnotationWriterRepository` now also injects `DocumentSourceResolver` for it.
+- **Phase 12 (P12.3, 2026-12-05, not build-verified):** `form/` — `PdfBoxFormRepository` → `FormRepository` (temp job +
+  `pdfCatching`; dynamic XFA → E23; static XFA forms are filled as AcroForms and lose their XFA copy on save; E25 when
+  filling is forbidden; protected files protected again), `FormFieldReader` (field kinds, date detection from
+  `AFDate_FormatEx` scripts or "date" / "dob" names, widget boxes through `PDPage.toGeometry`, tick box / radio "on"
+  values as PdfBox's `PDButton` expects them), `FormFieldWriter` (`setValue` with `/NeedAppearances` off so
+  appearance streams are built; refused values skipped; flatten with per-field appearance refresh). Bound in the new
+  `di/FormModule`.

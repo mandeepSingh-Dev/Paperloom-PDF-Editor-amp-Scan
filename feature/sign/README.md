@@ -43,3 +43,15 @@ a page is P12.2 (`SignPlacement`); form fill is P12.3.
   Reads / writes since P12.2 also: `ViewerRepository`, `PageGeometryRepository`, `RememberedPasswordRepository`,
   `ToolSecretStore`, `AnnotationContentRepository`, `AnnotationWriterRepository`, `FileRepository`,
   `TempFileManager` (all `core:domain`). No new module or library; no tests (owner rule).
+- **Phase 12 (P12.3, 2026-12-05, not build-verified):** form fill (session 12C, Claude Code; canvas `FormFill`), in
+  package `form/` with its own route `FormFillRoute(documentUri, passwordId)` (`navigateToFormFill`, `formFillScreen`;
+  `:app` opens it after the picker). Top bar "Fill form" with clear; banner "This PDF has N fillable fields"; pages
+  (kit `PdfPageImage`) with opaque tinted field boxes (`FormFieldLayer`; focused = indigo ring + glow; text, ticks,
+  radio dots in ink black); the bar above the keyboard (`FormFieldBar`: the focused field's editor — text box with
+  Next, date with calendar + format, tick switch, radio hint, drop-down row — then ↑ / ↓, "Field 3 of 6 · 2 required
+  left", Done). Done checks required fields once (focus + snackbar; Done again saves anyway), then the save sheet
+  (`FormOverlays`: overwrite / copy "<name>_filled", "Flatten form" off by default). State `FormFillUiState`, events
+  `FormEditEvent` (pure reducers in `FormFillEdits.kt`) / `FormSaveEvent`; helpers through `FormFillHost`:
+  `FormFillLoader` (viewer + `FormRepository.readFields`, E23 for XFA), `FormSaveFlow` + `FormSaver` (fill → saveCopy →
+  viewer refresh). Reads / writes also `FormRepository` (`core:domain`). Drawables `ic_form_*`. No new module or
+  library; no tests (owner rule).

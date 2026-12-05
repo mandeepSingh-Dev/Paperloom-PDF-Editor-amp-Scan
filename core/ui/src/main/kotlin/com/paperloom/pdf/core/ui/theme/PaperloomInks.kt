@@ -43,4 +43,22 @@ object PaperloomInks {
 
     /** The pad's "Sign above the line" hint, readable on [paper] in both themes (P12.1). */
     val signatureHint: Color = BrandPalette.Muted
+
+    /**
+     * Form fill (P12.3, canvas `FormFill`): the text, ticks and radio dots typed into fields, drawn on the white page
+     * in both themes (the canvas's ink black).
+     */
+    val formText: Color = BrandPalette.Ink
+
+    /** Form fill: the tint, focus ring and required star colour of fields on the page (canvas indigo, both themes). */
+    val formField: Color = BrandPalette.Indigo
+
+    /** Form fill: a field's resting border on the page (canvas `#C7D2FE`, both themes). */
+    val formFieldBorder: Color = BrandPalette.IndigoPale
+
+    /** Opacity of [formField] filling a field on the page (canvas `#EEF2FF` on white). */
+    const val FORM_FIELD_FILL_OPACITY = 0.08f
+
+    /** Opacity of [formField] in the glow around the focused field (canvas 14 %). */
+    const val FORM_FOCUS_GLOW_OPACITY = 0.14f
 }

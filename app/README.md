@@ -34,3 +34,6 @@ P1.1.
   cases it) and `openConfigure` opens `navigateToSign(file)` after `popToolFlow()`, like Annotate (Result's "Continue
   with" too); the Files sheet's "Fill & sign" row (`onOpenFillSign`) and the viewer's Sign button (`onSign`, with the
   password handle) open it as well. No new module: no Gradle sync.
+- **P12.3 (2026-12-05, not build-verified):** Form fill (`ToolId.FormFill`, now `Built`) goes through the file picker
+  and `openConfigure` opens `navigateToFormFill(file)` after `popToolFlow()`; `formFillScreen(...)` destination added
+  (`feature:sign`). No new module: no Gradle sync.

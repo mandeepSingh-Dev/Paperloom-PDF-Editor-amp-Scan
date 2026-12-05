@@ -70,4 +70,58 @@
     <string name="sign_discard_body">The signatures you placed aren\'t saved yet.</string>
     <string name="sign_discard_confirm">Discard</string>
     <string name="sign_discard_keep">Keep editing</string>
+
+    <!-- P12.3 form fill (canvas `FormFill`; the save sheet reuses the sign_save_* strings above) -->
+    <string name="form_title">Fill form</string>
+    <string name="form_clear">Clear form</string>
+    <plurals name="form_banner">
+        <item quantity="one">This PDF has %1$d fillable field</item>
+        <item quantity="other">This PDF has %1$d fillable fields</item>
+    </plurals>
+    <string name="form_empty_title">No fillable fields</string>
+    <string name="form_empty_body">This PDF has no form fields Paperloom can fill in. You can still sign it with Fill &amp; Sign or write on it with Annotate.</string>
+    <string name="form_close">Close</string>
+    <string name="form_cd_required">%1$s, required</string>
+    <string name="form_label_required">%1$s *</string>
+    <string name="form_previous">Previous field</string>
+    <string name="form_next">Next field</string>
+    <string name="form_done">Done</string>
+    <string name="form_status_position">Field %1$d of %2$d</string>
+    <plurals name="form_status_count">
+        <item quantity="one">%1$d field</item>
+        <item quantity="other">%1$d fields</item>
+    </plurals>
+    <plurals name="form_status_required">
+        <item quantity="one">%1$d required left</item>
+        <item quantity="other">%1$d required left</item>
+    </plurals>
+    <string name="form_status_required_done">All required filled</string>
+    <string name="form_status_joined">%1$s · %2$s</string>
+    <string name="form_checkbox_label">Ticked</string>
+    <string name="form_radio_hint">Tap an option on the page to choose it.</string>
+    <string name="form_choose">Choose an option</string>
+    <string name="form_choice_none">No selection</string>
+    <string name="form_date_pick">Pick a date</string>
+    <string name="form_date_format">Format: %1$s</string>
+    <string name="form_date_ok">OK</string>
+    <string name="form_clear_title">Clear all fields?</string>
+    <string name="form_clear_body">Every field of this form will be emptied. Nothing changes in the file until you save.</string>
+    <string name="form_clear_confirm">Clear</string>
+    <string name="form_discard_title">Discard your entries?</string>
+    <string name="form_discard_body">The values you filled in aren\'t saved yet.</string>
+    <string name="form_discard_confirm">Discard</string>
+    <string name="form_nothing_changed">Fill in a field first: nothing has changed yet.</string>
+    <plurals name="form_required_warning">
+        <item quantity="one">%1$d required field is still empty. Tap Done again to save anyway.</item>
+        <item quantity="other">%1$d required fields are still empty. Tap Done again to save anyway.</item>
+    </plurals>
+    <string name="form_save_title">Save filled form</string>
+    <string name="form_save_flatten">Flatten form</string>
+    <string name="form_save_flatten_body">Draws the answers into the pages, so nobody can change them in any app</string>
+    <string name="form_saved_document">Form saved</string>
+    <string name="form_saved_copy">Saved as %1$s in Download/Paperloom</string>
+    <plurals name="form_saved_skipped">
+        <item quantity="one">Saved, but %1$d field couldn\'t be written (only Latin letters are supported for now)</item>
+        <item quantity="other">Saved, but %1$d fields couldn\'t be written (only Latin letters are supported for now)</item>
+    </plurals>
 </resources>

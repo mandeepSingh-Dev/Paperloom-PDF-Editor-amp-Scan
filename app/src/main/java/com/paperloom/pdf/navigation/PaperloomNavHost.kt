@@ -18,8 +18,9 @@
  * `feature:sign`) opens from the Tools hub and Home's popular tools without a file: in P12.1 it manages
  * saved signatures only (P12.2 adds the document). P12.2: Fill & Sign goes through the file picker
  * like Annotate and opens with the picked document; the Files actions sheet's "Fill & sign" row and
- * the viewer's Sign button open it too (the viewer passes its password handle). Debug builds also get the
- * component gallery (P3.5) through `DebugMenuEntries` /
+ * the viewer's Sign button open it too (the viewer passes its password handle). P12.3: Form fill (`feature:sign`,
+ * `FormFillRoute`) opens after the picker from the Tools hub, replacing the picker like Annotate. Debug builds also
+ * get the component gallery (P3.5) through `DebugMenuEntries` /
  * `debugDestinations` from `src/debug`; their `src/release` twins are empty.
  *
  * Back-stack rules:
@@ -63,6 +64,8 @@ import com.paperloom.pdf.feature.annotate.annotateScreen
 import com.paperloom.pdf.feature.annotate.navigateToAnnotate
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
+import com.paperloom.pdf.feature.sign.form.formFillScreen
+import com.paperloom.pdf.feature.sign.form.navigateToFormFill
 import com.paperloom.pdf.feature.sign.navigateToSign
 import com.paperloom.pdf.feature.sign.signScreen
 import com.paperloom.pdf.feature.tools.create.blankPdfScreen
@@ -164,6 +167,8 @@ fun PaperloomNavHost(
         annotateScreen(motion = motion, onClose = { navController.popBackStack() })
         // Fill & Sign (P12.1, feature:sign): pushed, edge to edge, no bottom bar.
         signScreen(motion = motion, onClose = { navController.popBackStack() })
+        // Form fill (P12.3, feature:sign): pushed, edge to edge, no bottom bar.
+        formFillScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion)
         // Debug-only routes (component gallery); a no-op in release builds.
@@ -340,6 +345,7 @@ private fun NavHostController.openTool(tool: ToolId) {
  * the picker so ✕ goes back to where the tool was opened. Fill & Sign (P12.1, e.g. Result's
  * "Continue with") opens its signature screen; the file is used once placement exists (P12.2).
  * P12.2: Fill & Sign opens with the picked file for placement, replacing the picker like Annotate.
+ * P12.3: Form fill opens with the picked file the same way.
  */
 private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
     val first = files.firstOrNull()
@@ -351,6 +357,9 @@ private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumen
         navigateToSign(first)
     } else if (tool == ToolId.FillSign) {
         navigateToSign()
+    } else if (tool == ToolId.FormFill && first != null) {
+        popToolFlow()
+        navigateToFormFill(first)
     } else if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {
         navigateToToolConfigure(tool, files)
     }

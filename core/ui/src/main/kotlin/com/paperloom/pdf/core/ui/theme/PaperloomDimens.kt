@@ -443,6 +443,14 @@ object PaperloomSizes {
 
     /** The ink dot on the placement dock's Signatures button (canvas: 14). */
     val signatureDockDot = 14.dp
+
+    // --- Form fill (P12.3, canvas `FormFill`) ---
+
+    /** The glow ring around the focused field on the page (canvas: 4). */
+    val formFocusGlow = 4.dp
+
+    /** Corner radius of a field box on the page (canvas: 7; the page is shown smaller, so a little less). */
+    val formFieldCorner = 3.dp
 }
 
 /**

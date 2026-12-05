@@ -150,7 +150,13 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("fill and sign", "sign", "signature")
         ),
-        Tool(ToolId.FormFill, ToolGroup.Edit, keywords = listOf("form fill", "fill form")),
+        Tool(
+            ToolId.FormFill,
+            ToolGroup.Edit,
+            // Built in session 12C (P12.3 form fill): own screen in feature:sign, after the picker (one file).
+            status = ToolStatus.Built,
+            keywords = listOf("form fill", "fill form")
+        ),
         Tool(ToolId.PageNumbers, ToolGroup.Edit, keywords = listOf("page numbers", "numbering")),
         Tool(ToolId.HeaderFooter, ToolGroup.Edit, keywords = listOf("header", "footer")),
         Tool(ToolId.Bates, ToolGroup.Edit, isPro = true, keywords = listOf("bates numbering", "legal")),

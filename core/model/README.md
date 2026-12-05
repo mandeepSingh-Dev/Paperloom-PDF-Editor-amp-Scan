@@ -39,3 +39,7 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   `ToolRegistry` marks Fill & Sign `Built`.
 - **Phase 12 (P12.2, 2026-12-05, not build-verified):** `Annotation.Image` gains `transparent` (default false, so
   older drafts still read): true keeps a picture's alpha when written — used for signature PNGs placed by Fill & Sign.
+- **Phase 12 (P12.3, 2026-12-05, not build-verified):** `form/FormField.kt` (`FormField`, `FormFieldKind` text / date /
+  tick box / radio / drop-down, `FormWidget` with its page and box as a `NormalizedRect`, `FormChoice`; every value a
+  string, `toString` hides values) and `form/FormDateFormat` (Acrobat date formats such as "mm/dd/yyyy" → `java.time`
+  pattern, Latin digits; region default). `ToolRegistry` marks Form fill `Built`.

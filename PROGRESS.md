@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 12C, Claude Code):** **P12.3 Form fill written, not build-verified, not committed**
+  (no new module or library: no Gradle sync). Build in Android Studio, then run the 12C phone test (steps in the 12C
+  log entry; includes a real fillable PDF form, saving and reopening). Next: **P12.4 Watermark** in a fresh session.
 - **Latest (2026-12-05, session 12B, Claude Code):** **P12.2 Signature placement written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 12B phone test (steps
   in the 12B log entry). Next: **P12.3 Form fill** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-05 (owner); code committed inside `55e3f55` (titled "P12.1:
+  verified").** P12.2 done; next is **P12.3 Form fill** in a fresh session.
 - **Latest (2026-12-05, session 12A, Claude Code):** **P12.1 Signature pad written, not build-verified, not
   committed.** New module `feature:sign`: **Gradle sync needed** first. Build in Android Studio, then run the 12A phone
   test (steps in the 12A log entry). Next: **P12.2 Signature placement** in a fresh session.
@@ -144,15 +149,21 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   written 2026-12-05, not build-verified. → ✅ build passed and works on the phone 2026-12-05 (owner, `4b4a7d5`).
 - 12B (Claude Code): P12.2 Signature placement (`feature:sign` placement screen, dock, save sheet; `core:model`
   `Annotation.Image.transparent`; `core:pdf` `TransparentPicture`; Files / viewer / `:app` entry points) — written
-  2026-12-05, not build-verified.
+  2026-12-05, not build-verified. → ✅ build passed and works on the phone 2026-12-05 (owner).
+- 12C (Claude Code): P12.3 Form fill (`feature:sign` `form/` screen and `FormFillRoute`; `core:domain`
+  `FormRepository`; `core:pdf` `PdfBoxFormRepository` + `FormFieldReader` / `FormFieldWriter` + `di/FormModule`;
+  `core:model` `form/`; form inks and sizes in `core:ui`; `:app` picker entry) — written 2026-12-05, not
+  build-verified.
 
 ## Phase 12 checklist
 - [x] P12.1 Signature pad
   (Claude Code, 12A) — written 2026-12-05, not build-verified; phone test owed (steps in the 12A entry).
   ✅ Build passed and works on the phone 2026-12-05 (owner), committed `4b4a7d5`.
-- [ ] P12.2 Signature placement
+- [x] P12.2 Signature placement
   (Claude Code, 12B) — written 2026-12-05, not build-verified; phone test owed (steps in the 12B entry).
+  ✅ Build passed and works on the phone 2026-12-05 (owner), committed in `55e3f55`.
 - [ ] P12.3 Form fill
+  (Claude Code, 12C) — written 2026-12-05, not build-verified; phone test owed (steps in the 12C entry).
 - [ ] P12.4 Watermark
 - [ ] P12.5 Page numbers
 - [ ] Phase 12 "Done when" (a signed + flattened offer letter can't be edited in another app; a government form
@@ -279,11 +290,130 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-05 — P12.3 Form fill (session 12C, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Started after
+  `55e3f55` (Claude Code's own), so no other tool's diff to review; the owner's uncommitted `PROGRESS.md` lines
+  (P12.2 verified) were kept.
+- **Canvas:** `FormFill` (helpful: `Viewer`, `SaveOptions`), read from the local canvas project.
+  - Taken: top bar "Fill form" with the clear-form (reset arrow) button; the indigo banner "This PDF has 6 fillable
+    fields" (kit `NoticeCard`, info tone); the page on the grey backdrop with tinted field boxes (paper white + 8 %
+    indigo, pale indigo `#C7D2FE` border; the focused field with a 2 dp indigo border and a 4 dp soft glow); required
+    fields marked "*"; radio dots and typed text in ink black; the white bottom bar with outlined ↑ / ↓ buttons,
+    "Field 3 of 6 · 2 required left" and the gradient **Done** (→ `SaveOptions`).
+  - Differences: back arrow instead of the canvas ✕ (kit `AppTopBar`). The canvas draws its own HTML inputs; the app
+    draws boxes over the real PDF page and edits the focused field **in the bar** (text box above the keyboard, a
+    switch for tick boxes, a row that opens the options sheet for drop-downs, a hint for radio groups: tap the option
+    on the page). The banner scrolls away with the pages (more room with the keyboard up). Field boxes are opaque so
+    the value stored in the file never shows through the new one.
+- **Decisions:**
+  - **Where:** in `feature:sign` (package `form/`, own `FormFillRoute`), not a new module: Phase 12's sign-and-fill
+    screens share the save sheet state (`SignSaveSheet`, `SignSaveMode`) and strings; no Gradle sync. Entry: Tools hub
+    "Form fill" (now `Built`) → picker → `openConfigure` → `navigateToFormFill(file)` after `popToolFlow()` (like
+    Annotate). Files / viewer entries are a follow-up.
+  - **Repository:** `core:domain` `FormRepository` (`readFields`, `fill`) → `core:pdf` `PdfBoxFormRepository`, IO,
+    temp job, `pdfCatching`, `AppResult`; nothing logged but counts and codes (ADR-007).
+  - **XFA:** a **dynamic** XFA form (XFA packet, no AcroForm fields: `xfaIsDynamic`) → E23 `UnsupportedXfa` (catalogue
+    "Form not supported", ErrorView with "Open in viewer" → leaves). A **static** XFA form (AcroForm fields plus an XFA
+    copy, common on government forms) is filled as an AcroForm and its XFA copy is removed on save, otherwise Acrobat
+    would show the old XFA values.
+  - **Fields:** text, date, tick box, radio, single-choice drop-down / list; read-only, push button, signature, file
+    picker and multi-select fields are left out. **Date** = a text field with an `AFDate_FormatEx` / `AFDate_KeystrokeEx`
+    script (its format is kept) or a name like "date…", "…_date", "dob"; the bar adds a calendar (Material 3 date
+    picker) and shows the format; the picked day is written in that format with Latin digits (`FormDateFormat`), or the
+    region default ("mm/dd/yyyy" in the US, else "dd/mm/yyyy"). Typing stays possible.
+  - **Values:** one string per field (`FormField` header): tick box = its "on" value or "", radio = the chosen widget's
+    "on" value (from `/Opt` by index, else the widget's appearance state, exactly what PdfBox's `PDButton.setValue`
+    accepts), drop-down = export value. Only changed fields are written. `/NeedAppearances` is switched off while
+    writing so PdfBox builds appearance streams (every app shows the values); switched back on when the file relied on
+    it or a value couldn't be drawn. A value PdfBox refuses (non-Latin text: v1 is Latin-only, BUILD_PLAN §9.6) is
+    skipped and counted; the snackbar says how many.
+  - **Required-field check:** Done with required fields still empty focuses and scrolls to the first one, snackbar
+    "N required fields are still empty. Tap Done again to save anyway."; a second Done saves (forms often mark fields
+    required that don't apply to everyone).
+  - **Saving:** sheet "Save filled form": **Save** (overwrite) or **Save as copy** ("<name>_filled" in
+    `Download/Paperloom`, Android 9 storage permission first), **"Flatten form" off by default** (so the saved form
+    reopens fillable, the Phase 12 "Done when"); flatten draws every field into its page and removes the form. After an
+    overwrite the viewer session is refreshed and the screen closes; after a copy it stays and the saved values count
+    as saved. Back / ← with unsaved values asks "Discard your entries?"; the reset button asks "Clear all fields?".
+  - **Focus / keyboard:** the bar rides above the keyboard (`imePadding`); ↑ / ↓ (and the keyboard's Next) move
+    through the fields in form order, wrapping, and scroll the field near the top; the text box keeps the focus so the
+    keyboard stays open.
+- **What was built:**
+  - `core:model` — new `form/FormField.kt` (`FormFieldKind`, `FormChoice`, `FormWidget`, `FormField`),
+    `form/FormDateFormat.kt`. `tool/ToolRegistry.kt`: Form fill `Built`.
+  - `core:domain` — new `form/FormRepository.kt` (`FormRepository`, `FormFillRequest`, `FormFillResult`).
+  - `core:pdf` — new `form/PdfBoxFormRepository.kt`, `form/FormFieldReader.kt` (+ `appearanceOnValue`),
+    `form/FormFieldWriter.kt` (+ `FormWriteCounts`), `di/FormModule.kt`.
+  - `core:ui` — `theme/PaperloomInks.kt` (`formText`, `formField`, `formFieldBorder`, `FORM_FIELD_FILL_OPACITY`,
+    `FORM_FOCUS_GLOW_OPACITY`), `theme/PaperloomDimens.kt` (`formFocusGlow`, `formFieldCorner`).
+  - `feature:sign` — new `form/`: `FormFillNavigation.kt`, `FormFillState.kt`, `FormFillEvent.kt`, `FormFillEdits.kt`,
+    `FormFillHost.kt` (host + `FormReadRepositories` / `FormWriteRepositories`), `FormFillLoader.kt`, `FormSaver.kt`,
+    `FormSaveFlow.kt`, `FormFillViewModel.kt`, `FormFillScreen.kt`, `FormPageList.kt`, `FormFieldLayer.kt`,
+    `FormFieldBar.kt`, `FormOverlays.kt`, `FormFillPreviews.kt`; `res/drawable/ic_form_clear.xml`,
+    `ic_form_previous.xml`, `ic_form_next.xml`, `ic_form_calendar.xml`; `res/values/strings.xml` (form strings);
+    `README.md`.
+  - `:app` — `navigation/PaperloomNavHost.kt` (`formFillScreen`, Form fill in `openConfigure`), `README.md`.
+- **Follow-ups (not this step):** Form fill from the Files actions sheet and the viewer (password handle is already
+  in the route); non-Latin text in fields (embed a font in `/DR`); multi-select lists and comb fields; field
+  calculation / validation JavaScript is not run; filling a signed PDF breaks its signatures (no warning yet); show
+  radio options as chips in the bar; zoom on the form page.
+- **Phone test:**
+  1. Download a real fillable PDF form to the phone, e.g. the IRS Form W-9 (`irs.gov/pub/irs-pdf/fw9.pdf`) or any
+     government / bank application form with fields. **Tools** tab → **Form fill** (no "coming soon" any more): the
+     file picker opens; pick the form.
+  2. "Fill form" opens with the banner "This PDF has N fillable fields" and the pages; every field has a light indigo
+     box. The bar at the bottom shows ↑ / ↓, "N fields" (· "N required left" if the form has required fields) and Done.
+  3. Tap a text field: it gets the indigo ring, the bar shows its name and a text box, the keyboard opens and the bar
+     sits right above it. Type a name: it appears in the box on the page as you type.
+  4. Press ↓ (or the keyboard's Next): the next field is focused, the list scrolls to it, the keyboard stays open.
+     ↑ goes back; past the last field it wraps to the first. The bar says "Field 3 of N".
+  5. Tap a tick box on the page: a tick appears (tap again: gone); the bar's switch follows and also toggles it.
+  6. Tap one option of a radio group: a dot appears in it and leaves the other option.
+  7. A drop-down (if the form has one): tap it → options sheet → pick one: its label shows in the box. "No selection"
+     empties it.
+  8. A date field (e.g. "Date"): the text box has a calendar button and "Format: …" under it; pick a day → OK: the date
+     appears in that format.
+  9. Leave a required field empty (a form with "*" fields) → **Done**: the first empty required field is focused and
+     the snackbar says how many are empty; **Done** again opens "Save filled form".
+  10. **Save as copy**, "Flatten form" off → **Save copy**: snackbar "Saved as …_filled.pdf in Download/Paperloom".
+      Open the copy in Chrome / another PDF app: all values are there and still editable. Open it again with Tools →
+      Form fill: **every value is back in its field** (text, ticks, radio, drop-down, date).
+  11. Change a value → Done → **Save** (overwrite): the screen closes; Tools → Form fill on the same file again: the
+      new value is there; the viewer shows it too.
+  12. Save another copy with **Flatten form** on: in another app the values show but can't be edited, and Form fill on
+      that copy says "No fillable fields".
+  13. Clear button (top right) → "Clear all fields?" → Clear: all boxes empty. Back → "Discard your entries?" →
+      Keep editing stays; Discard leaves.
+  14. A PDF without fields → "No fillable fields" with Close. An Adobe XFA form ("Please wait… if this message is not
+      replaced…" in other apps) → "Form not supported" error with Open in viewer.
+  15. Type a non-Latin character (e.g. Hindi) into a field and save: the save works and the snackbar says 1 field
+      couldn't be written (Latin-only v1).
+  16. Dark theme: bars and sheets follow the theme; the page and the field boxes stay white with black text.
+- **Commit message:**
+  ```
+  P12.3: Form fill (session 12C, Claude Code)
+
+  - feature:sign form fill screen (canvas FormFill): tinted AcroForm field boxes on the
+    pages, bar above the keyboard with the focused field's editor, previous / next,
+    "Field 3 of 6 · 2 required left", Done; text, date (calendar, field format), tick box,
+    radio, drop-down; required-field check; clear and discard dialogs; save sheet
+    (overwrite / copy, Flatten form off by default)
+  - core:domain FormRepository; core:pdf PdfBoxFormRepository + FormFieldReader /
+    FormFieldWriter (appearance streams, dynamic XFA -> E23, static XFA copy dropped)
+  - core:model form/ (FormField, FormDateFormat); ToolRegistry Form fill Built
+  - core:ui form inks and sizes; :app picker entry and destination
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
 ### 2026-12-05 — P12.2 Signature placement (session 12B, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Started after
   `4b4a7d5` (P12.1, Claude Code's own), so no other tool's diff to review; the owner's uncommitted `PROGRESS.md`
   lines (P12.1 verified) were kept.
+- **Update 2026-12-05:** owner confirms build passed and it works on the phone; P12.2 done; next is P12.3.
 - **Canvas:** `SignPlacement` (helpful: `Sign`, `Viewer`), read from the local canvas project.
   - Taken: top bar with back, **"Place signature"** and **"Pinch to resize · drag to move"**; the page on a grey
     backdrop; the placed signature with a dashed rounded box in the brand colour (theme `primary`), four round white
