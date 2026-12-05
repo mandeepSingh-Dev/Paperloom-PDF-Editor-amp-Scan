@@ -98,8 +98,8 @@
     <string name="annotate_saved">Saved</string>
     <string name="annotate_saved_copy">Saved as %1$s in Download/Paperloom</string>
     <plurals name="annotate_saved_pictures_skipped">
-        <item quantity="one">Saved, but %1$d picture couldn't be read and was left out</item>
-        <item quantity="other">Saved, but %1$d pictures couldn't be read and were left out</item>
+        <item quantity="one">Saved, but %1$d picture couldn\'t be read and was left out</item>
+        <item quantity="other">Saved, but %1$d pictures couldn\'t be read and were left out</item>
     </plurals>
     <plurals name="annotate_save_changes_body">
         <item quantity="one">You have %1$d unsaved change in this file.</item>

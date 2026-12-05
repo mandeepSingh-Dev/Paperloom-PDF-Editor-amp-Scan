@@ -252,6 +252,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Phase 11 ends with
   this step ("Done when" steps below).
+- **Build fix 2026-12-05:** resource compile failed (aapt NullPointerException in `parsePlural`): the
+  `annotate_saved_pictures_skipped` plural had an unescaped apostrophe (`couldn't`); now `couldn\'t` in both items.
 - **Canvas:** `Annotate` (Save pill), `SaveOptions`, `DiscardDialog` (read from the canvas project).
   - Save pill: 38 dp brand-gradient pill "Save" at the right of the top bar, coral dot with a white ring while
     anything is unsaved (shown once the pages are open). New size tokens `annotateSavePill`, `annotateSaveDot`,
