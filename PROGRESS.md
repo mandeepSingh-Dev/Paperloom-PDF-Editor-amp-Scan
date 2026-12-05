@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 12B, Claude Code):** **P12.2 Signature placement written, not build-verified, not
+  committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 12B phone test (steps
+  in the 12B log entry). Next: **P12.3 Form fill** in a fresh session.
 - **Latest (2026-12-05, session 12A, Claude Code):** **P12.1 Signature pad written, not build-verified, not
   committed.** New module `feature:sign`: **Gradle sync needed** first. Build in Android Studio, then run the 12A phone
   test (steps in the 12A log entry). Next: **P12.2 Signature placement** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-05 (owner); committed as `4b4a7d5`.** P12.1 done; next is
+  **P12.2 Signature placement** in a fresh session.
 - **Latest (2026-12-05, session 11F, Claude Code):** **P11.6 Save flow written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 11F phone test and the Phase 11
   "Done when" (steps in the 11F log entry). Next: **Phase 12 — P12.1 Signature pad** in a fresh session.
@@ -136,12 +141,17 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   on the phone 2026-12-05 (owner, `c3ca06c`, `2f0555a`).
 - 12A (Claude Code): P12.1 Signature pad (new module `feature:sign`, `core:domain` `SignatureRepository`, `core:data`
   `FileSignatureRepository` + `SignaturePng`, `core:model` `signature/`, signature inks and sizes in `core:ui`) —
-  written 2026-12-05, not build-verified.
+  written 2026-12-05, not build-verified. → ✅ build passed and works on the phone 2026-12-05 (owner, `4b4a7d5`).
+- 12B (Claude Code): P12.2 Signature placement (`feature:sign` placement screen, dock, save sheet; `core:model`
+  `Annotation.Image.transparent`; `core:pdf` `TransparentPicture`; Files / viewer / `:app` entry points) — written
+  2026-12-05, not build-verified.
 
 ## Phase 12 checklist
-- [ ] P12.1 Signature pad
+- [x] P12.1 Signature pad
   (Claude Code, 12A) — written 2026-12-05, not build-verified; phone test owed (steps in the 12A entry).
+  ✅ Build passed and works on the phone 2026-12-05 (owner), committed `4b4a7d5`.
 - [ ] P12.2 Signature placement
+  (Claude Code, 12B) — written 2026-12-05, not build-verified; phone test owed (steps in the 12B entry).
 - [ ] P12.3 Form fill
 - [ ] P12.4 Watermark
 - [ ] P12.5 Page numbers
@@ -269,11 +279,133 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-05 — P12.2 Signature placement (session 12B, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Started after
+  `4b4a7d5` (P12.1, Claude Code's own), so no other tool's diff to review; the owner's uncommitted `PROGRESS.md`
+  lines (P12.1 verified) were kept.
+- **Canvas:** `SignPlacement` (helpful: `Sign`, `Viewer`), read from the local canvas project.
+  - Taken: top bar with back, **"Place signature"** and **"Pinch to resize · drag to move"**; the page on a grey
+    backdrop; the placed signature with a dashed rounded box in the brand colour (theme `primary`), four round white
+    corner handles and a red ✕ (28 dp) above its top-right corner; the floating dark rounded dock (theme
+    `inverseSurface`, radius `hero`) with three 48 dp buttons: an ink-dot button, **Apply to all pages** (translucent
+    white, brand gradient while on) and the gradient **Done**.
+  - Differences: the canvas "Ink" button is **"Signatures"** and reopens the "Your signatures" sheet (a saved
+    signature keeps the ink it was drawn in; recolouring a PNG is a follow-up); its dot shows the sheet's selected
+    signature's ink. No page zoom on this screen: the canvas uses the pinch to resize the signature. The ✕ sits a
+    little higher than in the canvas so it doesn't cover the top-right handle. Done opens the save options sheet
+    (canvas `SaveOptions`, built like Annotate's).
+- **Decisions:**
+  - **Entry points:** Fill & Sign now goes through the file picker (Tools hub, Home's Sign chip; `openTool` no longer
+    special-cases it), Result's "Continue with → Sign" opens it with the result file, the Files actions sheet's
+    "Fill & sign" row opens it with that file, and the viewer's Sign button opens it with the open password as a
+    `ToolSecretStore` handle (like Annotate). `SignRoute(documentUri: String? = null, passwordId: String? = null)`;
+    without a document the P12.1 signatures-only screen still works (`navigateToSign()`).
+  - **Flow:** the screen opens with the "Your signatures" sheet over the pages. Its main button is **"Save & place
+    signature"** when the pad holds ink (saves it, then places it) or **"Place signature"** for the selected tile.
+    A signature is dropped on the page most in view, 40 % of the page wide, centred, low on the page (75 % down the
+    free space), selected. Its box always has the PNG's exact ratio (read with
+    `AnnotationContentRepository.pictureSize`), so the picture is never stretched.
+  - **Gestures** (one handler per page): a finger on a signature selects and drags it; a second finger pinches it
+    about its centre; a finger on a corner handle of the selection resizes about the opposite corner (ratio locked);
+    elsewhere one finger scrolls the list and a tap clears the selection. Every result is shrunk to fit and kept on
+    its page; minimum width 24 pt. Each drag frame is one small event to the ViewModel (pure reducers in
+    `SignPlacements.kt`).
+  - **Apply to all pages:** a flag on the selected placement; it then shows on every page at the same spot and moves
+    on all together; at save it becomes one picture per page, fitted into each page.
+  - **Writing:** placed signatures are `Annotation.Image(transparent = true)` for the P11.5 writer (no new writer).
+    The writer used to embed pictures as JPEG on white, which would put a white box over the line under a
+    signature, so `core:model` `Annotation.Image` got `transparent` (default false: Annotate's photos and older
+    drafts unchanged) and `core:pdf` embeds such pictures with `LosslessFactory` (colour + `/SMask` alpha,
+    `TransparentPicture.kt`). The app-private `file://` PNG is readable by the writer (`DocumentSourceResolver`
+    opens `file://` directly).
+  - **Saving:** Done → "Save signed PDF": **Save** (overwrite) or **Save as copy** (name "<name>_signed", in
+    `Download/Paperloom`; Android 9 asks for storage first), **"Flatten signatures" on by default** (drawn into the
+    page content, so other apps can't move or remove them). `SignSaver` = temp job → writer → `saveCopy` →
+    `ViewerRepository.refresh` after an overwrite. After an overwrite the screen closes; after a copy it stays,
+    empty, with "Saved as … in Download/Paperloom". A failure closes the sheet and shows the catalogue message.
+  - **Leaving:** back / ✕ with placed signatures asks "Discard signatures?" (kit `AppDialog`, destructive).
+  - **ViewModel size:** loading, placement and saving are helpers (`SignDocumentLoader`, `SignPlacementFlow`,
+    `SignSaveFlow`) working through one `SignHost`, like Annotate's `AnnotateHost`; repositories come in two groups
+    (`SignDocumentRepositories`, `SignWriteRepositories`) to keep constructors short.
+- **What was built:**
+  - `core:model` — `annotation/Annotation.kt`: `Image.transparent`. `tool/ToolRegistry.kt`: comment only.
+  - `core:pdf` — `annotation/write/TransparentPicture.kt` (new, `embedTransparentPicture`);
+    `PdfBoxAnnotationWriterRepository.kt` (injects `DocumentSourceResolver`, transparent branch in `writePage`).
+  - `core:ui` — sizes `signatureRemove`, `signatureDockDot`.
+  - `feature:sign` — new: `SignDocumentState.kt` (`SignPage`, `PlacedSignature`, `SignSaveMode`, `SignSaveSheet`,
+    `SignDocumentState`), `SignPlaceEvent.kt` (`PlaceCorner`, `SignPlaceEvent`, `SignSaveEvent`), `SignHost.kt`
+    (`SignHost`, `updateDoc`, the two repository groups), `SignDocumentLoader.kt`, `SignPlacements.kt`,
+    `SignPlacementFlow.kt`, `SignSaver.kt`, `SignSaveFlow.kt`, `PlacementLayer.kt`, `SignPageList.kt`, `SignDock.kt`,
+    `SignPlacementContent.kt`, `SignSaveUi.kt`. Changed: `SignNavigation.kt` (route arguments, `navigateToSign(document,
+    passwordId)`), `SignUiState.kt` (`doc`, `ErrorAction`, `ShareReport`, `RequestStoragePermission`),
+    `SignViewModel.kt` (helpers, close asks first, "Save & place"), `SignScreen.kt` (placement layout, sheets,
+    effects, back), `SignatureSheet.kt` (main button), `SignPreviews.kt` (dock and loading previews),
+    `res/values/strings.xml` (placement, save and discard strings; empty-view text), `build.gradle.kts` (header),
+    `README.md`.
+  - `feature:files` — `FilesEvent.kt` (`FilesEffect.OpenFillSign`), `FilesViewModel.kt` (Fill & sign row),
+    `FilesScreen.kt` (`onOpenFillSign`; the message branch folded to one line, same behaviour, to stay under detekt's
+    60 lines), `README.md`.
+  - `feature:viewer` — `ViewerEvent.kt` (`ViewerEffect.OpenSign`), `ViewerViewModel.kt` (Sign like Annotate),
+    `ViewerScreen.kt` / `ViewerNavigation.kt` (`onSign`), `README.md`.
+  - `:app` — `PaperloomNavHost.kt` (picker for Fill & Sign, `openConfigure` with the file, Files and viewer
+    callbacks), `README.md`.
+- **Follow-ups (not this step):** recolouring a placed signature (canvas "Ink"); Type / Image signature tabs (from
+  P12.1); page zoom while placing; Paperloom's own renderer doesn't draw non-flattened stamp annotations (same as
+  Annotate), so after an overwrite without flatten the signatures show in other apps only; undo / redo of placement;
+  the ✕ is clipped when a signature touches the page's top edge.
+- **Phone test:**
+  1. Have at least one saved signature (P12.1). **Tools** tab → **Fill & Sign**: the file picker opens (it used to
+     skip it). Pick a multi-page PDF.
+  2. The screen shows "Place signature" / "Pinch to resize · drag to move" with the pages behind the "Your
+     signatures" sheet. The main button says **Place signature** (the default tile is selected). Tap it: the sheet
+     closes and the signature appears on the page in view, low and centred, with a dashed box, four round handles
+     and a red ✕; the dock shows **Signatures**, **Apply to all pages**, **Done**.
+  3. Drag the signature with one finger: it follows and can't leave the page. Put a second finger on it and pinch:
+     it grows / shrinks about its centre without stretching. Drag a corner handle: it resizes from the opposite
+     corner, ratio kept.
+  4. Tap empty page: the box and handles go; one finger on empty page scrolls the pages. Tap the signature again:
+     selected.
+  5. **Signatures** → draw a new one on the pad → **Save & place signature**: snackbar "Signature saved" and the new
+     signature is dropped on the page in view.
+  6. Select one → **Apply to all pages** (button turns gradient): scroll — it shows on every page; moving it moves
+     all. Tap again: only its own page.
+  7. Red ✕ removes the selected signature.
+  8. Press back with signatures placed: "Discard signatures?" → **Keep editing** stays; again → **Discard** leaves.
+  9. Place a signature over a printed line → **Done** → "Save signed PDF": **Save as copy**, keep "Flatten
+     signatures" on → **Save copy**: snackbar "Saved as …_signed.pdf in Download/Paperloom"; the pages are empty
+     again. Open that copy in Chrome / another PDF app: the signature is there, the line shows through around the
+     ink (no white box), and it can't be selected or moved.
+  10. Place one again → Done → **Save** (overwrite): the screen closes. Open the file: the signature is in it.
+  11. Files tab → ⋮ on a PDF → **Fill & sign**: opens placement for that file (no "coming soon").
+  12. Open a PDF in the viewer → dock **Sign**: opens placement for it (also for a password-protected file opened
+      with its password: no second prompt).
+  13. On a Result screen (e.g. after Compress), **Continue with → Sign** opens placement with the result file.
+  14. Dark theme: dock, top bar and sheets follow the theme; the signature keeps its ink.
+- **Commit message:**
+  ```
+  P12.2: Signature placement (session 12B, Claude Code)
+
+  - feature:sign placement screen (canvas SignPlacement): pages with placed signatures, drag,
+    pinch / corner resize with locked ratio, remove, Apply to all pages, dark dock, Done ->
+    save sheet (overwrite / copy, flatten on by default), discard dialog
+  - Signatures written by the P11.5 writer as transparent pictures: core:model
+    Annotation.Image.transparent, core:pdf TransparentPicture (lossless with alpha)
+  - Entry points: Fill & Sign through the picker, Result's Continue with, Files "Fill & sign"
+    row, viewer Sign button (password handle)
+  - core:ui sizes signatureRemove, signatureDockDot
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
 ### 2026-12-05 — P12.1 Signature pad (session 12A, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). New module `:feature:sign` (in `settings.gradle.kts` and `app/build.gradle.kts`):
   **Gradle sync needed** before building. No new library dependency. Started after `3387f76` (P11.6 verified); the
   last commits were Claude Code's own, so no other tool's diff to review.
+- **Update 2026-12-05:** owner confirms build passed and it works on the phone (`4b4a7d5`); P12.1 done; next is
+  P12.2 Signature placement.
 - **Canvas:** `Sign` (read from the canvas project; `SignPlacement` only as background for P12.2).
   - Taken: the "Your signatures" bottom sheet — title with the grey **Manage** pill, saved-signature tiles (70 dp,
     radius 16, the selected one with a 2 dp primary border, the default with an 18 dp check badge), the dashed **+**

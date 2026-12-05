@@ -77,6 +77,7 @@ import kotlinx.coroutines.launch
  * @param modifier applied to the screen root.
  * @param onAnnotate opens the document in Annotate (P11.3, dock button); the second argument is a
  *   `ToolSecretStore` handle for a protected file's password, or null.
+ * @param onSign opens the document in Fill & Sign (P12.2, dock button); arguments as [onAnnotate].
  * @param viewModel injected by Hilt; scoped to this back-stack entry (reads the route's URI).
  */
 @Composable
@@ -84,6 +85,7 @@ fun ViewerScreen(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
+    onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     viewModel: ViewerViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -93,6 +95,7 @@ fun ViewerScreen(
     val scope = rememberCoroutineScope()
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnAnnotate by rememberUpdatedState(onAnnotate)
+    val currentOnSign by rememberUpdatedState(onSign)
 
     // Save the reading position whenever the viewer leaves the foreground or the screen closes
     // (system back included).
@@ -118,6 +121,8 @@ fun ViewerScreen(
             ViewerEffect.Close -> currentOnBack()
 
             is ViewerEffect.OpenAnnotate -> currentOnAnnotate(state.document, effect.passwordId)
+
+            is ViewerEffect.OpenSign -> currentOnSign(state.document, effect.passwordId)
 
             is ViewerEffect.ShareReport -> {
                 if (!shareErrorReport(context, effect.code)) {

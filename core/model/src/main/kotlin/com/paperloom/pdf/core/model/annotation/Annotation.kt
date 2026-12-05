@@ -179,6 +179,9 @@ sealed interface Annotation {
      *
      * @property rect where it sits (the picture is stretched to fill it; resizing keeps the ratio).
      * @property uri the picture's content URI. User data: never logged.
+     * @property transparent true to keep the picture's transparent areas when written (P12.2: a
+     *   signature PNG, embedded losslessly with its alpha); false (the default, P11.4 photos) embeds
+     *   it as JPEG on white.
      */
     @Serializable
     @SerialName("image")
@@ -187,7 +190,8 @@ sealed interface Annotation {
         override val pageIndex: Int,
         override val colorArgb: Int,
         val rect: PageRect,
-        val uri: String
+        val uri: String,
+        val transparent: Boolean = false
     ) : Annotation {
         override val bounds: PageRect get() = rect
 

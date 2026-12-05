@@ -159,8 +159,11 @@ class FilesViewModel @Inject constructor(
             // Annotate (P11.3): the NavHost opens feature:annotate.
             FileAction.Annotate -> sendEffect(FilesEffect.OpenViewer(item.ref, annotate = true))
 
+            // Fill & sign (P12.2): the NavHost opens feature:sign with this file.
+            FileAction.FillSign -> sendEffect(FilesEffect.OpenFillSign(item.ref))
+
             // Their tools arrive in Phases 8–12 and 17.
-            FileAction.FillSign, FileAction.Organize, FileAction.Protect,
+            FileAction.Organize, FileAction.Protect,
             FileAction.Compress, FileAction.Vault, FileAction.Info ->
                 sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.files_action_soon)))
         }

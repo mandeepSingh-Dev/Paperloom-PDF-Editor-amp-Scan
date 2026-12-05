@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- feature:sign (Phase 12): Fill & Sign. P12.1 signature pad (canvas `Sign`). -->
+<!-- feature:sign (Phase 12): Fill & Sign. P12.1 signature pad (canvas `Sign`), P12.2 placement (canvas `SignPlacement`). -->
 <resources>
     <!-- Screen -->
     <string name="sign_title">Fill &amp; Sign</string>
     <string name="sign_empty_title">Your signatures</string>
-    <string name="sign_empty_body">Draw your signature once and keep it here. Placing it on a PDF comes in the next update.</string>
+    <string name="sign_empty_body">Draw your signature once and keep it here. Open a PDF with Fill &amp; Sign to place it on a page.</string>
     <string name="sign_open_pad">Open signatures</string>
 
     <!-- Sheet -->
@@ -34,4 +34,40 @@
     <string name="sign_delete_title">Delete this signature?</string>
     <string name="sign_delete_body">It will be removed from this phone. PDFs you already signed don\'t change.</string>
     <string name="sign_delete_confirm">Delete</string>
+
+    <!-- P12.2 placement (canvas `SignPlacement`) -->
+    <string name="sign_save_place">Save &amp; place signature</string>
+    <string name="sign_place">Place signature</string>
+    <string name="sign_place_title">Place signature</string>
+    <string name="sign_place_hint">Pinch to resize · drag to move</string>
+    <string name="sign_place_nothing">Place a signature first.</string>
+    <string name="sign_cd_page">Page %1$d of %2$d</string>
+    <string name="sign_cd_placed">Placed signature</string>
+    <string name="sign_remove">Remove signature</string>
+    <string name="sign_dock_signatures">Signatures</string>
+    <string name="sign_dock_all_pages">Apply to all pages</string>
+    <string name="sign_dock_done">Done</string>
+    <string name="sign_report_none">No app can share the report</string>
+
+    <!-- P12.2 save options (canvas `SaveOptions`) and discard -->
+    <string name="sign_save_title">Save signed PDF</string>
+    <string name="sign_save_overwrite">Save</string>
+    <string name="sign_save_overwrite_body">Overwrite the original file</string>
+    <string name="sign_save_copy">Save as copy</string>
+    <string name="sign_save_copy_body">Keep the original unchanged</string>
+    <string name="sign_save_name">File name</string>
+    <string name="sign_save_flatten">Flatten signatures</string>
+    <string name="sign_save_flatten_body">Draws them into the pages, so other apps can\'t move or remove them</string>
+    <string name="sign_save_button">Save</string>
+    <string name="sign_save_copy_button">Save copy</string>
+    <string name="sign_saved_document">Signed and saved</string>
+    <string name="sign_saved_copy">Saved as %1$s in Download/Paperloom</string>
+    <plurals name="sign_saved_skipped">
+        <item quantity="one">Saved, but %1$d signature couldn\'t be read and was left out</item>
+        <item quantity="other">Saved, but %1$d signatures couldn\'t be read and were left out</item>
+    </plurals>
+    <string name="sign_discard_title">Discard signatures?</string>
+    <string name="sign_discard_body">The signatures you placed aren\'t saved yet.</string>
+    <string name="sign_discard_confirm">Discard</string>
+    <string name="sign_discard_keep">Keep editing</string>
 </resources>

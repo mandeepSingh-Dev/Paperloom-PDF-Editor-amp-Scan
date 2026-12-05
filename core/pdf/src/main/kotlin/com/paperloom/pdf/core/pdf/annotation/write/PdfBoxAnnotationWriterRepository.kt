@@ -11,7 +11,8 @@
  *    it exactly where it was on screen, also on rotated and cropped pages, with no per-rotation drawing code.
  * 3. Pictures are decoded from their URIs now (`PictureLoader`, at most [MAX_PICTURE_PX] on the long side) and
  *    embedded as JPEG, so the saved file never needs the photo picker's temporary permission again. A picture that
- *    can't be read any more is skipped and counted.
+ *    can't be read any more is skipped and counted. P12.2: a picture marked `transparent` (a signature PNG) is
+ *    embedded losslessly with its alpha instead (`TransparentPicture.kt`), so the page shows through around the ink.
  * 4. Either add the annotations to the page's `/Annots` (after the file's own ones), or, when flattening, draw each
  *    appearance into the page content (wrapped so the page's own graphics state can't leak into it).
  * 5. Protect again if the original was encrypted (same rule as `PdfBoxPageOpsRepository`) and save to the output.
@@ -41,6 +42,7 @@ import com.paperloom.pdf.core.pdf.PdfBoxDocumentLoader
 import com.paperloom.pdf.core.pdf.PdfMemory
 import com.paperloom.pdf.core.pdf.annotation.toGeometry
 import com.paperloom.pdf.core.pdf.error.pdfCatching
+import com.paperloom.pdf.core.pdf.source.DocumentSourceResolver
 import com.paperloom.pdf.core.pdf.tools.create.PictureLoader
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import com.tom_roush.pdfbox.pdmodel.PDPage
@@ -68,7 +70,8 @@ internal class PdfBoxAnnotationWriterRepository @Inject constructor(
     private val pictures: PictureLoader,
     private val tempFiles: TempFileManager,
     private val dispatchers: DispatcherProvider,
-    private val logger: Logger
+    private val logger: Logger,
+    private val sources: DocumentSourceResolver
 ) : AnnotationWriterRepository {
 
     override suspend fun write(
@@ -151,7 +154,13 @@ internal class PdfBoxAnnotationWriterRepository @Inject constructor(
         for (annotation in annotations) {
             currentCoroutineContext().ensureActive()
             val image = (annotation as? Annotation.Image)?.let { picture ->
-                embedPicture(page.pdf, picture.uri) ?: run {
+                // P12.2: signatures keep their transparency; photos go in as JPEG (see the file header).
+                val embedded = if (picture.transparent) {
+                    embedTransparentPicture(page.pdf, sources, picture.uri, MAX_PICTURE_PX)
+                } else {
+                    embedPicture(page.pdf, picture.uri)
+                }
+                embedded ?: run {
                     counts.skippedPictures++
                     null
                 }

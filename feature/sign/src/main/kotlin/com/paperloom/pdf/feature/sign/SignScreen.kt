@@ -6,9 +6,17 @@
  * with the screen. Signature placement (P12.2) will put the document's pages behind the sheet and
  * use the selected signature. [SignScreen] wires the ViewModel; [SignContent] is the stateless
  * layout used by previews.
+ *
+ * P12.2: with a document in the route the screen is the canvas `SignPlacement` layout instead
+ * (`SignPlacementContent`: pages, placed signatures, the dock), with the same sheet on top, the
+ * save options sheet and the discard dialog. The empty view stays for the signatures-only mode.
  */
 package com.paperloom.pdf.feature.sign
 
+import android.Manifest
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +41,7 @@ import com.paperloom.pdf.core.ui.component.AppDialog
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.AppTopBar
 import com.paperloom.pdf.core.ui.component.EmptyView
+import com.paperloom.pdf.core.ui.error.shareErrorReport
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -54,6 +63,10 @@ fun SignScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Si
     // Snackbars are shown from this scope so they never block the effect collector.
     val scope = rememberCoroutineScope()
     val currentOnClose by rememberUpdatedState(onClose)
+    // Android 9 only (P12.2): saving a copy to Downloads needs WRITE_EXTERNAL_STORAGE there.
+    val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.onEvent(SignSaveEvent.StoragePermissionResult(it))
+    }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             SignEffect.Close -> currentOnClose()
@@ -61,7 +74,16 @@ fun SignScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Si
                 snackbarHostState.currentSnackbarData?.dismiss()
                 snackbarHostState.showSnackbar(effect.message.asString(context))
             }
+            is SignEffect.ShareReport -> if (!shareErrorReport(context, effect.code)) {
+                val message = context.getString(R.string.sign_report_none)
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            }
+            SignEffect.RequestStoragePermission -> storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
+    }
+    // P12.2: with placed signatures, back asks first (the ViewModel shows the discard dialog).
+    BackHandler(enabled = state.doc?.let { it.hasUnsaved && !it.showDiscard } == true) {
+        viewModel.onEvent(SignEvent.Close)
     }
     SignContent(state = state, onEvent = viewModel::onEvent, modifier = modifier, snackbarHostState = snackbarHostState)
 }
@@ -81,26 +103,19 @@ fun SignContent(
     modifier: Modifier = Modifier,
     snackbarHostState: SnackbarHostState? = null
 ) {
+    val doc = state.doc
     Box(
         modifier = modifier
             .fillMaxSize()
             .background(PaperloomTheme.colors.background)
     ) {
-        Column(modifier = Modifier.fillMaxSize()) {
-            AppTopBar(
-                title = stringResource(R.string.sign_title),
-                onBack = { onEvent(SignEvent.Close) }
-            )
-            EmptyView(
-                title = stringResource(R.string.sign_empty_title),
-                modifier = Modifier.fillMaxWidth(),
-                body = stringResource(R.string.sign_empty_body),
-                icon = painterResource(UiR.drawable.ic_tool_sign),
-                actionText = stringResource(R.string.sign_open_pad),
-                onAction = { onEvent(SignEvent.OpenSheet) }
-            )
+        if (doc != null) {
+            // P12.2: the placement layout; its snackbar floats above the dock.
+            SignPlacementContent(state = state, doc = doc, onEvent = onEvent, snackbarHostState = snackbarHostState)
+        } else {
+            SignaturesOnly(onEvent = onEvent)
         }
-        snackbarHostState?.let {
+        snackbarHostState?.takeIf { doc == null }?.let {
             AppSnackbarHost(
                 hostState = it,
                 modifier = Modifier
@@ -114,6 +129,31 @@ fun SignContent(
             }
         }
         state.pendingDeleteId?.let { DeleteDialog(onEvent = onEvent) }
+        if (doc != null) {
+            doc.saveSheet?.let { sheet ->
+                SaveOptionsSheet(sheet = sheet, isWriting = doc.isWriting, onEvent = onEvent)
+            }
+            if (doc.showDiscard) DiscardSignaturesDialog(onEvent = onEvent)
+        }
+    }
+}
+
+/** The P12.1 layout without a document: the top bar and the "Your signatures" empty view. */
+@Composable
+private fun SignaturesOnly(onEvent: (SignEvent) -> Unit) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        AppTopBar(
+            title = stringResource(R.string.sign_title),
+            onBack = { onEvent(SignEvent.Close) }
+        )
+        EmptyView(
+            title = stringResource(R.string.sign_empty_title),
+            modifier = Modifier.fillMaxWidth(),
+            body = stringResource(R.string.sign_empty_body),
+            icon = painterResource(UiR.drawable.ic_tool_sign),
+            actionText = stringResource(R.string.sign_open_pad),
+            onAction = { onEvent(SignEvent.OpenSheet) }
+        )
     }
 }
 

@@ -103,6 +103,9 @@ sealed interface FilesEffect {
      */
     data class OpenViewer(val ref: PdfDocumentRef, val annotate: Boolean = false) : FilesEffect
 
+    /** Open [ref] in Fill & Sign to place a signature (P12.2, the actions sheet's "Fill & sign" row). */
+    data class OpenFillSign(val ref: PdfDocumentRef) : FilesEffect
+
     /** Open the system share sheet for [uri] (a PDF other apps may read). */
     data class Share(val uri: String) : FilesEffect
 

@@ -435,6 +435,14 @@ object PaperloomSizes {
 
     /** The dotted "sign above" line (canvas: 1.5). */
     val signatureBaseline = 1.5.dp
+
+    // --- Signature placement (P12.2, canvas `SignPlacement`) ---
+
+    /** The red remove button on a placed signature's corner (canvas: 28; touch target still 48). */
+    val signatureRemove = 28.dp
+
+    /** The ink dot on the placement dock's Signatures button (canvas: 14). */
+    val signatureDockDot = 14.dp
 }
 
 /**

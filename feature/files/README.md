@@ -18,3 +18,6 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - **Annotate row (P11.3, 2026-12-04, not build-verified):** the actions sheet's Annotate opens the Annotate screen
   (`FilesEffect.OpenViewer(ref, annotate = true)` → `FilesScreen(onOpenAnnotate)`, wired by `:app`). Fill & sign,
   Organize, Protect, Compress, Vault and Info rows still say "coming soon".
+- **Phase 12 (P12.2, 2026-12-05, not build-verified):** the actions sheet's "Fill & sign" row opens Fill & Sign with
+  the file (`FilesEffect.OpenFillSign` → `FilesScreen(onOpenFillSign)`, wired by `:app`); `FilesScreen`'s message
+  branch was folded to one line (same behaviour) to stay within detekt's function length.

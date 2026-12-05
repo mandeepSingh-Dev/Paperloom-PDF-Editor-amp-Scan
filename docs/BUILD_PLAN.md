@@ -662,6 +662,15 @@ Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Waterm
   saved = default). Kit: `AppBottomSheet`, `PrimaryButton`, `SecondaryButton`, `AppIconButton`, `AppDialog`,
   `EmptyView`, `AppTopBar`; tokens `PaperloomTheme.inks.signature*`, sizes `signature*`.
 - **P12.2 Signature placement.** Drop, drag, pinch-resize with locked ratio, "apply to all pages" for initials, flatten by default. *Canvas:* `SignPlacement`
+  *As built (12B, 2026-12-05, not build-verified):* `SignRoute(documentUri, passwordId)`; Fill & Sign now goes
+  through the picker (Tools hub, Home), Result's "Continue with", the Files sheet's "Fill & sign" row and the viewer's
+  Sign button (password handle). The screen shows the pages (kit `PdfPageImage`, no page zoom: pinch resizes) with the
+  "Your signatures" sheet on top; its button is "Save & place signature" / "Place signature" and drops the PNG on the
+  page in view (40 % of the width, low on the page, PNG ratio via `AnnotationContentRepository.pictureSize`). Drag
+  moves, pinch or a corner handle resizes (ratio locked, kept on the page), the red ✕ removes; dark dock: Signatures,
+  Apply to all pages (selected signature, expanded per page at save), Done → save sheet (overwrite / copy, "Flatten
+  signatures" on by default). Written by the P11.5 writer as `Annotation.Image(transparent = true)`, which `core:pdf`
+  embeds losslessly with alpha (`TransparentPicture.kt`). Back with placed signatures asks "Discard signatures?".
 - **P12.3 Form fill.** AcroForm fields tinted, previous/next bar above keyboard, text/checkbox/radio/dropdown/date, required-field check, flatten option; XFA detected → Unsupported error. *Canvas:* `FormFill`
 - **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold). *Canvas:* `Watermark`
 - **P12.5 Page numbers.** Formats, six positions, start number, skip cover page, live preview (ToolScaffold). *Canvas:* `PageNumbers`

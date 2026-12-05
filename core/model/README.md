@@ -37,3 +37,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   width, `SignatureStroke`, `SignatureDrawing` + `bounds()`, `SignatureDrawingCodec` — the vector half of a saved
   signature; never rename serial names) and `signature/StoredSignature` (index record + drawing + PNG `file://` URI).
   `ToolRegistry` marks Fill & Sign `Built`.
+- **Phase 12 (P12.2, 2026-12-05, not build-verified):** `Annotation.Image` gains `transparent` (default false, so
+  older drafts still read): true keeps a picture's alpha when written — used for signature PNGs placed by Fill & Sign.

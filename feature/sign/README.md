@@ -12,6 +12,8 @@ a page is P12.2 (`SignPlacement`); form fill is P12.3.
 - **Used by:** `app` (`signScreen(...)` destination; `navigateToSign()` from the Tools hub, Home's Sign chip and
   Result's "Continue with").
 - **Route:** `SignRoute` (no arguments in P12.1; P12.2 adds the document URI).
+  Since P12.2: `SignRoute(documentUri: String? = null, passwordId: String? = null)`; `navigateToSign(document,
+  passwordId)` opens placement, `navigateToSign()` the signatures-only mode.
 - **Reads / writes:** `SignatureRepository` (`core:domain`; files in `filesDir/signatures/` and the Room index, all in
   `core:data` on IO).
 
@@ -30,3 +32,14 @@ a page is P12.2 (`SignPlacement`); form fill is P12.3.
 ## History
 - **Phase 12 (P12.1, 2026-12-05, not build-verified):** module created (session 12A, Claude Code). **Gradle sync
   needed.** No screenshot or unit tests (owner rule).
+- **Phase 12 (P12.2, 2026-12-05, not build-verified):** signature placement (session 12B, Claude Code; canvas
+  `SignPlacement`). With a document the screen shows its pages (`SignPageList`, kit `PdfPageImage`) with a
+  `PlacementLayer` per page (kit `PhotoView` per signature; dashed box, corner handles, red ✕), the dark dock
+  (`SignDock`: Signatures, Apply to all pages, Done) and the save options sheet (`SignSaveUi`). State: `SignUiState.doc`
+  (`SignDocumentState`); events `SignPlaceEvent` / `SignSaveEvent`; pure maths in `SignPlacements.kt` (locked ratio,
+  kept on the page, all-pages expansion). Helpers through `SignHost`: `SignDocumentLoader` (viewer + geometry,
+  password from the route handle or remembered), `SignPlacementFlow` (PNG size via `AnnotationContentRepository`),
+  `SignSaveFlow` + `SignSaver` (P11.5 writer with transparent pictures, flattened by default → overwrite or copy).
+  Reads / writes since P12.2 also: `ViewerRepository`, `PageGeometryRepository`, `RememberedPasswordRepository`,
+  `ToolSecretStore`, `AnnotationContentRepository`, `AnnotationWriterRepository`, `FileRepository`,
+  `TempFileManager` (all `core:domain`). No new module or library; no tests (owner rule).

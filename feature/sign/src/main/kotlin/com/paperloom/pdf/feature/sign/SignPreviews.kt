@@ -2,6 +2,8 @@
  * Light/dark previews of Fill & Sign (`feature:sign`, P12.1): the "Your signatures" sheet body with
  * a saved default signature and a signature on the pad (canvas `Sign`), the same in Manage mode,
  * and the screen behind with the sheet closed. Sample data only.
+ * P12.2: the placement dock with a selected signature set to "Apply to all pages", and the
+ * placement screen while the document opens.
  */
 package com.paperloom.pdf.feature.sign
 
@@ -11,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.tooling.preview.PreviewLightDark
+import com.paperloom.pdf.core.model.geometry.PageRect
+import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.signature.SignatureDrawing
 import com.paperloom.pdf.core.model.signature.SignaturePoint
 import com.paperloom.pdf.core.model.signature.SignatureStroke
@@ -87,5 +91,47 @@ private fun SignatureSheetManagePreview() {
 private fun SignScreenPreview() {
     PaperloomTheme {
         SignContent(state = previewState.copy(showSheet = false), onEvent = {})
+    }
+}
+
+/** P12.2: a document with one placed signature, selected and stamped on every page. */
+private val previewDoc = SignDocumentState(
+    document = PdfDocumentRef(uri = "file:///preview/offer.pdf"),
+    isLoading = false,
+    placed = listOf(
+        PlacedSignature(
+            id = 1L,
+            pageIndex = 0,
+            rect = PageRect(left = 200f, top = 600f, right = 380f, bottom = 660f),
+            imageUri = previewSaved.imageUri,
+            allPages = true
+        )
+    ),
+    selectedId = 1L
+)
+
+@PreviewLightDark
+@Composable
+private fun SignDockPreview() {
+    PaperloomTheme {
+        Surface(color = PaperloomTheme.colors.surfaceVariant) {
+            SignDock(
+                doc = previewDoc,
+                inkColor = PaperloomInks.signatureSwatches.first(),
+                onEvent = {},
+                modifier = Modifier.padding(PaperloomTheme.spacing.md)
+            )
+        }
+    }
+}
+
+@PreviewLightDark
+@Composable
+private fun SignPlacementLoadingPreview() {
+    PaperloomTheme(reduceMotion = true) {
+        SignContent(
+            state = previewState.copy(showSheet = false, doc = previewDoc.copy(isLoading = true)),
+            onEvent = {}
+        )
     }
 }

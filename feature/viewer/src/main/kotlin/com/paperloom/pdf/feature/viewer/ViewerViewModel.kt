@@ -187,15 +187,21 @@ class ViewerViewModel @Inject constructor(
      * A top-bar or dock button: Pages opens the thumbnails grid (P6.4), Search opens search mode
      * (P6.5) with the password that opened the file, Annotate opens the Annotate screen (P11.3)
      * with that password behind a short-lived `ToolSecretStore` handle (ADR-010); the rest come in
-     * later steps.
+     * later steps. P12.2: Sign opens Fill & Sign the same way as Annotate.
      */
     private fun onTool(tool: ViewerTool) {
         when (tool) {
             ViewerTool.Pages -> setState { copy(showThumbnails = true) }
             ViewerTool.Search -> searcher.open(unlocker.openPassword)
-            ViewerTool.Annotate -> if (isOpen) {
+            ViewerTool.Annotate, ViewerTool.Sign -> if (isOpen) {
                 saveNow()
-                sendEffect(ViewerEffect.OpenAnnotate(unlocker.openPassword?.let(secrets::put)))
+                val passwordId = unlocker.openPassword?.let(secrets::put)
+                val effect: ViewerEffect = if (tool == ViewerTool.Sign) {
+                    ViewerEffect.OpenSign(passwordId)
+                } else {
+                    ViewerEffect.OpenAnnotate(passwordId)
+                }
+                sendEffect(effect)
             }
             else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
         }

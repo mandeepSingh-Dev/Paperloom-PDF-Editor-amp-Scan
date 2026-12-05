@@ -30,3 +30,7 @@ P1.1.
 - **P12.1 (2026-12-05, not build-verified):** new module `:feature:sign` in `settings.gradle.kts` and
   `app/build.gradle.kts`; `signScreen` destination; Fill & Sign opens `navigateToSign()` from `openTool` (Tools hub,
   Home) and `openConfigure` (Result's "Continue with") without a file until P12.2. **Gradle sync needed.**
+- **P12.2 (2026-12-05, not build-verified):** Fill & Sign goes through the file picker (`openTool` no longer special-
+  cases it) and `openConfigure` opens `navigateToSign(file)` after `popToolFlow()`, like Annotate (Result's "Continue
+  with" too); the Files sheet's "Fill & sign" row (`onOpenFillSign`) and the viewer's Sign button (`onSign`, with the
+  password handle) open it as well. No new module: no Gradle sync.

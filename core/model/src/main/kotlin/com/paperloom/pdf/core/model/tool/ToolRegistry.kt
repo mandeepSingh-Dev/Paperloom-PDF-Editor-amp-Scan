@@ -146,7 +146,7 @@ object ToolRegistry {
             ToolId.FillSign,
             ToolGroup.Edit,
             // Built in session 12A (P12.1 signature pad): own screen in feature:sign, opened without the
-            // picker until P12.2 adds placement on a document.
+            // picker until P12.2 adds placement on a document. Since P12.2 (12B) it takes one file through the picker.
             status = ToolStatus.Built,
             keywords = listOf("fill and sign", "sign", "signature")
         ),

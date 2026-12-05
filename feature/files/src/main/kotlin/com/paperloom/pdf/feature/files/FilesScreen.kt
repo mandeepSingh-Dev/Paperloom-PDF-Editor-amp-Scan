@@ -93,6 +93,8 @@ import kotlinx.coroutines.launch
  * @param modifier applied to the screen root.
  * @param onOpenAnnotate opens a file in Annotate from the actions sheet (P11.3; the NavHost
  *   navigates to `feature:annotate`).
+ * @param onOpenFillSign opens a file in Fill & Sign from the actions sheet (P12.2; the NavHost
+ *   navigates to `feature:sign`).
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  */
 @Composable
@@ -100,6 +102,7 @@ fun FilesScreen(
     onOpenPdf: (PdfDocumentRef) -> Unit,
     modifier: Modifier = Modifier,
     onOpenAnnotate: (PdfDocumentRef) -> Unit = {},
+    onOpenFillSign: (PdfDocumentRef) -> Unit = {},
     viewModel: FilesViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -142,13 +145,15 @@ fun FilesScreen(
 
             FilesEffect.PickFiles -> pickerLauncher.launch(arrayOf(FilesSystemConstants.PDF_MIME_TYPE))
 
-            is FilesEffect.ShowMessage -> {
-                val message = effect.message.asString(context)
-                scope.launch { snackbarHostState.showSnackbar(message) }
-            }
+            // One line since P12.2 (keeps this function under detekt's length limit); same behaviour.
+            is FilesEffect.ShowMessage ->
+                scope.launch { snackbarHostState.showSnackbar(effect.message.asString(context)) }
 
             // CollectEffects always calls the latest lambda, so onOpenAnnotate is current here.
             is FilesEffect.OpenViewer -> (if (effect.annotate) onOpenAnnotate else currentOnOpenPdf)(effect.ref)
+
+            // P12.2, same as above: the latest lambda.
+            is FilesEffect.OpenFillSign -> onOpenFillSign(effect.ref)
 
             is FilesEffect.Share -> sharePdf(context, effect.uri) { message ->
                 scope.launch { snackbarHostState.showSnackbar(message) }

@@ -4,12 +4,17 @@
  * One immutable [SignUiState] per screen (CLAUDE.md). The pad's finished strokes live here; the
  * stroke under the finger changes every frame, so it stays in the pad's composition and arrives
  * once, on finger up, as [SignEvent.StrokeFinished] (the same split as Annotate's drawing layer).
+ *
+ * P12.2: with a document in the route, [SignUiState.doc] holds the pages and the placed signatures
+ * (`SignDocumentState.kt`); placement and save events are in `SignPlaceEvent.kt`.
  */
 package com.paperloom.pdf.feature.sign
 
+import com.paperloom.pdf.core.common.error.ErrorCode
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.signature.SignatureStroke
 import com.paperloom.pdf.core.model.signature.StoredSignature
+import com.paperloom.pdf.core.ui.error.UiAction
 
 /**
  * What Fill & Sign shows.
@@ -25,6 +30,8 @@ import com.paperloom.pdf.core.model.signature.StoredSignature
  * @property padHeight the pad's measured height in pixels.
  * @property isSaving true while a save runs (the Save button shows a spinner).
  * @property pendingDeleteId the signature the delete dialog asks about, or null when it is closed.
+ * @property doc the document being signed and its placed signatures (P12.2), or null in the
+ *   signatures-only mode.
  */
 data class SignUiState(
     val signatures: List<StoredSignature> = emptyList(),
@@ -37,7 +44,8 @@ data class SignUiState(
     val padWidth: Float = 0f,
     val padHeight: Float = 0f,
     val isSaving: Boolean = false,
-    val pendingDeleteId: Long? = null
+    val pendingDeleteId: Long? = null,
+    val doc: SignDocumentState? = null
 ) {
     /** True when the pad holds ink that can be cleared or saved. */
     val hasInk: Boolean get() = strokes.isNotEmpty()
@@ -86,6 +94,9 @@ sealed interface SignEvent {
 
     /** Save signature. */
     data object Save : SignEvent
+
+    /** A button of the "can't open this file" view (P12.2): Retry, Report or leave. */
+    data class ErrorAction(val action: UiAction) : SignEvent
 }
 
 /** One-off effects for the screen. */
@@ -95,4 +106,10 @@ sealed interface SignEffect {
 
     /** Show [message] in a snackbar. */
     data class ShowMessage(val message: UiText) : SignEffect
+
+    /** Open the share sheet with an error report for [code] (P12.2, the Report action). */
+    data class ShareReport(val code: ErrorCode) : SignEffect
+
+    /** Ask for WRITE_EXTERNAL_STORAGE (Android 9 only) before saving a copy to Downloads (P12.2). */
+    data object RequestStoragePermission : SignEffect
 }

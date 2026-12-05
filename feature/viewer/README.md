@@ -43,3 +43,6 @@ remembered per document, and only the visible pages ± 2 rendered.
   (`feature:annotate`) through `ViewerEffect.OpenAnnotate` → `ViewerScreen(onAnnotate)` → `viewerScreen(onAnnotate)`,
   which `:app` wires. A protected file's open password travels as a short-lived `ToolSecretStore` handle (ADR-010).
   Bookmark, More, Outline, Sign and Reader still show "comes in a later update".
+- **Phase 12 (P12.2, 2026-12-05, not build-verified):** the dock's Sign button opens Fill & Sign (`feature:sign`)
+  through `ViewerEffect.OpenSign` → `ViewerScreen(onSign)` → `viewerScreen(onSign)`, with the same `ToolSecretStore`
+  password handle as Annotate.

@@ -5,9 +5,14 @@
  * Clear and the gradient Save button. The canvas's Draw / Type / Image tabs are left out: the plan
  * builds only drawing (Type and Image are a follow-up). Hosted by the kit `AppBottomSheet` in
  * [SignContent]; stateless, so previews render it without a window.
+ *
+ * P12.2: with a document open the main button places a signature: "Save & place signature" when
+ * the pad holds ink (saves it, then drops it on the page in view), else "Place signature" for the
+ * selected saved one.
  */
 package com.paperloom.pdf.feature.sign
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -66,11 +71,12 @@ internal fun SignatureSheetBody(state: SignUiState, onEvent: (SignEvent) -> Unit
                 onClick = { onEvent(SignEvent.Clear) },
                 enabled = state.hasInk && !state.isSaving
             )
+            val action = state.mainAction()
             PrimaryButton(
-                text = stringResource(R.string.sign_save),
-                onClick = { onEvent(SignEvent.Save) },
+                text = stringResource(action.label),
+                onClick = { onEvent(action.event) },
                 modifier = Modifier.weight(1f),
-                enabled = state.hasInk,
+                enabled = action.enabled,
                 loading = state.isSaving
             )
         }
@@ -118,4 +124,23 @@ private fun SheetHeader(isManaging: Boolean, canManage: Boolean, onEvent: (SignE
             }
         }
     }
+}
+
+/**
+ * What the sheet's main button says and does.
+ *
+ * @property label its text.
+ * @property event what a tap sends.
+ * @property enabled false when there is nothing to save or place.
+ */
+private class MainAction(@param:StringRes val label: Int, val event: SignEvent, val enabled: Boolean)
+
+/**
+ * The main button for this state: "Save signature" without a document (P12.1); with one (P12.2)
+ * "Save & place signature" when the pad holds ink, else "Place signature" for the selected tile.
+ */
+private fun SignUiState.mainAction(): MainAction = when {
+    doc == null -> MainAction(R.string.sign_save, SignEvent.Save, hasInk)
+    hasInk -> MainAction(R.string.sign_save_place, SignEvent.Save, enabled = true)
+    else -> MainAction(R.string.sign_place, SignPlaceEvent.Place, enabled = selectedId != null)
 }

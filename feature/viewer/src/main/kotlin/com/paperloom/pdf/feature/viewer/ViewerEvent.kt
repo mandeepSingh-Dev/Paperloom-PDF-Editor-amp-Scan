@@ -131,13 +131,24 @@ sealed interface ViewerEffect {
         /** Hides the handle (ADR-007). */
         override fun toString(): String = "OpenAnnotate(<redacted>)"
     }
+
+    /**
+     * Open this document in Fill & Sign (P12.2, the dock's Sign button).
+     *
+     * @property passwordId a `ToolSecretStore` id for the password that opened the file, or null
+     *   (ADR-010: never the password itself).
+     */
+    data class OpenSign(val passwordId: String?) : ViewerEffect {
+        /** Hides the handle (ADR-007). */
+        override fun toString(): String = "OpenSign(<redacted>)"
+    }
 }
 
 /**
  * Buttons of the top bar and the dock (canvas `Viewer`). Pages opens the thumbnails grid (P6.4),
  * Search opens search mode (P6.5), Annotate opens the Annotate screen (P11.3); others say "comes
  * in a later update" until their step: outline and reader mode Phase 15, sign Phase 12, bookmarks
- * and more options Phase 15.
+ * and more options Phase 15. Sign opens Fill & Sign since P12.2.
  *
  * @property label text under the dock icon, or the button's content description.
  * @property icon stroke icon.

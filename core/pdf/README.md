@@ -63,3 +63,7 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   place after the app replaced the file; idle sessions just close) and `SessionViewerRepository.refresh`; the annotation
   writer names annotations `paperloom-<session tag>-<id>` and removes an earlier save's ones first
   (`annotationNamePrefix`, `removeEarlierSave`).
+- **Phase 12 (P12.2, 2026-12-05, not build-verified):** `annotation/write/TransparentPicture.kt`
+  (`embedTransparentPicture`): an `Annotation.Image` marked `transparent` (a signature PNG) is decoded as ARGB and
+  embedded with `LosslessFactory` (colour + `/SMask` alpha) instead of JPEG on white, so the page shows around the ink;
+  `PdfBoxAnnotationWriterRepository` now also injects `DocumentSourceResolver` for it.

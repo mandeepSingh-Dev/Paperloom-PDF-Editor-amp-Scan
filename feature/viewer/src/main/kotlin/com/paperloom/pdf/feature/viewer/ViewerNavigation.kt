@@ -41,11 +41,14 @@ fun NavController.navigateToViewer(document: PdfDocumentRef) {
  * @param onAnnotate opens the document in Annotate (P11.3; `:app` pushes `feature:annotate`'s
  *   route, since features can't navigate to each other); the second argument is a
  *   `ToolSecretStore` password handle or null.
+ * @param onSign opens the document in Fill & Sign (P12.2; `:app` pushes `feature:sign`'s route);
+ *   arguments as [onAnnotate].
  */
 fun NavGraphBuilder.viewerScreen(
     motion: PaperloomMotion,
     onBack: () -> Unit,
-    onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> }
+    onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
+    onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> }
 ) {
     composable<ViewerRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -53,6 +56,6 @@ fun NavGraphBuilder.viewerScreen(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ViewerScreen(onBack = onBack, onAnnotate = onAnnotate)
+        ViewerScreen(onBack = onBack, onAnnotate = onAnnotate, onSign = onSign)
     }
 }

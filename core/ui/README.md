@@ -53,3 +53,5 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   `signaturePadHeight`, `signatureTile`, `signatureTileWidth`, `signatureInkDot`, `signatureBadge`, `signaturePenMin`,
   `signaturePenMax`, `signatureBaseline`. No new component (the pad and tiles live in `feature:sign`); no screenshot
   test (owner rule).
+- **Phase 12 (P12.2, 2026-12-05, not build-verified):** sizes `signatureRemove` (the red ✕ on a placed signature)
+  and `signatureDockDot` (the ink dot on the placement dock). No new component; no screenshot test (owner rule).
