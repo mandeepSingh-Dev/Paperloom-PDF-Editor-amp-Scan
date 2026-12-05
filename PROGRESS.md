@@ -6,7 +6,8 @@
 ## Current status
 - **Latest (2026-12-05, session 11D, Claude Code):** **P11.4 Text markup & objects written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 11D phone test (steps
-  in the 11D log entry).
+  in the 11D log entry). → ✅ **Build passed and works on the phone 2026-12-05 (owner); committed as `2c7735b`.**
+  P11.4 done; next is **P11.5 Annotation writer** in a fresh session.
 - **Phase:** 11 — Annotation engine — **P11.3 Drawing layer written 2026-12-05, build passed 2026-12-05 (owner),
   committed as `2c4d3ce`; works on the phone 2026-12-05 (owner)** (session 11C,
   Claude Code; first Annotate screen, new module `feature:annotate`). Before it: **P11.2 Annotation model & undo/redo
@@ -111,7 +112,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   (owner, `2c4d3ce`); ✅ works on the phone 2026-12-05 (owner).
 - 11D (Claude Code): P11.4 Text markup & objects (`feature:annotate` objects + selection, `core:domain`
   `AnnotationContentRepository` / `snapToTextLines`, `core:pdf` reader, kit `TextEntryDialog`) — written 2026-12-05,
-  not build-verified.
+  not build-verified → ✅ build passed 2026-12-05 (owner, `2c7735b`); ✅ works on the phone 2026-12-05 (owner).
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -120,8 +121,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P11.3 Drawing layer (Claude Code, 11C) — written 2026-12-05, not build-verified; phone test owed (steps in the
   11C entry). Build passed 2026-12-05 (owner), committed `2c4d3ce`; tick once the phone test is confirmed.
   ✅ Works on the phone 2026-12-05 (owner).
-- [ ] P11.4 Text markup & objects
+- [x] P11.4 Text markup & objects
   (Claude Code, 11D) — written 2026-12-05, not build-verified; phone test owed (steps in the 11D entry).
+  ✅ Build passed and works on the phone 2026-12-05 (owner), committed `2c7735b`.
 - [ ] P11.5 Annotation writer
 - [ ] P11.6 Save flow
 - [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
@@ -231,6 +233,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ### 2026-12-05 — P11.4 Text markup & objects (session 11D, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.**
+- **Update 2026-12-05:** owner confirms **build passed and it works on the phone**; committed as `2c7735b`. P11.4 done;
+  next is P11.5 Annotation writer.
 - **Canvas:** read `project/Annotate.dc.html` only. Taken from it: the selected text box with a dashed brand outline and
   four round corner handles, the dark selection pop-up with the destructive action in the accent colour, text markup
   looks (yellow highlight band, thin underline). **Differences:** the pop-up floats at the top of the page area (not
