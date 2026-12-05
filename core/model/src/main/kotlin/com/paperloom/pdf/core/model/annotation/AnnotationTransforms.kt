@@ -5,7 +5,7 @@
  * (P11.4 select / move / resize) and by the drawing layer to preview a drag before it is
  * committed. Everything happens in page space (points on the displayed page), so a move by the
  * same finger distance means the same thing at any zoom once the UI has divided by
- * `PageViewport.pxPerPoint`.
+ * `PageViewport.pxPerPoint`. P11.4 added [withColor] (recolour a selection) and [withId] (copy).
  */
 package com.paperloom.pdf.core.model.annotation
 
@@ -63,4 +63,38 @@ fun Annotation.fittedTo(target: PageRect): Annotation {
         is Annotation.Stamp -> copy(rect = mapRect(rect))
         is Annotation.Image -> copy(rect = mapRect(rect))
     }
+}
+
+/**
+ * This annotation in another colour (P11.4: the colour row recolours a selection). Everything
+ * else, the id included, stays the same; a picture keeps its pixels (its colour is unused).
+ *
+ * @param colorArgb the new colour as `0xAARRGGBB`.
+ * @return the recoloured copy.
+ */
+fun Annotation.withColor(colorArgb: Int): Annotation = when (this) {
+    is Annotation.Ink -> copy(colorArgb = colorArgb)
+    is Annotation.Shape -> copy(colorArgb = colorArgb)
+    is Annotation.TextMarkup -> copy(colorArgb = colorArgb)
+    is Annotation.FreeText -> copy(colorArgb = colorArgb)
+    is Annotation.StickyNote -> copy(colorArgb = colorArgb)
+    is Annotation.Stamp -> copy(colorArgb = colorArgb)
+    is Annotation.Image -> copy(colorArgb = colorArgb)
+}
+
+/**
+ * This annotation under a new id (P11.4: Copy duplicates a selection). Only the editor should
+ * call it, with an id freshly taken from the document, so ids stay unique.
+ *
+ * @param id the copy's id.
+ * @return the copy.
+ */
+fun Annotation.withId(id: AnnotationId): Annotation = when (this) {
+    is Annotation.Ink -> copy(id = id)
+    is Annotation.Shape -> copy(id = id)
+    is Annotation.TextMarkup -> copy(id = id)
+    is Annotation.FreeText -> copy(id = id)
+    is Annotation.StickyNote -> copy(id = id)
+    is Annotation.Stamp -> copy(id = id)
+    is Annotation.Image -> copy(id = id)
 }

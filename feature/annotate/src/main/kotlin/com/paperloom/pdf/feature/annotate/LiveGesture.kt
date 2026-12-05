@@ -5,6 +5,7 @@
  * goes through the ViewModel) and drawn as a preview; on finger up [toEvent] turns it into the one
  * event that becomes an undo step. All points are in page space (P11.1 `PagePoint`: the displayed
  * page in points, y down), clamped to the page so ink never lands off the paper. Pure values.
+ * P11.4 added [LiveGesture.Markup] (a text markup drag, previewed snapped to the text lines).
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -40,17 +41,41 @@ sealed interface LiveGesture {
      */
     data class Erase(override val pageIndex: Int, val points: List<PagePoint>, val radiusPt: Float) : LiveGesture
 
+    /**
+     * A highlight / underline / strikethrough drag (P11.4).
+     *
+     * @property start where the finger went down.
+     * @property end where it is now.
+     * @property reachPt how far from text the drag may start, in page points at the current zoom.
+     */
+    data class Markup(
+        override val pageIndex: Int,
+        val start: PagePoint,
+        val end: PagePoint,
+        val reachPt: Float
+    ) : LiveGesture
+
     /** Companion: starting a gesture. */
     companion object {
         /**
          * The gesture [tool] starts with a finger down at [point].
          *
-         * @param radiusPt the eraser radius in page points (ignored by other tools).
+         * @param radiusPt the eraser radius, or for text markup its reach, in page points (ignored by
+         *   other tools).
+         * @param textMarkup true when the Highlight tool snaps to text (P11.4) instead of drawing ink.
          * @return the new gesture, or null for tools that don't draw (Hand, Text, Note).
          */
-        fun start(tool: AnnotateTool, pageIndex: Int, point: PagePoint, radiusPt: Float): LiveGesture? =
+        fun start(
+            tool: AnnotateTool,
+            pageIndex: Int,
+            point: PagePoint,
+            radiusPt: Float,
+            textMarkup: Boolean = false
+        ): LiveGesture? =
             when (tool) {
-                AnnotateTool.Pen, AnnotateTool.Highlighter -> Stroke(pageIndex, listOf(point))
+                AnnotateTool.Highlighter ->
+                    if (textMarkup) Markup(pageIndex, point, point, radiusPt) else Stroke(pageIndex, listOf(point))
+                AnnotateTool.Pen -> Stroke(pageIndex, listOf(point))
                 AnnotateTool.Shapes -> Drag(pageIndex, point, point)
                 AnnotateTool.Eraser -> Erase(pageIndex, listOf(point), radiusPt)
                 else -> null
@@ -70,6 +95,7 @@ fun LiveGesture.movedTo(point: PagePoint, minStepPt: Float): LiveGesture = when 
     is LiveGesture.Stroke -> if (points.last().distanceTo(point) < minStepPt) this else copy(points = points + point)
     is LiveGesture.Drag -> copy(end = point)
     is LiveGesture.Erase -> if (points.last().distanceTo(point) < minStepPt) this else copy(points = points + point)
+    is LiveGesture.Markup -> copy(end = point)
 }
 
 /** The event that commits this gesture as one undo step. */
@@ -77,6 +103,7 @@ fun LiveGesture.toEvent(): AnnotateEvent = when (this) {
     is LiveGesture.Stroke -> AnnotateEvent.StrokeFinished(pageIndex, points)
     is LiveGesture.Drag -> AnnotateEvent.ShapeFinished(pageIndex, start, end)
     is LiveGesture.Erase -> AnnotateEvent.EraseFinished(pageIndex, points, radiusPt)
+    is LiveGesture.Markup -> AnnotatePlaceEvent.MarkupFinished(pageIndex, start, end, reachPt)
 }
 
 /**

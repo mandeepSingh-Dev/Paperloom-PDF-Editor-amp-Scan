@@ -616,6 +616,12 @@ Screens (3): Annotate, Save options, Discard changes.
   P11.6. Kit: `ChipRow`, `AppIconButton`, `PdfPageImage`, `ErrorView`, `SkeletonLoader`, `AppDialog`; tokens
   `PaperloomTheme.inks`, sizes `annotate*`.
 - **P11.4 Text markup & objects.** Highlight / underline / strikethrough snapping to text lines; text box; sticky note; stamp; image; select, move, resize, delete. *Canvas:* `Annotate`
+  *As built (11D, 2026-12-05, not build-verified):* Highlight tool chips Marker (P11.3 ink, default) / Highlight /
+  Underline / Strikethrough; markup snaps to the page's character boxes (new `core:domain`
+  `AnnotationContentRepository`, PdfBox in `core:pdf` reusing the search extractor; `snapToTextLines`). Text tool: tap →
+  kit `TextEntryDialog` → text box (slider = font size). Note tool chips: Note, four stamps, Picture (system photo
+  picker; picture keeps its shape). Hand = select: tap / long press (multi), drag to move, corner handles to resize, one
+  undo step per drag; selection bar Edit / Copy / Delete / Done; colour row recolours the selection. Still in memory.
 - **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin. *Canvas:* —
 - **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash. *Canvas:* `SaveOptions`, `DiscardDialog`
 

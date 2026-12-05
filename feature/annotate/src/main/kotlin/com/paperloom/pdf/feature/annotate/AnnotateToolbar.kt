@@ -7,6 +7,11 @@
  * dim for tools that don't use them (Hand, Eraser). Stateless: every tap goes out as an
  * `AnnotateEvent`.
  *
+ * P11.4: Highlight shows markup chips (Marker / Highlight / Underline / Strikethrough) and Note
+ * shows place chips (Note, the four stamps, Picture), like Shapes' chips. The colour row is on for
+ * every tool that draws or places, and for Hand when something is selected (recolours it); the
+ * slider is the font size for Text and is off for snapped text markup.
+ *
  * Touch targets: tool buttons are 48 dp. The colour dots keep the canvas' 30 dp size and 10 dp gaps
  * so the slider still fits on the row; Compose extends a small clickable's touch area to the 48 dp
  * minimum (ViewConfiguration.minimumTouchTargetSize) and picks the nearest dot when areas overlap.
@@ -76,13 +81,7 @@ internal fun AnnotateToolbar(state: AnnotateUiState, onEvent: (AnnotateEvent) ->
             .padding(start = spacing.md, end = spacing.md, top = spacing.md, bottom = spacing.md + spacing.xxs),
         verticalArrangement = Arrangement.spacedBy(spacing.sm)
     ) {
-        if (state.tool == AnnotateTool.Shapes) {
-            ChipRow(
-                labels = ShapeChoice.entries.map { stringResource(it.label) },
-                selectedIndex = state.shape.ordinal,
-                onSelect = { onEvent(AnnotateEvent.ShapeSelected(ShapeChoice.entries[it])) }
-            )
-        }
+        ToolChips(state = state, onEvent = onEvent)
         StyleRow(state = state, onEvent = onEvent)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             AnnotateTool.entries.forEach { tool ->
@@ -96,19 +95,46 @@ internal fun AnnotateToolbar(state: AnnotateUiState, onEvent: (AnnotateEvent) ->
     }
 }
 
-/** Colour dots, a divider, the thickness slider and its value; dimmed when the tool has no style. */
+/** The chip row of the active tool: shapes, text markup kinds or things to place; none for others. */
+@Composable
+private fun ToolChips(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
+    when (state.tool) {
+        AnnotateTool.Shapes -> ChipRow(
+            labels = ShapeChoice.entries.map { stringResource(it.label) },
+            selectedIndex = state.shape.ordinal,
+            onSelect = { onEvent(AnnotateEvent.ShapeSelected(ShapeChoice.entries[it])) }
+        )
+        AnnotateTool.Highlighter -> ChipRow(
+            labels = MarkupChoice.entries.map { stringResource(it.label) },
+            selectedIndex = state.markup.ordinal,
+            onSelect = { onEvent(AnnotatePlaceEvent.MarkupSelected(MarkupChoice.entries[it])) }
+        )
+        AnnotateTool.Note -> ChipRow(
+            labels = PlaceChoice.entries.map { stringResource(it.label) },
+            selectedIndex = state.place.ordinal,
+            onSelect = { onEvent(AnnotatePlaceEvent.PlaceSelected(PlaceChoice.entries[it])) }
+        )
+        else -> Unit
+    }
+}
+
+/**
+ * Colour dots, a divider, the thickness (or font size) slider and its value; each part is dimmed
+ * when it doesn't apply to the active tool.
+ */
 @Composable
 private fun StyleRow(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
     val spacing = PaperloomTheme.spacing
     val colors = PaperloomTheme.colors
-    val enabled = state.tool.isStyled
+    val enabled = state.widthEnabled
+    val colorEnabled = state.colorEnabled
     val tool = state.tool
-    val thickness = stringResource(R.string.annotate_thickness)
+    val thickness = stringResource(
+        if (tool == AnnotateTool.Text) R.string.annotate_font_size else R.string.annotate_thickness
+    )
     val widthText = state.widthLabel.asString()
     Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .alpha(if (enabled) 1f else DISABLED_ALPHA),
+        modifier = Modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(spacing.sm - spacing.xxs / 2)
     ) {
@@ -116,7 +142,7 @@ private fun StyleRow(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
             ColorDot(
                 color = color,
                 selected = color == state.color,
-                enabled = enabled,
+                enabled = colorEnabled,
                 onClick = { onEvent(AnnotateEvent.ColorSelected(color)) }
             )
         }
@@ -138,6 +164,7 @@ private fun StyleRow(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
             ),
             modifier = Modifier
                 .weight(1f)
+                .alpha(if (enabled) 1f else DISABLED_ALPHA)
                 .semantics {
                     contentDescription = thickness
                     stateDescription = widthText
@@ -164,6 +191,7 @@ private fun ColorDot(color: InkColor, selected: Boolean, enabled: Boolean, onCli
     Box(
         modifier = Modifier
             .size(sizes.annotateSwatch)
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
             .pressScale(interaction)
             .drawBehind {
                 if (selected) {
@@ -228,5 +256,5 @@ private fun ToolButton(tool: AnnotateTool, active: Boolean, onClick: () -> Unit)
     }
 }
 
-/** Opacity of the colour row and slider for tools without colour or thickness. */
+/** Opacity of the colour dots and the slider when they don't apply to the active tool. */
 private const val DISABLED_ALPHA = 0.4f

@@ -7,10 +7,17 @@
  * (`AnnotateToolbar`). A file that can't be opened shows the kit `ErrorView`; while loading, the
  * kit `SkeletonLoader`. Leaving with drawings asks first (kit `AppDialog`), because saving to the
  * PDF arrives with P11.5 / P11.6 — the canvas' Save pill comes with it.
+ *
+ * P11.4: the selection bar floats over the top of the pages while something is selected; the
+ * text dialog (kit `TextEntryDialog`) types a text box or a note; the system photo picker chooses
+ * a picture to place.
  */
 package com.paperloom.pdf.feature.annotate
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -45,6 +52,7 @@ import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.PageListZoomState
 import com.paperloom.pdf.core.ui.component.SkeletonLoader
+import com.paperloom.pdf.core.ui.component.TextEntryDialog
 import com.paperloom.pdf.core.ui.error.shareErrorReport
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
@@ -67,6 +75,10 @@ fun AnnotateScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel
     // Snackbars are shown from this scope so they never block the effect collector.
     val scope = rememberCoroutineScope()
     val currentOnClose by rememberUpdatedState(onClose)
+    // The system photo picker needs no storage permission; its answer always reaches the ViewModel.
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        viewModel.onEvent(AnnotatePlaceEvent.ImagePicked(uri?.toString()))
+    }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             AnnotateEffect.Close -> currentOnClose()
@@ -78,6 +90,8 @@ fun AnnotateScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel
                 val message = context.getString(R.string.annotate_report_none)
                 scope.launch { snackbarHostState.showSnackbar(message) }
             }
+            AnnotateEffect.PickImage ->
+                picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
         }
     }
     // With drawings on the pages, back asks first (the ViewModel shows the discard dialog).
@@ -118,6 +132,15 @@ fun AnnotateContent(
                 .fillMaxWidth()
         ) {
             AnnotateBodyContent(state = state, onEvent = onEvent)
+            if (state.body == AnnotateBody.Pages && state.selected.isNotEmpty()) {
+                SelectionBar(
+                    canEdit = state.canEditSelected,
+                    onEvent = onEvent,
+                    modifier = Modifier
+                        .align(Alignment.TopCenter)
+                        .padding(top = PaperloomTheme.spacing.sm)
+                )
+            }
             snackbarHostState?.let {
                 AppSnackbarHost(hostState = it, modifier = Modifier.align(Alignment.BottomCenter))
             }
@@ -135,6 +158,22 @@ fun AnnotateContent(
             onDismissRequest = { onEvent(AnnotateEvent.DismissDiscard) }
         )
     }
+    state.textEntry?.let { entry -> TextDialog(entry = entry, onEvent = onEvent) }
+}
+
+/** The text dialog for a text box or a note (P11.4, kit `TextEntryDialog`). */
+@Composable
+private fun TextDialog(entry: TextEntry, onEvent: (AnnotateEvent) -> Unit) {
+    TextEntryDialog(
+        title = stringResource(if (entry.isNote) R.string.annotate_note_title else R.string.annotate_text_title),
+        value = entry.text,
+        onValueChange = { onEvent(AnnotatePlaceEvent.TextEntryChanged(it)) },
+        confirmText = stringResource(R.string.annotate_text_done),
+        onConfirm = { onEvent(AnnotatePlaceEvent.TextEntryConfirmed) },
+        onDismissRequest = { onEvent(AnnotatePlaceEvent.TextEntryDismissed) },
+        placeholder = stringResource(if (entry.isNote) R.string.annotate_note_hint else R.string.annotate_text_hint),
+        confirmEnabled = entry.canConfirm
+    )
 }
 
 /** Loading skeleton, error view, or the pages. */

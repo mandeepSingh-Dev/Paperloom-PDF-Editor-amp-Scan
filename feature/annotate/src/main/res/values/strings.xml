@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- feature:annotate (Phase 11): the Annotate screen. P11.3 drawing layer. -->
+<!-- feature:annotate (Phase 11): the Annotate screen. P11.3 drawing layer, P11.4 text markup & objects. -->
 <resources>
     <!-- Top bar -->
     <string name="annotate_title">Annotate</string>
@@ -16,6 +16,7 @@
     <string name="annotate_tool_note">Note</string>
     <string name="annotate_tool_eraser">Eraser</string>
     <string name="annotate_tool_selected">Selected</string>
+    <!-- Shown only for a tool that isn't built yet; since P11.4 every tool is built. -->
     <string name="annotate_tool_soon">Text and notes come in a later update</string>
 
     <!-- Shapes -->
@@ -47,4 +48,35 @@
     <string name="annotate_discard_confirm">Discard</string>
     <string name="annotate_discard_keep">Keep editing</string>
     <string name="annotate_report_none">No app can share the report</string>
+
+    <!-- P11.4: text markup (chips while Highlight is active) -->
+    <string name="annotate_markup_marker">Marker</string>
+    <string name="annotate_markup_highlight">Highlight</string>
+    <string name="annotate_markup_underline">Underline</string>
+    <string name="annotate_markup_strike">Strikethrough</string>
+    <string name="annotate_markup_miss">Start on a line of text to mark it up</string>
+
+    <!-- P11.4: things the Note tool places (chips); stamp labels are also printed on the stamp -->
+    <string name="annotate_place_note">Note</string>
+    <string name="annotate_stamp_approved">Approved</string>
+    <string name="annotate_stamp_rejected">Rejected</string>
+    <string name="annotate_stamp_draft">Draft</string>
+    <string name="annotate_stamp_confidential">Confidential</string>
+    <string name="annotate_place_image">Picture</string>
+
+    <!-- P11.4: text box font size (slider content description while Text is active) -->
+    <string name="annotate_font_size">Font size</string>
+
+    <!-- P11.4: text dialog -->
+    <string name="annotate_text_title">Text box</string>
+    <string name="annotate_text_hint">Type your text</string>
+    <string name="annotate_note_title">Note</string>
+    <string name="annotate_note_hint">Write a comment</string>
+    <string name="annotate_text_done">Done</string>
+
+    <!-- P11.4: selection bar -->
+    <string name="annotate_selection_edit">Edit</string>
+    <string name="annotate_selection_copy">Copy</string>
+    <string name="annotate_selection_delete">Delete</string>
+    <string name="annotate_selection_done">Done</string>
 </resources>

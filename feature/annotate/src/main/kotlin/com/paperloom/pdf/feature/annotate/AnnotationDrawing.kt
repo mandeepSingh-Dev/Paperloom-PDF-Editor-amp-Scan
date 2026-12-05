@@ -28,10 +28,13 @@ import kotlin.math.min
 import kotlin.math.sin
 
 /**
- * Paints one stored annotation. Kinds of later steps (text markup, text boxes, notes, stamps,
- * pictures: P11.4) can't be created yet and are skipped.
+ * Paints one stored annotation. Ink and shapes are drawn here; text markup, text boxes, notes and
+ * stamps (P11.4) by `drawObject` with [objects]; pictures are composables over the canvas
+ * (`AnnotationLayer`) and are skipped.
+ *
+ * @param objects text measurer and labels for the P11.4 kinds.
  */
-internal fun DrawScope.drawAnnotation(annotation: Annotation) {
+internal fun DrawScope.drawAnnotation(annotation: Annotation, objects: ObjectPainter) {
     when (annotation) {
         is Annotation.Ink -> annotation.strokes.forEach { stroke ->
             drawInk(stroke, Color(annotation.colorArgb).copy(alpha = annotation.opacity), annotation.widthPt)
@@ -42,7 +45,7 @@ internal fun DrawScope.drawAnnotation(annotation: Annotation) {
             drawShape(annotation.kind, annotation.start, annotation.end, color, annotation.widthPt)
         }
 
-        else -> Unit
+        else -> drawObject(annotation, objects)
     }
 }
 
@@ -112,6 +115,8 @@ internal fun DrawScope.drawLiveGesture(
     when (gesture) {
         is LiveGesture.Stroke -> drawInk(gesture.points, color, widthPt)
         is LiveGesture.Drag -> drawShape(shape, gesture.start, gesture.end, color, widthPt)
+        // Snapped to the page's text by drawMarkupPreview (it needs the character boxes).
+        is LiveGesture.Markup -> Unit
         is LiveGesture.Erase -> {
             drawInk(gesture.points, eraserColor.copy(alpha = PaperloomInks.ERASER_TRAIL_OPACITY), gesture.radiusPt * 2f)
             drawCircle(

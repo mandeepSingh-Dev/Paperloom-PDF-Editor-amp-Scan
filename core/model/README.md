@@ -28,3 +28,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   never-reused ids; the P11.6 draft format — never rename serial names) and `translated` / `fittedTo` (move, resize).
   `geometry/` point and rect types are now `@Serializable`.
 - **P11.3 (2026-12-04, not build-verified):** `ToolRegistry` marks Annotate `Built` (Tools hub → picker → Annotate).
+- **P11.4 (2026-12-05, not build-verified):** `annotation/PictureSize` (a placed picture's shown size) and the transforms
+  `withColor` (recolour) and `withId` (copy).

@@ -11,6 +11,12 @@
  * Drawing: every finished gesture arrives as one event and becomes one `AnnotationEditor` change
  * (P11.2), so Undo / Redo step gesture by gesture. Annotations are in memory only in this step:
  * leaving with drawings asks "Discard your annotations?" (saving is P11.5 / P11.6).
+ *
+ * P11.4: selection and placement events are reduced by pure functions (`AnnotateSelection.kt`,
+ * `AnnotatePlacement.kt`, `AnnotateTextEdits.kt`); the three that read the file or a picture
+ * (character boxes for text markup, a picture's size) go through `AnnotateContentLoader`, whose
+ * answer is applied when it arrives. A tap that places a picture opens the photo picker
+ * ([AnnotateEffect.PickImage]).
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -20,6 +26,7 @@ import androidx.navigation.toRoute
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.domain.annotation.AnnotationContentRepository
 import com.paperloom.pdf.core.domain.annotation.PageGeometryRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
@@ -41,7 +48,8 @@ class AnnotateViewModel @Inject constructor(
     private val viewer: ViewerRepository,
     private val geometries: PageGeometryRepository,
     private val passwords: RememberedPasswordRepository,
-    private val secrets: ToolSecretStore
+    private val secrets: ToolSecretStore,
+    content: AnnotationContentRepository
 ) : BaseViewModel<AnnotateUiState, AnnotateEvent, AnnotateEffect>(
     AnnotateUiState(document = PdfDocumentRef(savedStateHandle.toRoute<AnnotateRoute>().documentUri))
 ) {
@@ -59,6 +67,9 @@ class AnnotateViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
+    /** Character boxes and picture sizes for P11.4 objects (holds the password once known). */
+    private val loader = AnnotateContentLoader(content, document, viewModelScope)
+
     init {
         load()
     }
@@ -66,7 +77,7 @@ class AnnotateViewModel @Inject constructor(
     override fun onEvent(event: AnnotateEvent) {
         when (event) {
             is AnnotateEvent.ToolSelected -> onTool(event.tool)
-            is AnnotateEvent.ColorSelected -> setState { copy(color = event.color) }
+            is AnnotateEvent.ColorSelected -> setState { withColorChoice(event.color) }
             is AnnotateEvent.ShapeSelected -> setState { copy(shape = event.shape) }
             is AnnotateEvent.WidthChanged -> setState { withWidth(event.widthPt) }
             is AnnotateEvent.StrokeFinished -> setState { withStroke(event) }
@@ -75,12 +86,10 @@ class AnnotateViewModel @Inject constructor(
             AnnotateEvent.Undo -> setState { copy(editor = editor.undo()) }
             AnnotateEvent.Redo -> setState { copy(editor = editor.redo()) }
             AnnotateEvent.Close -> onClose()
-            AnnotateEvent.ConfirmDiscard -> {
-                setState { copy(showDiscard = false) }
-                sendEffect(AnnotateEffect.Close)
-            }
-            AnnotateEvent.DismissDiscard -> setState { copy(showDiscard = false) }
+            AnnotateEvent.ConfirmDiscard, AnnotateEvent.DismissDiscard ->
+                onDiscardChoice(discard = event == AnnotateEvent.ConfirmDiscard)
             is AnnotateEvent.ErrorAction -> onErrorAction(event.action)
+            is AnnotateObjectEvent -> onObjectEvent(event)
         }
     }
 
@@ -91,17 +100,66 @@ class AnnotateViewModel @Inject constructor(
         super.onCleared()
     }
 
+    /** Closes the discard dialog; "Discard" also leaves. */
+    private fun onDiscardChoice(discard: Boolean) {
+        setState { copy(showDiscard = false) }
+        if (discard) sendEffect(AnnotateEffect.Close)
+    }
+
     /** Leaves at once, or asks first when leaving would lose drawings. */
     private fun onClose() {
         if (currentState.hasChanges) setState { copy(showDiscard = true) } else sendEffect(AnnotateEffect.Close)
     }
 
-    /** Text and Note arrive with P11.4: say so instead of switching to a tool that does nothing. */
+    /** Switches tools (dropping the selection off Hand); a tool not built yet would say so. */
     private fun onTool(tool: AnnotateTool) {
         if (tool.isBuilt) {
-            setState { copy(tool = tool) }
+            setState { withTool(tool) }
         } else {
             sendEffect(AnnotateEffect.ShowMessage(UiText.Resource(R.string.annotate_tool_soon)))
+        }
+    }
+
+    /**
+     * P11.4 events. Selection edits are pure. Of the placement events, the three that read the
+     * file or a picture run on the ViewModel's scope and apply their answer when it arrives; the
+     * rest are pure. A tap that asked for a picture opens the photo picker; the picker's answer
+     * always clears the request.
+     */
+    private fun onObjectEvent(event: AnnotateObjectEvent) {
+        when (event) {
+            is AnnotateSelectEvent -> setState { withSelectEvent(event) }
+            is AnnotatePlaceEvent.TextLayoutNeeded -> {
+                val geometry = currentState.pages.getOrNull(event.pageIndex)?.geometry
+                if (geometry != null && event.pageIndex !in currentState.textLayouts) {
+                    viewModelScope.launch { loader.textLayout(event.pageIndex, geometry)?.let(::applyOutcome) }
+                }
+            }
+            is AnnotatePlaceEvent.MarkupFinished -> currentState.pages.getOrNull(event.pageIndex)?.let { page ->
+                viewModelScope.launch { applyOutcome(loader.markup(event, page.geometry)) }
+            }
+            is AnnotatePlaceEvent.ImagePicked -> {
+                val placement = currentState.imagePlacement
+                val uri = event.uri
+                setState { copy(imagePlacement = null) }
+                if (uri != null && placement != null) {
+                    viewModelScope.launch { applyOutcome(loader.image(placement, uri)) }
+                }
+            }
+            is AnnotatePlaceEvent -> {
+                setState { withPlaceEvent(event) }
+                if (event is AnnotatePlaceEvent.PageTapped && currentState.imagePlacement != null) {
+                    sendEffect(AnnotateEffect.PickImage)
+                }
+            }
+        }
+    }
+
+    /** Applies a finished read: its state change, or its message in a snackbar. */
+    private fun applyOutcome(outcome: ObjectOutcome) {
+        when (outcome) {
+            is ObjectOutcome.Apply -> setState(outcome.change)
+            is ObjectOutcome.Message -> sendEffect(AnnotateEffect.ShowMessage(outcome.text))
         }
     }
 
@@ -123,6 +181,7 @@ class AnnotateViewModel @Inject constructor(
         setState { copy(isLoading = true, error = null) }
         loadJob = viewModelScope.launch {
             val password = passwordId?.let(secrets::get) ?: passwords.get(document).getOrNull()
+            loader.password = password
             val result = when (val sizes = pageSizes(password)) {
                 is AppResult.Failure -> sizes
                 is AppResult.Success -> combinePages(sizes.value, geometries.pageGeometries(document, password))

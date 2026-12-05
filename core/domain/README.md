@@ -20,3 +20,6 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 11 (P11.3, 2026-12-04, not build-verified):** `annotation/PageGeometryRepository` — every page's crop box +
   `/Rotate` as `PageGeometry` (implemented with PdfBox in `core:pdf`, used by `feature:annotate`). `erase(...)` gained
   an optional `erasable` filter (default: ink only, as before); Annotate also lets it wipe shapes.
+- **Phase 11 (P11.4, 2026-12-05, not build-verified):** `annotation/AnnotationContentRepository` (page character boxes,
+  picture size; implemented in `core:pdf`), `TextMarkupSnapper.kt` (`snapToTextLines`: a drag → one rectangle per text
+  line), `AnnotationCopyEdits.kt` (`recolorSelected`, `duplicateSelected`, one undo step each).

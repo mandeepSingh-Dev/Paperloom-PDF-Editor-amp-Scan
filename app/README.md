@@ -25,3 +25,5 @@ P1.1.
   `build.gradle.kts`; `annotateScreen(...)` destination; opened from the viewer's dock (`viewerScreen(onAnnotate)`),
   the Files sheet (`FilesScreen(onOpenAnnotate)`) and the Tools hub (`openConfigure` sends Annotate's picked file to
   `navigateToAnnotate` and removes the picker). **Gradle sync needed.**
+- **P11.4 (2026-12-05, not build-verified):** debug gallery only — `TextEntryDemo` (kit `TextEntryDialog`) in
+  `CanvasKitDemos.kt`, listed in `ComponentGalleryScreen`. No navigation change.

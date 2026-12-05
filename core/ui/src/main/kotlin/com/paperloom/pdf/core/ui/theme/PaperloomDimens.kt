@@ -381,6 +381,20 @@ object PaperloomSizes {
 
     /** Radius of the eraser under the finger, on screen (about a fingertip). */
     val annotateEraserRadius = 14.dp
+
+    // --- Annotate objects (P11.4, canvas `Annotate`) ---
+
+    /** A resize handle at a selection corner (canvas: 12; touched within the 48 dp slop). */
+    val annotateHandle = 12.dp
+
+    /** Line of the dashed selection box and the handles' ring (canvas: 1.5 / 2). */
+    val annotateSelectionStroke = 1.5.dp
+
+    /** Dash and gap length of the selection box. */
+    val annotateSelectionDash = 4.dp
+
+    /** Smallest height of the multi-line field in `TextEntryDialog` (about four lines). */
+    val textEntryMinHeight = 96.dp
 }
 
 /**

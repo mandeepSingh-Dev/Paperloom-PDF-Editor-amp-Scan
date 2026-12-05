@@ -42,3 +42,6 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
   `theme/PaperloomInks` → `PaperloomTheme.inks` (the six Annotate ink colours, highlighter and eraser-trail opacity;
   page content, same in light and dark), sizes `annotateSwatch`, `annotateSwatchGap`, `annotateSwatchRing`,
   `annotateToolButton`, `annotateToolIcon`, `annotateEraserRadius`. No gallery entry or screenshot test (owner rule).
+- **Annotate objects (P11.4, 2026-12-05, not build-verified):** `component/TextEntryDialog` (multi-line text dialog on the
+  `AppDialog` card; gallery entry "Text entry (P11.4)"), `PaperloomInks.paper`, sizes `annotateHandle`,
+  `annotateSelectionStroke`, `annotateSelectionDash`, `textEntryMinHeight`. No screenshot test (owner rule).

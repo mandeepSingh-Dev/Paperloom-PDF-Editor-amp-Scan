@@ -10,6 +10,9 @@
  * - One finger draws with Pen / Highlighter / Shapes / Eraser: list scrolling is switched off so the
  *   page layer gets the touch. With Hand, one finger scrolls the list and pans sideways while
  *   zoomed, and a double tap zooms to 2.5× or back to fit width (instant with "Remove animations").
+ * - P11.4: Text and Note also let one finger scroll (their taps don't need the touch until the
+ *   finger lifts). While a selection is dragged with Hand, one-finger sideways panning pauses so
+ *   the page doesn't slide under the object.
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -70,6 +73,8 @@ internal fun AnnotatePageList(
     val motion = PaperloomTheme.motion
     val scope = rememberCoroutineScope()
     var viewport by remember { mutableStateOf(IntSize.Zero) }
+    // True while a selection is dragged on some page (set by that page's layer).
+    var objectDrag by remember { mutableStateOf(false) }
     val handMode = state.tool == AnnotateTool.Hand
     val scrollBy: (Float) -> Unit = { delta -> listState.dispatchRawDelta(delta) }
     val doubleTapZoom = if (handMode) {
@@ -90,7 +95,7 @@ internal fun AnnotatePageList(
             .fillMaxSize()
             .clipToBounds()
             .onSizeChanged { viewport = it }
-            .twoFingerZoom(zoom, handMode, { viewport }, scrollBy)
+            .twoFingerZoom(zoom, handMode, { viewport }, scrollBy, isObjectDrag = { objectDrag })
             .then(doubleTapZoom)
     ) {
         PageColumn(
@@ -98,9 +103,10 @@ internal fun AnnotatePageList(
             listState = listState,
             zoom = zoom,
             widthPx = viewport.width,
-            userScroll = handMode,
+            userScroll = state.tool.taps,
             onEvent = onEvent,
-            contentPadding = contentPadding
+            contentPadding = contentPadding,
+            onObjectDrag = { objectDrag = it }
         )
     }
 }
@@ -109,7 +115,9 @@ internal fun AnnotatePageList(
  * The scaled `LazyColumn` of pages.
  *
  * @param widthPx render width of the page images; 0 before the list is measured.
- * @param userScroll true when one finger may scroll the list (Hand); drawing tools need the touch.
+ * @param userScroll true when one finger may scroll the list (Hand, Text, Note); drawing tools need
+ *   the touch.
+ * @param onObjectDrag told whether a selection drag is running (see the file header).
  */
 @Composable
 private fun PageColumn(
@@ -119,18 +127,14 @@ private fun PageColumn(
     widthPx: Int,
     userScroll: Boolean,
     onEvent: (AnnotateEvent) -> Unit,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    onObjectDrag: (Boolean) -> Unit
 ) {
     val spacing = PaperloomTheme.spacing
     // Recompose pages only when crossing the threshold, not on every pinch frame.
     val zoomedIn by remember(zoom) { derivedStateOf { zoom.isZoomedIn } }
     val detailWidthPx = (widthPx * DETAIL_FACTOR).coerceAtMost(MAX_DETAIL_WIDTH_PX)
-    val style = InkStyle(
-        tool = state.tool,
-        color = Color(state.colorArgb).copy(alpha = state.opacity),
-        widthPt = state.widthPt,
-        shape = state.shape.kind
-    )
+    val style = state.inkStyle()
     LazyColumn(
         state = listState,
         userScrollEnabled = userScroll,
@@ -158,10 +162,13 @@ private fun PageColumn(
                     pageIndex = index,
                     geometry = page.geometry,
                     annotations = state.annotationsOn(index),
+                    selection = state.editor.selection,
+                    glyphs = state.textLayouts[index],
                     style = style,
                     zoomScale = { zoom.scale },
                     onEvent = onEvent,
-                    modifier = Modifier.matchParentSize()
+                    modifier = Modifier.matchParentSize(),
+                    onObjectDrag = onObjectDrag
                 )
             }
         }
@@ -175,18 +182,21 @@ private fun PageColumn(
  * @param handMode true with the Hand tool (one finger pans sideways when zoomed).
  * @param viewport current size of the list.
  * @param onScroll applies a scroll correction (and the two-finger vertical pan) to the list.
+ * @param isObjectDrag true while a selection is being dragged (no one-finger pan then, P11.4).
  */
 private fun Modifier.twoFingerZoom(
     zoom: PageListZoomState,
     handMode: Boolean,
     viewport: () -> IntSize,
-    onScroll: (Float) -> Unit
+    onScroll: (Float) -> Unit,
+    isObjectDrag: () -> Boolean = { false }
 ): Modifier = pointerInput(zoom, handMode) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         do {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val fingers = event.changes.count { it.pressed }
+            val oneFingerPan = handMode && !isObjectDrag()
             if (fingers >= 2) {
                 val zoomChange = event.calculateZoom()
                 val pan = event.calculatePan()
@@ -195,12 +205,21 @@ private fun Modifier.twoFingerZoom(
                 }
                 // Stops the list scrolling, the tap detector firing and the page layer drawing.
                 event.changes.forEach { it.consume() }
-            } else if (fingers == 1 && handMode && zoom.isZoomedIn) {
+            } else if (fingers == 1 && oneFingerPan && zoom.isZoomedIn) {
                 zoom.panBy(event.calculatePan().x, viewport().width)
             }
         } while (event.changes.any { it.pressed })
     }
 }
+
+/** The active tool's look for the page layers' live preview. */
+private fun AnnotateUiState.inkStyle(): InkStyle = InkStyle(
+    tool = tool,
+    color = Color(colorArgb).copy(alpha = opacity),
+    widthPt = widthPt,
+    shape = shape.kind,
+    markup = if (isTextMarkup) markup.kind else null
+)
 
 /** Sharper bitmaps while zoomed in are this many times the list width… */
 private const val DETAIL_FACTOR = 2

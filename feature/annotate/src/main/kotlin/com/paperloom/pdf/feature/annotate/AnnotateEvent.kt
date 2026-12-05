@@ -8,6 +8,9 @@
  * A drawing gesture sends exactly one event, on finger up, with the whole path in page points
  * (P11.1 page space): that keeps each gesture one undo step (P11.2) and keeps per-frame work out
  * of the ViewModel. A gesture interrupted by a second finger (pinch) sends nothing.
+ *
+ * P11.4's selection and placement events are in `AnnotateObjectEvents.kt` (sealed subtypes of
+ * [AnnotateEvent]).
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -85,4 +88,7 @@ sealed interface AnnotateEffect {
 
     /** Open the share sheet with an error report for [code] (the Report action, P6.6). */
     data class ShareReport(val code: ErrorCode) : AnnotateEffect
+
+    /** Open the system photo picker for a picture to place (P11.4); the answer is `ImagePicked`. */
+    data object PickImage : AnnotateEffect
 }

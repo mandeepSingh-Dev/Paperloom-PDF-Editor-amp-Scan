@@ -3,7 +3,7 @@
  *
  * One function per kit step, so each P4K step adds its pieces here next to the canvas they copy.
  * Kit pieces added by feature steps join here too (P6.1: `PdfPageImage`; 8B: `SelectablePageTile`;
- * Phase 9: `NoticeCard`, `OptionCard` with a value).
+ * Phase 9: `NoticeCard`, `OptionCard` with a value; P11.4: `TextEntryDialog`).
  * Debug-only: the gallery never ships in release builds.
  */
 package com.paperloom.pdf.debug
@@ -44,6 +44,7 @@ import com.paperloom.pdf.core.ui.component.ProUpgradeButton
 import com.paperloom.pdf.core.ui.component.QuickActionTile
 import com.paperloom.pdf.core.ui.component.ScreenTitleBar
 import com.paperloom.pdf.core.ui.component.SearchField
+import com.paperloom.pdf.core.ui.component.SecondaryButton
 import com.paperloom.pdf.core.ui.component.SectionHeader
 import com.paperloom.pdf.core.ui.component.SelectablePageTile
 import com.paperloom.pdf.core.ui.component.SelectedFileCard
@@ -51,6 +52,7 @@ import com.paperloom.pdf.core.ui.component.SettingsGroup
 import com.paperloom.pdf.core.ui.component.SettingsRow
 import com.paperloom.pdf.core.ui.component.SheetQuickAction
 import com.paperloom.pdf.core.ui.component.SheetQuickActions
+import com.paperloom.pdf.core.ui.component.TextEntryDialog
 import com.paperloom.pdf.core.ui.component.ToolGridCard
 import com.paperloom.pdf.core.ui.component.ToolGridItem
 import com.paperloom.pdf.core.ui.component.ToolScreenHeader
@@ -120,6 +122,26 @@ internal fun SecurityToolsDemo() {
                 valueLoading = size == null
             )
         }
+    }
+}
+
+/** P11.4: the multi-line text dialog Annotate uses for text boxes and notes. */
+@Composable
+internal fun TextEntryDemo() {
+    var open by remember { mutableStateOf(false) }
+    var text by remember { mutableStateOf("Approved — ship in Q1") }
+    SecondaryButton(text = "Open text entry dialog", onClick = { open = true })
+    if (open) {
+        TextEntryDialog(
+            title = "Text box",
+            value = text,
+            onValueChange = { text = it },
+            confirmText = "Done",
+            onConfirm = { open = false },
+            onDismissRequest = { open = false },
+            placeholder = "Type here",
+            confirmEnabled = text.isNotBlank()
+        )
     }
 }
 

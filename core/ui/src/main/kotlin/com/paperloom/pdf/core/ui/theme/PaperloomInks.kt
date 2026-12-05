@@ -28,4 +28,7 @@ object PaperloomInks {
 
     /** Opacity of the eraser's trail while the finger is down (a hint of what will be wiped). */
     const val ERASER_TRAIL_OPACITY = 0.25f
+
+    /** Paper white for marks drawn inside coloured annotations (a sticky note's fold and lines, P11.4). */
+    val paper: Color = BrandPalette.White
 }

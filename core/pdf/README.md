@@ -47,3 +47,6 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 11 (P11.3, 2026-12-04, not build-verified):** `annotation/PdfBoxPageGeometryRepository` — reads each page's
   crop box (falls back to the media box, then US Letter, for a box with no area) and `/Rotate` on IO, scratch files in a
   temp job ended right after. Bound in `di/PdfModule`. Used by the Annotate screen.
+- **Phase 11 (P11.4, 2026-12-05, not build-verified):** `annotation/PdfBoxAnnotationContentRepository` — one page's
+  character boxes for text markup (the viewer search's `PageTextExtractor`, boxes only, never text) and a picture's size
+  from its header + EXIF orientation. Bound in `di/PdfModule`.

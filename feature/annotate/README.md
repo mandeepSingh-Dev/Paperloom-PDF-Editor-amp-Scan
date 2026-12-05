@@ -32,3 +32,20 @@ sheet / discard dialog / auto-saved draft P11.6.
   body, discard dialog.
 
 - **Status (2026-12-04):** P11.3 written, **not build-verified** (session 11C, Claude Code).
+
+- **P11.4 Text markup & objects (2026-12-05, not build-verified, session 11D, Claude Code):**
+  - Highlight tool chips: Marker (P11.3 freehand ink, still the default) / Highlight / Underline / Strikethrough. The
+    markup kinds snap to text lines: the first drag on a page loads its character boxes (`AnnotateContentLoader` →
+    `core:domain` `AnnotationContentRepository`, PdfBox in `core:pdf`), `snapToTextLines` (`core:domain`) merges the
+    characters between start and end per line; preview snaps live, finger up adds one `TextMarkup`.
+  - Text tool: tap → kit `TextEntryDialog` → a `FreeText` box (slider = font size, 8–36 pt). Note tool chips: Note
+    (dialog → `StickyNote`), Approved / Rejected / Draft / Confidential stamps (placed at once), Picture (system photo
+    picker → `Image` in the picture's own shape). New objects are selected and switch to Hand.
+  - Hand tool = select: tap selects (tap a selected text box / note to edit it), long press adds / removes from the
+    selection; drag inside the selection moves it, a corner handle resizes it (pictures keep their shape); one undo step
+    per drag (`LiveEdit.kt`, `SelectionInput.kt`). Selection bar (`SelectionBar.kt`): Edit, Copy, Delete, Done; the
+    colour row recolours the selection.
+  - Files: `AnnotateObjects.kt` (choices, text entry, `ObjectLayout` page-point sizes), `AnnotateObjectEvents.kt`,
+    `AnnotateSelection.kt`, `AnnotatePlacement.kt`, `AnnotateTextEdits.kt`, `AnnotateContentLoader.kt`,
+    `ObjectGeometry.kt`, `ObjectDrawing.kt`, `LiveEdit.kt`, `SelectionInput.kt`, `SelectionBar.kt`.
+  - Still in memory only (writer P11.5, save flow P11.6).

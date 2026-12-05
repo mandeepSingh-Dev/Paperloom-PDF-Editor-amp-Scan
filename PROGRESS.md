@@ -4,6 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 11D, Claude Code):** **P11.4 Text markup & objects written, not build-verified, not
+  committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 11D phone test (steps
+  in the 11D log entry).
 - **Phase:** 11 — Annotation engine — **P11.3 Drawing layer written 2026-12-05, build passed 2026-12-05 (owner),
   committed as `2c4d3ce`; works on the phone 2026-12-05 (owner)** (session 11C,
   Claude Code; first Annotate screen, new module `feature:annotate`). Before it: **P11.2 Annotation model & undo/redo
@@ -40,6 +43,9 @@
 - **All phases phone-tested (2026-12-04):** owner: "I have tested all phases" — every phase so far (0–10), including
   the Phase 6 viewer, the Phase 5 file actions, Phase 8A Merge and the Phase 9 and Phase 10 "Done when" lists, passed
   on the owner's phone. No phone test is owed.
+- **Next step (2026-12-05, after 11D):** owner builds 11D in Android Studio (no Gradle sync needed), pastes any error
+  lines, runs the 11D phone test and commits (message in the 11D entry). Then **P11.5 Annotation writer** in a fresh
+  session.
 - **Next step (2026-12-05, 11C verified):** P11.3 built, committed (`2c4d3ce`) and works on the phone. Owner commits the
   PROGRESS.md update, then **P11.4 Text markup & objects** in a fresh session.
   Earlier note (2026-12-05, after 11C): owner runs **Gradle sync** (new module `:feature:annotate`), builds in
@@ -103,6 +109,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 11C (Claude Code): P11.3 Drawing layer (new module `feature:annotate`, `PageGeometryRepository`, kit
   `PageListZoomState` + `PaperloomTheme.inks`) — written 2026-12-05, not build-verified → ✅ build passed 2026-12-05
   (owner, `2c4d3ce`); ✅ works on the phone 2026-12-05 (owner).
+- 11D (Claude Code): P11.4 Text markup & objects (`feature:annotate` objects + selection, `core:domain`
+  `AnnotationContentRepository` / `snapToTextLines`, `core:pdf` reader, kit `TextEntryDialog`) — written 2026-12-05,
+  not build-verified.
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -112,6 +121,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   11C entry). Build passed 2026-12-05 (owner), committed `2c4d3ce`; tick once the phone test is confirmed.
   ✅ Works on the phone 2026-12-05 (owner).
 - [ ] P11.4 Text markup & objects
+  (Claude Code, 11D) — written 2026-12-05, not build-verified; phone test owed (steps in the 11D entry).
 - [ ] P11.5 Annotation writer
 - [ ] P11.6 Save flow
 - [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
@@ -217,6 +227,111 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-05 — P11.4 Text markup & objects (session 11D, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.**
+- **Canvas:** read `project/Annotate.dc.html` only. Taken from it: the selected text box with a dashed brand outline and
+  four round corner handles, the dark selection pop-up with the destructive action in the accent colour, text markup
+  looks (yellow highlight band, thin underline). **Differences:** the pop-up floats at the top of the page area (not
+  beside the object) so it keeps its size at every zoom and never covers what is moved; its buttons are Edit (text box
+  / note only), Copy, Delete, Done — the canvas' "Style" is the colour row (it recolours the selection) and "Comment" is
+  left out (only notes carry a comment in the model; a comment on any annotation needs writer support, P11.5+). The
+  canvas has no Select tool and no stamp / picture buttons: Hand selects, and stamps and pictures are chips of the Note
+  tool (like the Shapes chips). The Save pill is still P11.6.
+- **Decisions:**
+  - **Text markup:** Highlight tool chips Marker / Highlight / Underline / Strikethrough. Marker (freehand, P11.3) stays
+    the default so P11.3 behaviour doesn't change. The others snap: the first markup drag on a page loads that page's
+    character boxes (new `core:domain` `annotation/AnnotationContentRepository.glyphBoxes`, implemented in `core:pdf`
+    `annotation/PdfBoxAnnotationContentRepository` with the viewer search's `PageTextExtractor`, so search and markup
+    agree; boxes only, never text), kept per page for the screen. `snapToTextLines` (`core:domain`): the drag must start
+    within half a touch target of a character; the end snaps to the nearest character; characters between (reading
+    order) are merged per line. The preview snaps while the finger moves (a faint guide until the boxes arrive); finger
+    up adds one `TextMarkup` (one undo step). A page without text shows E26's message; a drag that misses text says
+    "Start on a line of text to mark it up". Looks for the P11.5 writer: highlight = line rect at 40 % opacity;
+    underline / strike = line 8 % of the line height (min 1 pt) at the bottom / middle.
+  - **Text box:** Text tool, tap → kit `TextEntryDialog` → `FreeText` 180 pt wide (narrower on narrow pages), height
+    estimated from the text, top-left at the tap, kept on the page. The slider is the font size (8–36 pt, 14 default).
+    Drawn with 4 pt padding and 1.25 line height at density 1 (page points, independent of the phone's font scale).
+    Editing grows the box if needed, never shrinks it.
+  - **Note / stamps / picture:** Note tool chips Note, Approved, Rejected, Draft, Confidential, Picture. Note → dialog →
+    24 pt icon centred on the tap. Stamps → 150 × 44 pt in the active colour, label (from strings.xml) bold, upper case,
+    fitted. Picture → system photo picker (no permission) → `pictureSize` (header + EXIF only) → the picture's own
+    shape, long side 200 pt (≤ 80 % of the page), centred on the tap; drawn with kit `PhotoView` under the canvas.
+  - **Selection (Hand tool):** tap selects the top-most annotation (tap the selected text box / note again to edit),
+    long press adds / removes; drag inside the selection moves it (kept on the page), a corner handle resizes the single
+    selection (min 8 pt; pictures keep their shape; markup and notes have no handles). Preview while dragging, one undo
+    step on finger up. One-finger sideways pan pauses during an object drag. Switching away from Hand drops the
+    selection. Every new object is selected and switches to Hand so it can be moved at once (markup keeps the tool).
+  - **Copy** duplicates the selection 12 pt right / down (one undo step, copies become the selection); **recolour**
+    via the colour row with Hand + selection (one undo step). Both new in `core:domain` `AnnotationCopyEdits.kt`.
+  - **Scrolling:** Text and Note now let one finger scroll (their taps wait for the finger to lift); drawing tools
+    still keep the finger.
+- **What was built:**
+  - `feature:annotate`: new `AnnotateObjects.kt`, `AnnotateObjectEvents.kt`, `AnnotateSelection.kt`,
+    `AnnotatePlacement.kt`, `AnnotateTextEdits.kt`, `AnnotateContentLoader.kt`, `ObjectGeometry.kt`,
+    `ObjectDrawing.kt`, `LiveEdit.kt`, `SelectionInput.kt`, `SelectionBar.kt`; changed `AnnotateUiState.kt` (Text font
+    sizes, `taps`, new fields, `colorEnabled` / `widthEnabled`), `AnnotateEvent.kt` (`PickImage`),
+    `AnnotateViewModel.kt` (object events, loader, discard branch merged), `LiveGesture.kt` (`Markup`),
+    `AnnotationDrawing.kt`, `AnnotationLayer.kt` (selection, objects, pictures, markup preview), `AnnotatePages.kt`,
+    `AnnotateToolbar.kt` (chips, enablement), `AnnotateScreen.kt` (picker, text dialog, selection bar), `strings.xml`,
+    README.
+  - `core:domain`: `AnnotationContentRepository.kt`, `TextMarkupSnapper.kt`, `AnnotationCopyEdits.kt`.
+  - `core:pdf`: `annotation/PdfBoxAnnotationContentRepository.kt`, binding in `di/PdfModule`.
+  - `core:model`: `annotation/PictureSize.kt`; `withColor` / `withId` in `AnnotationTransforms.kt`.
+  - `core:ui`: `component/TextEntryDialog.kt`, `PaperloomInks.paper`, sizes `annotateHandle`,
+    `annotateSelectionStroke`, `annotateSelectionDash`, `textEntryMinHeight`. `:app` debug gallery: `TextEntryDemo`.
+  - READMEs of every changed module; BUILD_PLAN P11.4 *As built*.
+- **Follow-ups (not this step):** pictures are referenced by their photo-picker URI, which is readable only while the
+  app runs — the P11.5 writer embeds them at save, but the P11.6 crash-restore draft will need its own copy of each
+  picture. Multi-column pages are snapped in PdfBox's position order (columns can interleave).
+- **Phone test (after the build passes):**
+  1. Open a text PDF → **Annotate**. Pick **Highlight**: chips Marker / Highlight / Underline / Strikethrough appear,
+     Marker selected; drawing still makes free see-through ink (as in 11C).
+  2. Choose **Highlight** chip, drag along a line of text: the highlight snaps to the line while you drag; lift → a
+     clean band over exactly those words. Drag across three lines: one band per line. **Underline** and
+     **Strikethrough** chips: a thin line under / through the words. The slider is dimmed for these.
+  3. Drag on a margin far from text → snackbar "Start on a line of text to mark it up". On a scanned page → the
+     "No text found" message.
+  4. Pick **Text**, tap a page: the "Text box" dialog opens with the keyboard; Done is grey until you type. Type two
+     lines → Done: the text appears in the chosen colour; the tool switches to Hand and the box is selected (dashed
+     outline, four handles, bar at the top: Edit / Copy / Delete / Done). Move the slider before tapping to change the
+     font size ("14 pt" → "20 pt").
+  5. Tap the selected text box again (or **Edit**): the dialog shows its text; change it → Done updates it.
+  6. Drag the box: it follows the finger and stays on the page; drag a corner handle: it resizes, text rewraps. Each
+     drag is one **Undo**.
+  7. Pick **Note**: chips Note / Approved / Rejected / Draft / Confidential / Picture. Note chip → tap → write a comment
+     → Done: a note icon. Approved chip → tap: a stamp appears at once, selected.
+  8. Picture chip → tap → photo picker opens; pick a portrait photo: it appears upright in its own shape, selected.
+     Resize it from a corner: it keeps its shape. Cancel the picker another time: nothing is added.
+  9. With Hand: tap empty paper → selection cleared; tap a stroke → selected; long-press another annotation → both
+     selected; drag one → both move; **Copy** → copies appear slightly offset; **Delete** → gone; **Undo** brings them
+     back.
+  10. Select something with Hand and tap a colour dot: it changes colour (one Undo step). Without a selection, the dots
+      are dimmed in Hand.
+  11. Hand still scrolls with one finger on empty paper; double-tap still zooms. With Text or Note, one finger also
+      scrolls; a tap places.
+  12. Zoom to 3× and place / move / resize objects: they land under the finger; handles and the dashed outline keep
+      their size on screen. Rotated and cropped pages: markup snaps to the right words; objects land under the finger.
+  13. Eraser wipes ink and shapes but not text boxes, notes, stamps, pictures or markup (as designed).
+  14. ✕ with objects → "Discard your annotations?" as before. Dark mode: dialog and selection bar follow the theme;
+      page objects keep their colours. "Remove animations": nothing animates differently.
+- **Commit message:**
+  ```
+  P11.4: Text markup & objects (session 11D, Claude Code)
+
+  - Highlight tool: Marker / Highlight / Underline / Strikethrough; markup snaps to text lines
+    (core:domain AnnotationContentRepository + snapToTextLines, core:pdf PdfBox reader reusing the search
+    extractor), live snapped preview, one undo step per drag
+  - Text tool: text boxes via the new kit TextEntryDialog (slider = font size); Note tool: sticky notes,
+    four stamps and pictures from the system photo picker (picture keeps its shape)
+  - Hand tool selects: tap / long press, move, corner-handle resize, selection bar (Edit, Copy, Delete,
+    Done), colour row recolours; core:domain recolorSelected / duplicateSelected
+  - core:model PictureSize, withColor / withId; core:ui TextEntryDialog, annotate selection sizes
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-05 — P11.3 Drawing layer (session 11C, Claude Code)
 - **Status:** written 2026-12-04/05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
