@@ -15,6 +15,8 @@
  * 4. Either add the annotations to the page's `/Annots` (after the file's own ones), or, when flattening, draw each
  *    appearance into the page content (wrapped so the page's own graphics state can't leak into it).
  * 5. Protect again if the original was encrypted (same rule as `PdfBoxPageOpsRepository`) and save to the output.
+ * P11.6: with a session tag, annotations an earlier save of the same session wrote are removed first, so saving
+ * again (overwrite) replaces them instead of adding them twice.
  *
  * Runs on the IO dispatcher; nothing throws except cancellation, which is checked between annotations. File names,
  * URIs, text and passwords are never logged (ADR-007): failures log the catalogue code and exception type only.
@@ -110,6 +112,8 @@ internal class PdfBoxAnnotationWriterRepository @Inject constructor(
             if (error != null) {
                 AppResult.Failure(error)
             } else {
+                // P11.6: what an earlier save of this session wrote is replaced, not doubled.
+                request.sessionTag?.let { removeEarlierSave(pdf, annotationNamePrefix(it)) }
                 // The fonts must stay open until the save: subsets are built while saving.
                 AnnotationFonts(pdf).use { fonts ->
                     val counts = WriteCounts()
@@ -191,12 +195,25 @@ internal class PdfBoxAnnotationWriterRepository @Inject constructor(
             }
         }
         val rect = geometry.toPdf(box)
-        val pdfAnnotation = newPdfAnnotation(annotation, geometry, label.orEmpty()).apply {
+        val namePrefix = annotationNamePrefix(target.request.sessionTag)
+        val pdfAnnotation = newPdfAnnotation(annotation, geometry, label.orEmpty(), namePrefix).apply {
             rectangle = PDRectangle(rect.left, rect.bottom, rect.width, rect.height)
             appearance = PDAppearanceDictionary().apply { setNormalAppearance(form) }
             setPage(target.page)
         }
         return pdfAnnotation to form
+    }
+
+    /**
+     * Removes, on every page, the annotations an earlier save of the same Annotate session wrote (their `/NM` starts
+     * with [namePrefix]); the file's other annotations stay (P11.6).
+     */
+    private fun removeEarlierSave(pdf: PDDocument, namePrefix: String) {
+        for (page in pdf.pages) {
+            val existing = page.annotations
+            val kept = existing.filterNot { it.annotationName?.startsWith(namePrefix) == true }
+            if (kept.size != existing.size) page.annotations = kept
+        }
     }
 
     /** Adds [annotations] after the page's existing ones. */

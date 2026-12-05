@@ -17,3 +17,6 @@ Repository implementations for files and persistence: MediaStore / All files acc
 
 - **Status update (2026-12-04):** everything above built, build-verified and run on the owner's phone 2026-12-04
   (Phases 0–10).
+- **Phase 11 (P11.6, 2026-12-05, not build-verified):** `annotation/FileAnnotationDraftRepository` — Annotate's
+  auto-saved draft in `filesDir/annotation-drafts/<sha-256 of URI>/` (`draft.json` via temp file + rename, copies of
+  placed pictures, drafts older than 7 days pruned); bound in the new `di/AnnotationDataModule`.

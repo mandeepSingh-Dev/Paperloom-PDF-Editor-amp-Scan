@@ -43,8 +43,10 @@
     <string name="annotate_cd_page">Page %1$d of %2$d, drawing area</string>
 
     <!-- Leaving with drawings (saving to the PDF comes with P11.5 / P11.6) -->
-    <string name="annotate_discard_title">Discard your annotations?</string>
-    <string name="annotate_discard_body">Your drawings on this file will be lost.</string>
+    <!-- P11.6: the discard dialog became "Save your changes?" (canvas DiscardDialog); its body is
+         annotate_save_changes_body followed by annotate_discard_body -->
+    <string name="annotate_discard_title">Save your changes?</string>
+    <string name="annotate_discard_body">If you discard them, they are lost.</string>
     <string name="annotate_discard_confirm">Discard</string>
     <string name="annotate_discard_keep">Keep editing</string>
     <string name="annotate_report_none">No app can share the report</string>
@@ -79,4 +81,34 @@
     <string name="annotate_selection_copy">Copy</string>
     <string name="annotate_selection_delete">Delete</string>
     <string name="annotate_selection_done">Done</string>
+
+    <!-- P11.6: save flow (canvas Annotate Save pill, SaveOptions, DiscardDialog) -->
+    <string name="annotate_save">Save</string>
+    <string name="annotate_save_unsaved">Save, unsaved changes</string>
+    <string name="annotate_save_title">Save changes</string>
+    <string name="annotate_save_overwrite">Save</string>
+    <string name="annotate_save_overwrite_body">Overwrite the original file</string>
+    <string name="annotate_save_copy">Save as copy</string>
+    <string name="annotate_save_copy_body">Keep the original unchanged</string>
+    <string name="annotate_save_name">File name</string>
+    <string name="annotate_save_flatten">Flatten annotations</string>
+    <string name="annotate_save_flatten_body">Makes them permanent and uneditable</string>
+    <string name="annotate_save_copy_button">Save copy</string>
+    <string name="annotate_save_nothing">Nothing to save yet. Draw or add something first.</string>
+    <string name="annotate_saved">Saved</string>
+    <string name="annotate_saved_copy">Saved as %1$s in Download/Paperloom</string>
+    <plurals name="annotate_saved_pictures_skipped">
+        <item quantity="one">Saved, but %1$d picture couldn't be read and was left out</item>
+        <item quantity="other">Saved, but %1$d pictures couldn't be read and were left out</item>
+    </plurals>
+    <plurals name="annotate_save_changes_body">
+        <item quantity="one">You have %1$d unsaved change in this file.</item>
+        <item quantity="other">You have %1$d unsaved changes in this file.</item>
+    </plurals>
+
+    <!-- P11.6: restore the auto-saved draft after a crash -->
+    <string name="annotate_restore_title">Restore unsaved annotations?</string>
+    <string name="annotate_restore_body">Paperloom closed before your annotations on this file were saved.</string>
+    <string name="annotate_restore_confirm">Restore</string>
+    <string name="annotate_restore_discard">Discard</string>
 </resources>

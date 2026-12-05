@@ -5,15 +5,21 @@
  * [AnnotateContent] is the stateless layout: the compact top bar (✕ close, "Annotate", Undo,
  * Redo), the zoomable pages with their drawing layers (`AnnotatePageList`) and the toolbar sheet
  * (`AnnotateToolbar`). A file that can't be opened shows the kit `ErrorView`; while loading, the
- * kit `SkeletonLoader`. Leaving with drawings asks first (kit `AppDialog`), because saving to the
- * PDF arrives with P11.5 / P11.6 — the canvas' Save pill comes with it.
+ * kit `SkeletonLoader`. Leaving with unsaved drawings asks first (since P11.6 with Save, Discard
+ * and Keep editing; see below).
  *
  * P11.4: the selection bar floats over the top of the pages while something is selected; the
  * text dialog (kit `TextEntryDialog`) types a text box or a note; the system photo picker chooses
  * a picture to place.
+ *
+ * P11.6: the top bar has the canvas Save pill (coral dot while unsaved) opening the save options
+ * sheet; leaving with unsaved annotations asks "Save your changes?" (Save / Discard / Keep
+ * editing) instead of the kit `AppDialog`; after a crash, a dialog offers the auto-saved draft.
+ * The UI pieces are in `AnnotateSaveUi.kt`.
  */
 package com.paperloom.pdf.feature.annotate
 
+import android.Manifest
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -46,7 +52,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.paperloom.pdf.core.ui.component.AppDialog
 import com.paperloom.pdf.core.ui.component.AppIconButton
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.ErrorView
@@ -79,6 +84,10 @@ fun AnnotateScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         viewModel.onEvent(AnnotatePlaceEvent.ImagePicked(uri?.toString()))
     }
+    // Android 9 only (P11.6): saving a copy to Downloads needs WRITE_EXTERNAL_STORAGE there.
+    val storagePermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        viewModel.onEvent(AnnotateSaveEvent.StoragePermissionResult(it))
+    }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             AnnotateEffect.Close -> currentOnClose()
@@ -92,6 +101,8 @@ fun AnnotateScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel
             }
             AnnotateEffect.PickImage ->
                 picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+            AnnotateEffect.RequestStoragePermission ->
+                storagePermission.launch(Manifest.permission.WRITE_EXTERNAL_STORAGE)
         }
     }
     // With drawings on the pages, back asks first (the ViewModel shows the discard dialog).
@@ -125,7 +136,13 @@ fun AnnotateContent(
             .fillMaxSize()
             .background(colors.surfaceVariant)
     ) {
-        AnnotateTopBar(canUndo = state.canUndo, canRedo = state.canRedo, onEvent = onEvent)
+        AnnotateTopBar(
+            canUndo = state.canUndo,
+            canRedo = state.canRedo,
+            onEvent = onEvent,
+            showSave = state.body == AnnotateBody.Pages,
+            unsaved = state.hasChanges
+        )
         Box(
             modifier = Modifier
                 .weight(1f)
@@ -147,17 +164,10 @@ fun AnnotateContent(
         }
         if (state.body == AnnotateBody.Pages) AnnotateToolbar(state = state, onEvent = onEvent)
     }
-    if (state.showDiscard) {
-        AppDialog(
-            title = stringResource(R.string.annotate_discard_title),
-            body = stringResource(R.string.annotate_discard_body),
-            confirmText = stringResource(R.string.annotate_discard_confirm),
-            dismissText = stringResource(R.string.annotate_discard_keep),
-            destructive = true,
-            onConfirm = { onEvent(AnnotateEvent.ConfirmDiscard) },
-            onDismissRequest = { onEvent(AnnotateEvent.DismissDiscard) }
-        )
-    }
+    // P11.6: "Save your changes?" (Save / Discard / Keep editing) replaced the two-button kit dialog.
+    if (state.showDiscard) SaveChangesDialog(unsavedCount = state.unsavedCount, onEvent = onEvent)
+    state.saveSheet?.let { sheet -> SaveOptionsSheet(sheet = sheet, isSaving = state.isSaving, onEvent = onEvent) }
+    if (state.showRestore) RestoreDraftDialog(onEvent = onEvent)
     state.textEntry?.let { entry -> TextDialog(entry = entry, onEvent = onEvent) }
 }
 
@@ -210,9 +220,20 @@ private fun AnnotateBodyContent(state: AnnotateUiState, onEvent: (AnnotateEvent)
     }
 }
 
-/** ✕ close, "Annotate", Undo, Redo (canvas top bar; the Save pill arrives with P11.6). */
+/**
+ * ✕ close, "Annotate", Undo, Redo and (P11.6) the Save pill (canvas top bar).
+ *
+ * @param showSave the pill shows once the pages are open.
+ * @param unsaved the pill's coral dot.
+ */
 @Composable
-private fun AnnotateTopBar(canUndo: Boolean, canRedo: Boolean, onEvent: (AnnotateEvent) -> Unit) {
+private fun AnnotateTopBar(
+    canUndo: Boolean,
+    canRedo: Boolean,
+    onEvent: (AnnotateEvent) -> Unit,
+    showSave: Boolean = false,
+    unsaved: Boolean = false
+) {
     val spacing = PaperloomTheme.spacing
     val colors = PaperloomTheme.colors
     Row(
@@ -251,6 +272,7 @@ private fun AnnotateTopBar(canUndo: Boolean, canRedo: Boolean, onEvent: (Annotat
             onClick = { onEvent(AnnotateEvent.Redo) },
             enabled = canRedo
         )
+        if (showSave) SavePill(unsaved = unsaved, onClick = { onEvent(AnnotateSaveEvent.SaveTapped) })
     }
 }
 

@@ -10,7 +10,7 @@
  * of the ViewModel. A gesture interrupted by a second finger (pinch) sends nothing.
  *
  * P11.4's selection and placement events are in `AnnotateObjectEvents.kt` (sealed subtypes of
- * [AnnotateEvent]).
+ * [AnnotateEvent]); P11.6's save events are in `AnnotateSaveEvents.kt`.
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -68,7 +68,7 @@ sealed interface AnnotateEvent {
     /** ✕ or system back: leave, asking first when there are drawings. */
     data object Close : AnnotateEvent
 
-    /** "Discard" in the discard dialog. */
+    /** "Discard" in the discard dialog (P11.6: also deletes the auto-saved draft). */
     data object ConfirmDiscard : AnnotateEvent
 
     /** "Keep editing" or tapping outside the discard dialog. */
@@ -91,4 +91,10 @@ sealed interface AnnotateEffect {
 
     /** Open the system photo picker for a picture to place (P11.4); the answer is `ImagePicked`. */
     data object PickImage : AnnotateEffect
+
+    /**
+     * Ask for Android 9's storage permission before saving a copy to Downloads (P11.6); the answer
+     * is `AnnotateSaveEvent.StoragePermissionResult`.
+     */
+    data object RequestStoragePermission : AnnotateEffect
 }

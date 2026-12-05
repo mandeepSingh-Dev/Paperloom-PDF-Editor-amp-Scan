@@ -27,3 +27,7 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
   `AnnotationWriteRequest`, `AnnotationWriteResult`) — write annotations into a copy of a PDF (output file), optional
   flatten, stamp labels passed in from `strings.xml`, skipped-picture count; implemented in `core:pdf`. Used by the P11.6
   save flow.
+- **Phase 11 (P11.6, 2026-12-05, not build-verified):** `annotation/AnnotationDraftRepository` (save / load / clear /
+  delete Annotate's auto-saved draft; implemented in `core:data`); `AnnotationWriteRequest.sessionTag` (saving the same
+  session again replaces its annotations instead of doubling them); `ViewerRepository.refresh` (reread a document after
+  the app replaced its bytes; default no-op).

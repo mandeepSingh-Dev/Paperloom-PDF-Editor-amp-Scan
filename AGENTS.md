@@ -20,6 +20,9 @@ Any step, any time (2026-12-05; use this one by default):
 > no tests. When you finish, update every .md file docs/WORKFLOW.md §4 lists, give the final reply in §5 and ask me
 > whether the build passed.
 
+The owner attaches the step's canvas screens with that prompt: the `<Name>.dc.html` files and screenshots that
+`docs/CANVAS_SCREENS.md` lists for the step (e.g. P11.6: `SaveOptions`, `DiscardDialog`). Added 2026-12-05.
+
 Record a passed build (after the owner tested):
 
 > Read AGENTS.md and docs/WORKFLOW.md. Build passed and it works on the phone (commit <hash>). Record it in the .md

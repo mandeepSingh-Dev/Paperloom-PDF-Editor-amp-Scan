@@ -10,6 +10,9 @@
  * P11.4 added text markup (Highlight tool chips), text boxes (Text tool; the slider sets the font
  * size), notes / stamps / pictures (Note tool chips), the selection (Hand tool) and the text
  * dialog; their types are in `AnnotateObjects.kt`.
+ *
+ * P11.6 added the save options sheet, the saving flag and the restore dialog (types in
+ * `AnnotateSaveEvents.kt`).
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -161,7 +164,7 @@ enum class AnnotateBody { Loading, Error, Pages }
  * @property pages every page, in order; empty until open.
  * @property isLoading the document is being opened.
  * @property error why it couldn't be opened, or null.
- * @property editor annotations + undo / redo history (P11.2), in memory only until P11.5 / P11.6.
+ * @property editor annotations + undo / redo history (P11.2); saved by P11.6's save flow.
  * @property tool the active tool.
  * @property color the active ink colour.
  * @property shape the active shape (used by [AnnotateTool.Shapes]).
@@ -173,6 +176,9 @@ enum class AnnotateBody { Loading, Error, Pages }
  *   drag on that page (P11.4); a page missing here isn't loaded yet.
  * @property textEntry the open text dialog, or null (P11.4).
  * @property imagePlacement where a tap asked for a picture while the photo picker is open, or null.
+ * @property saveSheet the open save options sheet, or null (P11.6).
+ * @property isSaving a save is running (the sheet's button shows progress).
+ * @property showRestore the "Restore unsaved annotations?" dialog is up (P11.6 draft).
  */
 data class AnnotateUiState(
     val document: PdfDocumentRef,
@@ -189,7 +195,10 @@ data class AnnotateUiState(
     val place: PlaceChoice = PlaceChoice.Note,
     val textLayouts: Map<Int, List<PageRect>> = emptyMap(),
     val textEntry: TextEntry? = null,
-    val imagePlacement: ObjectPlacement? = null
+    val imagePlacement: ObjectPlacement? = null,
+    val saveSheet: SaveSheet? = null,
+    val isSaving: Boolean = false,
+    val showRestore: Boolean = false
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size
@@ -210,6 +219,17 @@ data class AnnotateUiState(
 
     /** True when leaving would lose drawings (asks first). */
     val hasChanges: Boolean get() = editor.hasUnsavedChanges
+
+    /**
+     * Unsaved changes for the discard dialog ("You have 4 unsaved changes"): undo steps made since
+     * the last save, at least 1 while anything is unsaved (a restored draft has no history yet).
+     */
+    val unsavedCount: Int
+        get() {
+            val history = editor.history
+            val steps = history.undo.count { it.id > history.savedEntryId }
+            return if (hasChanges) steps.coerceAtLeast(1) else 0
+        }
 
     /** True while the Highlight tool snaps to text (a markup chip other than Marker). */
     val isTextMarkup: Boolean get() = tool == AnnotateTool.Highlighter && markup.kind != null

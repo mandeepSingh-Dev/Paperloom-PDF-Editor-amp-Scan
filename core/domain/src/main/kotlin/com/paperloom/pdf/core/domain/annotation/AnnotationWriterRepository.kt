@@ -47,13 +47,17 @@ interface AnnotationWriterRepository {
  *   user's language); a missing label is written as the kind's English name.
  * @property flatten true to draw the annotations into the page content (they can no longer be edited or removed in
  *   other apps); false to write them as annotations (the default).
+ * @property sessionTag the Annotate session's tag (P11.6), or null. Each annotation is named
+ *   `paperloom-<tag>-<id>`, and annotations of the file already named `paperloom-<tag>-…` (written by an earlier save
+ *   of the same session) are removed first, so saving the same session again replaces them instead of doubling them.
  */
 data class AnnotationWriteRequest(
     val document: PdfDocumentRef,
     val password: String?,
     val annotations: List<Annotation>,
     val stampLabels: Map<StampKind, String>,
-    val flatten: Boolean = false
+    val flatten: Boolean = false,
+    val sessionTag: String? = null
 ) {
     /** Counts only: the document reference, password and annotation text are private (ADR-007). */
     override fun toString(): String =

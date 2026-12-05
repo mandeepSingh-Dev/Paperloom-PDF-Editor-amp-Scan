@@ -393,6 +393,20 @@ object PaperloomSizes {
     /** Dash and gap length of the selection box. */
     val annotateSelectionDash = 4.dp
 
+    // --- Annotate save flow (P11.6, canvas `Annotate`, `DiscardDialog`) ---
+
+    /** Height of the Save pill in Annotate's top bar (canvas: 38; the touch target is still 48). */
+    val annotateSavePill = 38.dp
+
+    /** The coral "unsaved changes" dot on the Save pill (canvas: 10). */
+    val annotateSaveDot = 10.dp
+
+    /** White ring around the unsaved dot (canvas: 2). */
+    val annotateSaveDotRing = 2.dp
+
+    /** Gradient icon tile of the "Save your changes?" dialog (canvas: 56). */
+    val saveChangesIcon = 56.dp
+
     /** Smallest height of the multi-line field in `TextEntryDialog` (about four lines). */
     val textEntryMinHeight = 96.dp
 }

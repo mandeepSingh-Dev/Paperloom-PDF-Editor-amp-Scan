@@ -49,3 +49,10 @@ sheet / discard dialog / auto-saved draft P11.6.
     `AnnotateSelection.kt`, `AnnotatePlacement.kt`, `AnnotateTextEdits.kt`, `AnnotateContentLoader.kt`,
     `ObjectGeometry.kt`, `ObjectDrawing.kt`, `LiveEdit.kt`, `SelectionInput.kt`, `SelectionBar.kt`.
   - Still in memory only (writer P11.5, save flow P11.6).
+- **P11.6 Save flow (session 11F, 2026-12-05, Claude Code, not build-verified):** Save pill with unsaved dot, save
+  options sheet (overwrite / save as copy to `Download/Paperloom`, file name, flatten), "Save your changes?" dialog (Save /
+  Discard / Keep editing), auto-saved draft every 10 s with a restore dialog after a crash.
+  - Files: `AnnotateSaver.kt` (repository chain, `AnnotateRepositories`), `AnnotateSaveEvents.kt`, `AnnotateSaveFlow.kt`
+    (+ `AnnotateHost`), `AnnotateDrafts.kt`, `AnnotateSaveUi.kt`.
+  - Depends on the new `core:domain` `AnnotationDraftRepository` and `ViewerRepository.refresh`; still only on core
+    modules (ADR-005).

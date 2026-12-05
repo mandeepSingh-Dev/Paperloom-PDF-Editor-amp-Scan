@@ -38,9 +38,16 @@ import java.util.Locale
  *
  * @param geometry the page's crop box and rotation, for PDF-space geometry.
  * @param stampLabel the label of a stamp (its `/Contents`); ignored for other kinds.
+ * @param namePrefix start of its `/NM` name (P11.6: [annotationNamePrefix] of the editing session); the
+ *   annotation's id follows it.
  * @return the dictionary.
  */
-internal fun newPdfAnnotation(annotation: Annotation, geometry: PageGeometry, stampLabel: String): PDAnnotation {
+internal fun newPdfAnnotation(
+    annotation: Annotation,
+    geometry: PageGeometry,
+    stampLabel: String,
+    namePrefix: String = annotationNamePrefix(null)
+): PDAnnotation {
     val pdf = when (annotation) {
         is Annotation.Ink -> inkAnnotation(annotation, geometry)
 
@@ -64,7 +71,7 @@ internal fun newPdfAnnotation(annotation: Annotation, geometry: PageGeometry, st
     }
     pdf.color = rgb(annotation.colorArgb)
     pdf.isPrinted = true
-    pdf.annotationName = NAME_PREFIX + annotation.id.value
+    pdf.annotationName = namePrefix + annotation.id.value
     pdf.setModifiedDate(Calendar.getInstance())
     (pdf as? PDAnnotationMarkup)?.creationDate = Calendar.getInstance()
     return pdf
@@ -170,6 +177,17 @@ private fun PageRect.quadCorners(): List<PagePoint> =
 
 /** `/NM` prefix of every annotation Paperloom writes. */
 private const val NAME_PREFIX = "paperloom-"
+
+/**
+ * Start of the `/NM` name of every annotation one Annotate session writes (P11.6): `paperloom-<tag>-`, or the
+ * P11.5 `paperloom-` without a tag. A later save of the same session removes the annotations whose name starts
+ * with it before writing again, so saving twice never doubles them.
+ *
+ * @param sessionTag the session's tag, or null.
+ * @return the prefix.
+ */
+internal fun annotationNamePrefix(sessionTag: String?): String =
+    if (sessionTag == null) NAME_PREFIX else "$NAME_PREFIX$sessionTag-"
 
 /** `/Name` of a picture stamp (not a standard name; viewers then simply draw the appearance). */
 private const val PICTURE_STAMP_NAME = "Picture"

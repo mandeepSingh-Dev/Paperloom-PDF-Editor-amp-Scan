@@ -4,6 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 11F, Claude Code):** **P11.6 Save flow written, not build-verified, not committed**
+  (no new module or library: no Gradle sync). Build in Android Studio, then run the 11F phone test and the Phase 11
+  "Done when" (steps in the 11F log entry). Next: **Phase 12 — P12.1 Signature pad** in a fresh session.
 - **Latest (2026-12-05, session 11E, Claude Code):** **P11.5 Annotation writer written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio; no screen uses the writer yet (the
   P11.6 save flow will), so the phone check is a smoke test only (steps in the 11E log entry). Next: **P11.6 Save
@@ -123,6 +126,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 11E (Claude Code): P11.5 Annotation writer (`core:domain` `AnnotationWriterRepository`, `core:pdf`
   `annotation/write/`) — written 2026-12-05, not build-verified → ✅ build passed and works on the phone 2026-12-05
   (owner, `e064c4b`).
+- 11F (Claude Code): P11.6 Save flow (`feature:annotate` save sheet / dialogs / draft, `core:data` draft repository,
+  writer session tag, `RenderSessionCache.refresh`) — written 2026-12-05, not build-verified.
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -138,6 +143,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   (Claude Code, 11E) — written 2026-12-05, not build-verified; no screen yet (P11.6 calls it): smoke test only.
   ✅ Build passed and works on the phone 2026-12-05 (owner), committed `e064c4b`.
 - [ ] P11.6 Save flow
+  (Claude Code, 11F) — written 2026-12-05, not build-verified; phone test owed (steps in the 11F entry).
 - [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
   zoom; killing the app mid-edit offers restore)
 
@@ -241,6 +247,122 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-05 — P11.6 Save flow (session 11F, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Phase 11 ends with
+  this step ("Done when" steps below).
+- **Canvas:** `Annotate` (Save pill), `SaveOptions`, `DiscardDialog` (read from the canvas project).
+  - Save pill: 38 dp brand-gradient pill "Save" at the right of the top bar, coral dot with a white ring while
+    anything is unsaved (shown once the pages are open). New size tokens `annotateSavePill`, `annotateSaveDot`,
+    `annotateSaveDotRing`, `saveChangesIcon`.
+  - Save options sheet: kit `AppBottomSheet` "Save changes", kit `OptionCard`s "Save / Overwrite the original file"
+    and "Save as copy / Keep the original unchanged" (copy selected by default, like the canvas), kit `FileNameField`
+    "File name" with `.pdf` (only for a copy; default `<original>_annotated`), kit `AppSwitch` "Flatten annotations /
+    Makes them permanent and uneditable", kit `PrimaryButton` "Save copy" / "Save" (progress while saving).
+    Difference: the flatten switch is a kit switch row, not inside its own card.
+  - Discard dialog: amber gradient pen tile (`gradients.folder`), "Save your changes?", body "You have N unsaved
+    changes in this file." **plus** "If you discard them, they are lost." (the existing `annotate_discard_body`
+    string, reworded, so it stays in use: lint treats unused strings as errors), gradient "Save", then "Discard"
+    (coral text button) and "Keep editing" (kit `SecondaryButton`). The canvas then goes to `Result`; Annotate shows
+    a snackbar instead and stays on the pages (Result is the tools' job screen; nothing to share or open here).
+  - Restore dialog (no canvas screen): same frame, "Restore unsaved annotations?", Restore / Discard; back and taps
+    outside don't close it (the choice decides whether the draft is deleted).
+- **Decisions:**
+  - **Save:** `AnnotateSaver` (feature, no file work of its own) chains repositories: temp job →
+    `AnnotationWriterRepository.write` (P11.5) → `FileRepository.saveCopy` to the original (`SaveTarget.Document`,
+    "wt") or `Download/Paperloom` (`SaveTarget.Downloads`, Downloads picks a free name; Android 9 asks
+    WRITE_EXTERNAL_STORAGE first, like the Save as sheet) → temp job ends (also on failure / cancel). After a save the
+    editor's saved marker moves (`markSaved`), the pill's dot goes, and a snackbar says "Saved" / "Saved as <name> in
+    Download/Paperloom" / how many pictures couldn't be read. A failed save closes the sheet and shows the catalogue
+    message in a snackbar (a snackbar under the modal sheet can't be seen).
+  - **Closing after a save:** after "Save" in the discard dialog, and after flatten + overwrite (the drawings are page
+    content then; keeping them editable on top would draw them twice). Flatten + copy stays (the original is
+    unchanged).
+  - **Saving twice (no duplicates):** `AnnotationWriteRequest.sessionTag` (new, default null = P11.5 behaviour). Each
+    annotation is named `paperloom-<tag>-<id>`, and before writing, annotations of the file already named with that
+    prefix are removed on every page. The tag is random per Annotate visit and stored in the draft, so a restored
+    session replaces what it saved before the crash.
+  - **Overwrite while the file is open:** new `ViewerRepository.refresh(document, password)` (default no-op, so fakes
+    compile) → `RenderSessionCache.refresh`: an idle session is closed; a held one is reopened in place (holds kept,
+    old session closed after the new one opened); a running render is waited for (up to 10 × 50 ms). Page bitmaps
+    don't go stale: their cache key has the file's size and modified time, read at open.
+  - **Draft (auto-save every 10 s, restore after crash):** `core:model` `AnnotationDraft` (session tag + document) and
+    `AnnotationDraftCodec` (kotlinx JSON already in `core:model`, so `core:data` needs no new dependency); `core:domain`
+    `AnnotationDraftRepository` (save / load / clear / delete); `core:data` `FileAnnotationDraftRepository` in
+    `filesDir/annotation-drafts/<sha-256 of URI>/` (`draft.json` written via temp file + rename; placed pictures copied
+    as `pic-<sha-256>` because the photo picker's permission dies with the process; drafts older than 7 days pruned
+    on load). `AnnotateDrafts` (feature) saves every 10 s while unsaved and changed, clears it when undone back to the
+    saved state, checks for an old draft once the pages open (nothing is auto-saved before that check or while the
+    restore dialog is up), and deletes it when the screen is left normally (✕, Discard, close after save). Only a
+    crash or a killed app leaves one. Restore keeps annotations on pages the file still has; they count as unsaved.
+  - **ViewModel size:** the save flow (`AnnotateSaveFlow`) and the draft keeper (`AnnotateDrafts`) work through an
+    `AnnotateHost` (state, update, effect, scope); the ViewModel takes the repositories as one injected
+    `AnnotateRepositories` (constructor stays at 6 parameters). Undo / Redo share one `when` branch (complexity limit).
+- **What was built:**
+  - `core:model`: `annotation/AnnotationDraft.kt` (`AnnotationDraft`, `AnnotationDraftCodec`).
+  - `core:domain`: `annotation/AnnotationDraftRepository.kt`; `AnnotationWriteRequest.sessionTag`;
+    `ViewerRepository.refresh` (default no-op).
+  - `core:data`: `annotation/FileAnnotationDraftRepository.kt`; `di/AnnotationDataModule.kt` (binding).
+  - `core:pdf`: `RenderSessionCache.refresh` (+ `Entry.session` now `var`); `SessionViewerRepository.refresh`;
+    writer: `annotationNamePrefix`, `newPdfAnnotation(namePrefix)`, `removeEarlierSave`.
+  - `core:ui`: size tokens in `PaperloomDimens.kt` (`annotateSavePill`, `annotateSaveDot`, `annotateSaveDotRing`,
+    `saveChangesIcon`).
+  - `feature:annotate`: new `AnnotateSaver.kt` (+ `AnnotateRepositories`, `SaveJob`, `SaveOutcome`),
+    `AnnotateSaveEvents.kt` (`SaveMode`, `SaveSheet`, `AnnotateSaveEvent`), `AnnotateSaveFlow.kt` (+ `AnnotateHost`),
+    `AnnotateDrafts.kt`, `AnnotateSaveUi.kt` (`SavePill`, `SaveOptionsSheet`, `SaveChangesDialog`,
+    `RestoreDraftDialog`); changed `AnnotateViewModel.kt`, `AnnotateUiState.kt` (`saveSheet`, `isSaving`,
+    `showRestore`, `unsavedCount`), `AnnotateEvent.kt` (`RequestStoragePermission`), `AnnotateScreen.kt` (pill,
+    sheet, dialogs, permission launcher), `strings.xml` (save / restore strings; discard title and body reworded).
+  - READMEs of `core:model`, `core:domain`, `core:data`, `core:pdf`, `core:ui`, `feature:annotate`; BUILD_PLAN P11.6
+    *As built*.
+- **Follow-ups (not this step):**
+  - Paperloom's own viewer and Annotate draw pages with the platform `PdfRenderer`, which doesn't draw annotations:
+    saved (not flattened) annotations show in Chrome, Drive, Adobe, but not in Paperloom's viewer, and reopening the
+    file in Annotate doesn't load them for editing. Showing / importing existing annotations is a later step.
+  - Overwriting a file shared from another app may fail with E02 when that app granted read-only access: the
+    snackbar says so and "Save as copy" still works.
+  - Signed PDFs: a full save breaks signatures (incremental save later).
+- **Phone test (after the build passes):**
+  1. Open a PDF → **Annotate**. The top bar shows a gradient **Save** pill (no dot yet).
+  2. Draw a pen stroke: a coral dot appears on the pill. Undo it: the dot goes; Redo: it's back.
+  3. Tap **Save**: the "Save changes" sheet opens with **Save as copy** selected and the name
+     `<file name>_annotated`. Tap **Save copy**: the sheet closes, the snackbar says "Saved as … in
+     Download/Paperloom", the dot goes.
+  4. Open that copy in Chrome / Drive / Files: the stroke is where you drew it. The original file is unchanged.
+  5. Back in Annotate, draw again → **Save** → choose **Save** (overwrite) → **Save**: snackbar "Saved". Draw one
+     more line → Save → overwrite again. Open the original in Chrome: every stroke appears **once** (no doubles).
+  6. Type a name with `/` or `?` in the sheet → **Save copy**: the field shakes and shows the name error.
+  7. Draw, then tap **✕** (or back): "Save your changes?" says "You have 1 unsaved change…". **Keep editing** stays;
+     **Discard** leaves; on another try, **Save** opens the sheet and the screen closes after saving.
+  8. Turn on **Flatten annotations**, choose overwrite, save: the screen closes; in Chrome the drawings can't be
+     selected or deleted (they are page content).
+  9. Crash restore: draw something, wait **at least 10 s**, then swipe Paperloom away from Recents (or force-stop it
+     in Settings). Reopen the same PDF in Annotate: "Restore unsaved annotations?" → **Restore** brings the drawings
+     back (dot shown). Repeat and tap **Discard**: nothing comes back, and reopening again doesn't ask.
+  10. Leave normally with nothing unsaved, reopen: no restore dialog.
+  11. Password-protected PDF: annotate, save as copy; the copy opens with the same password.
+  12. Android 9 phone only: the first copy save asks for storage permission; denying shows an error snackbar.
+- **Phase 11 "Done when":**
+  1. On a rotated (90°) PDF and on a cropped PDF, draw ink and a highlight at different zoom levels, save a copy, and
+     open it in Chrome: everything is in the same place as on screen.
+  2. Kill the app mid-edit (after 10 s): reopening offers restore (step 9).
+- **Commit message:**
+  ```
+  P11.6: Save flow (session 11F, Claude Code)
+
+  - feature:annotate: Save pill with unsaved dot, Save options sheet (overwrite / save as copy, file
+    name, flatten), "Save your changes?" dialog (Save / Discard / Keep editing), restore dialog
+  - Save chain in AnnotateSaver: annotation writer -> saveCopy (original or Download/Paperloom) ->
+    viewer refresh after overwrite; Android 9 storage permission for copies
+  - Auto-saved draft every 10 s, restore after a crash: AnnotationDraft + codec (core:model),
+    AnnotationDraftRepository (core:domain), FileAnnotationDraftRepository (core:data, pictures copied)
+  - Writer session tag: saving the same session again replaces its annotations instead of doubling
+  - RenderSessionCache.refresh / ViewerRepository.refresh: reopen a held session after overwrite
+  - core:ui size tokens; strings; READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-05 — P11.5 Annotation writer (session 11E, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no

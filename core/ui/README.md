@@ -45,3 +45,6 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Annotate objects (P11.4, 2026-12-05, not build-verified):** `component/TextEntryDialog` (multi-line text dialog on the
   `AppDialog` card; gallery entry "Text entry (P11.4)"), `PaperloomInks.paper`, sizes `annotateHandle`,
   `annotateSelectionStroke`, `annotateSelectionDash`, `textEntryMinHeight`. No screenshot test (owner rule).
+- **Annotate save flow (P11.6, 2026-12-05, not build-verified):** sizes `annotateSavePill`, `annotateSaveDot`,
+  `annotateSaveDotRing`, `saveChangesIcon` (canvas `Annotate`, `DiscardDialog`). No new component (the dialogs and the
+  pill live in `feature:annotate`); no screenshot test (owner rule).

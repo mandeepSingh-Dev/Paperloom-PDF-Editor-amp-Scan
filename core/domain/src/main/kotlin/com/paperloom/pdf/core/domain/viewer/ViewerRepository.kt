@@ -34,4 +34,16 @@ interface ViewerRepository {
      * nothing.
      */
     fun close(document: PdfDocumentRef)
+
+    /**
+     * Rereads [document] after the app replaced its bytes (P11.6: Annotate saved over the
+     * original). Screens holding it open keep their [open], but their pages now render from the
+     * new file, so a render never reads a half-replaced one. Does nothing when nobody has it open.
+     * The default does nothing, so test fakes need no change.
+     *
+     * @param password the user password the document was opened with, or null.
+     * @return Success, or the errors of [open] when the new file can't be opened (the old session
+     *   then stays in use).
+     */
+    suspend fun refresh(document: PdfDocumentRef, password: String? = null): AppResult<Unit> = AppResult.Success(Unit)
 }

@@ -62,6 +62,10 @@ internal class SessionViewerRepository @Inject constructor(
 
     override fun close(document: PdfDocumentRef) = sessions.release(document)
 
+    /** Reopens the shared session on the new file (P11.6); see [RenderSessionCache.refresh]. */
+    override suspend fun refresh(document: PdfDocumentRef, password: String?): AppResult<Unit> =
+        sessions.refresh(document, password)
+
     private companion object {
         const val TAG = "ViewerRepository"
     }

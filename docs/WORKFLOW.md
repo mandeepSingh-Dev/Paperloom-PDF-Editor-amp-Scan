@@ -42,6 +42,9 @@ Code worked through Phase 11 (sessions 11A–11E). This file is that shared way 
 3. Take the step `PROGRESS.md` names as next (or the one the owner names). Phase 11 and later: **one step per
    session.** Read only that step's section of `docs/BUILD_PLAN.md`, the ADRs it needs and the canvas screens it names
    (`docs/canvas/<Screen>.md`, `.dc.html`, or a screenshot from the owner; Codex and the agent can't open claude.ai).
+   **`docs/CANVAS_SCREENS.md`** lists, per step, which `<Name>.dc.html` files + screenshots the owner attaches. If a
+   step needs a screen and none is attached (and no `docs/canvas/<Screen>.md` exists), ask the owner for those files
+   by name before building the UI.
 4. **Session id:** the next letter in the phase, whatever tool did the last one (11E Claude Code → 11F Codex → 11G
    agent). Write the tool's name next to it everywhere: `(session 11F, Codex)`.
 5. Keep a live checklist in your replies: `[ ]` to do, `[>]` doing, `[x]` done.

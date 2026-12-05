@@ -59,3 +59,7 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   (bundled with PdfBox-Android) and, per missing character, a `/system/fonts` TrueType font (`AnnotationFonts`).
   Looks copied from `feature:annotate` into `AnnotationLook` (change both together). `PDPage.toGeometry` in
   `annotation/PdfBoxPageGeometryRepository.kt` is now internal (shared). Bound in `di/PdfModule`.
+- **Phase 11 (P11.6, 2026-12-05, not build-verified):** `render/RenderSessionCache.refresh` (reopen a held session in
+  place after the app replaced the file; idle sessions just close) and `SessionViewerRepository.refresh`; the annotation
+  writer names annotations `paperloom-<session tag>-<id>` and removes an earlier save's ones first
+  (`annotationNamePrefix`, `removeEarlierSave`).

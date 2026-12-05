@@ -9,14 +9,19 @@
  * never logged (ADR-007, ADR-010).
  *
  * Drawing: every finished gesture arrives as one event and becomes one `AnnotationEditor` change
- * (P11.2), so Undo / Redo step gesture by gesture. Annotations are in memory only in this step:
- * leaving with drawings asks "Discard your annotations?" (saving is P11.5 / P11.6).
+ * (P11.2), so Undo / Redo step gesture by gesture. Annotations stay in memory until saved (P11.6);
+ * leaving with drawings asks first (P11.6: Save, Discard or Keep editing).
  *
  * P11.4: selection and placement events are reduced by pure functions (`AnnotateSelection.kt`,
  * `AnnotatePlacement.kt`, `AnnotateTextEdits.kt`); the three that read the file or a picture
  * (character boxes for text markup, a picture's size) go through `AnnotateContentLoader`, whose
  * answer is applied when it arrives. A tap that places a picture opens the photo picker
  * ([AnnotateEffect.PickImage]).
+ *
+ * P11.6: the Save pill, the save options sheet and the discard dialog's "Save" go to
+ * `AnnotateSaveFlow` (writing through `AnnotateSaver`); `AnnotateDrafts` auto-saves a draft every
+ * 10 s and offers it back after a crash. Leaving deletes the draft first. Both work through one
+ * [AnnotateHost] (this ViewModel's state, effects and scope).
  */
 package com.paperloom.pdf.feature.annotate
 
@@ -26,7 +31,6 @@ import androidx.navigation.toRoute
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.common.text.UiText
-import com.paperloom.pdf.core.domain.annotation.AnnotationContentRepository
 import com.paperloom.pdf.core.domain.annotation.PageGeometryRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
@@ -38,6 +42,7 @@ import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.state.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
@@ -49,7 +54,7 @@ class AnnotateViewModel @Inject constructor(
     private val geometries: PageGeometryRepository,
     private val passwords: RememberedPasswordRepository,
     private val secrets: ToolSecretStore,
-    content: AnnotationContentRepository
+    repositories: AnnotateRepositories
 ) : BaseViewModel<AnnotateUiState, AnnotateEvent, AnnotateEffect>(
     AnnotateUiState(document = PdfDocumentRef(savedStateHandle.toRoute<AnnotateRoute>().documentUri))
 ) {
@@ -68,10 +73,28 @@ class AnnotateViewModel @Inject constructor(
     private var loadJob: Job? = null
 
     /** Character boxes and picture sizes for P11.4 objects (holds the password once known). */
-    private val loader = AnnotateContentLoader(content, document, viewModelScope)
+    private val loader = AnnotateContentLoader(repositories.content, document, viewModelScope)
+
+    /** This ViewModel as the save flow and the draft keeper see it (P11.6). */
+    private val host = object : AnnotateHost {
+        override val state: AnnotateUiState get() = currentState
+        override val scope: CoroutineScope get() = viewModelScope
+        override fun update(reducer: AnnotateUiState.() -> AnnotateUiState) = setState(reducer)
+        override fun effect(effect: AnnotateEffect) = sendEffect(effect)
+    }
+
+    /** Writes the annotations (holds the password and the session tag once known). */
+    private val saver = AnnotateSaver(repositories, viewer, document)
+
+    /** Auto-saves the draft and offers it back after a crash (P11.6). */
+    private val drafts = AnnotateDrafts(saver, host)
+
+    /** The Save pill, the save options sheet and the restore dialog (P11.6). */
+    private val saveFlow = AnnotateSaveFlow(saver, drafts, host)
 
     init {
         load()
+        drafts.start()
     }
 
     override fun onEvent(event: AnnotateEvent) {
@@ -83,13 +106,14 @@ class AnnotateViewModel @Inject constructor(
             is AnnotateEvent.StrokeFinished -> setState { withStroke(event) }
             is AnnotateEvent.ShapeFinished -> setState { withShape(event) }
             is AnnotateEvent.EraseFinished -> setState { withErased(event) }
-            AnnotateEvent.Undo -> setState { copy(editor = editor.undo()) }
-            AnnotateEvent.Redo -> setState { copy(editor = editor.redo()) }
+            AnnotateEvent.Undo, AnnotateEvent.Redo ->
+                setState { copy(editor = if (event == AnnotateEvent.Undo) editor.undo() else editor.redo()) }
             AnnotateEvent.Close -> onClose()
             AnnotateEvent.ConfirmDiscard, AnnotateEvent.DismissDiscard ->
                 onDiscardChoice(discard = event == AnnotateEvent.ConfirmDiscard)
             is AnnotateEvent.ErrorAction -> onErrorAction(event.action)
             is AnnotateObjectEvent -> onObjectEvent(event)
+            is AnnotateSaveEvent -> saveFlow.onEvent(event)
         }
     }
 
@@ -100,15 +124,15 @@ class AnnotateViewModel @Inject constructor(
         super.onCleared()
     }
 
-    /** Closes the discard dialog; "Discard" also leaves. */
+    /** Closes the discard dialog; "Discard" also leaves (deleting the draft first, P11.6). */
     private fun onDiscardChoice(discard: Boolean) {
         setState { copy(showDiscard = false) }
-        if (discard) sendEffect(AnnotateEffect.Close)
+        if (discard) drafts.leave()
     }
 
-    /** Leaves at once, or asks first when leaving would lose drawings. */
+    /** Leaves at once (deleting the draft first, P11.6), or asks first when leaving would lose drawings. */
     private fun onClose() {
-        if (currentState.hasChanges) setState { copy(showDiscard = true) } else sendEffect(AnnotateEffect.Close)
+        if (currentState.hasChanges) setState { copy(showDiscard = true) } else drafts.leave()
     }
 
     /** Switches tools (dropping the selection off Hand); a tool not built yet would say so. */
@@ -182,6 +206,7 @@ class AnnotateViewModel @Inject constructor(
         loadJob = viewModelScope.launch {
             val password = passwordId?.let(secrets::get) ?: passwords.get(document).getOrNull()
             loader.password = password
+            saver.password = password
             val result = when (val sizes = pageSizes(password)) {
                 is AppResult.Failure -> sizes
                 is AppResult.Success -> combinePages(sizes.value, geometries.pageGeometries(document, password))
@@ -192,6 +217,8 @@ class AnnotateViewModel @Inject constructor(
                     is AppResult.Failure -> copy(isLoading = false, error = result.error.toUiMessage())
                 }
             }
+            // P11.6: once the pages are open, offer a draft a crash left behind.
+            if (result is AppResult.Success) drafts.offerRestore()
         }
     }
 

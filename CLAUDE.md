@@ -53,6 +53,7 @@ Since 2026-12-05 the shared process is in `docs/WORKFLOW.md` too: change all fou
 
 ## UI & components (ADR-009)
 - **Screens follow the design canvas** (`docs/BUILD_PLAN.md` §1a): each step names its canvas screens; read only those `.dc.html` files; looks from the canvas, behaviour from the plan.
+  `docs/CANVAS_SCREENS.md` (2026-12-05) lists them per step, so the owner knows which files to attach for Codex or the agent.
 - **Reuse first.** Anything used on 2+ screens is a component in `core:ui`. Check the component gallery before writing new UI.
   The canvas UI kit (Phase 4K, list under "As built" in `docs/BUILD_PLAN.md`) already covers the bottom bar, title bars,
   section headers, file/folder rows, PDF thumbnails, chips, quick-action tiles, the continue-reading hero, PRO badges,

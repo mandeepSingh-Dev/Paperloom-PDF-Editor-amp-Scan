@@ -30,3 +30,6 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **P11.3 (2026-12-04, not build-verified):** `ToolRegistry` marks Annotate `Built` (Tools hub → picker → Annotate).
 - **P11.4 (2026-12-05, not build-verified):** `annotation/PictureSize` (a placed picture's shown size) and the transforms
   `withColor` (recolour) and `withId` (copy).
+- **Phase 11 (P11.6, 2026-12-05, not build-verified):** `annotation/AnnotationDraft` (session tag + annotations) and
+  `AnnotationDraftCodec` (one JSON string and back, with the module's kotlinx JSON) — Annotate's auto-saved draft,
+  stored by `core:data`.

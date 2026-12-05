@@ -21,6 +21,9 @@
  * Password-protected documents (P6.3): the viewer passes the password to [hold]. Such a session
  * is closed as soon as nobody holds or uses it, which deletes its decrypted temp copy; page
  * fetches that arrive later reopen without a password and fail quietly (the viewer is gone).
+ *
+ * P11.6: [refresh] reopens a held session in place after the app replaced the file (Annotate
+ * saving over the original), so open viewers render the new file and never a half-replaced one.
  */
 package com.paperloom.pdf.core.pdf.render
 
@@ -32,6 +35,7 @@ import javax.inject.Singleton
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -44,10 +48,11 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
     /**
      * One open session and who is using it. Only touched under [mutex].
      *
+     * @property session the open session; swapped for a new one by [refresh] (P11.6).
      * @property closeWhenIdle true for a session opened with a password: its decrypted temp copy
      *   must not outlive the viewer (P6.3), so it is never kept as an idle session.
      */
-    private class Entry(val session: RenderSession, val closeWhenIdle: Boolean) {
+    private class Entry(var session: RenderSession, val closeWhenIdle: Boolean) {
         /** Viewers holding the document open. */
         var holds = 0
 
@@ -147,6 +152,53 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
     }
 
     /**
+     * Rereads [document] after the app replaced the file's bytes (P11.6, Annotate "Save" over the
+     * original). An idle session is simply closed (the next use opens the new file). A held one is
+     * reopened in place, so its holds stay counted and every viewer keeps working; the old session
+     * is closed only after the new one opened. A render running right now finishes first: the call
+     * waits for it a few times, briefly, and otherwise leaves the session as it is (a later [hold]
+     * of an idle session reopens it anyway). Page bitmaps don't go stale: their cache key includes
+     * the file's size and modified time, read at open.
+     *
+     * @param password the user password the document was opened with, or null.
+     * @return Success, or the errors of [PageRenderer.open] (the old session then stays in use).
+     */
+    suspend fun refresh(document: PdfDocumentRef, password: String? = null): AppResult<Unit> {
+        repeat(REFRESH_ATTEMPTS) {
+            mutex.withLock { refreshLocked(document, password) }?.let { return it }
+            delay(REFRESH_WAIT_MS)
+        }
+        return AppResult.Success(Unit)
+    }
+
+    /** One [refresh] attempt; null while a render is using the session. Caller holds [mutex]. */
+    private suspend fun refreshLocked(document: PdfDocumentRef, password: String?): AppResult<Unit>? {
+        val key = document.uri
+        val entry = entries[key]
+        return when {
+            entry == null -> AppResult.Success(Unit)
+
+            entry.uses > 0 -> null
+
+            entry.holds == 0 -> {
+                entries.remove(key)
+                entry.session.close()
+                AppResult.Success(Unit)
+            }
+
+            else -> when (val opened = renderer.open(document, password)) {
+                is AppResult.Success -> {
+                    entry.session.close()
+                    entry.session = opened.value
+                    AppResult.Success(Unit)
+                }
+
+                is AppResult.Failure -> opened
+            }
+        }
+    }
+
+    /**
      * The entry for [document], opened now (with [password]) if there is none. Caller holds [mutex].
      */
     private suspend fun entryLocked(document: PdfDocumentRef, password: String?): AppResult<Entry> {
@@ -186,5 +238,11 @@ class RenderSessionCache @Inject constructor(private val renderer: PageRenderer,
     private companion object {
         /** Unused sessions kept open: one, so going back to the last document is instant. */
         const val MAX_IDLE = 1
+
+        /** [refresh] waits for a running render at most this many times… */
+        const val REFRESH_ATTEMPTS = 10
+
+        /** …this long each (a page render takes well under this). */
+        const val REFRESH_WAIT_MS = 50L
     }
 }

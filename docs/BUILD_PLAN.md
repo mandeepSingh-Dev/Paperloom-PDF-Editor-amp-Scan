@@ -633,6 +633,16 @@ Screens (3): Annotate, Save options, Discard changes.
   fallbacks; no shaping (Arabic / Indic conjuncts letter by letter), CJK only if the phone has a TrueType CJK font.
   Encrypted files re-protected like page ops. No UI: the P11.6 save flow calls it, so no phone test until then.
 - **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash. *Canvas:* `SaveOptions`, `DiscardDialog`
+  *As built (11F, 2026-12-05, not build-verified):* Annotate's top bar has the canvas Save pill (coral dot while
+  unsaved) → kit sheet "Save changes": overwrite the original or save a copy to `Download/Paperloom` (default
+  `<name>_annotated`; Android 9 asks storage permission), flatten switch; `feature:annotate` `AnnotateSaver` chains the
+  P11.5 writer → `FileRepository.saveCopy` → `ViewerRepository.refresh` (new; `RenderSessionCache.refresh` reopens a
+  held session after an overwrite). Writer `sessionTag` names annotations `paperloom-<tag>-<id>` so saving again
+  replaces instead of doubling. ✕ / back with unsaved changes: "Save your changes?" (Save / Discard / Keep editing).
+  Draft: `core:model` `AnnotationDraft` + codec, `core:domain` `AnnotationDraftRepository`, `core:data` file store
+  (pictures copied); saved every 10 s while unsaved, offered back after a crash, deleted on a normal exit. After a
+  save Annotate shows a snackbar (not `Result`). Saved annotations show in Chrome / Adobe; Paperloom's own renderer
+  doesn't draw annotations (follow-up).
 
 **Done when:** ink and highlights saved in the app appear in the right place in Chrome on rotated and cropped pages at any zoom; killing the app mid-edit offers restore.
 
