@@ -43,3 +43,9 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   tick box / radio / drop-down, `FormWidget` with its page and box as a `NormalizedRect`, `FormChoice`; every value a
   string, `toString` hides values) and `form/FormDateFormat` (Acrobat date formats such as "mm/dd/yyyy" → `java.time`
   pattern, Latin digits; region default). `ToolRegistry` marks Form fill `Built`.
+- **Phase 12 (P12.4, 2026-12-05, not build-verified):** `tool/Watermark.kt` (`WatermarkPosition` nine spots,
+  `WatermarkSize`, `WatermarkPoint`, `WatermarkLayout`: text / picture size as fractions of the page's shorter side,
+  defaults, angle chips, and `centres` for one copy or a brick-tiled grid; shared by the Watermark preview and the PDF
+  writer so both place it the same) and `ToolOptions.Watermark` (`@SerialName("watermark")`; text, picture URI,
+  opacity, angle, position, tile, behind, colour; `toString` hides text and URI). `ToolRegistry` marks Watermark
+  `Built`.

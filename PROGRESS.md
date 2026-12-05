@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 12D, Claude Code):** **P12.4 Watermark written, not build-verified, not committed**
+  (no new module or library: no Gradle sync). Build in Android Studio, then run the 12D phone test (steps in the 12D
+  log entry). Next: **P12.5 Page numbers** in a fresh session.
 - **Latest (2026-12-05, session 12C, Claude Code):** **P12.3 Form fill written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 12C phone test (steps in the 12C
   log entry; includes a real fillable PDF form, saving and reopening). Next: **P12.4 Watermark** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-05 (owner).** P12.3 done; next is **P12.4 Watermark** in a fresh
+  session.
 - **Latest (2026-12-05, session 12B, Claude Code):** **P12.2 Signature placement written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 12B phone test (steps
   in the 12B log entry). Next: **P12.3 Form fill** in a fresh session.
@@ -153,6 +158,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 12C (Claude Code): P12.3 Form fill (`feature:sign` `form/` screen and `FormFillRoute`; `core:domain`
   `FormRepository`; `core:pdf` `PdfBoxFormRepository` + `FormFieldReader` / `FormFieldWriter` + `di/FormModule`;
   `core:model` `form/`; form inks and sizes in `core:ui`; `:app` picker entry) — written 2026-12-05, not
+  build-verified. → ✅ build passed and works on the phone 2026-12-05 (owner).
+- 12D (Claude Code): P12.4 Watermark (`feature:tools-security` `watermark/` screen and `WatermarkRoute`; `core:model`
+  `Watermark.kt` + `ToolOptions.Watermark`; `core:pdf` `WatermarkProcessor` + `watermark/WatermarkStamp` +
+  `di/StampToolsModule`; watermark ink and sizes in `core:ui`; `:app` destination) — written 2026-12-05, not
   build-verified.
 
 ## Phase 12 checklist
@@ -162,9 +171,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P12.2 Signature placement
   (Claude Code, 12B) — written 2026-12-05, not build-verified; phone test owed (steps in the 12B entry).
   ✅ Build passed and works on the phone 2026-12-05 (owner), committed in `55e3f55`.
-- [ ] P12.3 Form fill
+- [x] P12.3 Form fill
   (Claude Code, 12C) — written 2026-12-05, not build-verified; phone test owed (steps in the 12C entry).
+  ✅ Build passed and works on the phone 2026-12-05 (owner).
 - [ ] P12.4 Watermark
+  (Claude Code, 12D) — written 2026-12-05, not build-verified; phone test owed (steps in the 12D entry).
 - [ ] P12.5 Page numbers
 - [ ] Phase 12 "Done when" (a signed + flattened offer letter can't be edited in another app; a government form
   fills, saves and reopens with values intact)
@@ -290,11 +301,108 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-05 — P12.4 Watermark (session 12D, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Started after
+  `50f542d` (P12.3, Claude Code's own), so no other tool's diff to review; the owner's uncommitted `PROGRESS.md` lines
+  (P12.3 verified) were kept.
+- **Canvas:** `Watermark` (helpful: `Protect`, `Result`), read from the local canvas project.
+  - Taken: title "Watermark" with "Page 1 of 8" (as the `ToolScaffold` subtitle), the white page preview (266 dp
+    tall) with the rose watermark text at 32 % and −35°, the Text / Image switch, the preset chips (Confidential /
+    Draft / Copy / Sample; the page says CONFIDENTIAL etc.), "Opacity" with its percent, "Angle" with 0° / −35° /
+    45° / 90° chips, "Repeat across page · Tile the watermark", and the bottom button "Add to all 8 pages".
+  - Differences: the preview shows the file's **real pages** in a swipeable pager (the canvas's dots are left out; the
+    subtitle says which page). Added from the plan (not on the canvas): a **Custom…** chip (own words in a dialog), a
+    picture button for Image, a 3 × 3 **Position** grid (dimmed while tiling) and **Behind page content**. Kit
+    `ToolScaffold` header and button (tool-group gradient instead of the canvas's rose one); kit slider instead of the
+    canvas's gradient bar.
+- **Decisions:**
+  - **Where:** in `feature:tools-security` (`watermark/`, `WatermarkRoute`), not a new module: it has exactly the
+    Phase 9 tools' shape (one picked PDF → own configure screen → Processing → Result) and reuses their file loader,
+    `navigateToSecurityTool` / `popSecurityToolFlow` and `:app` wiring; no Gradle sync. (`feature:sign` was the other
+    candidate, but its screens edit in place rather than running a `ToolScaffold` job.)
+  - **One placement for preview and file:** `core:model` `WatermarkLayout` works in the page as shown (y down, degrees
+    clockwise) and gives the text size (12 % of the shorter side, smaller for long text so it never passes 80 %), the
+    picture size (long side 40 % of the shorter side), the centre for each of the nine positions (the turned mark kept
+    6 % inside the page) and the tile centres (brick grid turned with the text). The preview uses it in pixels, the
+    writer in points.
+  - **PDF writing:** `WatermarkStamp` adds one content stream per page — appended (over) or prepended (behind), in
+    `q … Q` — with an `ExtGState` for opacity and a matrix from the shown page to user space per `/Rotate`, so the mark
+    is upright on rotated pages and placed on the crop box. Text in Helvetica-Bold (standard font, nothing embedded);
+    Latin only (BUILD_PLAN §9.6): characters WinAnsi can't encode become "?" (the custom-text dialog says "Latin letters
+    only"). Pictures are embedded once per file with their transparency (`embedTransparentPicture`, P12.2) and reused
+    on every page. Input opened through `ToolDocuments` like the page tools (owner-password-only files work; files
+    needing a password → E21). Output `{name}_watermarked.pdf`; a picture that can't be read any more → E04.
+  - **Colour:** fixed rose from the canvas (`PaperloomInks.watermark`), sent to the job as ARGB so the file matches
+    the preview; a colour picker is a follow-up.
+  - **Options in the job:** `ToolOptions.Watermark` carries the words and the picture's URI (like Scan's name and
+    Images to PDF's URIs), kept in WorkManager's private database and hidden from `toString` (ADR-007).
+  - **Preview:** text in the system sans-serif bold (widths close to Helvetica-Bold); a picture is placed in a square
+    of its long side (its real shape is known only once loaded), so a non-square picture in a corner may sit slightly
+    differently than in the file. "Behind page content" can't be shown on a page image: the preview draws on top
+    either way.
+- **What was built:**
+  - `core:model` — new `tool/Watermark.kt` (`WatermarkPosition`, `WatermarkSize`, `WatermarkPoint`,
+    `WatermarkLayout`); `tool/ToolOptions.kt` (`Watermark`, `DEFAULT_WATERMARK_ARGB`); `tool/ToolRegistry.kt`
+    (Watermark `Built`); `README.md`.
+  - `core:pdf` — new `tools/WatermarkProcessor.kt`, `tools/watermark/WatermarkStamp.kt`, `di/StampToolsModule.kt`;
+    `README.md`.
+  - `core:ui` — `theme/PaperloomColors.kt` (`BrandPalette.WatermarkRose`), `theme/PaperloomInks.kt` (`watermark`),
+    `theme/PaperloomDimens.kt` (`watermarkPreviewHeight`, `watermarkPositionDot`); `README.md`.
+  - `feature:tools-security` — new `watermark/WatermarkUiState.kt`, `WatermarkViewModel.kt`, `WatermarkScreen.kt`,
+    `WatermarkPreview.kt`, `WatermarkControls.kt`; `ToolsSecurityNavigation.kt` (`WatermarkRoute`,
+    `navigateToSecurityTool` / `popSecurityToolFlow` cases, `watermarkScreen`); `res/values/strings.xml` (watermark
+    strings + `watermark_cta` plural); `README.md`.
+  - `:app` — `navigation/PaperloomNavHost.kt` (`watermarkScreen` in `securityToolDestinations`); `README.md`.
+  - `docs/BUILD_PLAN.md` — P12.4 *As built* line.
+- **Follow-ups (not this step):** watermark colour and size choices; a page range ("only page 1" / skip the cover);
+  EXIF rotation of camera photos used as a picture watermark (the writer ignores it, the preview honours it); show
+  "behind" in the preview; non-Latin text (embed a font, like the annotation writer); warn that watermarking a signed
+  PDF breaks its signatures; Watermark from the Files actions sheet / viewer.
+- **Phone test:**
+  1. **Tools** tab → **Watermark** (no "coming soon" any more): the file picker opens; pick a PDF with several pages.
+  2. "Watermark" opens with "Page 1 of N" under the title, the first page with a pale rose **CONFIDENTIAL** across it
+     at an angle (rising to the right), and the button "Add to all N pages". Swipe the page left: page 2 shows the same
+     mark and the subtitle says "Page 2 of N".
+  3. Tap **Draft** / **Copy** / **Sample**: the preview text changes at once. Tap **Custom…** → type `INTERNAL` →
+     **Use text**: the chip now reads INTERNAL and the preview shows it.
+  4. Drag **Opacity** to 80 %: the mark gets darker; to 10 %: very faint. Tap the angle chips: 0° flat, −35° rising,
+     45° falling, 90° reading downwards.
+  5. Tap position cells (top left, bottom right, top centre…): the mark moves there, staying inside the page.
+  6. Turn on **Repeat across page**: the mark repeats over the whole page in staggered rows; the position grid dims
+     ("Not used while the watermark repeats").
+  7. Tap **Image** with nothing picked: the Photo Picker opens; pick a logo (a PNG with a clear background is best):
+     it shows on the preview with the same opacity, angle and position. **Change picture** picks another. Back out of
+     the picker without choosing: nothing changes. On Image with no picture, the button shakes with "Choose a picture
+     first".
+  8. Text again, "CONFIDENTIAL", 32 %, −35°, centre → **Add to all N pages**: Processing, then Result with
+     `<name>_watermarked.pdf`. Open it: every page has the mark where the preview showed it; open it in Chrome / another
+     PDF app too.
+  9. Run again with **Behind page content** on and opacity 100 %: in the result, black text on the pages is drawn over
+     the watermark (it doesn't hide the words).
+  10. Run with a picture + Repeat across page: every page is covered with the logo; transparent parts stay clear.
+  11. A PDF with a rotated page (e.g. one landscape page turned in Organize): the mark is upright on it too.
+  12. Custom text with a non-Latin word (e.g. Hindi): it saves, the unsupported letters show as "?" (Latin-only v1).
+  13. A password-protected PDF: the picker / screen shows the password error (not a crash). Dark theme: the screen
+      follows the theme; the pages stay white with the rose mark.
+- **Commit message:**
+  ```
+  P12.4: Watermark (session 12D, Claude Code)
+
+  Watermark tool on ToolScaffold in feature:tools-security: text presets or own
+  words, or a picture; opacity, angle, nine positions, tile, over/behind, live
+  preview on the real pages. ToolOptions.Watermark + core:model WatermarkLayout
+  (shared placement) and core:pdf WatermarkProcessor / WatermarkStamp.
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
+
 ### 2026-12-05 — P12.3 Form fill (session 12C, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
   tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.** Started after
   `55e3f55` (Claude Code's own), so no other tool's diff to review; the owner's uncommitted `PROGRESS.md` lines
   (P12.2 verified) were kept.
+- **Update 2026-12-05:** owner confirms build passed and it works on the phone; P12.3 done; next is P12.4 Watermark.
 - **Canvas:** `FormFill` (helpful: `Viewer`, `SaveOptions`), read from the local canvas project.
   - Taken: top bar "Fill form" with the clear-form (reset arrow) button; the indigo banner "This PDF has 6 fillable
     fields" (kit `NoticeCard`, info tone); the page on the grey backdrop with tinted field boxes (paper white + 8 %

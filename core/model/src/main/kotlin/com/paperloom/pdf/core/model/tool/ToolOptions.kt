@@ -183,8 +183,43 @@ sealed interface ToolOptions {
         val landscape: Boolean = false
     ) : ToolOptions
 
+    /**
+     * Watermark (P12.4, session 12D): text or a picture on every page, placed by [WatermarkLayout].
+     *
+     * @property text the words to stamp (Latin only in v1, BUILD_PLAN §9.6: characters the PDF's standard font
+     *   can't write become "?"); used when [imageUri] is null. Typed or picked by the user for this file; kept in
+     *   WorkManager's app-private database like [Scan.name] and never logged (ADR-007).
+     * @property imageUri a picture from the Photo Picker to stamp instead of text, or null. Never logged.
+     * @property opacity 0.1–1.
+     * @property angle degrees clockwise as shown on screen (0, −35, 45 or 90 from the chips).
+     * @property position where a single copy goes (ignored when [tile] is true).
+     * @property tile repeat the watermark across the whole page.
+     * @property behind draw under the page's content instead of over it.
+     * @property colorArgb text colour as ARGB (the screen sends the theme's watermark ink).
+     */
+    @Serializable
+    @SerialName("watermark")
+    data class Watermark(
+        val text: String = "",
+        val imageUri: String? = null,
+        val opacity: Float = WatermarkLayout.DEFAULT_OPACITY,
+        val angle: Int = WatermarkLayout.ANGLE_RISING,
+        val position: WatermarkPosition = WatermarkPosition.Center,
+        val tile: Boolean = false,
+        val behind: Boolean = false,
+        val colorArgb: Int = DEFAULT_WATERMARK_ARGB
+    ) : ToolOptions {
+        /** Hides the text and the picture's URI (ADR-007). */
+        override fun toString(): String =
+            "Watermark(image=${imageUri != null}, opacity=$opacity, angle=$angle, $position, tile=$tile, " +
+                "behind=$behind)"
+    }
+
     /** Encoding to and from the one-string form. */
     companion object {
+
+        /** Watermark text colour when none is sent: the canvas rose `#E11D48`, fully opaque. */
+        const val DEFAULT_WATERMARK_ARGB = 0xFFE11D48.toInt()
 
         /** Most pages a Blank PDF can start with (the screen's slider maximum). */
         const val BLANK_MAX_PAGES = 50

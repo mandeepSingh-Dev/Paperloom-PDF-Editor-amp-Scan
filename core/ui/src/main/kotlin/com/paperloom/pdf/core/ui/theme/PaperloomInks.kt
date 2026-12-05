@@ -61,4 +61,10 @@ object PaperloomInks {
 
     /** Opacity of [formField] in the glow around the focused field (canvas 14 %). */
     const val FORM_FOCUS_GLOW_OPACITY = 0.14f
+
+    /**
+     * Watermark (P12.4, canvas `Watermark`): the colour of a text watermark, in the preview and (as ARGB, sent in
+     * `ToolOptions.Watermark.colorArgb`) in the saved PDF; the same in both themes because it lands on white paper.
+     */
+    val watermark: Color = BrandPalette.WatermarkRose
 }

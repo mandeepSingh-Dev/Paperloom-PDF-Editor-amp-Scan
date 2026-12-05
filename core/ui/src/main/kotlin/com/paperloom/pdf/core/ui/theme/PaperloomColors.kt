@@ -163,6 +163,9 @@ internal object BrandPalette {
     // Added in P12.1 from the canvas `Sign` (the signature pad's red ink).
     val SignatureRed = Color(0xFFDC2626)
     val SignatureGuide = Color(0xFFC4C4D4)
+
+    // Added in P12.4 from the canvas `Watermark` (the watermark text's rose).
+    val WatermarkRose = Color(0xFFE11D48)
 }
 
 /** Pastel first-line tints of placeholder pages, same in both themes (canvas `Files`, `HomeDark`). */

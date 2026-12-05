@@ -37,3 +37,6 @@ P1.1.
 - **P12.3 (2026-12-05, not build-verified):** Form fill (`ToolId.FormFill`, now `Built`) goes through the file picker
   and `openConfigure` opens `navigateToFormFill(file)` after `popToolFlow()`; `formFillScreen(...)` destination added
   (`feature:sign`). No new module: no Gradle sync.
+- **P12.4 (2026-12-05, not build-verified):** Watermark (`ToolId.Watermark`, now `Built`) goes through the file picker;
+  `openConfigure` already reaches it through `navigateToSecurityTool`; `watermarkScreen(...)` destination added in
+  `securityToolDestinations` (`feature:tools-security`). No new module: no Gradle sync.

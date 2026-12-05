@@ -684,6 +684,15 @@ Screens (5): Fill & Sign (signature pad), Signature placement, Form fill, Waterm
   `AppSwitch`, `ActionListRow`, `PrimaryButton`, `AppBottomSheet`, `OptionCard`, `FileNameField`, `AppDialog`,
   `EmptyView`, `ErrorView`, `SkeletonLoader`; inks `formText` / `formField` / `formFieldBorder`.
 - **P12.4 Watermark.** Text or image, opacity, angle, position, tile, over/behind content, live preview (ToolScaffold). *Canvas:* `Watermark`
+  *As built (12D, 2026-12-05, not build-verified):* in `feature:tools-security` (`watermark/`, `WatermarkRoute`; same
+  shape as the Phase 9 tools, no new module), opened from the Tools hub (now `Built`) → picker → configure →
+  Processing → Result. Canvas layout on kit `ToolScaffold`: "Page 1 of N", a pager of the file's real pages with the
+  mark drawn live, Text / Image switch, chips Confidential / Draft / Copy / Sample / Custom… (own words in a dialog,
+  Latin only), or a Photo Picker picture, Opacity 10–100 % (32 %), Angle 0° / −35° / 45° / 90°, plus a 3 × 3 Position
+  grid, "Repeat across page" (brick tiling) and "Behind page content"; button "Add to all N pages".
+  `ToolOptions.Watermark` → `core:pdf` `WatermarkProcessor` + `WatermarkStamp` (content stream appended / prepended,
+  `ExtGState` opacity, upright on rotated pages, Helvetica-Bold, transparent pictures kept), output
+  `{name}_watermarked.pdf`. Placement shared by preview and writer: `core:model` `WatermarkLayout`.
 - **P12.5 Page numbers.** Formats, six positions, start number, skip cover page, live preview (ToolScaffold). *Canvas:* `PageNumbers`
 
 **Done when:** a signed + flattened offer letter can't be edited in another app; a government form fills, saves and reopens with values intact. Text-writing features stay Latin-only for v1 (section 9.6).

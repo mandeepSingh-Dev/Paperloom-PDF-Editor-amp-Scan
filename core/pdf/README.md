@@ -74,3 +74,8 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   values as PdfBox's `PDButton` expects them), `FormFieldWriter` (`setValue` with `/NeedAppearances` off so
   appearance streams are built; refused values skipped; flatten with per-field appearance refresh). Bound in the new
   `di/FormModule`.
+- **Phase 12 (P12.4, 2026-12-05, not build-verified):** `tools/WatermarkProcessor` (opens the input like the page
+  tools via `ToolDocuments`, embeds a picture once with `embedTransparentPicture`, stamps every page, saves
+  `{name}_watermarked.pdf`) and `tools/watermark/WatermarkStamp` (one extra content stream per page, appended or
+  prepended for over / behind, `ExtGState` opacity, shown-page → user-space matrix per `/Rotate`, Helvetica-Bold text
+  with non-WinAnsi characters as "?"). Bound in the new `di/StampToolsModule`.

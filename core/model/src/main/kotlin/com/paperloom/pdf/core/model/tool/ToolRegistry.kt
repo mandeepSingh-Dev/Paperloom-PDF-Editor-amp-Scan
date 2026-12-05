@@ -132,7 +132,13 @@ object ToolRegistry {
         Tool(ToolId.PdfToImages, ToolGroup.CreateConvert, keywords = listOf("pdf to jpg", "pdf to images", "png")),
         Tool(ToolId.PdfToText, ToolGroup.CreateConvert, keywords = listOf("pdf to text", "txt")),
         Tool(ToolId.Translate, ToolGroup.CreateConvert, keywords = listOf("translate", "language")),
-        Tool(ToolId.Watermark, ToolGroup.CreateConvert, keywords = listOf("watermark", "stamp text")),
+        Tool(
+            ToolId.Watermark,
+            ToolGroup.CreateConvert,
+            // Built in session 12D (P12.4): own configure screen in feature:tools-security, after the picker.
+            status = ToolStatus.Built,
+            keywords = listOf("watermark", "stamp text")
+        ),
         Tool(ToolId.ExtractImages, ToolGroup.CreateConvert, keywords = listOf("extract images", "save pictures")),
         // Edit
         Tool(

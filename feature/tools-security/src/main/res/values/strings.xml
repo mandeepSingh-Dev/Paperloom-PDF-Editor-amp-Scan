@@ -74,4 +74,56 @@
     <string name="unlock_cta">Remove password</string>
     <string name="unlock_enter_password">Enter the password</string>
     <string name="unlock_not_protected">This file isn\'t password-protected</string>
+
+    <!-- Watermark (P12.4, session 12D) -->
+    <string name="watermark_title">Watermark</string>
+    <!-- Under the title. %1$d = page shown in the preview, %2$d = pages in the file. -->
+    <string name="watermark_page_of">Page %1$d of %2$d</string>
+    <!-- TalkBack for a preview page. %1$d = page, %2$d = pages in the file. -->
+    <string name="watermark_page_description">Page %1$d of %2$d with the watermark</string>
+    <string name="watermark_kind_text">Text</string>
+    <string name="watermark_kind_image">Image</string>
+    <string name="watermark_preset_confidential">Confidential</string>
+    <string name="watermark_preset_draft">Draft</string>
+    <string name="watermark_preset_copy">Copy</string>
+    <string name="watermark_preset_sample">Sample</string>
+    <!-- The words written on the pages for each chip above. -->
+    <string name="watermark_stamp_confidential">CONFIDENTIAL</string>
+    <string name="watermark_stamp_draft">DRAFT</string>
+    <string name="watermark_stamp_copy">COPY</string>
+    <string name="watermark_stamp_sample">SAMPLE</string>
+    <string name="watermark_custom">Custom…</string>
+    <string name="watermark_custom_title">Your own text</string>
+    <string name="watermark_custom_hint">Latin letters only, e.g. INTERNAL</string>
+    <string name="watermark_custom_confirm">Use text</string>
+    <string name="watermark_choose_picture">Choose picture</string>
+    <string name="watermark_change_picture">Change picture</string>
+    <string name="watermark_picture_hint">A logo with a clear background works best.</string>
+    <string name="watermark_no_picture">Choose a picture first</string>
+    <string name="watermark_opacity">Opacity</string>
+    <!-- %1$d = opacity in percent. -->
+    <string name="watermark_percent">%1$d%%</string>
+    <string name="watermark_angle_label">Angle</string>
+    <!-- An angle chip. %1$d = degrees, e.g. -35. -->
+    <string name="watermark_angle">%1$d°</string>
+    <string name="watermark_position">Position</string>
+    <string name="watermark_position_tiled">Not used while the watermark repeats</string>
+    <string name="watermark_position_top_left">Top left</string>
+    <string name="watermark_position_top">Top</string>
+    <string name="watermark_position_top_right">Top right</string>
+    <string name="watermark_position_left">Left</string>
+    <string name="watermark_position_center">Centre</string>
+    <string name="watermark_position_right">Right</string>
+    <string name="watermark_position_bottom_left">Bottom left</string>
+    <string name="watermark_position_bottom">Bottom</string>
+    <string name="watermark_position_bottom_right">Bottom right</string>
+    <string name="watermark_tile">Repeat across page</string>
+    <string name="watermark_tile_description">Tile the watermark</string>
+    <string name="watermark_behind">Behind page content</string>
+    <string name="watermark_behind_description">Text and pictures on the page stay on top</string>
+    <!-- The bottom button. %d = pages in the file. -->
+    <plurals name="watermark_cta">
+        <item quantity="one">Add to %d page</item>
+        <item quantity="other">Add to all %d pages</item>
+    </plurals>
 </resources>

@@ -91,6 +91,7 @@ import com.paperloom.pdf.feature.tools.security.navigateToSecurityTool
 import com.paperloom.pdf.feature.tools.security.popSecurityToolFlow
 import com.paperloom.pdf.feature.tools.security.protectScreen
 import com.paperloom.pdf.feature.tools.security.unlockScreen
+import com.paperloom.pdf.feature.tools.security.watermarkScreen
 import com.paperloom.pdf.feature.tools.toolConfigureScreen
 import com.paperloom.pdf.feature.tools.toolPickerScreen
 import com.paperloom.pdf.feature.tools.toolProcessingScreen
@@ -280,6 +281,7 @@ private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostControll
  * The size & security tools' own configure screens (Phase 9, `feature:tools-security`): Compress
  * (P9.1), Protect (P9.2) and Unlock (P9.3). Start hands the screen's `ToolOptions` to Processing
  * (Protect / Unlock carry only a `ToolSecretStore` handle, ADR-010). Back returns to the picker.
+ * Watermark (P12.4, session 12D) lives in the same module and is wired the same way.
  */
 private fun NavGraphBuilder.securityToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
     compressScreen(
@@ -293,6 +295,11 @@ private fun NavGraphBuilder.securityToolDestinations(navController: NavHostContr
         onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
     )
     unlockScreen(
+        motion = motion,
+        onBack = { navController.popBackStack() },
+        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+    )
+    watermarkScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
         onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }

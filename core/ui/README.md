@@ -58,3 +58,6 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Phase 12 (P12.3, 2026-12-05, not build-verified):** inks `formText`, `formField`, `formFieldBorder`,
   `FORM_FIELD_FILL_OPACITY`, `FORM_FOCUS_GLOW_OPACITY` (form fields on the white page, same in both themes) and sizes
   `formFocusGlow`, `formFieldCorner`. No new component; no screenshot test (owner rule).
+- **Phase 12 (P12.4, 2026-12-05, not build-verified):** ink `watermark` (canvas rose `#E11D48`, `BrandPalette.
+  WatermarkRose`; also sent to the PDF as ARGB) and sizes `watermarkPreviewHeight`, `watermarkPositionDot`. No new
+  component; no screenshot test (owner rule).

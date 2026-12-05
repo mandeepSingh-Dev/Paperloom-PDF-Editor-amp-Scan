@@ -451,6 +451,14 @@ object PaperloomSizes {
 
     /** Corner radius of a field box on the page (canvas: 7; the page is shown smaller, so a little less). */
     val formFieldCorner = 3.dp
+
+    // --- Watermark (P12.4, canvas `Watermark`) ---
+
+    /** Height of the live-preview page at the top of the Watermark screen (canvas: 266). */
+    val watermarkPreviewHeight = 266.dp
+
+    /** A dot of the Watermark position grid (the cell around it is still a 48 dp target). */
+    val watermarkPositionDot = 12.dp
 }
 
 /**

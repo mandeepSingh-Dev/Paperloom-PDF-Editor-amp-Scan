@@ -48,3 +48,14 @@ UI states and events override `toString` so a password never reaches a log.
 
 - **Status:** Phase 9 (P9.1 Compress, P9.2 Protect, P9.3 Unlock; session 9A) build-verified and run on the owner's
   phone 2026-12-04, including the Phase 9 "Done when" list.
+
+## Watermark (P12.4)
+- **Phase 12 (P12.4, 2026-12-05, not build-verified):** `watermark/` — `WatermarkUiState` (Text / Image,
+  `WatermarkPreset` chips, own text, picture, opacity, angle, position, tile, behind; events split into
+  `WatermarkTextEvent` / `WatermarkLookEvent`), `WatermarkViewModel` (name and size + `ViewerRepository.open` for the
+  preview pages, closed in `onCleared`; access check, then `ToolOptions.Watermark`), `WatermarkScreen` /
+  `WatermarkContent` (kit `ToolScaffold`, Photo Picker), `WatermarkPreview` (pager of real pages with the mark placed
+  by `core:model` `WatermarkLayout`), `WatermarkControls` (kit `SegmentedControl`, `ChipRow`, `SliderWithValue`,
+  `AppSwitch`, `SecondaryButton`, `TextEntryDialog`, 3 × 3 position grid). Route `WatermarkRoute` +
+  `watermarkScreen` in `ToolsSecurityNavigation`. Lives here (not a new module) because it has the same shape as the
+  Phase 9 tools: one picked PDF → configure → Processing.

@@ -7,6 +7,8 @@
  * them through [navigateToSecurityTool] when the picker (or Result's "Continue with") hands over a
  * file, and decides where each screen leads: `onStart` → Processing with the screen's
  * `ToolOptions`. Only URI strings travel in routes, never bytes or passwords (CLAUDE.md, ADR-010).
+ * Since P12.4 (session 12D) the Watermark screen ([WatermarkRoute]) lives here too: it has the same shape (one
+ * picked PDF → configure → Processing), so it reuses this module's file card and wiring instead of a new module.
  */
 package com.paperloom.pdf.feature.tools.security
 
@@ -21,6 +23,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.feature.tools.security.compress.CompressScreen
 import com.paperloom.pdf.feature.tools.security.protect.ProtectScreen
 import com.paperloom.pdf.feature.tools.security.unlock.UnlockScreen
+import com.paperloom.pdf.feature.tools.security.watermark.WatermarkScreen
 import kotlinx.serialization.Serializable
 
 /**
@@ -57,6 +60,17 @@ data class UnlockRoute(val documentUri: String) {
 }
 
 /**
+ * The Watermark configure screen (P12.4, session 12D).
+ *
+ * @property documentUri the picked PDF (`PdfDocumentRef.uri`). Never logged.
+ */
+@Serializable
+data class WatermarkRoute(val documentUri: String) {
+    /** Hides the URI (ADR-007). */
+    override fun toString(): String = "WatermarkRoute(<redacted>)"
+}
+
+/**
  * Opens [tool]'s own configure screen with the first of [files], if this module has one.
  *
  * @return true if a screen was opened; false for other tools (`:app` then tries the next feature
@@ -68,6 +82,7 @@ fun NavController.navigateToSecurityTool(tool: ToolId, files: List<PdfDocumentRe
         ToolId.Compress -> CompressRoute(uri)
         ToolId.Protect -> ProtectRoute(uri)
         ToolId.Unlock -> UnlockRoute(uri)
+        ToolId.Watermark -> WatermarkRoute(uri)
         else -> return false
     }
     navigate(route)
@@ -83,7 +98,8 @@ fun NavController.navigateToSecurityTool(tool: ToolId, files: List<PdfDocumentRe
 fun NavController.popSecurityToolFlow(): Boolean =
     popBackStack<CompressRoute>(inclusive = true) ||
         popBackStack<ProtectRoute>(inclusive = true) ||
-        popBackStack<UnlockRoute>(inclusive = true)
+        popBackStack<UnlockRoute>(inclusive = true) ||
+        popBackStack<WatermarkRoute>(inclusive = true)
 
 /**
  * Adds the Compress destination (slides like every stack screen; draws edge to edge).
@@ -150,5 +166,27 @@ fun NavGraphBuilder.unlockScreen(
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
         UnlockScreen(onBack = onBack, onStart = onStart)
+    }
+}
+
+/**
+ * Adds the Watermark destination (P12.4; slides like every stack screen; draws edge to edge).
+ *
+ * @param motion the theme's motion values.
+ * @param onBack leaves the tool (back to the picker).
+ * @param onStart "Add to all N pages": `:app` starts Processing with the file and the [ToolOptions.Watermark].
+ */
+fun NavGraphBuilder.watermarkScreen(
+    motion: PaperloomMotion,
+    onBack: () -> Unit,
+    onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit
+) {
+    composable<WatermarkRoute>(
+        enterTransition = { PaperloomTransitions.screenEnter(motion) },
+        exitTransition = { PaperloomTransitions.screenExit(motion) },
+        popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
+        popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
+    ) {
+        WatermarkScreen(onBack = onBack, onStart = onStart)
     }
 }
