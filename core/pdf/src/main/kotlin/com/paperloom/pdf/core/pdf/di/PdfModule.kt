@@ -1,6 +1,6 @@
 /**
  * Hilt bindings for the PDF engine (`core:pdf`, P4.1–P4.3, P4.6, P6.1, P6.5 search, P11.3 page
- * geometry, P11.4 annotation content).
+ * geometry, P11.4 annotation content, P11.5 annotation writer).
  *
  * Installed in the singleton component: one repository, renderer, temp-file manager and cache
  * pair per process. `DispatcherProvider` and `Logger` come from the app's modules.
@@ -12,6 +12,7 @@ import android.content.Context
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.domain.annotation.AnnotationContentRepository
+import com.paperloom.pdf.core.domain.annotation.AnnotationWriterRepository
 import com.paperloom.pdf.core.domain.annotation.PageGeometryRepository
 import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.pages.PageOpsRepository
@@ -21,6 +22,7 @@ import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.pdf.PdfBoxRepository
 import com.paperloom.pdf.core.pdf.annotation.PdfBoxAnnotationContentRepository
 import com.paperloom.pdf.core.pdf.annotation.PdfBoxPageGeometryRepository
+import com.paperloom.pdf.core.pdf.annotation.write.PdfBoxAnnotationWriterRepository
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
 import com.paperloom.pdf.core.pdf.cache.ThumbnailDiskCache
 import com.paperloom.pdf.core.pdf.pages.PdfBoxPageOpsRepository
@@ -78,6 +80,11 @@ internal abstract class PdfModule {
     @Binds
     @Singleton
     abstract fun bindAnnotationContentRepository(impl: PdfBoxAnnotationContentRepository): AnnotationContentRepository
+
+    /** Writes Annotate's annotations into a copy of the PDF, with appearance streams (P11.5). */
+    @Binds
+    @Singleton
+    abstract fun bindAnnotationWriterRepository(impl: PdfBoxAnnotationWriterRepository): AnnotationWriterRepository
 
     /** Providers for classes that need construction parameters. */
     companion object {

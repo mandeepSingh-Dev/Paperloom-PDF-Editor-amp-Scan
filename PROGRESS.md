@@ -4,6 +4,10 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-05, session 11E, Claude Code):** **P11.5 Annotation writer written, not build-verified, not
+  committed** (no new module or library: no Gradle sync). Build in Android Studio; no screen uses the writer yet (the
+  P11.6 save flow will), so the phone check is a smoke test only (steps in the 11E log entry). Next: **P11.6 Save
+  flow** in a fresh session.
 - **Latest (2026-12-05, session 11D, Claude Code):** **P11.4 Text markup & objects written, not build-verified, not
   committed** (no new module or library: no Gradle sync). Build in Android Studio, then run the 11D phone test (steps
   in the 11D log entry). → ✅ **Build passed and works on the phone 2026-12-05 (owner); committed as `2c7735b`.**
@@ -113,6 +117,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 11D (Claude Code): P11.4 Text markup & objects (`feature:annotate` objects + selection, `core:domain`
   `AnnotationContentRepository` / `snapToTextLines`, `core:pdf` reader, kit `TextEntryDialog`) — written 2026-12-05,
   not build-verified → ✅ build passed 2026-12-05 (owner, `2c7735b`); ✅ works on the phone 2026-12-05 (owner).
+- 11E (Claude Code): P11.5 Annotation writer (`core:domain` `AnnotationWriterRepository`, `core:pdf`
+  `annotation/write/`) — written 2026-12-05, not build-verified.
 
 ## Phase 11 checklist
 - [x] P11.1 CoordinateMapper (Claude Code, 11A) — written 2026-12-04, build-verified 2026-12-04 (no screen: no phone test)
@@ -125,6 +131,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   (Claude Code, 11D) — written 2026-12-05, not build-verified; phone test owed (steps in the 11D entry).
   ✅ Build passed and works on the phone 2026-12-05 (owner), committed `2c7735b`.
 - [ ] P11.5 Annotation writer
+  (Claude Code, 11E) — written 2026-12-05, not build-verified; no screen yet (P11.6 calls it): smoke test only.
 - [ ] P11.6 Save flow
 - [ ] Phase 11 "Done when" (ink and highlights in the right place in Chrome on rotated and cropped pages at any
   zoom; killing the app mid-edit offers restore)
@@ -229,6 +236,77 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-05 — P11.5 Annotation writer (session 11E, Claude Code)
+- **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no
+  tests by Claude (owner rules). No new module or library dependency: **no Gradle sync needed.**
+- **Canvas:** none (P11.5 has no screen). No UI or strings added: the save flow, Save options sheet, Discard dialog
+  and crash-restore draft are P11.6.
+- **Decisions:**
+  - **Contract:** `core:domain` `annotation/AnnotationWriterRepository.write(AnnotationWriteRequest, output: File)`.
+    The request carries the document, password, annotations (drawing order), stamp labels (from `strings.xml`, passed
+    in by the UI so stamps are written in the user's language) and `flatten` (for P11.6's sheet). Result: output
+    `file://` ref, written count, skipped-picture count. Like page ops, the original is never touched; P11.6 copies
+    the output where the user chose (overwrite or copy).
+  - **Placement:** each appearance stream is drawn in **page space** (the space Annotate stores and draws in) with
+    `/BBox` = the annotation's page-space box and `/Matrix` = the page → PDF affine map built from
+    `PageGeometry.toPdf` (P11.1). The BBox mapped by the matrix is exactly `/Rect`, so viewers don't rescale, and
+    rotated / cropped pages need no special case. Text uses the text matrix `[1 0 0 −1 x y]` and pictures a
+    negative-height image matrix so both stay upright (page space is y-down). The writer reads page geometry with
+    the same `PDPage.toGeometry` Annotate used (made internal, no behaviour change).
+  - **Dictionaries:** Ink (`/InkList`), Square / Circle, Line (arrow = `/LE` OpenArrow), Highlight / Underline /
+    StrikeOut (`/QuadPoints`, corners in reading order on the displayed page), FreeText (`/Contents`, `/DA`), Text
+    (sticky note, `/Contents`), Stamp (standard names: Approved, NotApproved, Draft, Confidential; label as
+    `/Contents`), pictures as Stamp named Picture. All printable, `/NM paperloom-<id>`, `/BS` width for ink and shapes.
+  - **Look:** copies Annotate exactly (numbers in `core:pdf` `AnnotationLook`, which names the screen constants it
+    mirrors: change both together). Opacity (highlighter ink, highlights, stamp fill, note fold) is only inside the
+    appearance (ExtGState), never `/CA`, because some viewers apply `/CA` on top and others don't.
+  - **Fonts (embedded TTF for non-basic Latin):** text Helvetica can encode (WinAnsi) uses Helvetica / Helvetica-Bold
+    (not embedded); anything else is split per character into embedded subsets of Liberation Sans (bundled inside
+    PdfBox-Android; Latin, Greek, Cyrillic) and, for characters it lacks, the first `/system/fonts` `.ttf` that has
+    them (Noto first, emoji skipped). Stamp labels in a TrueType font are filled + stroked to look bold. A character
+    no font has is written as "?" (the real text stays in `/Contents`). Limits: no shaping (Arabic, Indic conjuncts
+    letter by letter; RTL written left to right); Android's CJK fonts are CFF collections PdfBox can't embed, so CJK
+    shows "?" unless the phone has a TrueType CJK font.
+  - **Pictures (11D follow-up):** decoded from their URIs at save (`PictureLoader`, upright, ≤ 2048 px long side) and
+    embedded as JPEG 0.85, so the saved PDF never needs the photo picker again. A picture that can't be read is left
+    out and counted (P11.6 can warn) instead of failing the save. Transparent areas become white (JPEG).
+  - **Flatten:** draws each appearance into the page content (appended with the old content wrapped in q/Q).
+  - **Protected files:** need the "modify annotations" permission (else E25); saved with the typed password again,
+    AES-256, same permissions (same rule as `PdfBoxPageOpsRepository`). Errors as in the contract's KDoc; logs show
+    only code, exception type and counts (ADR-007).
+- **What was built:**
+  - `core:domain`: `annotation/AnnotationWriterRepository.kt` (interface, `AnnotationWriteRequest`,
+    `AnnotationWriteResult`).
+  - `core:pdf`: `annotation/write/PdfBoxAnnotationWriterRepository.kt`, `AnnotationDictionaries.kt`,
+    `AnnotationAppearances.kt`, `AppearanceShapes.kt`, `AnnotationText.kt`, `AnnotationFonts.kt`, `AnnotationLook.kt`;
+    binding in `di/PdfModule`; `PDPage.toGeometry` private → internal in `annotation/PdfBoxPageGeometryRepository.kt`.
+  - READMEs of `core:domain` and `core:pdf`; BUILD_PLAN P11.5 *As built*.
+- **Follow-ups (not this step):** P11.6 calls the writer (Save options sheet: overwrite vs copy, flatten), warns when
+  pictures were skipped, and gives the crash-restore draft its own copy of each picture. Signed PDFs: a full save
+  breaks signatures (incremental save is a later improvement). Existing annotations of a file are kept but not
+  editable in Annotate. Text shaping for complex scripts is out of v1.
+- **Phone test (after the build passes):** P11.5 has no screen, so this is a smoke test that nothing broke:
+  1. Install and open the app; the home screen loads (the new Hilt binding is in the graph).
+  2. Open a PDF → **Annotate**: pages show, drawing, text boxes, notes, stamps and pictures work as in 11D.
+  3. Open a rotated or cropped PDF in Annotate: ink still lands under the finger (page geometry reader unchanged).
+  The real check (saved annotations in the right place in Chrome / Adobe on rotated and cropped pages) is the
+  Phase 11 "Done when", run after P11.6 adds Save.
+- **Commit message:**
+  ```
+  P11.5: Annotation writer (session 11E, Claude Code)
+
+  - core:domain AnnotationWriterRepository (+ AnnotationWriteRequest / AnnotationWriteResult): write
+    Annotate's annotations into a copy of a PDF, optional flatten, skipped-picture count
+  - core:pdf annotation/write: PdfBox annotations for every kind with appearance streams drawn in page
+    space and mapped by the page -> PDF /Matrix (rotated and cropped pages), Annotate's look copied
+    into AnnotationLook; pictures embedded as JPEG at save; encrypted files re-protected (AES-256)
+  - Fonts: Helvetica for WinAnsi text, embedded Liberation Sans / system TrueType subsets otherwise
+  - PDPage.toGeometry made internal (shared with the writer); Hilt binding in PdfModule
+  - READMEs, BUILD_PLAN as-built, PROGRESS.md
+
+  Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+  ```
 
 ### 2026-12-05 — P11.4 Text markup & objects (session 11D, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no

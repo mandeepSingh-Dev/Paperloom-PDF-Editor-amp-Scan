@@ -50,3 +50,12 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 11 (P11.4, 2026-12-05, not build-verified):** `annotation/PdfBoxAnnotationContentRepository` — one page's
   character boxes for text markup (the viewer search's `PageTextExtractor`, boxes only, never text) and a picture's size
   from its header + EXIF orientation. Bound in `di/PdfModule`.
+- **Phase 11 (P11.5, 2026-12-05, not build-verified):** `annotation/write/` — `PdfBoxAnnotationWriterRepository`
+  writes Annotate's annotations into a copy of the PDF (temp job, original untouched): one PDF annotation per kind
+  (Ink, Square, Circle, Line, Highlight / Underline / StrikeOut, FreeText, Text, Stamp; pictures as Stamps) with its
+  own appearance stream drawn in page space (`/BBox`) and mapped by the page → PDF `/Matrix`, so rotated and cropped
+  pages need no special cases; optional flatten into the page content; pictures embedded as JPEG (`PictureLoader`);
+  encrypted files protected again (AES-256). Text: Helvetica for WinAnsi, else embedded subsets of Liberation Sans
+  (bundled with PdfBox-Android) and, per missing character, a `/system/fonts` TrueType font (`AnnotationFonts`).
+  Looks copied from `feature:annotate` into `AnnotationLook` (change both together). `PDPage.toGeometry` in
+  `annotation/PdfBoxPageGeometryRepository.kt` is now internal (shared). Bound in `di/PdfModule`.

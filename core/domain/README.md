@@ -23,3 +23,7 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 11 (P11.4, 2026-12-05, not build-verified):** `annotation/AnnotationContentRepository` (page character boxes,
   picture size; implemented in `core:pdf`), `TextMarkupSnapper.kt` (`snapToTextLines`: a drag → one rectangle per text
   line), `AnnotationCopyEdits.kt` (`recolorSelected`, `duplicateSelected`, one undo step each).
+- **Phase 11 (P11.5, 2026-12-05, not build-verified):** `annotation/AnnotationWriterRepository` (+
+  `AnnotationWriteRequest`, `AnnotationWriteResult`) — write annotations into a copy of a PDF (output file), optional
+  flatten, stamp labels passed in from `strings.xml`, skipped-picture count; implemented in `core:pdf`. Used by the P11.6
+  save flow.

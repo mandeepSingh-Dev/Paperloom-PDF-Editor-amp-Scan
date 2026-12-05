@@ -623,6 +623,15 @@ Screens (3): Annotate, Save options, Discard changes.
   picker; picture keeps its shape). Hand = select: tap / long press (multi), drag to move, corner handles to resize, one
   undo step per drag; selection bar Edit / Copy / Delete / Done; colour row recolours the selection. Still in memory.
 - **P11.5 Annotation writer.** PdfBox annotations **with appearance streams** so they show in Chrome and Adobe; embedded TTF for non-basic Latin. *Canvas:* —
+  *As built (11E, 2026-12-05, not build-verified):* `core:domain` `annotation/AnnotationWriterRepository`
+  (`write(AnnotationWriteRequest, output)`: document, password, annotations, stamp labels, `flatten`) implemented in
+  `core:pdf` `annotation/write/`. Every kind gets its PDF subtype (Ink, Square, Circle, Line + open arrow, Highlight /
+  Underline / StrikeOut with `/QuadPoints`, FreeText, Text, Stamp; pictures = Stamp) and an appearance stream drawn in
+  page space with the page → PDF `/Matrix`, copying Annotate's look (`AnnotationLook`); opacity only inside the
+  appearance (no `/CA`). Pictures are embedded as JPEG at save (unreadable ones skipped and counted). Fonts: Helvetica
+  for WinAnsi text, else embedded subsets of Liberation Sans (in PdfBox-Android) plus `/system/fonts` TrueType
+  fallbacks; no shaping (Arabic / Indic conjuncts letter by letter), CJK only if the phone has a TrueType CJK font.
+  Encrypted files re-protected like page ops. No UI: the P11.6 save flow calls it, so no phone test until then.
 - **P11.6 Save flow.** Save options sheet (overwrite vs copy, flatten), Discard dialog, auto-save draft every 10 s, restore after crash. *Canvas:* `SaveOptions`, `DiscardDialog`
 
 **Done when:** ink and highlights saved in the app appear in the right place in Chrome on rotated and cropped pages at any zoom; killing the app mid-edit offers restore.

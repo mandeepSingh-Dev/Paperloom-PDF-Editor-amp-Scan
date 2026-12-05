@@ -107,9 +107,10 @@ internal class PdfBoxPageGeometryRepository @Inject constructor(
  * This page's geometry. `PDPage.getCropBox()` already falls back to the media box when the page
  * has no crop box and clips it to the media box, which is what the platform renderer and Chrome
  * show. A box with no area (seen in broken generators) would make the mapper divide by zero, so
- * it falls back to the media box, then to US Letter.
+ * it falls back to the media box, then to US Letter. Internal since P11.5: the annotation writer must use exactly
+ * the geometry Annotate edited with.
  */
-private fun PDPage.toGeometry(): PageGeometry {
+internal fun PDPage.toGeometry(): PageGeometry {
     val box = cropBox.takeIf { it.hasArea() } ?: mediaBox.takeIf { it.hasArea() } ?: PDRectangle.LETTER
     val rect = PdfRect(left = box.lowerLeftX, bottom = box.lowerLeftY, right = box.upperRightX, top = box.upperRightY)
     return PageGeometry(cropBox = rect, rotation = PageRotation.of(rotation))
