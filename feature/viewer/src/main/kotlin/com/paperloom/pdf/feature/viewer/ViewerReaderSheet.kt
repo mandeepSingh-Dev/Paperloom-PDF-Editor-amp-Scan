@@ -115,6 +115,10 @@ private fun ReaderControls(
             label = stringResource(R.string.viewer_reader_keep_awake),
             onCheckedChange = { onEvent(ReaderSettingEvent.KeepAwake(it)) }
         )
+        AppTextButton(
+            text = stringResource(R.string.viewer_speech_start),
+            onClick = { onEvent(ViewerSpeechEvent.Start) }
+        )
     }
 }
 

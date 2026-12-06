@@ -752,6 +752,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.5 Outline + My bookmarks — *Canvas:* `Outline`
   *As built (15E, 2026-12-06, not build-verified):* Viewer Contents reads the embedded outline with expandable branches and local page jumps, and My bookmarks persists personal page marks.
 - P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification) — *Canvas:* `ReadAloud`
+  *As built (15F, 2026-12-06, not build-verified):* Viewer reads PDFs with offline Android TTS, sentence highlights, speed and voice controls, and a foreground media-session notification.
 - P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`
 - P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `SettingsGroup`
 - P15.9 Global search (names first; optional background text index) — *Canvas:* `Search`

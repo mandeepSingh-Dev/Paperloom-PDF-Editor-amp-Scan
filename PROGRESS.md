@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15F, Codex):** **P15.6 Read aloud written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 15F phone checks. Next: **P15.7 More menu + Link confirm**.
+  Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
 - **Latest (2026-12-06, session 15E, Codex):** **P15.5 Outline + My bookmarks written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 15E phone checks. Next: **P15.6 Read aloud**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `164ff59`. Next is **P15.6**.
 - **Latest (2026-12-06, session 15D, Codex):** **P15.4 Dark mode written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 15D dark-mode phone audit. Next: **P15.5 Outline + My bookmarks**.
   P15.3 passed build and phone verification and was still uncommitted at the start of this session.
@@ -258,6 +262,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15E (Codex): P15.5 Outline + My bookmarks (Contents tabs, local PDF destinations and personal page bookmarks)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15F (Codex): P15.6 Read aloud (offline TTS, sentence highlights and Android media controls)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
@@ -271,9 +279,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P15.4 Dark mode
   (Codex, 15D) — written 2026-12-06, not build-verified; dark-mode phone audit and launch checks owed.
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `56de9f6`.
-- [ ] P15.5 Outline + My bookmarks
+- [x] P15.5 Outline + My bookmarks
   (Codex, 15E) — written 2026-12-06, not build-verified; outline navigation and bookmark persistence checks owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `164ff59`.
 - [ ] P15.6 Read aloud
+  (Codex, 15F) — written 2026-12-06, not build-verified; playback, voice and media-notification phone tests owed.
+- [ ] P15.7 More menu + Link confirm
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -447,9 +458,45 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P15.6 Read aloud (session 15F, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `164ff59` and
+  recorded the owner's P15.5 build and phone verification.
+- **Canvas:** used local `ReadAloud.dc.html` for the mesh player, sentence overlay, controls, speed and Voice picker.
+  The player starts from the existing Reader sheet. Its subtitle uses the page number; notification metadata stays generic.
+- **Decisions:** reuse the one-page PDF text read and its extraction permissions. Start at the current page and
+  speak one sentence at a time; advance across readable pages and skip image-only pages. Pausing or changing rate
+  restarts the current sentence on resume. Voice and speed apply to the current session. Only installed voices
+  reported as offline are offered. Document text and the optional PDF password stay out of intents and notifications.
+- **What was built (feature:viewer):**
+  - `ViewerSpeechEvent.kt` models start/controls; `ViewerUiState.kt` holds the player; `ViewerViewModel.kt` starts
+    playback and follows page changes; `ViewerReaderSheet.kt` adds the entry point; `ViewerScreen.kt` places the card
+    and handles Back; `ViewerPages.kt` attaches highlights to PDF pages.
+  - `ReadAloudState.kt` defines safe player state; `ReadAloudBridge.kt` transfers the request in memory;
+    `ReadAloudService.kt` hosts foreground playback; `ReadAloudPlayback.kt` advances speech and cancellation;
+    `OfflineSpeechEngine.kt` selects installed offline voices and manages TTS/audio focus;
+    `SpeechSentences.kt` caps utterance sizes and builds sentence rectangles; `SpeechMedia.kt` exposes Android controls.
+  - `ReadAloudPlayer.kt` renders controls and previews; `SpeechHighlight.kt` renders sentence bounds;
+    `strings.xml` supplies playback and accessibility labels; `AndroidManifest.xml` declares TTS discovery and the
+    service. `ic_speech_volume.xml`, `ic_speech_previous.xml`, `ic_speech_next.xml`, `ic_speech_play.xml`,
+    `ic_speech_pause.xml` and `ic_speech_stop.xml` supply player and media icons. `README.md` documents the feature.
+- **Follow-ups:** P15.7 More menu + Link confirm is next. Phase 14 remains deferred at P14.1.
+- **Phone test:**
+  1. Open a multipage text PDF on a later page and tap Reader → Read aloud. Listen for the current sentence and
+     confirm each highlight advances; let playback cross onto a new page.
+  2. Use Previous, Next, Pause, Play and the speed button. Open Voice and select an installed offline voice.
+     Verify pause/resume and speed changes restart the selected sentence. Repeat in airplane mode.
+  3. While playing, leave Paperloom in the background and lock the phone. Use Android media play/pause and skips,
+     return to the app, and close the player. Confirm audio and notification stop, with no PDF details in metadata.
+  4. Try an image-only PDF and an OCR result. Confirm the first shows the no-text error and the OCR result speaks.
+     Check the offline-voice error on a device without an installed voice if available.
+  5. Check the highlight aligns in horizontal or Single page mode, and press Back with the player open to stop it.
+- **Commit message:** `P15.6: Read aloud (session 15F, Codex)`
+
 ### 2026-12-06 — P15.5 Outline + My bookmarks (session 15E, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the P15.4 commit
   `56de9f6` and recorded the owner's build and phone verification.
+- **Update 2026-12-06:** owner confirms P15.5 passed the build and works on the phone; committed as `164ff59`.
+  P15.5 done; next is P15.6.
 - **Canvas:** used local `Outline.dc.html` for the full-screen Contents title, document subtitle, tabs, indented
   outline rows and current-page selection. My bookmarks lists saved pages in page order with a remove action.
 - **Decisions:** read the embedded outline lazily with the open PDF's password. Follow local PDF destinations;

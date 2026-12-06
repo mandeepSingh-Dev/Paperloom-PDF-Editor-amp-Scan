@@ -56,6 +56,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -72,6 +73,8 @@ import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import com.paperloom.pdf.feature.viewer.speech.ReadAloudPlayer
+import com.paperloom.pdf.feature.viewer.speech.SpeechAction
 import kotlinx.coroutines.launch
 
 /**
@@ -136,6 +139,10 @@ fun ViewerScreen(
         viewModel.onEvent(TextSelectionEvent.Clear)
     }
 
+    val speechControlsBack = state.readAloud != null && state.search == null && state.selection == null
+    BackHandler(enabled = speechControlsBack && !state.showThumbnails && !contentsOpen && !state.showReaderSettings) {
+        viewModel.onEvent(ViewerSpeechEvent.Control(SpeechAction.Stop))
+    }
     BackHandler(enabled = contentsOpen) { viewModel.onEvent(ContentsEvent.Close) }
 
     CollectEffects(viewModel.effects) { effect ->
@@ -193,7 +200,7 @@ fun ViewerScreen(
  */
 @Composable
 fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier: Modifier = Modifier) {
-    val contentPadding = viewerContentPadding()
+    val contentPadding = viewerContentPadding(readingAloud = state.readAloud != null)
     val motion = PaperloomTheme.motion
     val stage = when {
         state.body != ViewerBody.Pages -> PaperloomTheme.colors.surfaceVariant
@@ -303,12 +310,25 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
                 currentPageBookmarked = state.contents.bookmarks?.contains(state.currentPage) == true
             )
         }
-        BottomControls(
-            state = state,
-            onTool = onTool,
-            onOpenThumbnails = { onEvent(ViewerEvent.OpenThumbnails) },
-            modifier = Modifier.align(Alignment.BottomCenter)
-        )
+        val player = state.readAloud
+        if (player != null && state.search == null) {
+            val spacing = PaperloomTheme.spacing
+            ReadAloudPlayer(
+                player = player,
+                onAction = { onEvent(ViewerSpeechEvent.Control(it)) },
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .navigationBarsPadding()
+                    .padding(horizontal = spacing.md, vertical = spacing.lg)
+            )
+        } else {
+            BottomControls(
+                state = state,
+                onTool = onTool,
+                onOpenThumbnails = { onEvent(ViewerEvent.OpenThumbnails) },
+                modifier = Modifier.align(Alignment.BottomCenter)
+            )
+        }
         ViewerSearchOverlay(search = state.search, onEvent = onEvent)
     }
 }
@@ -396,15 +416,14 @@ private fun ViewerLoading(contentPadding: PaddingValues) {
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun viewerContentPadding(): PaddingValues {
+private fun viewerContentPadding(readingAloud: Boolean): PaddingValues {
     val spacing = PaperloomTheme.spacing
     val sizes = PaperloomTheme.sizes
     val top = WindowInsets.statusBarsIgnoringVisibility.asPaddingValues().calculateTopPadding()
     val bottom = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
-    return PaddingValues(
-        top = top + sizes.viewerTopBar + spacing.md,
-        bottom = bottom + sizes.viewerDock + sizes.pageIndicatorHeight + spacing.lg + spacing.md * 2
-    )
+    val controls = sizes.viewerDock + sizes.pageIndicatorHeight + spacing.lg + spacing.md * 2
+    val playerRoom = if (readingAloud) spacing.xl else 0.dp
+    return PaddingValues(top = top + sizes.viewerTopBar + spacing.md, bottom = bottom + controls + playerRoom)
 }
 
 /** Loading placeholder values (in an object: Detekt wants PascalCase top-level constants). */

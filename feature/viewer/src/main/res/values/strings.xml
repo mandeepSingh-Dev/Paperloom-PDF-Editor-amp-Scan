@@ -115,4 +115,19 @@
     <string name="viewer_bookmark_page">Page %1$d</string>
     <string name="viewer_bookmark_remove_page">Remove bookmark for page %1$d</string>
     <string name="viewer_bookmark_error">%1$s (%2$s)</string>
+    <string name="viewer_speech_start">Read aloud</string>
+    <string name="viewer_speech_title">Reading aloud</string>
+    <string name="viewer_speech_loading">Preparing speech…</string>
+    <string name="viewer_speech_page">Page %1$d</string>
+    <string name="viewer_speech_close">Close player</string>
+    <string name="viewer_speech_previous">Previous sentence</string>
+    <string name="viewer_speech_next">Next sentence</string>
+    <string name="viewer_speech_play">Play</string>
+    <string name="viewer_speech_pause">Pause</string>
+    <string name="viewer_speech_speed">%1$s×</string>
+    <string name="viewer_speech_voice">Voice</string>
+    <string name="viewer_speech_voice_variant">%1$s · %2$s</string>
+    <string name="viewer_speech_voice_selected">%1$s · Selected</string>
+    <string name="viewer_speech_error">%1$s (%2$s)</string>
+    <string name="viewer_speech_no_voice">Read aloud needs an installed offline text-to-speech voice.</string>
 </resources>

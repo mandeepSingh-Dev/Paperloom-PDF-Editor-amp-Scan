@@ -13,6 +13,7 @@ import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfPageRequest
 import com.paperloom.pdf.core.model.settings.ReaderPreferences
 import com.paperloom.pdf.core.ui.error.UiMessage
+import com.paperloom.pdf.feature.viewer.speech.ReadAloudState
 
 /**
  * Everything the viewer shows.
@@ -36,6 +37,7 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  * @property reader active colour, scroll and brightness preferences.
  * @property keepScreenOn keep the display awake while reading.
  * @property contents embedded outline and personal bookmarks for this PDF.
+ * @property readAloud visible Read aloud player, if started from this Viewer.
  * @property readerError failed preference write shown in the sheet, if any.
  * @property showReaderSettings whether the Reader bottom sheet is visible.
  */
@@ -59,7 +61,8 @@ data class ViewerUiState(
     val keepScreenOn: Boolean = false,
     val showReaderSettings: Boolean = false,
     val readerError: UiMessage? = null,
-    val contents: ViewerContentsState = ViewerContentsState()
+    val contents: ViewerContentsState = ViewerContentsState(),
+    val readAloud: ReadAloudState? = null
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size

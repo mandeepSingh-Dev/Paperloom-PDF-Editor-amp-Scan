@@ -41,6 +41,9 @@ import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.state.BaseViewModel
+import com.paperloom.pdf.feature.viewer.speech.ReadAloudBridge
+import com.paperloom.pdf.feature.viewer.speech.SpeechAction
+import com.paperloom.pdf.feature.viewer.speech.SpeechRequest
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -63,12 +66,14 @@ class ViewerViewModel @Inject constructor(
     private val positions: ReadingPositionRepository,
     private val secrets: ToolSecretStore,
     private val settings: SettingsRepository,
-    private val contentsController: ViewerContentsController
+    private val contentsController: ViewerContentsController,
+    private val speech: ReadAloudBridge
 ) : BaseViewModel<ViewerUiState, ViewerEvent, ViewerEffect>(
     ViewerUiState(document = PdfDocumentRef(savedStateHandle.toRoute<ViewerRoute>().documentUri))
 ) {
 
     private val document: PdfDocumentRef = currentState.document
+    private val speechOwner = Any()
 
     private val selection = ViewerSelectionController(
         searcher.repository,
@@ -97,6 +102,7 @@ class ViewerViewModel @Inject constructor(
     private var saveJob: Job? = null
 
     init {
+        observeSpeech()
         contentsController.attach(document, viewModelScope, object : ViewerContentsHost {
             override val state: ViewerContentsState get() = currentState.contents
 
@@ -174,6 +180,8 @@ class ViewerViewModel @Inject constructor(
                 onTool(event.tool)
             }
 
+            is ViewerSpeechEvent -> onSpeechEvent(event)
+
             is ContentsEvent -> onContentsEvent(event)
 
             is ReaderSettingEvent -> onReaderSetting(event)
@@ -196,6 +204,7 @@ class ViewerViewModel @Inject constructor(
     }
 
     override fun onCleared() {
+        speech.send(speechOwner, SpeechAction.Stop)
         // close() returns at once and releases the render session in the background; for a
         // protected file that also deletes its decrypted temp copy.
         if (isOpen) viewer.close(document)
@@ -271,6 +280,43 @@ class ViewerViewModel @Inject constructor(
                 sendEffect(effect)
             }
             else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+        }
+    }
+
+    /** Opens playback from the current page, or forwards a player control to the service. */
+    private fun onSpeechEvent(event: ViewerSpeechEvent) {
+        when (event) {
+            ViewerSpeechEvent.Start -> if (isOpen) {
+                selection.clear()
+                setState { copy(showReaderSettings = false) }
+                speech.start(
+                    SpeechRequest(
+                        speechOwner,
+                        document,
+                        unlocker.openPassword,
+                        currentState.currentPage,
+                        currentState.pageCount
+                    )
+                )
+            }
+
+            is ViewerSpeechEvent.Control -> speech.send(speechOwner, event.action)
+        }
+    }
+
+    /** Updates the player and follows it when a spoken sentence moves to another page. */
+    private fun observeSpeech() {
+        viewModelScope.launch {
+            speech.state.collect { snapshot ->
+                val player = snapshot?.takeIf { it.owner === speechOwner }?.player
+                setState {
+                    val followed = player?.takeIf {
+                        it.pageIndex != readAloud?.pageIndex && it.pageIndex in pages.indices && it.bounds.isNotEmpty()
+                    }
+                    if (followed == null) copy(readAloud = player)
+                    else copy(readAloud = player, jumpToPage = followed.pageIndex, currentPage = followed.pageIndex)
+                }
+            }
         }
     }
 

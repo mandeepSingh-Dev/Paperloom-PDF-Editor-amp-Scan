@@ -59,6 +59,7 @@ import com.paperloom.pdf.core.model.settings.ReaderTheme
 import com.paperloom.pdf.core.ui.component.PdfPageImage
 import com.paperloom.pdf.core.ui.component.PrefetchImages
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import com.paperloom.pdf.feature.viewer.speech.SpeechHighlight
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -207,6 +208,9 @@ private fun ViewerPageItem(
             colorFilter = treatment?.filter,
             paperColor = treatment?.paper
         )
+        state.readAloud?.takeIf { it.pageIndex == index && it.bounds.isNotEmpty() }?.let {
+            SpeechHighlight(it.bounds, modifier = Modifier.matchParentSize())
+        }
         state.selection?.takeIf { it.pageIndex == index }?.let { selection ->
             ViewerSelectionOverlay(selection, onEvent, modifier = Modifier.matchParentSize())
         }
