@@ -39,3 +39,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 13 (P13.4, 2026-12-06, not build-verified):** `billing/EntitlementRepository.kt` defines Play-neutral offers, ownership, pending state, refresh and restore for feature callers.
 
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Defines OCR inspection for counting image-only PDF pages.
+
+- **Phase 15 (P15.2, 2026-12-06, not build-verified):** Exposes a page text and glyph read for Viewer selection.

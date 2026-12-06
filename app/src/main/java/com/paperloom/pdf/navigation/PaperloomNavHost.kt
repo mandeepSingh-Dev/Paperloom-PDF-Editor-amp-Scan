@@ -81,6 +81,7 @@ import com.paperloom.pdf.debug.DebugMenuEntries
 import com.paperloom.pdf.debug.debugDestinations
 import com.paperloom.pdf.feature.annotate.annotateScreen
 import com.paperloom.pdf.feature.annotate.navigateToAnnotate
+import com.paperloom.pdf.feature.annotate.navigateToTextHighlight
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.sign.form.formFillScreen
@@ -265,7 +266,15 @@ fun PaperloomNavHost(
             onBack = onBack,
             onAnnotate = { ref, passwordId -> navController.navigateToAnnotate(ref, passwordId) },
             onSign = { ref, passwordId -> navController.navigateToSign(ref, passwordId) },
-            onOcr = { ref -> access(ProToolRequest(ToolId.Ocr, listOf(ref), ProToolEntry.Configure)) }
+            onOcr = { ref -> access(ProToolRequest(ToolId.Ocr, listOf(ref), ProToolEntry.Configure)) },
+            onHighlightSelection = { ref, effect ->
+                navController.navigateToTextHighlight(
+                    ref,
+                    effect.passwordId,
+                    effect.selection.pageIndex,
+                    effect.selection.lines
+                )
+            }
         )
         // Annotate (P11.3, feature:annotate): pushed, edge to edge, no bottom bar.
         annotateScreen(motion = motion, onClose = { navController.popBackStack() })

@@ -28,7 +28,10 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Runs searches for one viewer. Use from the main thread only. */
-class DocumentSearcher @Inject constructor(private val repository: DocumentSearchRepository) {
+class DocumentSearcher @Inject constructor(
+    /** Shared PDF text source for search and selection in this viewer. */
+    internal val repository: DocumentSearchRepository
+) {
 
     private val mutableState = MutableStateFlow<SearchUiState?>(null)
 

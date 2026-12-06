@@ -31,6 +31,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListLayoutInfo
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -45,8 +46,12 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.LayoutCoordinates
+import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
 import com.paperloom.pdf.core.ui.component.PdfPageImage
 import com.paperloom.pdf.core.ui.component.PrefetchImages
@@ -79,6 +84,9 @@ internal fun ViewerPageList(
     var viewport by remember { mutableStateOf(IntSize.Zero) }
     // Recompose pages only when crossing the threshold, not on every pinch frame.
     val zoomedIn by remember(zoom) { derivedStateOf { zoom.isZoomedIn } }
+    val pagePositions = remember { SelectionPagePositions() }
+    val currentSelection by rememberUpdatedState(state.selection)
+    val canSelectText by rememberUpdatedState(state.search == null)
     val widthPx = viewport.width
     val detailWidthPx = (widthPx * PageList.DETAIL_FACTOR).coerceAtMost(PageList.MAX_DETAIL_WIDTH_PX)
 
@@ -90,12 +98,19 @@ internal fun ViewerPageList(
         modifier = modifier
             .fillMaxSize()
             .onSizeChanged { viewport = it }
-            .pinchToZoom(zoom, { viewport }, scrollBy) { currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale)) }
+            .onGloballyPositioned { pagePositions.viewport = it }
+            .pinchToZoom(zoom, { viewport }, scrollBy, { currentSelection == null }) {
+                currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale))
+            }
             .pointerInput(zoom) {
                 detectTapGestures(
                     onTap = { currentOnEvent(ViewerEvent.ToggleBars) },
+                    onLongPress = { position ->
+                        if (canSelectText) pagePositions.selectionAt(position)?.let { currentOnEvent(it) }
+                    },
                     onDoubleTap = { position ->
-                        scope.launch {
+                        if (currentSelection != null) currentOnEvent(TextSelectionEvent.Clear)
+                        else scope.launch {
                             zoom.animateTo(zoom.doubleTapTarget(), position, viewport, motion.standard(), scrollBy)
                             currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale))
                         }
@@ -109,7 +124,9 @@ internal fun ViewerPageList(
             zoom = zoom,
             widthPx = widthPx,
             detailWidthPx = if (zoomedIn) detailWidthPx else 0,
-            contentPadding = contentPadding
+            contentPadding = contentPadding,
+            pagePositions = pagePositions,
+            onEvent = onEvent
         )
     }
 }
@@ -127,9 +144,12 @@ private fun PageColumn(
     zoom: ViewerZoomState,
     widthPx: Int,
     detailWidthPx: Int,
-    contentPadding: PaddingValues
+    contentPadding: PaddingValues,
+    pagePositions: SelectionPagePositions,
+    onEvent: (ViewerEvent) -> Unit
 ) {
     val spacing = PaperloomTheme.spacing
+    val selectTextLabel = stringResource(R.string.viewer_selection_start)
     LazyColumn(
         state = listState,
         modifier = Modifier
@@ -141,17 +161,32 @@ private fun PageColumn(
                 translationX = zoom.offsetX
             },
         contentPadding = contentPadding,
+        userScrollEnabled = state.selection == null,
         verticalArrangement = Arrangement.spacedBy(spacing.md)
     ) {
         items(count = state.pageCount, key = { it }) { index ->
             val detailModel = if (widthPx > 0 && detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null
             Box(modifier = Modifier.padding(horizontal = spacing.md)) {
+                DisposableEffect(index) {
+                    onDispose { pagePositions.pages.remove(index) }
+                }
                 PdfPageImage(
                     model = if (widthPx > 0) state.pageImage(index, widthPx) else null,
                     aspectRatio = state.pages[index].aspectRatio,
                     contentDescription = stringResource(R.string.viewer_cd_page, index + 1, state.pageCount),
+                    modifier = Modifier
+                        .onGloballyPositioned { pagePositions.pages[index] = it }
+                        .semantics {
+                            if (state.search == null) onLongClick(label = selectTextLabel) {
+                                onEvent(TextSelectionEvent.StartAtBeginning(index))
+                                true
+                            }
+                        },
                     detailModel = detailModel
                 )
+                state.selection?.takeIf { it.pageIndex == index }?.let { selection ->
+                    ViewerSelectionOverlay(selection, onEvent, modifier = Modifier.matchParentSize())
+                }
                 state.search?.let { search ->
                     SearchHighlights(search = search, pageIndex = index, modifier = Modifier.matchParentSize())
                 }
@@ -172,6 +207,7 @@ private fun Modifier.pinchToZoom(
     zoom: ViewerZoomState,
     viewport: () -> IntSize,
     onScroll: (Float) -> Unit,
+    enabled: () -> Boolean,
     onSettled: () -> Unit
 ): Modifier = pointerInput(zoom) {
     awaitEachGesture {
@@ -180,6 +216,7 @@ private fun Modifier.pinchToZoom(
         do {
             val event = awaitPointerEvent(PointerEventPass.Initial)
             val fingers = event.changes.count { it.pressed }
+            if (!enabled()) continue
             if (fingers >= 2) {
                 val zoomChange = event.calculateZoom()
                 val pan = event.calculatePan()
@@ -245,4 +282,26 @@ private object PageList {
 
     /** …but never wider than this (an A4 page at 2400 px wide is about 23 MB). */
     const val MAX_DETAIL_WIDTH_PX = 2400
+}
+
+/** Uses live layout coordinates so presses map correctly through scroll, padding and zoom. */
+private class SelectionPagePositions {
+    var viewport: LayoutCoordinates? = null
+    val pages = mutableMapOf<Int, LayoutCoordinates>()
+
+    fun selectionAt(position: Offset): TextSelectionEvent.Start? {
+        val source = viewport?.takeIf { it.isAttached } ?: return null
+        return pages.entries.firstNotNullOfOrNull { (index, coordinates) ->
+            if (!coordinates.isAttached) return@firstNotNullOfOrNull null
+            val local = coordinates.localPositionOf(source, position)
+            val width = coordinates.size.width
+            val height = coordinates.size.height
+            val validSize = width > 0 && height > 0
+            if (validSize && local.x in 0f..width.toFloat() && local.y in 0f..height.toFloat()) {
+                TextSelectionEvent.Start(index, local.x / width, local.y / height)
+            } else {
+                null
+            }
+        }
+    }
 }

@@ -62,7 +62,8 @@ class AnnotateViewModel @Inject constructor(
     private val document: PdfDocumentRef = currentState.document
 
     /** The viewer's password handle from the route, read once on the first load. */
-    private val passwordId: String? = savedStateHandle.toRoute<AnnotateRoute>().passwordId
+    private val route = savedStateHandle.toRoute<AnnotateRoute>()
+    private val passwordId: String? = route.passwordId
 
     /** True between a successful `viewer.open` and `viewer.close`. */
     private var isOpen = false
@@ -213,12 +214,19 @@ class AnnotateViewModel @Inject constructor(
             }
             setState {
                 when (result) {
-                    is AppResult.Success -> copy(isLoading = false, pages = result.value, error = null)
+                    is AppResult.Success -> copy(
+                        isLoading = false,
+                        pages = result.value,
+                        error = null,
+                        initialPage = route.highlightPage.coerceIn(0, result.value.lastIndex.coerceAtLeast(0))
+                    )
                     is AppResult.Failure -> copy(isLoading = false, error = result.error.toUiMessage())
                 }
             }
             // P11.6: once the pages are open, offer a draft a crash left behind.
-            if (result is AppResult.Success) drafts.offerRestore()
+            if (result is AppResult.Success) {
+                drafts.offerRestore { setState { withViewerHighlight(route) } }
+            }
         }
     }
 

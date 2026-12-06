@@ -112,6 +112,17 @@ sealed interface ViewerEvent {
 
 /** One-off things the screen does for the ViewModel. */
 sealed interface ViewerEffect {
+    /** Delivers [text] to the clipboard or share sheet according to [share]. Never logs it. */
+    class UseSelectedText(val text: String, val share: Boolean) : ViewerEffect
+
+    /** Sends [selection] to Annotate; [passwordId] is its optional in-memory password handle. */
+    data class HighlightSelection(
+        val selection: ViewerTextSelection,
+        val passwordId: String? = null
+    ) : ViewerEffect {
+        override fun toString(): String = "HighlightSelection(<redacted>)"
+    }
+
     /** Show [message] in a snackbar. */
     data class ShowMessage(val message: UiText) : ViewerEffect
 

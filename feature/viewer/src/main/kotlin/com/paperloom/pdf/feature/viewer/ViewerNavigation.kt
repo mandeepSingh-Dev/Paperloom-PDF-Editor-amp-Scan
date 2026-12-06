@@ -44,13 +44,15 @@ fun NavController.navigateToViewer(document: PdfDocumentRef) {
  * @param onSign opens the document in Fill & Sign (P12.2; `:app` pushes `feature:sign`'s route);
  *   arguments as [onAnnotate].
  * @param onOcr opens Make Searchable for the viewer document.
+ * @param onHighlightSelection opens Annotate with a selected range.
  */
 fun NavGraphBuilder.viewerScreen(
     motion: PaperloomMotion,
     onBack: () -> Unit,
     onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
-    onOcr: (PdfDocumentRef) -> Unit = {}
+    onOcr: (PdfDocumentRef) -> Unit = {},
+    onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> }
 ) {
     composable<ViewerRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -58,6 +60,12 @@ fun NavGraphBuilder.viewerScreen(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ViewerScreen(onBack = onBack, onAnnotate = onAnnotate, onSign = onSign, onOcr = onOcr)
+        ViewerScreen(
+            onBack = onBack,
+            onAnnotate = onAnnotate,
+            onSign = onSign,
+            onOcr = onOcr,
+            onHighlightSelection = onHighlightSelection
+        )
     }
 }

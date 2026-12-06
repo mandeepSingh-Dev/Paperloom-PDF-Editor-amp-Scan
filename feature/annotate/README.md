@@ -56,3 +56,5 @@ sheet / discard dialog / auto-saved draft P11.6.
     (+ `AnnotateHost`), `AnnotateDrafts.kt`, `AnnotateSaveUi.kt`.
   - Depends on the new `core:domain` `AnnotationDraftRepository` and `ViewerRepository.refresh`; still only on core
     modules (ADR-005).
+
+- **Phase 15 (P15.2, 2026-12-06, not build-verified):** Opens at the Viewer selection and applies an undoable text highlight after draft handling.

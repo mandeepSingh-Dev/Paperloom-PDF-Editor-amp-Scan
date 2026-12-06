@@ -14,14 +14,17 @@
 package com.paperloom.pdf.core.pdf.search
 
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
+import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.common.result.flatMap
 import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.viewer.DocumentSearchRepository
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.search.SearchMatch
 import com.paperloom.pdf.core.model.search.SearchProgress
 import com.paperloom.pdf.core.model.search.SearchQuery
+import com.paperloom.pdf.core.model.search.SelectablePageText
 import com.paperloom.pdf.core.pdf.PdfBoxDocumentLoader
 import com.paperloom.pdf.core.pdf.PdfMemory
 import com.paperloom.pdf.core.pdf.error.pdfCatching
@@ -73,6 +76,41 @@ internal class PdfBoxDocumentSearchRepository @Inject constructor(
             }
         }
     }.flowOn(dispatchers.io)
+
+    /** Reads one page inside a short-lived scratch session and respects PDF extraction permissions. */
+    override suspend fun readSelectablePage(
+        document: PdfDocumentRef,
+        pageIndex: Int,
+        password: String?
+    ): AppResult<SelectablePageText> = withContext(dispatchers.io) {
+        tempFiles.createJob().flatMap { job ->
+            try {
+                pdfCatching(passwordSupplied = !password.isNullOrEmpty()) {
+                    loader.load(document, password, PdfMemory.light(job.directory)).use { pdf ->
+                        val access = pdf.currentAccessPermission
+                        when {
+                            pdf.isEncrypted && !access.canExtractContent() ->
+                                AppResult.Failure(AppError.UnsupportedRestricted())
+
+                            pageIndex !in 0 until pdf.numberOfPages -> AppResult.Failure(AppError.NoText())
+                            else -> {
+                                val page = PageTextExtractor().extract(pdf, pageIndex)
+                                AppResult.Success(
+                                    SelectablePageText(
+                                        text = page.text,
+                                        boxes = page.text.indices.map(page::box),
+                                        canHighlight = !pdf.isEncrypted || access.canModifyAnnotations()
+                                    )
+                                )
+                            }
+                        }
+                    }
+                }.flatMap { it }
+            } finally {
+                withContext(NonCancellable) { tempFiles.endJob(job) }
+            }
+        }
+    }
 
     override fun release(document: PdfDocumentRef) {
         val current = index.get()

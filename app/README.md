@@ -85,3 +85,5 @@ requested and whether Settings must show Ad privacy options. Follow Google's tes
 setup when exercising a published consent message.
 
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Routes the OCR tool and Viewer/Scan entry points and updates Pro and on-device privacy copy.
+
+- **Phase 15 (P15.2, 2026-12-06, not build-verified):** Opens Annotate with the Viewer selection bounds.

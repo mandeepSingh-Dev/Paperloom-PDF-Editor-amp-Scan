@@ -48,3 +48,5 @@ remembered per document, and only the visible pages ± 2 rendered.
   password handle as Annotate.
 
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Opens OCR with the currently viewed PDF from the image-only search prompt.
+
+- **Phase 15 (P15.2, 2026-12-06, not build-verified):** Selects PDF words with handles and a magnifier, with Copy, Highlight and Share actions.

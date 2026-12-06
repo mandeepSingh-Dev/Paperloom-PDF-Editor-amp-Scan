@@ -30,6 +30,7 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  *   them, with the system bars).
  * @property showThumbnails true when the thumbnails grid overlay (P6.4) is open.
  * @property jumpToPage zero-based page index to jump to, or null when no jump is pending.
+ * @property selection current displayed text selection, if any.
  * @property search search mode (P6.5), or null when it is closed.
  */
 data class ViewerUiState(
@@ -46,7 +47,8 @@ data class ViewerUiState(
     val barsVisible: Boolean = true,
     val showThumbnails: Boolean = false,
     val jumpToPage: Int? = null,
-    val search: SearchUiState? = null
+    val search: SearchUiState? = null,
+    val selection: ViewerTextSelection? = null
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size

@@ -178,6 +178,7 @@ enum class AnnotateBody { Loading, Error, Pages }
  * @property imagePlacement where a tap asked for a picture while the photo picker is open, or null.
  * @property saveSheet the open save options sheet, or null (P11.6).
  * @property isSaving a save is running (the sheet's button shows progress).
+ * @property initialPage start page when entered from Viewer selection.
  * @property showRestore the "Restore unsaved annotations?" dialog is up (P11.6 draft).
  */
 data class AnnotateUiState(
@@ -198,7 +199,8 @@ data class AnnotateUiState(
     val imagePlacement: ObjectPlacement? = null,
     val saveSheet: SaveSheet? = null,
     val isSaving: Boolean = false,
-    val showRestore: Boolean = false
+    val showRestore: Boolean = false,
+    val initialPage: Int = 0
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size

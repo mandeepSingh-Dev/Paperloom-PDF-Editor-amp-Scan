@@ -207,7 +207,7 @@ private fun AnnotateBodyContent(state: AnnotateUiState, onEvent: (AnnotateEvent)
         }
 
         AnnotateBody.Pages -> {
-            val listState = rememberLazyListState()
+            val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.initialPage)
             val zoom = remember { PageListZoomState() }
             AnnotatePageList(
                 state = state,

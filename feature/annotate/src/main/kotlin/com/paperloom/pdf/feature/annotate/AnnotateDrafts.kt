@@ -38,6 +38,7 @@ class AnnotateDrafts(private val saver: AnnotateSaver, private val host: Annotat
 
     /** The look for an old draft has started (only once per screen). */
     private var checkStarted = false
+    private var completeRestore: (() -> Unit)? = null
 
     /** The look for an old draft is done; auto-saving may begin. */
     private var checked = false
@@ -77,8 +78,9 @@ class AnnotateDrafts(private val saver: AnnotateSaver, private val host: Annotat
     /**
      * Looks for a draft left by a crash (once, after the pages opened) and offers it when it has
      * annotations on pages the file still has.
+     * @param onReady runs an incoming edit after any previous draft is resolved.
      */
-    fun offerRestore() {
+    fun offerRestore(onReady: () -> Unit = {}) {
         if (checkStarted) return
         checkStarted = true
         host.scope.launch {
@@ -89,7 +91,10 @@ class AnnotateDrafts(private val saver: AnnotateSaver, private val host: Annotat
             checked = true
             if (draft != null && !host.state.hasChanges) {
                 offered = draft
+                completeRestore = onReady
                 host.update { copy(showRestore = true) }
+            } else {
+                onReady()
             }
         }
     }
@@ -111,13 +116,23 @@ class AnnotateDrafts(private val saver: AnnotateSaver, private val host: Annotat
             }
         }
         draft?.let { saver.sessionTag = it.sessionTag }
+        finishRestore()
     }
 
     /** "Discard": deletes the old draft and its pictures. */
     fun discard() {
         offered = null
         host.update { copy(showRestore = false) }
-        host.scope.launch { saver.deleteDraft() }
+        host.scope.launch {
+            saver.deleteDraft()
+            finishRestore()
+        }
+    }
+
+    private fun finishRestore() {
+        val callback = completeRestore
+        completeRestore = null
+        callback?.invoke()
     }
 
     /** After a save: the draft is no longer needed (its picture copies stay for the screen). */

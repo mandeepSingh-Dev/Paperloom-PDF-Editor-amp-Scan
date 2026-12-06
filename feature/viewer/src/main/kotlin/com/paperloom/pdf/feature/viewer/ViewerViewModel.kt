@@ -64,6 +64,22 @@ class ViewerViewModel @Inject constructor(
 
     private val document: PdfDocumentRef = currentState.document
 
+    private val selection = ViewerSelectionController(
+        searcher.repository,
+        document,
+        viewModelScope,
+        update = { value -> setState { copy(selection = value) } },
+        effect = { effect ->
+            sendEffect(
+                if (effect is ViewerEffect.HighlightSelection) {
+                    effect.copy(passwordId = unlocker.openPassword?.let(secrets::put))
+                } else {
+                    effect
+                }
+            )
+        }
+    )
+
     /** True between a successful open and `viewer.close`. */
     private var isOpen = false
 
@@ -98,6 +114,7 @@ class ViewerViewModel @Inject constructor(
         when (event) {
             is ViewerEvent.PageChanged -> {
                 if (event.index == currentState.currentPage) return
+                selection.clear()
                 setState { copy(currentPage = event.index) }
                 scheduleSave()
             }
@@ -107,18 +124,32 @@ class ViewerViewModel @Inject constructor(
                 scheduleSave()
             }
 
-            ViewerEvent.ToggleBars -> setState { copy(barsVisible = !barsVisible) }
+            ViewerEvent.ToggleBars -> if (currentState.selection == null) {
+                selection.clear()
+                setState { copy(barsVisible = !barsVisible) }
+            } else {
+                selection.clear()
+            }
 
             ViewerEvent.Paused -> saveNow()
 
-            ViewerEvent.Back -> {
+            ViewerEvent.Back -> if (currentState.selection != null) {
+                selection.clear()
+            } else {
+                selection.clear()
                 saveNow()
                 sendEffect(ViewerEffect.Close)
             }
 
-            is ViewerEvent.ToolSelected -> onTool(event.tool)
+            is ViewerEvent.ToolSelected -> {
+                selection.clear()
+                onTool(event.tool)
+            }
+
+            is TextSelectionEvent -> selection.handle(event, unlocker.openPassword)
 
             is ViewerEvent.Thumbnails -> {
+                selection.clear()
                 setState { afterThumbnailEvent(event) }
                 if (event is ViewerEvent.PageJumpRequested) scheduleSave()
             }

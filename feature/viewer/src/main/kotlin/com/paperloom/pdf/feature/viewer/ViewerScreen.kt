@@ -80,6 +80,7 @@ import kotlinx.coroutines.launch
  * @param onSign opens the document in Fill & Sign (P12.2, dock button); arguments as [onAnnotate].
  * @param viewModel injected by Hilt; scoped to this back-stack entry (reads the route's URI).
  * @param onOcr opens Make Searchable for the current document.
+ * @param onHighlightSelection opens Annotate with selected text bounds prefilled.
  */
 @Composable
 fun ViewerScreen(
@@ -88,7 +89,8 @@ fun ViewerScreen(
     onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     viewModel: ViewerViewModel = hiltViewModel(),
-    onOcr: (PdfDocumentRef) -> Unit = {}
+    onOcr: (PdfDocumentRef) -> Unit = {},
+    onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -105,12 +107,16 @@ fun ViewerScreen(
         onPauseOrDispose { viewModel.onEvent(ViewerEvent.Paused) }
     }
     // The thumbnails grid and search mode always show the system bars.
-    val overlayOpen = state.showThumbnails || state.search != null
+    val overlayOpen = state.showThumbnails || state.search != null || state.selection != null
     ImmersiveSystemBars(hidden = !overlayOpen && state.body == ViewerBody.Pages && !state.barsVisible)
     BackHandler(enabled = state.showThumbnails) { viewModel.onEvent(ViewerEvent.ThumbnailsClosed) }
     // Off while the grid (drawn on top) is open, so back closes the grid first.
     BackHandler(enabled = state.search != null && !state.showThumbnails) {
         viewModel.onEvent(ViewerEvent.Search.Close)
+    }
+
+    BackHandler(enabled = state.selection != null && !state.showThumbnails) {
+        viewModel.onEvent(TextSelectionEvent.Clear)
     }
 
     CollectEffects(viewModel.effects) { effect ->
@@ -122,6 +128,13 @@ fun ViewerScreen(
 
             ViewerEffect.Close -> currentOnBack()
             ViewerEffect.OpenOcr -> onOcr(state.document)
+            is ViewerEffect.HighlightSelection -> onHighlightSelection(state.document, effect)
+            is ViewerEffect.UseSelectedText -> {
+                if (!deliverViewerText(context, effect)) {
+                    val message = context.getString(R.string.viewer_selection_unavailable)
+                    scope.launch { snackbarHostState.showSnackbar(message) }
+                }
+            }
 
             is ViewerEffect.OpenAnnotate -> currentOnAnnotate(state.document, effect.passwordId)
 
@@ -228,7 +241,7 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
         )
         AnimatedVisibility(
             // The results sheet covers the lower part of the handle's track while searching.
-            visible = state.barsVisible && state.pageCount > 1 && state.search == null,
+            visible = state.barsVisible && state.pageCount > 1 && state.search == null && state.selection == null,
             enter = fadeIn(motion.enter()),
             exit = fadeOut(motion.exit())
         ) {
@@ -241,7 +254,7 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
             )
         }
         AnimatedVisibility(
-            visible = state.barsVisible && state.search == null,
+            visible = state.selection != null || (state.barsVisible && state.search == null),
             enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { -it },
             exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { -it },
             modifier = Modifier.align(Alignment.TopCenter)
@@ -250,7 +263,7 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
                 title = state.title,
                 subtitle = state.subtitle,
                 onBack = { onEvent(ViewerEvent.Back) },
-                onTool = onTool
+                onTool = onTool.takeIf { state.selection == null }
             )
         }
         BottomControls(
@@ -291,7 +304,7 @@ private fun BottomControls(
     val cdOpen = stringResource(R.string.viewer_cd_open_thumbnails)
     AnimatedVisibility(
         // The search sheet takes their place while searching (P6.5).
-        visible = state.barsVisible && state.search == null,
+        visible = state.barsVisible && state.search == null && state.selection == null,
         enter = fadeIn(motion.enter()) + slideInVertically(motion.enter()) { it },
         exit = fadeOut(motion.exit()) + slideOutVertically(motion.exit()) { it },
         modifier = modifier

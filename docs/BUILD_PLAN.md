@@ -744,6 +744,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.1 OCR (ML Kit Latin + Devanagari, invisible text layer, per-page progress; turns on Scan review switch and "Run OCR" prompts) — *Canvas:* `OCR`
   *As built (15A, 2026-12-06, not build-verified):* Bundled English and Hindi OCR writes invisible text to a searchable PDF copy, with per-page progress, a Viewer search entry and a Pro Scan review switch.
 - P15.2 Text selection (handles, magnifier, Copy / Highlight / Share) — *Canvas:* `TextSelection`
+  *As built (15B, 2026-12-06, not build-verified):* Viewer selects words with draggable handles and a magnifier, copies or shares text, and opens the existing annotation editor with an undoable highlight.
 - P15.3 Reader settings (scroll direction, single page, night/sepia/dark grey, brightness, keep screen on) — *Canvas:* `ReaderSettings`
 - P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen) — *Canvas:* `HomeDark` (+ dark check of every screen)
 - P15.5 Outline + My bookmarks — *Canvas:* `Outline`

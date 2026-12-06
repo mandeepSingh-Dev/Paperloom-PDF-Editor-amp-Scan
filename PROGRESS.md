@@ -4,6 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15B, Codex):** **P15.2 Text selection written, not build-verified, not committed**
+  (no new Gradle sync needed). Build and run the 15B phone checks. Next: **P15.3 Reader settings** in a fresh session.
+  P15.1 is committed as `d36e561`; its build and phone verification are still open. Phase 14 remains deferred.
 - **Latest (2026-12-06, session 15A, Codex):** **P15.1 OCR written, not build-verified, not committed**
   (**Gradle sync needed** for the two bundled ML Kit OCR dependencies). Build and run the 15A phone checks.
   Next: **P15.2 Text selection** in a fresh session after verification. Phase 14 remains deferred.
@@ -228,10 +231,15 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 15A (Codex): P15.1 OCR (searchable PDF tool, Scan review option and Viewer entry)
   — written 2026-12-06, not build-verified.
 
+- 15B (Codex): P15.2 Text selection (word handles, magnifier, Copy, Highlight and Share)
+  — written 2026-12-06, not build-verified.
+
 ## Phase 15 checklist
 - [ ] P15.1 OCR
   (Codex, 15A) — written 2026-12-06, not build-verified; English, Hindi and Scan review phone tests owed.
 - [ ] P15.2 Text selection
+  (Codex, 15B) — written 2026-12-06, not build-verified; Viewer and Annotate phone tests owed.
+- [ ] P15.3 Reader settings
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -404,6 +412,43 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-06 — P15.2 Text selection (session 15B, Codex)
+- **Status:** written, not build-verified, not committed. No new Gradle sync needed. Reviewed P15.1 at `d36e561`;
+  build and phone verification for OCR are still open.
+- **Canvas:** used the local `TextSelection.dc.html` for the selection overlay, handles and floating toolbar.
+  The canvas's Translate button is outside P15.2. Selection is scoped to one page and snaps to words.
+- **Decisions:** read only the selected page through existing PDFBox extraction, honor extraction and annotation
+  permissions, and keep selected text in memory until Copy or Share. Highlight seeds a normal undoable annotation
+  in the existing editor. Annotation Save options control how it is written.
+- **What was built:**
+  - App: `PaperloomNavHost.kt` connects the selection's Highlight action to Annotate; `README.md` records the step.
+  - Domain: `DocumentSearchRepository.kt` exposes the one-page selection read; `README.md` records it.
+  - Model: `SelectablePageText.kt` carries transient text and bounds; `README.md` records the model.
+  - PDF: `PdfBoxDocumentSearchRepository.kt` reads text and checks PDF permissions; `README.md` records the step.
+  - Viewer: `DocumentSearcher.kt` shares the PDF text source with selection; `ViewerEvent.kt` defines selection
+    effects; `ViewerNavigation.kt` passes the highlight callback; `ViewerPages.kt` maps gestures to a rendered
+    page; `ViewerScreen.kt` handles Back and system actions; `ViewerUiState.kt` carries selection geometry;
+    `ViewerViewModel.kt` connects selection to the open document. `ViewerSelectionController.kt` manages one
+    selection; `ViewerSelectionOverlay.kt` draws and drags the handles with a system magnifier;
+    `ViewerSelectionToolbar.kt` anchors the actions; `ViewerTextActions.kt` provides Copy and Share;
+    `ViewerTextSelection.kt` resolves word ranges and line bounds; `strings.xml` supplies UI and accessibility
+    labels; `README.md` records the Viewer behavior.
+  - Annotate: `AnnotateNavigation.kt` takes the selected page and bounds; `AnnotateUiState.kt` stores the initial
+    page; `AnnotateScreen.kt` starts there; `AnnotateViewModel.kt` applies the Viewer highlight after draft
+    resolution; `AnnotateDrafts.kt` resolves any previous draft before applying the new edit; `ViewerHighlight.kt`
+    converts the selection into an undoable annotation; `README.md` records the handoff.
+- **Follow-ups:** P15.3 Reader settings is next. Phase 14 and the Phase 13 Play acceptance checks remain open.
+- **Phone test:**
+  1. Open a text PDF and long-press a word. Drag both handles over several lines and check the magnifier and overlay.
+     Tap outside or press Back to clear it. Repeat on a zoomed or rotated page.
+  2. Tap Copy and paste into a notes app. Repeat with Share and check it sends the selected words as text.
+  3. On a later page tap Highlight. Check Annotate opens on that page with the selected lines highlighted.
+     Undo, redo, save a copy, and reopen it to verify the PDF itself contains the highlight.
+  4. Try a PDF with copying or annotation editing restricted, an image-only scan, and a searchable OCR result.
+     Check restrictions are honored, the image-only page reports no text, and the OCR result supports selection.
+  5. With TalkBack, use Select text on a page and the selection endpoint actions, then Copy.
+- **Commit message:** `P15.2: Text selection (session 15B, Codex)`
 
 ### 2026-12-06 — P15.1 OCR (session 15A, Codex)
 - **Status:** written, not build-verified, not committed. Gradle sync is needed for the approved ML Kit dependencies.

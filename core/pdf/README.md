@@ -84,3 +84,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 13 (P13.2, 2026-12-06, not build-verified):** The thumbnail disk cache reports its size and checks explicit deletion while coordinating with thumbnail writes.
 
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Runs bundled OCR on image-only pages, preserves page content and embeds searchable text for PDFs and scans.
+
+- **Phase 15 (P15.2, 2026-12-06, not build-verified):** Extracts selectable page text and checks PDF permissions.

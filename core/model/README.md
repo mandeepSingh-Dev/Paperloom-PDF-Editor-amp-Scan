@@ -53,3 +53,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   Marks Page Numbers built in the registry.
 
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Adds OCR script and worker options and activates the OCR tool in the registry.
+
+- **Phase 15 (P15.2, 2026-12-06, not build-verified):** Adds a redacted page text and glyph model for selection.
