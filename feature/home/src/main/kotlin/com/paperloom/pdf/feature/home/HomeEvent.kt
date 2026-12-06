@@ -68,6 +68,9 @@ sealed interface HomeEffect {
     /** Switch to the Files tab (it owns the library and the file-access prompts). */
     data object OpenFiles : HomeEffect
 
+    /** Opens the shared library and tool search destination. */
+    data object OpenSearch : HomeEffect
+
     /** Opens the Pro paywall from the Home header. */
     data object OpenPaywall : HomeEffect
 

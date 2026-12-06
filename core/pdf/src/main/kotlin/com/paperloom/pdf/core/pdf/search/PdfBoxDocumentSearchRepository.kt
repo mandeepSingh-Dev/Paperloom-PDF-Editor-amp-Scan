@@ -28,6 +28,7 @@ import com.paperloom.pdf.core.model.search.SelectablePageText
 import com.paperloom.pdf.core.pdf.PdfBoxDocumentLoader
 import com.paperloom.pdf.core.pdf.PdfMemory
 import com.paperloom.pdf.core.pdf.error.pdfCatching
+import com.tom_roush.pdfbox.pdmodel.PDDocument
 import java.util.concurrent.atomic.AtomicReference
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -103,6 +104,35 @@ internal class PdfBoxDocumentSearchRepository @Inject constructor(
                                     )
                                 )
                             }
+                        }
+                    }
+                }.flatMap { it }
+            } finally {
+                withContext(NonCancellable) { tempFiles.endJob(job) }
+            }
+        }
+    }
+
+    /** Searches one PDF on IO and leaves the Viewer's in-memory index alone. */
+    override suspend fun findSnippets(
+        document: PdfDocumentRef,
+        query: SearchQuery,
+        limit: Int
+    ): AppResult<List<SearchMatch>> = withContext(dispatchers.io) {
+        if (limit <= 0 || query.normalized.isBlank()) return@withContext AppResult.Success(emptyList())
+        tempFiles.createJob().flatMap { job ->
+            try {
+                pdfCatching {
+                    val headerError = loader.headerError(document)
+                    if (headerError != null) {
+                        AppResult.Failure(headerError)
+                    } else {
+                        loader.load(document, null, PdfMemory.light(job.directory)).use { pdf ->
+                            val error = loader.structureError(pdf) ?: AppError.UnsupportedRestricted().takeIf {
+                                pdf.isEncrypted && !pdf.currentAccessPermission.canExtractContent()
+                            }
+                            if (error != null) AppResult.Failure(error)
+                            else AppResult.Success(readSnippets(pdf, query, limit))
                         }
                     }
                 }.flatMap { it }
@@ -212,4 +242,16 @@ internal class PdfBoxDocumentSearchRepository @Inject constructor(
         const val MAX_MATCHES = 1000
         const val PROGRESS_EVERY_PAGES = 10
     }
+}
+
+/** Reads one page at a time so a library-wide query never caches full document text. */
+private suspend fun readSnippets(pdf: PDDocument, query: SearchQuery, limit: Int): List<SearchMatch> {
+    val results = mutableListOf<SearchMatch>()
+    val extractor = PageTextExtractor()
+    for (page in 0 until pdf.numberOfPages) {
+        currentCoroutineContext().ensureActive()
+        results += PageTextMatcher.find(extractor.extract(pdf, page), page, query, limit - results.size)
+        if (results.size >= limit) break
+    }
+    return results
 }

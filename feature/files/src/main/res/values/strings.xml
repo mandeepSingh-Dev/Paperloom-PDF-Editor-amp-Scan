@@ -135,4 +135,27 @@
         <item quantity="one">Delete %d file?</item>
         <item quantity="other">Delete %d files?</item>
     </plurals>
+    <string name="global_search_invoice_keyword">invoice</string>
+    <string name="global_search_title">Global search</string>
+    <string name="global_search_hint">Search files, tools and text</string>
+    <string name="global_search_all">All</string>
+    <string name="global_search_files">Files</string>
+    <string name="global_search_text">Text</string>
+    <string name="global_search_tools">Tools</string>
+    <string name="global_search_count">%1$s · %2$d</string>
+    <string name="global_search_prompt">Search your PDFs and tools</string>
+    <string name="global_search_no_files">No matching file names</string>
+    <string name="global_search_no_tools">No matching tools</string>
+    <string name="global_search_inside">Inside documents</string>
+    <string name="global_search_minimum">Enter at least two characters to search inside PDFs.</string>
+    <string name="global_search_scan">Search inside PDFs</string>
+    <string name="global_search_stop">Turn off text search</string>
+    <string name="global_search_scanning">Searching inside PDFs…</string>
+    <string name="global_search_no_text">No matching text found</string>
+    <string name="global_search_limited">Text result limit reached. Narrow your search to see more.</string>
+    <string name="global_search_page">Page %1$d</string>
+    <plurals name="global_search_skipped">
+        <item quantity="one">%d PDF could not be searched.</item>
+        <item quantity="other">%d PDFs could not be searched.</item>
+    </plurals>
 </resources>

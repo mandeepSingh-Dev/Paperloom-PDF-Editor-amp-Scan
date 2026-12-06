@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15I, Codex):** **P15.9 Global search written, not build-verified,
+  not committed** (no Gradle sync needed). Phase 15 implementation is written. Run the 15I phone tests and
+  Phase 15 acceptance, including the outstanding P15.1 OCR check. Next planned step: **P16.1 Annotation list,
+  Stamp picker, Colour picker, Note editor**. Phase 14 remains deferred at P14.1.
 - **Latest (2026-12-06, session 15H, Codex):** **P15.8 Library upgrades written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 15H phone checks. Next: **P15.9 Global search**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `c137535`. Next is **P15.9**.
 - **Latest (2026-12-06, session 15G, Codex):** **P15.7 More menu + Link confirm written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 15G phone checks. Next: **P15.8 Library upgrades**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
@@ -282,6 +287,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15H (Codex): P15.8 Library upgrades (multi-select, sort/filter, folders, move and info)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15I (Codex): P15.9 Global search (filename and tool matches, optional PDF text, exact-page results)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
@@ -304,9 +313,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P15.7 More menu + Link confirm
   (Codex, 15G) — written 2026-12-06, not build-verified; menu actions, web confirmation and rotated hits owed.
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `5b4175a`.
-- [ ] P15.8 Library upgrades
+- [x] P15.8 Library upgrades
   (Codex, 15H) — written 2026-12-06, not build-verified; bulk actions, scoped moves and metadata phone tests owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `c137535`.
 - [ ] P15.9 Global search
+  (Codex, 15I) — written 2026-12-06, not build-verified; search and navigation phone checks owed.
+- [ ] Phase 15 "Done when" (OCR in Chrome, no dark flashes, three-file Merge)
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -480,9 +492,55 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P15.9 Global search (session 15I, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `c137535`
+  and recorded the owner's P15.8 build and phone verification.
+- **Canvas:** used local `Search.dc.html` for the focused search field, counted tabs, filename and snippet
+  highlights, page labels, and tool rows. Added a Search inside PDFs action so the optional scan starts only
+  on request. Tool results use their normal catalog names and include Scan for the invoice keyword.
+- **Decisions:** filename and tool matches appear as the user types. An optional, cancellable foreground scan
+  looks for text in accessible PDFs and keeps only bounded snippet results in the search screen. It skips password-
+  protected, extraction-restricted and unreadable PDFs as applicable. It creates no persistent index, does not
+  replace the Viewer search cache, and does not pass the typed query or excerpts in routes.
+- **What was built:**
+  - App: `PaperloomNavHost.kt` connects Home and Files to Global search and routes PDF/tool results;
+    `README.md` records the navigation.
+  - Home: `HomeEvent.kt` defines the Search effect; `HomeViewModel.kt` emits it; `HomeScreen.kt` forwards it to the
+    app; `README.md` records the entry point.
+  - Domain/PDF: `DocumentSearchRepository.kt` exposes uncached snippet reads;
+    `PdfBoxDocumentSearchRepository.kt` reuses the glyph matcher without filling the Viewer cache;
+    `core/domain/README.md` and `core/pdf/README.md` document the additions.
+  - Shared UI: `FileRow.kt` accepts an optional highlighted filename; `README.md` records the option.
+  - Files: `FilesScreen.kt` adds the Search button; `GlobalSearchNavigation.kt` defines the typed route;
+    `GlobalSearchState.kt` holds redacted search state and events; `GlobalSearchViewModel.kt` ranks and scans;
+    `GlobalSearchScreen.kt` renders search and filters; `GlobalSearchResults.kt` displays the grouped hits;
+    `strings.xml` adds labels; `README.md` records the flow.
+  - Viewer: `ViewerNavigation.kt` accepts an optional page target; `ViewerViewModel.kt` applies it on the initial
+    open; `README.md` records exact-page navigation.
+- **Follow-ups:** Phase 15 implementation is written. P15.9 and the closure checks below are pending. P15.1 OCR
+  is still awaiting owner verification. P16.1 is next in the build plan. Phase 14 remains deferred at P14.1.
+- **Phone test:**
+  1. Open Search from Home and from Files. Type a partial filename with mixed case, try Clear, and open a Files
+     result. Back should return to Search with the query and then to the original tab.
+  2. Search for Merge or invoice. Try All, Files and Tools, check the counts, and open a matched tool. Confirm it
+     follows the normal tool flow.
+  3. Search for a word unique to a later PDF page, then tap Search inside PDFs. Confirm the snippet and page
+     number are shown and the result opens on that page. Test with locked/restricted and image-only PDFs present.
+  4. Change the query during a scan and turn off text search. Check old snippets disappear and name search still
+     works. Background the app during a scan and return to the same Search screen.
+- **"Done when" steps for Phase 15:**
+  1. Scan a printed receipt, export a searchable PDF via OCR, and open it in Chrome's PDF viewer.
+     Find a distinct printed word and select and copy it. Check English and Hindi OCR separately if signing off P15.1.
+  2. Set Paperloom to Dark, force-stop and relaunch. Open Viewer, Tools, a sheet, and a Result, and return Home.
+     Check for white flashes during launch and navigation.
+  3. From Files Select, choose three PDFs and tap Merge. Confirm Merge configure opens with all three inputs.
+- **Commit message:** `P15.9: Global search (session 15I, Codex)`
+
 ### 2026-12-06 — P15.8 Library upgrades (session 15H, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `5b4175a`
   and recorded the owner's P15.7 build and phone verification.
+- **Update 2026-12-06:** owner confirms P15.8 passed the build and works on the phone; committed as `c137535`.
+  P15.8 done; next is P15.9.
 - **Canvas:** used local `MultiSelect.dc.html`, `SortFilter.dc.html`, `FolderDetail.dc.html`, `MoveTo.dc.html`,
   and `FileInfo.dc.html` to lay out the flows. Select is explicit in Files and uses checkbox rows even when
   Grid is configured. The Move sheet delegates choosing and creating destination folders to Android's folder

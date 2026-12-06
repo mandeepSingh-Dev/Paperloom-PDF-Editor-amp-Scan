@@ -93,3 +93,5 @@ setup when exercising a published consent message.
 - **Phase 15 (P15.7, 2026-12-06, not build-verified):** Routes Viewer More Pages and Protect through existing tool access.
 
 - **Phase 15 (P15.8, 2026-12-06, not build-verified):** Routes the Files selection into Merge configure.
+
+- **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens global search from Home and Files and routes its PDF and tool results.

@@ -47,3 +47,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 15 (P15.7, 2026-12-06, not build-verified):** Defines per-page link reads and streaming document-to-document copies.
 
 - **Phase 15 (P15.8, 2026-12-06, not build-verified):** Defines copying a listed PDF into a user-selected directory tree.
+
+- **Phase 15 (P15.9, 2026-12-06, not build-verified):** Adds a cancellable uncached snippet contract for explicit library text searches.

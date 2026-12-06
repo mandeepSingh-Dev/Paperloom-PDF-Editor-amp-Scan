@@ -758,6 +758,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `SettingsGroup`
   *As built (15H, 2026-12-06, not build-verified):* Files adds batch selection/actions, sorting and filtering, nested folder views, Android-selected move destinations and a file information sheet.
 - P15.9 Global search (names first; optional background text index) — *Canvas:* `Search`
+  *As built (15I, 2026-12-06, not build-verified):* Home and Files open shared search for filenames and tools, with an optional uncached text scan and exact-page PDF result navigation.
 
 Done when: a scanned receipt becomes searchable and selectable in Chrome; dark mode has no white flashes; multi-select merge of 3 files opens Merge.
 

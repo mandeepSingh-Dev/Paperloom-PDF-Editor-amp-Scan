@@ -76,6 +76,8 @@ class ViewerViewModel @Inject constructor(
 ) {
 
     private val document: PdfDocumentRef = currentState.document
+    private val destinationPage = savedStateHandle.toRoute<ViewerRoute>().pageIndex.takeIf { it >= 0 }
+    private var usedDestination = false
     private val speechOwner = Any()
 
     private val selection = ViewerSelectionController(
@@ -467,8 +469,10 @@ class ViewerViewModel @Inject constructor(
         val entry = files.describe(document).getOrNull()
         val saved = positions.get(document).getOrNull()
         val lastPage = pages.pageCount - 1
-        val startPage = saved?.pageIndex?.coerceIn(0, lastPage) ?: 0
-        zoom = saved?.zoom?.coerceIn(MIN_ZOOM, MAX_ZOOM) ?: 1f
+        val explicitPage = destinationPage?.takeUnless { usedDestination }
+        val startPage = (explicitPage ?: saved?.pageIndex ?: 0).coerceIn(0, lastPage)
+        zoom = if (explicitPage != null) MIN_ZOOM else saved?.zoom?.coerceIn(MIN_ZOOM, MAX_ZOOM) ?: MIN_ZOOM
+        usedDestination = true
         setState {
             copy(
                 title = entry?.displayName.orEmpty(),

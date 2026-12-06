@@ -107,7 +107,8 @@ fun FilesScreen(
     onOpenAnnotate: (PdfDocumentRef) -> Unit = {},
     onOpenFillSign: (PdfDocumentRef) -> Unit = {},
     viewModel: FilesViewModel = hiltViewModel(),
-    onOpenMerge: (List<PdfDocumentRef>) -> Unit = {}
+    onOpenMerge: (List<PdfDocumentRef>) -> Unit = {},
+    onOpenSearch: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
@@ -194,7 +195,7 @@ fun FilesScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        FilesContent(state = state, onEvent = viewModel::onEvent)
+        FilesContent(state = state, onEvent = viewModel::onEvent, onOpenSearch = onOpenSearch)
         AppSnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -217,7 +218,12 @@ private enum class FilesBody { Loading, Error, Empty, Files }
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: Modifier = Modifier) {
+fun FilesContent(
+    state: FilesUiState,
+    onEvent: (FilesEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenSearch: () -> Unit = {}
+) {
     val spacing = PaperloomTheme.spacing
     val body = when {
         state.isLoading -> FilesBody.Loading
@@ -230,7 +236,7 @@ fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: M
             .fillMaxSize()
             .background(PaperloomTheme.colors.background)
     ) {
-        LibraryHeader(state, onEvent)
+        LibraryHeader(state, onEvent, onOpenSearch)
         if (!state.library.selecting && state.library.folder == null) {
             ChipRow(
                 labels = LibraryFilter.entries.map { stringResource(it.label) },
@@ -289,7 +295,12 @@ fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: M
 }
 
 @Composable
-private fun LibraryHeader(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: Modifier = Modifier) {
+private fun LibraryHeader(
+    state: FilesUiState,
+    onEvent: (FilesEvent) -> Unit,
+    onOpenSearch: () -> Unit,
+    modifier: Modifier = Modifier
+) {
     val library = state.library
     val title = when {
         library.selecting -> pluralStringResource(
@@ -310,6 +321,11 @@ private fun LibraryHeader(state: FilesUiState, onEvent: (FilesEvent) -> Unit, mo
                     { onEvent(LibraryEvent.Parent) }
                 )
             }
+            AppIconButton(
+                painterResource(com.paperloom.pdf.core.ui.R.drawable.ic_search),
+                stringResource(R.string.global_search_title),
+                onOpenSearch
+            )
             LayoutToggle(layout = state.layout, onClick = { onEvent(FilesEvent.ToggleLayout) })
             AppTextButton(stringResource(R.string.library_sort), { onEvent(LibraryEvent.OpenSort) })
             AppTextButton(stringResource(R.string.library_select), { onEvent(LibraryEvent.StartSelection) },

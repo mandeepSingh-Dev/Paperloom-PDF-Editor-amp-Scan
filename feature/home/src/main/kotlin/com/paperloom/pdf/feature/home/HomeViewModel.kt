@@ -11,7 +11,7 @@
  * - **Recent:** the last [RECENT_ROWS] opened documents. While nothing has been opened yet, the
  *   newest PDFs on the phone fill the card, so Home isn't empty on first launch.
  * - Quick actions, popular tools and the Create sheet route built tools and Pro entries through
- *   the app. The PRO badge opens the paywall. Search and unreleased Free tools show coming-soon
+ *   the app. The PRO badge opens the paywall. Unreleased Free tools show coming-soon
  *   feedback. "Import from device" opens the system picker, keeps access and opens the viewer.
  */
 package com.paperloom.pdf.feature.home
@@ -109,7 +109,7 @@ class HomeViewModel @Inject constructor(
             is HomeEvent.ToolSelected -> openTool(event.tool.toolId)
 
             HomeEvent.Upgrade -> sendEffect(HomeEffect.OpenPaywall)
-            HomeEvent.Search -> showMessage(R.string.home_soon)
+            HomeEvent.Search -> sendEffect(HomeEffect.OpenSearch)
 
             is HomeEvent.ErrorAction -> onErrorAction(event.action)
         }

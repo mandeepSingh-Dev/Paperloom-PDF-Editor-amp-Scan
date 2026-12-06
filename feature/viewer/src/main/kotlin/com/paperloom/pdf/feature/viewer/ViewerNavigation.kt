@@ -22,16 +22,17 @@ import kotlinx.serialization.Serializable
  *
  * @property documentUri the PDF's `content://` or `file://` URI (`PdfDocumentRef.uri`). Never
  *   logged (ADR-007).
+ * @property pageIndex zero-based destination of a text result, or a negative value to restore the reading position.
  */
 @Serializable
-data class ViewerRoute(val documentUri: String) {
+data class ViewerRoute(val documentUri: String, val pageIndex: Int = NO_DESTINATION_PAGE) {
     /** Hides the URI (ADR-007). */
     override fun toString(): String = "ViewerRoute(<redacted>)"
 }
 
-/** Pushes the viewer for [document] on top of the current tab's stack. */
-fun NavController.navigateToViewer(document: PdfDocumentRef) {
-    navigate(ViewerRoute(document.uri)) { launchSingleTop = true }
+/** Pushes the viewer for [document], optionally starting at [pageIndex]. */
+fun NavController.navigateToViewer(document: PdfDocumentRef, pageIndex: Int? = null) {
+    navigate(ViewerRoute(document.uri, pageIndex ?: NO_DESTINATION_PAGE)) { launchSingleTop = true }
 }
 
 /**
@@ -72,3 +73,5 @@ fun NavGraphBuilder.viewerScreen(
         )
     }
 }
+
+private const val NO_DESTINATION_PAGE = -1

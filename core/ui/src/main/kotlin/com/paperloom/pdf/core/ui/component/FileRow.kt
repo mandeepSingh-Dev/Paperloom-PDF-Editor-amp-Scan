@@ -34,6 +34,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.paperloom.pdf.core.ui.R
@@ -51,6 +52,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  *   the drawn placeholder page.
  * @param selected whether the row is checked (multi-select).
  * @param onMoreClick shows a "More options" button calling this when set (hidden in selection mode).
+ * @param annotatedName optional styled file name, for highlighted search terms.
  * @param selectionMode shows the leading check box (checked or not); defaults to on when the row
  *   is [selected], so existing callers keep a visible selection.
  */
@@ -63,7 +65,8 @@ fun FileRow(
     thumbnail: Any? = null,
     selected: Boolean = false,
     onMoreClick: (() -> Unit)? = null,
-    selectionMode: Boolean = selected
+    selectionMode: Boolean = selected,
+    annotatedName: AnnotatedString? = null
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -96,7 +99,7 @@ fun FileRow(
             verticalArrangement = Arrangement.spacedBy(spacing.xxs / 2)
         ) {
             Text(
-                text = name,
+                text = annotatedName ?: AnnotatedString(name),
                 style = PaperloomTheme.typography.labelLarge,
                 color = colors.content,
                 maxLines = 1,

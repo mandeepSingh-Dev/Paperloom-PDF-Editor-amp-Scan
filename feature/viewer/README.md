@@ -58,3 +58,5 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Phase 15 (P15.6, 2026-12-06, not build-verified):** Reader starts offline narrated playback with sentence highlights, speed/voice controls, and a private Android media notification.
 
 - **Phase 15 (P15.7, 2026-12-06, not build-verified):** Adds an anchored More menu, view rotation, PDF page jumps and full-address web confirmation.
+
+- **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens text search results on the supplied page while ordinary opens restore reading position.

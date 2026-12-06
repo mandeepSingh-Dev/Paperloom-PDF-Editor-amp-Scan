@@ -80,6 +80,7 @@ fun HomeScreen(
     onOpenTool: (ToolId) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
     onUpgrade: () -> Unit = {},
+    onOpenSearch: () -> Unit = {},
     nativeAd: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -109,6 +110,7 @@ fun HomeScreen(
             }
 
             HomeEffect.OpenFiles -> currentOnOpenFiles()
+            HomeEffect.OpenSearch -> onOpenSearch()
             HomeEffect.OpenPaywall -> onUpgrade()
 
             is HomeEffect.OpenViewer -> currentOnOpenPdf(effect.ref)

@@ -9,6 +9,7 @@ package com.paperloom.pdf.core.domain.viewer
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.search.SearchMatch
 import com.paperloom.pdf.core.model.search.SearchProgress
 import com.paperloom.pdf.core.model.search.SearchQuery
 import com.paperloom.pdf.core.model.search.SelectablePageText
@@ -40,6 +41,16 @@ interface DocumentSearchRepository {
         pageIndex: Int,
         password: String?
     ): AppResult<SelectablePageText> = AppResult.Failure(AppError.NoText())
+
+    /**
+     * Reads up to [limit] snippets from [document] without retaining a PDF text index.
+     * @return matches in page order, or a catalogue error for permission, password or read failure.
+     */
+    suspend fun findSnippets(
+        document: PdfDocumentRef,
+        query: SearchQuery,
+        limit: Int
+    ): AppResult<List<SearchMatch>> = AppResult.Success(emptyList())
 
     /** Drops the kept page text of [document] (the viewer closed). Returns at once. */
     fun release(document: PdfDocumentRef)

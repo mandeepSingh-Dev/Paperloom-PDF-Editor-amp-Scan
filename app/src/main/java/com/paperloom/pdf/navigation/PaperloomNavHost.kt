@@ -83,6 +83,8 @@ import com.paperloom.pdf.feature.annotate.annotateScreen
 import com.paperloom.pdf.feature.annotate.navigateToAnnotate
 import com.paperloom.pdf.feature.annotate.navigateToTextHighlight
 import com.paperloom.pdf.feature.files.FilesScreen
+import com.paperloom.pdf.feature.files.search.globalSearchScreen
+import com.paperloom.pdf.feature.files.search.navigateToGlobalSearch
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.sign.form.formFillScreen
 import com.paperloom.pdf.feature.sign.form.navigateToFormFill
@@ -213,6 +215,7 @@ fun PaperloomNavHost(
                 modifier = padded,
                 onOpenTool = openTool,
                 onUpgrade = { navController.openProPaywall() },
+                onOpenSearch = { navController.navigateToGlobalSearch() },
                 nativeAd = {
                     if (activity != null && activeEntry?.destination?.hasRoute(HomeRoute::class) == true) {
                         HomeNativeAd(
@@ -231,9 +234,16 @@ fun PaperloomNavHost(
                 modifier = padded,
                 onOpenAnnotate = { ref -> navController.navigateToAnnotate(ref) },
                 onOpenFillSign = { ref -> navController.navigateToSign(ref) },
-                onOpenMerge = { refs -> access(ProToolRequest(ToolId.Merge, refs, ProToolEntry.Configure)) }
+                onOpenMerge = { refs -> access(ProToolRequest(ToolId.Merge, refs, ProToolEntry.Configure)) },
+                onOpenSearch = { navController.navigateToGlobalSearch() }
             )
         }
+        globalSearchScreen(
+            motion = motion,
+            onBack = { navController.popBackStack() },
+            onOpenPdf = { ref, page -> navController.navigateToViewer(ref, page) },
+            onOpenTool = openTool
+        )
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
         composable<SettingsRoute> {
             SettingsScreen(

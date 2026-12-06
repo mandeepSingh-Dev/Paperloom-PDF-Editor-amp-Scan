@@ -24,3 +24,5 @@ chips and the Create button, which opens a placeholder Create sheet.
   owner's phone 2026-12-04.
 - **Phase 13 (P13.5, 2026-12-06, not build-verified):** The Home PRO action opens the app paywall, and Pro tool entries reach the registry gate even while their tools are in development.
 - **Phase 13 (P13.6, 2026-12-06, not build-verified):** Home supplies an optional content slot below Recent. The app owns native ad loading and consent and leaves the slot empty when ads are unavailable.
+
+- **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens global search from the Home header.

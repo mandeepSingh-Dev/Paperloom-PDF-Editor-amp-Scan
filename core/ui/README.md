@@ -68,3 +68,5 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Phase 15 (P15.3, 2026-12-06, not build-verified):** Exposes Reader colour tokens and optional PDF bitmap treatment.
 
 - **Phase 15 (P15.4, 2026-12-06, not build-verified):** Maps Material surface roles to Paperloom colours and adds full-screen dialog icon contrast.
+
+- **Phase 15 (P15.9, 2026-12-06, not build-verified):** Lets the shared FileRow highlight a matched filename.
