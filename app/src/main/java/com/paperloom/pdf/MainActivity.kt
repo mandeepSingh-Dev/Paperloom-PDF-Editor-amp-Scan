@@ -20,6 +20,7 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.paperloom.pdf.core.billing.PlayPurchaseLauncher
 import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.settings.AppSettings
@@ -43,6 +44,10 @@ class MainActivity : ComponentActivity() {
     /** Rechecks Play ownership when the activity comes to the foreground. */
     @Inject
     lateinit var entitlements: EntitlementRepository
+
+    /** Opens Play checkout from the paywall on this activity. */
+    @Inject
+    lateinit var purchaseLauncher: PlayPurchaseLauncher
 
     private val externalOpenViewModel: ExternalOpenViewModel by viewModels()
 
@@ -71,6 +76,8 @@ class MainActivity : ComponentActivity() {
             PaperloomTheme(darkTheme = darkTheme) {
                 FirstRunHost(window = window) {
                     PaperloomApp(
+                        entitlement = entitlements.entitlement,
+                        onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
                         externalOpenViewModel = externalOpenViewModel,
                         onFinishActivity = { finish() }
                     )

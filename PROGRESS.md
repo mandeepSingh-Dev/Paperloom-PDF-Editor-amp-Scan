@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 13E, Codex):** **P13.5 Paywall, Feature locked, Welcome to Pro written, not
+  build-verified, not committed** (no Gradle sync needed). Build and run the 13E phone checks. Next in the plan:
+  **P13.6 Ads (optional)**. Phase 13 acceptance still needs a configured Play test build.
 - **Latest (2026-12-06, session 13D, Codex):** **P13.4 Billing core written, not build-verified, not committed**
   (Play Billing dependency added; **Gradle sync needed**). Build and run the 13D startup smoke checks. Next:
   **P13.5 Paywall, Feature locked, Welcome to Pro** in a fresh session.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `d971aac`. P13.4 done; next is
+  **P13.5 Paywall, Feature locked, Welcome to Pro**.
 - **Latest (2026-12-06, session 13C, Codex):** **P13.3 About & licenses written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 13C phone checks. Next: **P13.4 Billing core** in a fresh session.
   → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `62bbc8e`. P13.3 done; next is
@@ -199,6 +204,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ Build passed and works on the phone 2026-12-06 (owner).
 - 13D (Codex): P13.4 Billing core (Play catalog, verification, acknowledgement, pending state, cache and restore)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+- 13E (Codex): P13.5 Paywall, Feature locked, Welcome to Pro (Play pricing and restore, registry-based gating)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 13 checklist
 - [x] P13.1 Splash & first run
@@ -210,9 +218,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P13.3 About & licenses
   (Codex, 13C) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13C log).
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `62bbc8e`.
-- [ ] P13.4 Billing core
+- [x] P13.4 Billing core
   (Codex, 13D) — written 2026-12-06, not build-verified; startup smoke check owed (no purchase screen yet).
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `d971aac`.
 - [ ] P13.5 Paywall, Feature locked, Welcome to Pro
+  (Codex, 13E) — written 2026-12-06, not build-verified; phone and Play testing owed (steps in the 13E log).
 - [ ] P13.6 Ads (optional)
 - [ ] Phase 13 "Done when" (numbered licence-tester purchase, reinstall/Restore and refund checks at phase close)
 
@@ -356,9 +366,61 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-06 — P13.5 Paywall, Feature locked, Welcome to Pro (session 13E, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed P13.4 at `d971aac`
+  and recorded the owner's build and phone verification.
+- **Canvas:** used `Paywall.dc.html`, `FeatureLocked.dc.html`, `ProWelcome.dc.html` and the Tools PRO badges.
+  Used the mesh hero, close action, selectable plans, renewal disclosure, Restore and legal links, lock sheet
+  and welcome card. Displayed prices and trial eligibility are from Play. The sheet opens the actual requested
+  tool rather than the canvas's extreme compression example. Omitted the ad-for-access action and benefits
+  that have not shipped. All current registry Pro tools are still in development and the UI says so.
+- **Decisions:** Home PRO and Settings Go Pro open the same paywall. Registry `isPro` gates entry, configure
+  and Processing dispatch; existing Free tools remain usable. Tool availability is separate from ownership.
+  Checkout and Restore show Welcome after verified acquisition. Pending payment preserves current access.
+  Terms and Privacy use the bundled About documents. Launching checkout requires a current Play price and
+  eligible offer. The route retains the requested tool and any already-selected input references for Continue.
+- **What was built:**
+  - `app`: `PaywallViewModel.kt`, `PaywallScreen.kt` and `PaywallPlans.kt` handle Play offers, pending
+    payments, checkout, restore, errors and legal links. `PremiumSurfaces.kt` provides the hero, locked
+    sheet and Welcome. `strings.xml` carries Pro copy and price disclosures.
+  - `app`: `MainActivity.kt`, `PaperloomApp.kt`, `PaperloomNavHost.kt` and `ProNavigation.kt` wire the
+    checkout launcher, registry gate and success routing. `SettingsScreen.kt` and `SettingsProBanner.kt`
+    open the paywall and show active membership when verified.
+  - `feature:home`: `HomeEvent.kt`, `HomeViewModel.kt` and `HomeScreen.kt` connect the Home PRO action
+    and route Pro tiles to the app gate. `feature:tools`: `ToolsHubViewModel.kt` routes Pro tiles consistently.
+  - **Handoff:** this log and checklist, P13.5 plan entry, and the app, Home and Tools READMEs.
+- **Follow-ups (not this step):** P13.6 Ads is optional. A configured Play test build and license tester are
+  still needed to finish Phase 13 acceptance. Phase 12 acceptance remains open.
+- **Phone test:**
+  1. Open the paywall from Home's PRO badge and from Settings → Go Pro. In a build without billing setup,
+     check that unavailable and retry states appear, Terms and Privacy open offline, and Close returns.
+  2. From Tools, tap a PRO entry such as OCR. Check that the sheet names the tool and says it is in
+     development. Tap Not now to return to Tools, then reopen it and tap See Pro plans. Check that a free
+     entry such as Compress still opens and can process a PDF.
+  3. With a configured Play test build, check that available plan prices match checkout. On an eligible
+     account confirm the yearly trial and renewal amount; on an ineligible account confirm no trial is offered.
+     Cancel checkout and confirm the paywall remains usable.
+  4. Complete a pending-payment test and confirm pending does not grant Pro. After Play confirms payment,
+     confirm Welcome to Pro appears and the Settings card shows active membership. Check Continue returns
+     to the originating context. Check dark mode and larger text for the paywall and locked sheet.
+- **Phase 13 acceptance checks (pending):**
+  1. Buy a test plan as a Play license tester and verify that the app shows active Pro after confirmation.
+  2. Reinstall the Play test build with the same account. Tap Restore purchases and verify Pro is active.
+  3. Refund and revoke the test order in Play Console. Reopen the app after Play updates and verify Pro
+     is removed and the PRO tool entry shows the locked sheet again.
+- **Commit message:**
+  ```
+  P13.5: Paywall, Feature locked, Welcome to Pro (session 13E, Codex)
+
+  Connect Play pricing, checkout and restore to the paywall and Pro welcome.
+  Gate registry Pro tools across entry points while preserving free tools and tool availability.
+  ```
+
 ### 2026-12-06 — P13.4 Billing core (session 13D, Codex)
 - **Status:** written, not build-verified, not committed. Play Billing added with owner approval, so Gradle sync
   is needed. Reviewed P13.3 at `62bbc8e` and recorded the owner's build and phone verification.
+- **Update 2026-12-06:** owner confirms the build passed and it works on the phone; committed as `d971aac`.
+  P13.4 done; next is P13.5.
 - **Build fix 2026-12-06:** skip a lifetime offer when Play returns a null token; checkout requires a non-null token.
 - **Canvas:** no new screen for P13.4. Settings and paywall entry points retain the existing presentation.
 - **Decisions:** Play supplies localized monthly, yearly and lifetime prices. The seven-day trial appears only

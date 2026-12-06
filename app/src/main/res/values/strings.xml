@@ -74,4 +74,34 @@
     <string name="about_bouncy_castle_url" translatable="false">https://www.bouncycastle.org/licence.html</string>
     <string name="about_coroutines_url" translatable="false">https://github.com/Kotlin/kotlinx.coroutines/blob/master/LICENSE.txt</string>
     <string name="about_hilt_url" translatable="false">https://github.com/google/dagger/blob/master/LICENSE.txt</string>
+    <!-- Pro paywall and gated tool flow (P13.5). -->
+    <string name="paywall_close">Close paywall</string>
+    <string name="paywall_title">Paperloom Pro</string>
+    <string name="paywall_body">Pro tools such as OCR, digital signatures, and private vault are in development.</string>
+    <string name="paywall_view_plans">See Pro plans</string>
+    <string name="paywall_already_pro">Pro is active</string>
+    <string name="paywall_membership">View your Pro status</string>
+    <string name="paywall_pending">Google Play is processing your payment. Pro access starts when payment is confirmed.</string>
+    <string name="paywall_restore">Restore purchases</string>
+    <string name="paywall_restoring">Restoring purchases…</string>
+    <string name="paywall_privacy">Privacy</string>
+    <string name="paywall_monthly">Monthly</string>
+    <string name="paywall_yearly">Yearly</string>
+    <string name="paywall_lifetime">Lifetime</string>
+    <string name="paywall_monthly_terms">%1$s per month. Cancel anytime in Google Play.</string>
+    <string name="paywall_yearly_terms">%1$s per year. Cancel anytime in Google Play.</string>
+    <string name="paywall_trial_terms">%1$d days free, then %2$s per year. Cancel anytime in Google Play.</string>
+    <string name="paywall_lifetime_terms">One-time payment</string>
+    <string name="paywall_start_trial">Start free trial</string>
+    <string name="paywall_buy_monthly">Subscribe monthly</string>
+    <string name="paywall_buy_yearly">Subscribe yearly</string>
+    <string name="paywall_buy_lifetime">Buy lifetime</string>
+    <string name="paywall_locked_title">%1$s is a Pro tool</string>
+    <string name="paywall_locked_body">This tool requires a Paperloom Pro membership.</string>
+    <string name="paywall_tool_planned_title">%1$s is coming soon</string>
+    <string name="paywall_tool_planned_body">This Pro tool is in development and will appear in Tools when it is released.</string>
+    <string name="paywall_not_now">Not now</string>
+    <string name="paywall_welcome_title">Welcome to Pro</string>
+    <string name="paywall_welcome_body">Your Paperloom Pro membership is active. Pro tools will appear in Tools as they’re released.</string>
+    <string name="paywall_continue">Continue</string>
 </resources>

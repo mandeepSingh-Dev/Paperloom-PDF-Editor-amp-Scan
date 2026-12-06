@@ -65,3 +65,4 @@ The defaults are suggested identifiers. An empty or invalid licensing key leaves
 build needs the matching application ID, an active catalog and a configured license tester. The key is public
 verification material. Play handles payment, and Paperloom verifies receipts on the device. A successful query
 without an active purchase clears the local entitlement after Play applies the revocation.
+- **Phase 13 (P13.5, 2026-12-06, not build-verified):** Home PRO and Settings open the Play paywall. Registry Pro gating, the locked sheet and the success destination preserve tool context. Test checkout on a configured Play build.

@@ -25,16 +25,30 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.domain.billing.ProEntitlement
+import com.paperloom.pdf.core.domain.billing.ProOffer
 import com.paperloom.pdf.core.ui.component.BottomBarItem
 import com.paperloom.pdf.core.ui.component.PaperloomBottomBar
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.feature.viewer.ViewerRoute
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.intent.ExternalOpenViewModel
+import kotlinx.coroutines.flow.StateFlow
 
-/** The app's top-level UI: bottom tabs + current destination. */
+/**
+ * The app's top-level UI: bottom tabs and current destination.
+ *
+ * @param entitlement current Play ownership for tool gating.
+ * @param onPurchase launches checkout for a selected Play offer.
+ * @param modifier applied to the shell.
+ * @param externalOpenViewModel resolves incoming PDFs.
+ * @param onFinishActivity closes an externally opened viewer.
+ */
 @Composable
 fun PaperloomApp(
+    entitlement: StateFlow<ProEntitlement>,
+    onPurchase: suspend (ProOffer) -> AppResult<Unit>,
     modifier: Modifier = Modifier,
     externalOpenViewModel: ExternalOpenViewModel = hiltViewModel(),
     onFinishActivity: () -> Unit = {}
@@ -96,6 +110,8 @@ fun PaperloomApp(
         PaperloomNavHost(
             navController = navController,
             contentPadding = innerPadding,
+            entitlement = entitlement,
+            onPurchase = onPurchase,
             onBack = onBack
         )
     }

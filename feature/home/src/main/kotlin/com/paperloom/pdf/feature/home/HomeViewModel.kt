@@ -10,10 +10,9 @@
  *   viewer through the screen's `onOpenPdf` callback.
  * - **Recent:** the last [RECENT_ROWS] opened documents. While nothing has been opened yet, the
  *   newest PDFs on the phone fill the card, so Home isn't empty on first launch.
- * - Quick actions, popular tools and the Create sheet open their tool when the registry marks it
- *   built (P10.2, `HomeEffect.OpenTool`) and say "comes in a later update" otherwise; PRO and
- *   Search still say it. "Import from device" opens the system picker, keeps access and opens the
- *   viewer.
+ * - Quick actions, popular tools and the Create sheet route built tools and Pro entries through
+ *   the app. The PRO badge opens the paywall. Search and unreleased Free tools show coming-soon
+ *   feedback. "Import from device" opens the system picker, keeps access and opens the viewer.
  */
 package com.paperloom.pdf.feature.home
 
@@ -30,7 +29,6 @@ import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfThumbnailRequest
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolRegistry
-import com.paperloom.pdf.core.model.tool.ToolStatus
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.error.UiMessage
 import com.paperloom.pdf.core.ui.error.toUiMessage
@@ -110,16 +108,17 @@ class HomeViewModel @Inject constructor(
 
             is HomeEvent.ToolSelected -> openTool(event.tool.toolId)
 
-            // Paywall (Phase 13) and search (Phase 15) come later.
-            HomeEvent.Upgrade, HomeEvent.Search -> showMessage(R.string.home_soon)
+            HomeEvent.Upgrade -> sendEffect(HomeEffect.OpenPaywall)
+            HomeEvent.Search -> showMessage(R.string.home_soon)
 
             is HomeEvent.ErrorAction -> onErrorAction(event.action)
         }
     }
 
-    /** Opens [tool] when it is built, otherwise says it comes in a later update. */
+    /** Routes built tools and Pro entries to the app; free tools in development keep their message. */
     private fun openTool(tool: ToolId) {
-        if (ToolRegistry[tool].status == ToolStatus.Built) {
+        val registered = ToolRegistry[tool]
+        if (registered.isAvailable || registered.isPro) {
             sendEffect(HomeEffect.OpenTool(tool))
         } else {
             showMessage(R.string.home_soon)

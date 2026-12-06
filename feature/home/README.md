@@ -22,3 +22,4 @@ chips and the Create button, which opens a placeholder Create sheet.
 
 - **Status update (2026-12-04):** P5.4 and the Phase 10 Create sheet / Import changes build-verified and run on the
   owner's phone 2026-12-04.
+- **Phase 13 (P13.5, 2026-12-06, not build-verified):** The Home PRO action opens the app paywall, and Pro tool entries reach the registry gate even while their tools are in development.

@@ -73,7 +73,7 @@ class ToolsHubViewModel @Inject constructor(
 
     private fun onToolClicked(id: ToolId) {
         val tool = ToolRegistry[id]
-        if (tool.isAvailable) {
+        if (tool.isAvailable || tool.isPro) {
             sendEffect(ToolsHubEffect.OpenTool(id))
         } else {
             val toolName = UiText.Resource(tool.id.labelRes)

@@ -44,6 +44,8 @@ import com.paperloom.pdf.core.ui.R as UiR
  * Settings tab entry point.
  *
  * @param onAbout opens the About destination.
+ * @param onOpenPro opens the paywall.
+ * @param isPro whether to show active membership.
  * @param modifier positions the screen above the bottom navigation.
  * @param viewModel preferences and preview cache state.
  * @param extra optional build-specific rows, including the debug gallery.
@@ -51,6 +53,8 @@ import com.paperloom.pdf.core.ui.R as UiR
 @Composable
 internal fun SettingsScreen(
     onAbout: () -> Unit,
+    onOpenPro: () -> Unit,
+    isPro: Boolean,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
     extra: @Composable () -> Unit = {}
@@ -69,7 +73,10 @@ internal fun SettingsScreen(
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         snackbarHost = { AppSnackbarHost(host) }
     ) { padding ->
-        SettingsContent(state, viewModel::onEvent, onAbout, Modifier.padding(padding), extra)
+        SettingsContent(
+            state, viewModel::onEvent, onAbout, Modifier.padding(padding),
+            onOpenPro = onOpenPro, isPro = isPro, extra = extra
+        )
     }
     SettingsDialogs(state, viewModel::onEvent)
 }
@@ -80,6 +87,8 @@ private fun SettingsContent(
     onEvent: (SettingsEvent) -> Unit,
     onAbout: () -> Unit,
     modifier: Modifier = Modifier,
+    onOpenPro: (() -> Unit)? = null,
+    isPro: Boolean = false,
     extra: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
@@ -95,7 +104,11 @@ private fun SettingsContent(
             } else {
                 Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
                     val open: (SettingsPanel) -> Unit = { onEvent(SettingsEvent.Open(it)) }
-                    SettingsProBanner(enabled = !state.busy, onClick = { open(SettingsPanel.Pro) })
+                    SettingsProBanner(
+                        enabled = !state.busy,
+                        onClick = onOpenPro ?: { open(SettingsPanel.Pro) },
+                        isPro = isPro
+                    )
                     GeneralSettings(state.settings ?: AppSettings(), state.busy, open)
                     PrivacySettings(state, open)
                     HelpSettings(state.busy, open, onAbout)

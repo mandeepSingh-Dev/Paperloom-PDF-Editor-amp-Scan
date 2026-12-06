@@ -1,5 +1,5 @@
 /**
- * Settings membership card (:app). Displays the canvas entry for the upcoming Pro features.
+ * Settings membership card (:app). Displays the canvas membership entry.
  */
 package com.paperloom.pdf.settings
 
@@ -39,9 +39,15 @@ private const val GLASS_ALPHA = 0.18f
  * @param enabled whether the details can be opened.
  * @param onClick opens information about Pro.
  * @param modifier applied to the membership card.
+ * @param isPro whether the current account owns Pro.
  */
 @Composable
-internal fun SettingsProBanner(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+internal fun SettingsProBanner(
+    enabled: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    isPro: Boolean = false
+) {
     val spacing = PaperloomTheme.spacing
     val colors = PaperloomTheme.colors
     val gradients = PaperloomTheme.gradients
@@ -74,12 +80,12 @@ internal fun SettingsProBanner(enabled: Boolean, onClick: () -> Unit, modifier: 
             }
             Column(Modifier.weight(1f)) {
                 Text(
-                    stringResource(R.string.settings_pro),
+                    stringResource(if (isPro) R.string.paywall_already_pro else R.string.settings_pro),
                     color = colors.onGradient,
                     style = PaperloomTheme.typography.titleMedium
                 )
                 Text(
-                    stringResource(R.string.settings_pro_caption),
+                    stringResource(if (isPro) R.string.paywall_membership else R.string.paywall_view_plans),
                     color = colors.onGradient,
                     style = PaperloomTheme.typography.bodyMedium
                 )

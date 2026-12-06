@@ -69,6 +69,7 @@ import kotlinx.coroutines.launch
  * @param onOpenTool opens a built tool (quick actions, tool chips, Create sheet; P10.2). `:app`
  *   sends tools without files to their screen and the rest to the file picker.
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
+ * @param onUpgrade opens the paywall.
  */
 @Composable
 fun HomeScreen(
@@ -76,7 +77,8 @@ fun HomeScreen(
     onOpenPdf: (PdfDocumentRef) -> Unit,
     modifier: Modifier = Modifier,
     onOpenTool: (ToolId) -> Unit = {},
-    viewModel: HomeViewModel = hiltViewModel()
+    viewModel: HomeViewModel = hiltViewModel(),
+    onUpgrade: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -105,6 +107,7 @@ fun HomeScreen(
             }
 
             HomeEffect.OpenFiles -> currentOnOpenFiles()
+            HomeEffect.OpenPaywall -> onUpgrade()
 
             is HomeEffect.OpenViewer -> currentOnOpenPdf(effect.ref)
 

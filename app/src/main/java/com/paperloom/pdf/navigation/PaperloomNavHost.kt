@@ -40,8 +40,14 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.NavDestination.Companion.hierarchy
@@ -52,8 +58,12 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
 import com.paperloom.pdf.about.AboutScreen
+import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.domain.billing.ProEntitlement
+import com.paperloom.pdf.core.domain.billing.ProOffer
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolRegistry
 import com.paperloom.pdf.core.ui.component.AppTopBar
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
@@ -100,7 +110,9 @@ import com.paperloom.pdf.feature.tools.toolProcessingScreen
 import com.paperloom.pdf.feature.tools.toolResultScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
+import com.paperloom.pdf.premium.FeatureLockedSheet
 import com.paperloom.pdf.settings.SettingsScreen
+import kotlinx.coroutines.flow.StateFlow
 
 /**
  * Hosts every destination. Home is the start destination.
@@ -110,6 +122,8 @@ import com.paperloom.pdf.settings.SettingsScreen
  * padding keeps the screen sliding out from jumping when the viewer comes in.
  *
  * @param navController the app's single controller, created in `PaperloomApp`.
+ * @param entitlement current Play ownership for gating.
+ * @param onPurchase launches Play checkout from the paywall.
  * @param contentPadding the Scaffold's insets + bottom-bar padding, for the tab screens.
  * @param modifier applied to the NavHost.
  */
@@ -117,13 +131,31 @@ import com.paperloom.pdf.settings.SettingsScreen
 fun PaperloomNavHost(
     navController: NavHostController,
     contentPadding: PaddingValues,
+    entitlement: StateFlow<ProEntitlement>,
+    onPurchase: suspend (ProOffer) -> AppResult<Unit>,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { navController.popBackStack() }
 ) {
     val motion = PaperloomTheme.motion
     val padded = Modifier.padding(contentPadding)
     val openPdf: (PdfDocumentRef) -> Unit = { ref -> navController.navigateToViewer(ref) }
-    val openTool: (ToolId) -> Unit = { tool -> navController.openTool(tool) }
+    val ownership by entitlement.collectAsStateWithLifecycle()
+    var locked by rememberSaveable(stateSaver = proToolRequestSaver) { mutableStateOf<ProToolRequest?>(null) }
+    val canOpen: (ProToolRequest) -> Boolean = { request ->
+        val registered = ToolRegistry[request.tool]
+        val needsSheet = registered.isPro && (!entitlement.value.isPro || !registered.isAvailable)
+        if (needsSheet) locked = request
+        !needsSheet
+    }
+    val access: (ProToolRequest) -> Unit = { request ->
+        if (canOpen(request)) navController.resumeTool(request)
+    }
+    val start: ToolStart = { tool, files, options ->
+        if (canOpen(ProToolRequest(tool, files, ProToolEntry.Configure))) {
+            navController.navigateToToolProcessing(tool, files, options)
+        }
+    }
+    val openTool: (ToolId) -> Unit = { tool -> access(ProToolRequest(tool, emptyList(), ProToolEntry.Start)) }
     NavHost(
         navController = navController,
         startDestination = HomeRoute,
@@ -141,7 +173,8 @@ fun PaperloomNavHost(
                 onOpenFiles = { navController.navigateToTopLevel(TopLevelDestination.Files) },
                 onOpenPdf = openPdf,
                 modifier = padded,
-                onOpenTool = openTool
+                onOpenTool = openTool,
+                onUpgrade = { navController.openProPaywall() }
             )
         }
         composable<FilesRoute> {
@@ -154,7 +187,12 @@ fun PaperloomNavHost(
         }
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
         composable<SettingsRoute> {
-            SettingsScreen(onAbout = { navController.navigate(SettingsAboutRoute) }, modifier = padded) {
+            SettingsScreen(
+                onAbout = { navController.navigate(SettingsAboutRoute) },
+                onOpenPro = { navController.openProPaywall() },
+                isPro = ownership.isPro,
+                modifier = padded
+            ) {
                 DebugMenuEntries(onNavigate = { route -> navController.navigate(route) })
             }
         }
@@ -180,9 +218,29 @@ fun PaperloomNavHost(
         // Form fill (P12.3, feature:sign): pushed, edge to edge, no bottom bar.
         formFillScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
-        toolDestinations(navController, motion)
+        toolDestinations(navController, motion, access, start)
+        proDestinations(navController, onPurchase, access)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
+    }
+    locked?.let { request ->
+        val tool = ToolRegistry[request.tool]
+        if (ownership.isPro && tool.isAvailable) {
+            LaunchedEffect(request) {
+                locked = null
+                access(request)
+            }
+        } else {
+            FeatureLockedSheet(
+                tool = tool,
+                isPro = ownership.isPro,
+                onPlans = {
+                    locked = null
+                    navController.openProPaywall(request)
+                },
+                onDismiss = { locked = null }
+            )
+        }
     }
 }
 
@@ -201,20 +259,25 @@ fun PaperloomNavHost(
  * (Phase 10) never reach configure: [openTool] opens their screen, and a finished run pops it with
  * `popCreateToolFlow`.
  */
-private fun NavGraphBuilder.toolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+private fun NavGraphBuilder.toolDestinations(
+    navController: NavHostController,
+    motion: PaperloomMotion,
+    access: (ProToolRequest) -> Unit,
+    start: ToolStart
+) {
     toolPickerScreen(
         motion = motion,
         onClose = { navController.popBackStack() },
-        onFilesPicked = { tool, files -> navController.openConfigure(tool, files) }
+        onFilesPicked = { tool, files -> access(ProToolRequest(tool, files, ProToolEntry.Configure)) }
     )
-    pagesToolDestinations(navController, motion)
-    securityToolDestinations(navController, motion)
-    createToolDestinations(navController, motion)
+    pagesToolDestinations(navController, motion, start)
+    securityToolDestinations(navController, motion, start)
+    createToolDestinations(navController, motion, start)
     toolConfigureScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
         onChangeFiles = { tool, files -> navController.returnToToolPicker(tool, files) },
-        onStart = { tool, files -> navController.navigateToToolProcessing(tool, files) }
+        onStart = { tool, files -> start(tool, files, ToolOptions.None) }
     )
     toolProcessingScreen(
         motion = motion,
@@ -243,13 +306,7 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
             navController.navigateToTopLevel(TopLevelDestination.Home)
         },
         onOpen = { ref -> navController.navigateToViewer(ref) },
-        onContinueWith = { tool, files ->
-            if (ToolRegistry[tool].isMultiSelect) {
-                navController.navigateToToolPicker(tool, files)
-            } else {
-                navController.openConfigure(tool, files)
-            }
-        }
+        onContinueWith = { tool, files -> access(ProToolRequest(tool, files, ProToolEntry.Continue)) }
     )
 }
 
@@ -259,7 +316,11 @@ private fun NavGraphBuilder.toolDestinations(navController: NavHostController, m
  * the screen's `ToolOptions` to Processing; Merge's "Add files" replaces the flow with a fresh
  * picker that has the current files preselected in the current order. Back returns to the picker.
  */
-private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+private fun NavGraphBuilder.pagesToolDestinations(
+    navController: NavHostController,
+    motion: PaperloomMotion,
+    start: ToolStart
+) {
     mergeScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
@@ -267,22 +328,22 @@ private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostControll
             if (!navController.popToolFlow()) navController.popPagesToolFlow()
             navController.navigateToToolPicker(tool, files)
         },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     extractScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     splitScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     organizeScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
 }
 
@@ -292,31 +353,35 @@ private fun NavGraphBuilder.pagesToolDestinations(navController: NavHostControll
  * (Protect / Unlock carry only a `ToolSecretStore` handle, ADR-010). Back returns to the picker.
  * Watermark (P12.4) and Page Numbers (P12.5) use the same module and Processing flow.
  */
-private fun NavGraphBuilder.securityToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+private fun NavGraphBuilder.securityToolDestinations(
+    navController: NavHostController,
+    motion: PaperloomMotion,
+    start: ToolStart
+) {
     compressScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     protectScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     unlockScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     watermarkScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     pageNumbersScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
 }
 
@@ -326,21 +391,25 @@ private fun NavGraphBuilder.securityToolDestinations(navController: NavHostContr
  * (picture URIs travel inside the options). Scan's E60 fallback replaces the Scan screen with
  * Images to PDF.
  */
-private fun NavGraphBuilder.createToolDestinations(navController: NavHostController, motion: PaperloomMotion) {
+private fun NavGraphBuilder.createToolDestinations(
+    navController: NavHostController,
+    motion: PaperloomMotion,
+    start: ToolStart
+) {
     imagesToPdfScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     blankPdfScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) }
+        onStart = start
     )
     scanScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = { tool, files, options -> navController.navigateToToolProcessing(tool, files, options) },
+        onStart = start,
         onOpenImagesToPdf = {
             navController.popBackStack()
             navController.navigateToCreateTool(ToolId.ImagesToPdf)
@@ -354,7 +423,7 @@ private fun NavGraphBuilder.createToolDestinations(navController: NavHostControl
  * signature screen without a file for now; P12.2 (placement) will send it through the picker.
  * Since P12.2 it does: Fill & Sign takes one file, so it reaches the picker like Annotate.
  */
-private fun NavHostController.openTool(tool: ToolId) {
+internal fun NavHostController.openTool(tool: ToolId) {
     if (ToolRegistry[tool].minFiles > 0 || !navigateToCreateTool(tool)) {
         navigateToToolPicker(tool)
     }
@@ -368,7 +437,7 @@ private fun NavHostController.openTool(tool: ToolId) {
  * P12.2: Fill & Sign opens with the picked file for placement, replacing the picker like Annotate.
  * P12.3: Form fill opens with the picked file the same way.
  */
-private fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
+internal fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
     val first = files.firstOrNull()
     if (tool == ToolId.Annotate && first != null) {
         popToolFlow()
