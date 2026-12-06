@@ -59,7 +59,9 @@ internal fun ViewerHorizontalPages(
             userScrollEnabled = state.selection == null
         ) {
             items(count = state.pageCount, key = { it }) { index ->
-                val width = minOf(slotWidth - spacing.md * 2, availableHeight * state.pages[index].aspectRatio)
+                val aspect = state.pages[index].aspectRatio
+                val displayedAspect = if (state.viewTurns % 2 == 0) aspect else 1f / aspect
+                val width = minOf(slotWidth - spacing.md * 2, availableHeight * displayedAspect)
                 Box(modifier = Modifier.width(slotWidth).fillMaxHeight(), contentAlignment = Alignment.Center) {
                     Box(Modifier.width(width.coerceAtLeast(spacing.xxs))) { page(index) }
                 }

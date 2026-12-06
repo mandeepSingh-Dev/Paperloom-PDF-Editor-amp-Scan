@@ -83,7 +83,9 @@ internal fun ViewerTopBar(
     onTool: ((ViewerTool) -> Unit)?,
     modifier: Modifier = Modifier,
     readerColors: ReaderColors? = null,
-    currentPageBookmarked: Boolean = false
+    currentPageBookmarked: Boolean = false,
+    showMore: Boolean = false,
+    onMoreEvent: (ViewerEvent) -> Unit = {}
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -115,12 +117,15 @@ internal fun ViewerTopBar(
                     val saved = tool == ViewerTool.Bookmark && currentPageBookmarked
                     val icon = if (saved) R.drawable.ic_viewer_bookmark_saved else tool.icon
                     val label = if (saved) R.string.viewer_cd_bookmark_saved else tool.label
-                    AppIconButton(
-                        icon = painterResource(icon),
-                        contentDescription = stringResource(label),
-                        onClick = { onTool(tool) },
-                        tint = ink
-                    )
+                    Box {
+                        AppIconButton(
+                            icon = painterResource(icon),
+                            contentDescription = stringResource(label),
+                            onClick = { onTool(tool) },
+                            tint = ink
+                        )
+                        if (tool == ViewerTool.More && showMore) ViewerMoreMenu(currentPageBookmarked, onMoreEvent)
+                    }
                 }
             }
         }

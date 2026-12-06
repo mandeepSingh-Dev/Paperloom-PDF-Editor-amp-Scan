@@ -754,6 +754,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification) — *Canvas:* `ReadAloud`
   *As built (15F, 2026-12-06, not build-verified):* Viewer reads PDFs with offline Android TTS, sentence highlights, speed and voice controls, and a foreground media-session notification.
 - P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`
+  *As built (15G, 2026-12-06, not build-verified):* Viewer More exposes reuse of tool and file actions, view rotation, local PDF link jumps and confirmation before opening validated full web addresses.
 - P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `SettingsGroup`
 - P15.9 Global search (names first; optional background text index) — *Canvas:* `Search`
 

@@ -62,7 +62,11 @@ data class ViewerUiState(
     val showReaderSettings: Boolean = false,
     val readerError: UiMessage? = null,
     val contents: ViewerContentsState = ViewerContentsState(),
-    val readAloud: ReadAloudState? = null
+    val readAloud: ReadAloudState? = null,
+    val showMore: Boolean = false,
+    val showDocumentInfo: Boolean = false,
+    val webLink: ViewerWebLink? = null,
+    val viewTurns: Int = 0
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size

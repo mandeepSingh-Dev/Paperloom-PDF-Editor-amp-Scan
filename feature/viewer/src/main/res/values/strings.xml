@@ -130,4 +130,20 @@
     <string name="viewer_speech_voice_selected">%1$s · Selected</string>
     <string name="viewer_speech_error">%1$s (%2$s)</string>
     <string name="viewer_speech_no_voice">Read aloud needs an installed offline text-to-speech voice.</string>
+    <string name="viewer_more_protect">Protect</string>
+    <string name="viewer_more_bookmark">Bookmark this page</string>
+    <string name="viewer_more_share">Share</string>
+    <string name="viewer_more_print">Print</string>
+    <string name="viewer_more_copy">Save a copy</string>
+    <string name="viewer_more_rotate">Rotate view</string>
+    <string name="viewer_more_info">Document info</string>
+    <string name="viewer_more_saved">PDF copy saved.</string>
+    <string name="viewer_more_error">%1$s (%2$s)</string>
+    <string name="viewer_link_title">Open this link?</string>
+    <string name="viewer_link_browser">This opens the link outside Paperloom.</string>
+    <string name="viewer_link_check">Check the address before you sign in or pay.</string>
+    <string name="viewer_link_open">Open link</string>
+    <string name="viewer_link_copy">Copy link</string>
+    <string name="viewer_link_unsupported">Paperloom can only open standard web links from a PDF.</string>
+    <string name="viewer_link_unavailable">Unable to open or copy this link.</string>
 </resources>

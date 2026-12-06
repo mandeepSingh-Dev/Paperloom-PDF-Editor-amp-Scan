@@ -10,6 +10,7 @@
  */
 package com.paperloom.pdf.core.domain.file
 
+import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.model.file.FileAccessMode
 import com.paperloom.pdf.core.model.file.FileChange
@@ -91,6 +92,10 @@ interface FileRepository {
      *   E02 `PermissionLost` (target grant revoked).
      */
     suspend fun saveCopy(source: File, target: SaveTarget): AppResult<PdfDocumentRef>
+
+    /** Streams [source] into a newly selected PDF [target], or returns a file I/O error. */
+    suspend fun copyDocument(source: PdfDocumentRef, target: PdfDocumentRef): AppResult<Unit> =
+        AppResult.Failure(AppError.WriteFailed())
 
     /**
      * Looks for a PDF called [displayName] in the folder [SaveTarget.Downloads] saves to, so

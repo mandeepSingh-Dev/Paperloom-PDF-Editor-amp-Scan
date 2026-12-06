@@ -12,6 +12,7 @@ import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import kotlinx.serialization.Serializable
@@ -52,7 +53,8 @@ fun NavGraphBuilder.viewerScreen(
     onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     onOcr: (PdfDocumentRef) -> Unit = {},
-    onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> }
+    onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> },
+    onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> }
 ) {
     composable<ViewerRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -65,7 +67,8 @@ fun NavGraphBuilder.viewerScreen(
             onAnnotate = onAnnotate,
             onSign = onSign,
             onOcr = onOcr,
-            onHighlightSelection = onHighlightSelection
+            onHighlightSelection = onHighlightSelection,
+            onMoreTool = onMoreTool
         )
     }
 }

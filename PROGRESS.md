@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15G, Codex):** **P15.7 More menu + Link confirm written, not build-verified,
+  not committed** (no Gradle sync needed). Build and run the 15G phone checks. Next: **P15.8 Library upgrades**.
+  Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
 - **Latest (2026-12-06, session 15F, Codex):** **P15.6 Read aloud written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 15F phone checks. Next: **P15.7 More menu + Link confirm**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `ee20336`. Next is **P15.7**.
 - **Latest (2026-12-06, session 15E, Codex):** **P15.5 Outline + My bookmarks written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 15E phone checks. Next: **P15.6 Read aloud**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
@@ -266,6 +270,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15F (Codex): P15.6 Read aloud (offline TTS, sentence highlights and Android media controls)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15G (Codex): P15.7 More menu + Link confirm (Viewer actions, local jumps and confirmed web URLs)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
@@ -282,9 +290,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P15.5 Outline + My bookmarks
   (Codex, 15E) — written 2026-12-06, not build-verified; outline navigation and bookmark persistence checks owed.
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `164ff59`.
-- [ ] P15.6 Read aloud
+- [x] P15.6 Read aloud
   (Codex, 15F) — written 2026-12-06, not build-verified; playback, voice and media-notification phone tests owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `ee20336`.
 - [ ] P15.7 More menu + Link confirm
+  (Codex, 15G) — written 2026-12-06, not build-verified; menu actions, web confirmation and rotated hits owed.
+- [ ] P15.8 Library upgrades
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -458,9 +469,47 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P15.7 More menu + Link confirm (session 15G, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `ee20336` and
+  recorded the owner's P15.6 build and phone verification.
+- **Canvas:** used the More anchor, three action tiles, and full-address confirmation sheet from local
+  `MoreMenu.dc.html` and `LinkConfirm.dc.html`. The Document info sheet shows the Viewer summary.
+  Canvas Translate and full document metadata remain scheduled for Phase 18.
+- **Decisions:** reuse the app's Pages and Protect routes and share/print helpers. Save a copy uses the system
+  document picker and copies the PDF bytes. Print requires printing permission and an unencrypted input readable
+  by Android's print spooler. Rotate view turns the page and its overlays together in memory. Local links jump
+  in Viewer. Only valid HTTP(S) URLs with a host and no embedded credentials reach the full-address sheet.
+- **What was built:**
+  - App: `PaperloomNavHost.kt` wires More actions into normal tool access; `README.md` records the routing.
+  - Model: `PdfLink.kt` models bounds, local targets and redacted web targets; `README.md` records the model.
+  - Domain: `PdfLinkRepository.kt` defines page link reads; `FileRepository.kt` defines a direct document copy;
+    `README.md` records both contracts.
+  - Data: `ContentFileRepository.kt` streams the original PDF to the chosen document; `README.md` records it.
+  - PDF: `PdfBoxLinkRepository.kt` reads PDF link rectangles and resolves their targets; `PdfModule.kt` binds it;
+    `README.md` records link extraction.
+  - Viewer: `ViewerMoreActions.kt` defines actions, permission checks, link hits and URL validation;
+    `ViewerMoreMenu.kt` renders the menu and link sheet; `ViewerMorePlatform.kt` dispatches explicit link actions;
+    `ViewerPageRotation.kt` turns page layouts; `ViewerPages.kt` maps taps and applies rotation;
+    `ViewerHorizontalPages.kt` fits rotated pages. `ViewerChrome.kt` anchors the menu; `ViewerScreen.kt` handles
+    copy, sharing, printing and sheets; `ViewerViewModel.kt` drives actions; `ViewerUiState.kt` carries state;
+    `ViewerNavigation.kt` exposes tool routes; `ViewerThumbnails.kt` routes Organize directly. `strings.xml` adds
+    labels; `ic_viewer_protect.xml` supplies the Protect icon; `README.md` records the flows.
+- **Follow-ups:** P15.8 Library upgrades is next. Phase 14 remains deferred.
+- **Phone test:**
+  1. From Viewer More, open Annotate, Pages and Protect for the current PDF. Also open Organize from the thumbnail grid.
+  2. Try Bookmark, Read aloud and Document info. Share to the chooser, print a plain PDF to the Android preview,
+     and save a separate copy to a location you choose. Reopen the copy. Verify protected printing gives an error.
+  3. Rotate view four times in vertical and horizontal layouts. Check the original file is unchanged and a link or
+     selection stays aligned after rotation and zoom.
+  4. Tap an external HTTPS link containing a path, query and fragment. Verify the full address, copy the link, cancel
+     once, then explicitly open it. Try a local page link, and verify a file or custom-scheme action never launches.
+- **Commit message:** `P15.7: More menu + Link confirm (session 15G, Codex)`
+
 ### 2026-12-06 — P15.6 Read aloud (session 15F, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `164ff59` and
   recorded the owner's P15.5 build and phone verification.
+- **Update 2026-12-06:** owner confirms P15.6 passed the build and works on the phone; committed as `ee20336`.
+  P15.6 done; next is P15.7.
 - **Canvas:** used local `ReadAloud.dc.html` for the mesh player, sentence overlay, controls, speed and Voice picker.
   The player starts from the existing Reader sheet. Its subtitle uses the page number; notification metadata stays generic.
 - **Decisions:** reuse the one-page PDF text read and its extraction permissions. Start at the current page and

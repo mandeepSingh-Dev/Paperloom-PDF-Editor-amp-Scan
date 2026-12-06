@@ -274,7 +274,8 @@ fun PaperloomNavHost(
                     effect.selection.pageIndex,
                     effect.selection.lines
                 )
-            }
+            },
+            onMoreTool = { tool, ref -> access(ProToolRequest(tool, listOf(ref), ProToolEntry.Configure)) }
         )
         // Annotate (P11.3, feature:annotate): pushed, edge to edge, no bottom bar.
         annotateScreen(motion = motion, onClose = { navController.popBackStack() })

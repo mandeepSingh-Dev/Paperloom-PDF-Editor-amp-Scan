@@ -122,6 +122,19 @@ internal class ContentFileRepository @Inject constructor(
         }
     }
 
+    /** Streams an open PDF into the new document returned by the system save picker. */
+    override suspend fun copyDocument(source: PdfDocumentRef, target: PdfDocumentRef): AppResult<Unit> =
+        io("copyDocument", write = true) {
+            require(source != target)
+            val input = resolver.openInputStream(source.uri.toUri()) ?: throw FileNotFoundException("No input")
+            input.use { stream ->
+                val output = openOutput(target.uri.toUri(), "wt") ?: openOutput(target.uri.toUri(), "w")
+                    ?: throw FileNotFoundException("No output")
+                output.use { stream.copyTo(it) }
+            }
+            Unit
+        }
+
     override suspend fun findInDownloads(displayName: String): AppResult<PdfDocumentRef?> =
         FileNameValidator.normalizePdfName(displayName).flatMap { name ->
             io("findInDownloads") { downloads.find(name) }

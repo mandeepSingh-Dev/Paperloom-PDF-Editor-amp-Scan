@@ -109,7 +109,11 @@ internal fun ViewerPageList(
             }
             .pointerInput(zoom) {
                 detectTapGestures(
-                    onTap = { currentOnEvent(ViewerEvent.ToggleBars) },
+                    onTap = { position ->
+                        val hit = pagePositions.selectionAt(position)
+                        if (hit != null) currentOnEvent(ViewerMoreEvent.PageTapped(hit.pageIndex, hit.x, hit.y))
+                        else currentOnEvent(ViewerEvent.ToggleBars)
+                    },
                     onLongPress = { position ->
                         if (canSelectText) pagePositions.selectionAt(position)?.let { currentOnEvent(it) }
                     },
@@ -188,7 +192,7 @@ private fun ViewerPageItem(
     val selectTextLabel = stringResource(R.string.viewer_selection_start)
     val detailModel = if (detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null
     val treatment = state.reader.theme.takeUnless { it == ReaderTheme.DEFAULT }?.colors()
-    Box(modifier = modifier) {
+    Box(modifier = modifier.rotatePageView(state.viewTurns)) {
         DisposableEffect(index) {
             onDispose { pagePositions.pages.remove(index) }
         }

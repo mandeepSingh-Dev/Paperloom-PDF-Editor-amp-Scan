@@ -89,3 +89,5 @@ setup when exercising a published consent message.
 - **Phase 15 (P15.2, 2026-12-06, not build-verified):** Opens Annotate with the Viewer selection bounds.
 
 - **Phase 15 (P15.4, 2026-12-06, not build-verified):** Keeps startup on the branded surface until stored appearance is ready and matches the activity backdrop and system icons.
+
+- **Phase 15 (P15.7, 2026-12-06, not build-verified):** Routes Viewer More Pages and Protect through existing tool access.

@@ -38,6 +38,8 @@ import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.library.ReadingPosition
 import com.paperloom.pdf.core.model.pdf.DocumentPages
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.pdf.PdfLinkTarget
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.state.BaseViewModel
@@ -67,7 +69,8 @@ class ViewerViewModel @Inject constructor(
     private val secrets: ToolSecretStore,
     private val settings: SettingsRepository,
     private val contentsController: ViewerContentsController,
-    private val speech: ReadAloudBridge
+    private val speech: ReadAloudBridge,
+    private val moreActions: ViewerMoreActions
 ) : BaseViewModel<ViewerUiState, ViewerEvent, ViewerEffect>(
     ViewerUiState(document = PdfDocumentRef(savedStateHandle.toRoute<ViewerRoute>().documentUri))
 ) {
@@ -98,6 +101,7 @@ class ViewerViewModel @Inject constructor(
     private var zoom = 1f
 
     private val readerWrites = Mutex()
+    private var tapJob: Job? = null
     private var loadJob: Job? = null
     private var saveJob: Job? = null
 
@@ -165,7 +169,11 @@ class ViewerViewModel @Inject constructor(
                 selection.clear()
             }
 
-            ViewerEvent.Paused -> saveNow()
+            ViewerEvent.Paused -> {
+                tapJob?.cancel()
+                moreActions.releaseLinks()
+                saveNow()
+            }
 
             ViewerEvent.Back -> if (currentState.selection != null) {
                 selection.clear()
@@ -179,6 +187,8 @@ class ViewerViewModel @Inject constructor(
                 selection.clear()
                 onTool(event.tool)
             }
+
+            is ViewerMoreEvent -> onMoreEvent(event)
 
             is ViewerSpeechEvent -> onSpeechEvent(event)
 
@@ -263,7 +273,9 @@ class ViewerViewModel @Inject constructor(
      * later steps. P12.2: Sign opens Fill & Sign the same way as Annotate.
      */
     private fun onTool(tool: ViewerTool) {
+        tapJob?.cancel()
         when (tool) {
+            ViewerTool.More -> setState { copy(showMore = true) }
             ViewerTool.Bookmark -> contentsController.toggleBookmark(currentState.currentPage)
             ViewerTool.Outline -> contentsController.open(unlocker.openPassword)
             ViewerTool.Reader -> setState { copy(showReaderSettings = true, readerError = null) }
@@ -279,7 +291,87 @@ class ViewerViewModel @Inject constructor(
                 }
                 sendEffect(effect)
             }
-            else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+        }
+    }
+
+    /** Handles one request from More or the link confirmation sheet. */
+    private fun onMoreEvent(event: ViewerMoreEvent) {
+        when (event) {
+            ViewerMoreEvent.Dismiss -> setState { copy(showMore = false, showDocumentInfo = false, webLink = null) }
+            is ViewerMoreEvent.Select -> selectMore(event.action)
+            is ViewerMoreEvent.PageTapped -> checkLink(event)
+            ViewerMoreEvent.OpenLink, ViewerMoreEvent.CopyLink -> currentState.webLink?.let {
+                setState { copy(webLink = null) }
+                sendEffect(ViewerMoreEffect.Link(it, event == ViewerMoreEvent.CopyLink))
+            }
+
+            is ViewerMoreEvent.SaveTo -> viewModelScope.launch {
+                reportMoreResult(moreActions.copy(document, event.destination)) {
+                    sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_more_saved)))
+                }
+            }
+        }
+    }
+
+    private fun selectMore(action: MoreAction) {
+        setState { copy(showMore = false, showThumbnails = false) }
+        when (action) {
+            MoreAction.Annotate -> onTool(ViewerTool.Annotate)
+            MoreAction.Bookmark -> onTool(ViewerTool.Bookmark)
+            MoreAction.Pages -> sendEffect(ViewerMoreEffect.Tool(ToolId.Organize))
+            MoreAction.Protect -> sendEffect(ViewerMoreEffect.Tool(ToolId.Protect))
+            MoreAction.ReadAloud -> onSpeechEvent(ViewerSpeechEvent.Start)
+            MoreAction.SaveCopy -> sendEffect(ViewerMoreEffect.ChooseCopy(currentState.title))
+            MoreAction.Rotate -> setState {
+                copy(viewTurns = (viewTurns + 1) % VIEW_TURN_COUNT, jumpToPage = currentPage)
+            }
+            MoreAction.Info -> setState { copy(showDocumentInfo = true) }
+            MoreAction.Share -> viewModelScope.launch {
+                reportMoreResult(moreActions.share(document)) { sendEffect(ViewerMoreEffect.Share(it)) }
+            }
+
+            MoreAction.Print -> viewModelScope.launch {
+                reportMoreResult(moreActions.print(document, unlocker.openPassword)) {
+                    sendEffect(ViewerMoreEffect.Print(currentState.title, it))
+                }
+            }
+        }
+    }
+
+    private fun checkLink(event: ViewerMoreEvent.PageTapped) {
+        tapJob?.cancel()
+        if (currentState.selection != null || currentState.search != null) {
+            onEvent(ViewerEvent.ToggleBars)
+            return
+        }
+        tapJob = viewModelScope.launch {
+            when (val target = moreActions.hit(document, unlocker.openPassword, event)) {
+                null -> onEvent(ViewerEvent.ToggleBars)
+                is PdfLinkTarget.Page -> {
+                    setState { copy(currentPage = target.index, jumpToPage = target.index) }
+                    scheduleSave()
+                }
+                is PdfLinkTarget.Web -> {
+                    val safe = validatedWebLink(target.address)
+                    if (safe == null) unavailableLink() else setState { copy(webLink = safe) }
+                }
+                PdfLinkTarget.Unsupported -> unavailableLink()
+            }
+        }
+    }
+
+    private fun unavailableLink() {
+        sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_link_unsupported)))
+    }
+
+    private fun <T> reportMoreResult(result: AppResult<T>, success: (T) -> Unit) {
+        when (result) {
+            is AppResult.Success -> success(result.value)
+            is AppResult.Failure -> {
+                val message = result.error.toUiMessage()
+                sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_more_error,
+                    listOf(message.body, message.codeLabel))))
+            }
         }
     }
 
@@ -420,6 +512,7 @@ class ViewerViewModel @Inject constructor(
 
     /** Zoom limits and save timing, shared with the screen's gesture code. */
     companion object {
+        private const val VIEW_TURN_COUNT = 4
         /** Fit width. */
         const val MIN_ZOOM = 1f
 

@@ -82,7 +82,7 @@ internal fun ViewerThumbnails(
                 title = stringResource(R.string.viewer_thumbnails_title),
                 subtitle = subtitle,
                 onBack = { onEvent(ViewerEvent.ThumbnailsClosed) },
-                onOrganize = { onEvent(ViewerEvent.ToolSelected(ViewerTool.More)) }
+                onOrganize = { onEvent(ViewerMoreEvent.Select(MoreAction.Pages)) }
             )
             LazyVerticalGrid(
                 columns = GridCells.Fixed(ThumbnailConfig.COLUMNS),

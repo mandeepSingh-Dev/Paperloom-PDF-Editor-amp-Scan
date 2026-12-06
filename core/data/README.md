@@ -28,3 +28,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
 - **Phase 15 (P15.3, 2026-12-06, not build-verified):** Stores Reader preferences in DataStore and defaults cleanly for existing installations.
 
 - **Phase 15 (P15.5, 2026-12-06, not build-verified):** Persists per-document personal bookmarks using hashed keys in existing Preferences DataStore.
+
+- **Phase 15 (P15.7, 2026-12-06, not build-verified):** Streams a PDF into the Android save picker target.

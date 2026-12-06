@@ -43,3 +43,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 15 (P15.2, 2026-12-06, not build-verified):** Exposes a page text and glyph read for Viewer selection.
 
 - **Phase 15 (P15.5, 2026-12-06, not build-verified):** Exposes the embedded document outline and local personal bookmark contracts.
+
+- **Phase 15 (P15.7, 2026-12-06, not build-verified):** Defines per-page link reads and streaming document-to-document copies.

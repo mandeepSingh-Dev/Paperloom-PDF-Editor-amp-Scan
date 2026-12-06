@@ -18,6 +18,8 @@
 package com.paperloom.pdf.feature.viewer
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -41,6 +43,7 @@ import androidx.compose.foundation.layout.statusBarsIgnoringVisibility
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -63,6 +66,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.settings.ReaderLayout
 import com.paperloom.pdf.core.model.settings.ReaderTheme
+import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.ui.component.AppBottomSheet
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.PdfPageImage
@@ -71,6 +76,9 @@ import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.state.CollectEffects
+import com.paperloom.pdf.core.ui.system.PDF_MIME_TYPE
+import com.paperloom.pdf.core.ui.system.printPdf
+import com.paperloom.pdf.core.ui.system.sharePdf
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.feature.viewer.speech.ReadAloudPlayer
@@ -97,13 +105,17 @@ fun ViewerScreen(
     onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     viewModel: ViewerViewModel = hiltViewModel(),
     onOcr: (PdfDocumentRef) -> Unit = {},
-    onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> }
+    onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> },
+    onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> }
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     // Snackbars are shown from this scope so they never block the effect collector.
     val scope = rememberCoroutineScope()
+    val copyPicker = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(PDF_MIME_TYPE)) {
+        if (it != null) viewModel.onEvent(ViewerMoreEvent.SaveTo(PdfDocumentRef(it.toString())))
+    }
     val currentOnBack by rememberUpdatedState(onBack)
     val currentOnAnnotate by rememberUpdatedState(onAnnotate)
     val currentOnSign by rememberUpdatedState(onSign)
@@ -147,6 +159,18 @@ fun ViewerScreen(
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
+            is ViewerMoreEffect -> when (effect) {
+                is ViewerMoreEffect.Tool -> onMoreTool(effect.tool, state.document)
+                is ViewerMoreEffect.Share -> sharePdf(context, effect.uri, { message ->
+                    scope.launch { snackbarHostState.showSnackbar(message) }
+                })
+                is ViewerMoreEffect.Print -> printPdf(context, scope, effect.title, effect.writer)
+                is ViewerMoreEffect.ChooseCopy -> copyPicker.launch(effect.name)
+                is ViewerMoreEffect.Link -> if (!runViewerLinkAction(context, effect)) {
+                    scope.launch { snackbarHostState.showSnackbar(context.getString(R.string.viewer_link_unavailable)) }
+                }
+            }
+
             is ViewerEffect.ShowMessage -> {
                 val message = effect.message.asString(context)
                 scope.launch { snackbarHostState.showSnackbar(message) }
@@ -177,6 +201,16 @@ fun ViewerScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         ViewerContent(state = state, onEvent = viewModel::onEvent)
+        state.webLink?.let { ViewerLinkConfirm(it, viewModel::onEvent) }
+        if (state.showDocumentInfo) {
+            AppBottomSheet(
+                title = stringResource(R.string.viewer_more_info),
+                onDismissRequest = { viewModel.onEvent(ViewerMoreEvent.Dismiss) }
+            ) {
+                Text(state.title, style = PaperloomTheme.typography.titleMedium)
+                state.subtitle?.let { Text(it.asString(), color = PaperloomTheme.colors.contentMuted) }
+            }
+        }
         if (state.showReaderSettings) {
             ViewerReaderSheet(state.reader, state.keepScreenOn, state.readerError, viewModel::onEvent)
         }
@@ -307,7 +341,9 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
                 onBack = { onEvent(ViewerEvent.Back) },
                 onTool = onTool.takeIf { state.selection == null },
                 readerColors = readerColors,
-                currentPageBookmarked = state.contents.bookmarks?.contains(state.currentPage) == true
+                currentPageBookmarked = state.contents.bookmarks?.contains(state.currentPage) == true,
+                showMore = state.showMore,
+                onMoreEvent = onEvent
             )
         }
         val player = state.readAloud
