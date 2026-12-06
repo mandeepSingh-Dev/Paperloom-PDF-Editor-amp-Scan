@@ -14,5 +14,8 @@ Paperloom uses Google ML Kit for scanning. ML Kit processes inputs on the device
 
 If you share or print a document, or open a link outside Paperloom, Android passes that request to the app or provider you select. How that app or provider handles the request is governed by its own privacy practices.
 
+Google Play billing
+When Play billing is configured, Paperloom checks whether Google Play reports that you own Pro. Google Play handles payments and provides a purchase receipt to the app to check and acknowledge the purchase. Paperloom keeps the last confirmed Pro status on this device for offline use. The app does not store purchase receipts in that cache.
+
 Updates
 If this policy changes, the updated text and date will appear in About.

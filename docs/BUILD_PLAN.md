@@ -711,6 +711,7 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
 - **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence). *Canvas:* `Licenses`
   *As built (13C, 2026-12-06, not build-verified):* About shows the installed build, offline policy, terms and PdfBox notices, upstream license links and the generated OSS license viewer.
 - **P13.4 Billing core.** `core:billing`: monthly, yearly with 7-day trial, lifetime; **acknowledge every purchase**; pending (UPI) state; entitlement cached and re-checked on launch; Restore purchases; refunds/revocations remove Pro. *Canvas:* —
+  *As built (13D, 2026-12-06, not build-verified):* configurable Play catalog, signed receipt verification, pending state, acknowledgement retry, no-backup Pro cache, foreground reconciliation and restore contract.
 - **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall. *Canvas:* `Paywall`, `FeatureLocked`, `ProWelcome`
 - **P13.6 Ads (optional).** AdMob native on Home, interstitial only on Result; **UMP consent form** first; never in viewer or editor; no ads for Pro. *Canvas:* —
 

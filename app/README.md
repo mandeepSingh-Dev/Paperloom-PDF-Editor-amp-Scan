@@ -44,3 +44,24 @@ P1.1.
 - **Phase 13 (P13.1, 2026-12-06, not build-verified):** Native splash and `firstrun/` gate the navigation shell using saved onboarding flags and the Files access rationale.
 - **Phase 13 (P13.2, 2026-12-06, not build-verified):** Settings applies saved appearance to the activity, changes the new-copy default, and manages preview caches. It preserves the debug gallery and opens the About placeholder.
 - **Phase 13 (P13.3, 2026-12-06, not build-verified):** About shows build metadata and opens bundled policy, terms and PdfBox-Android notices, upstream links and the generated OSS licenses viewer.
+- **Phase 13 (P13.4, 2026-12-06, not build-verified):** The activity refreshes the Play entitlement when foregrounded.
+  Play Billing 9.1.0 requires Gradle sync. The paywall and its purchase and restore controls are in P13.5.
+
+### Play Console billing configuration
+
+Set these Gradle properties in your developer or CI Gradle configuration. The values must match the catalog for
+the installed package. The debug variant uses `com.paperloom.pdf.debug`.
+
+| Property | Default | Play Console value |
+|---|---|---|
+| `paperloomPlaySubscriptionId` | `paperloom_pro` | Subscription product ID |
+| `paperloomPlayMonthlyBasePlanId` | `monthly` | Auto-renewing monthly base plan ID |
+| `paperloomPlayYearlyBasePlanId` | `yearly` | Auto-renewing yearly base plan ID |
+| `paperloomPlayYearlyTrialOfferId` | `7-day-trial` | Yearly offer ID with one seven-day free phase before annual renewal |
+| `paperloomPlayLifetimeId` | `paperloom_pro_lifetime` | One-time product ID with one regular buy option |
+| `paperloomPlayLicensingPublicKey` | Empty | Base64 RSA app licensing public key from Play Console |
+
+The defaults are suggested identifiers. An empty or invalid licensing key leaves billing unavailable. A Play test
+build needs the matching application ID, an active catalog and a configured license tester. The key is public
+verification material. Play handles payment, and Paperloom verifies receipts on the device. A successful query
+without an active purchase clears the local entitlement after Play applies the revocation.

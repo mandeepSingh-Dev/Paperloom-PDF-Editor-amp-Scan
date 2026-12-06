@@ -27,6 +27,7 @@ mlkitDocumentScanner = "16.0.0"
 mlkitTextRecognition = "16.0.1"
 ossLicensesPlugin = "0.13.0"
 ossLicenses = "17.5.3"
+playBilling = "9.1.0"
 timber = "5.0.1"
 leakcanary = "2.14"
 robolectric = "4.18.1"
@@ -95,6 +96,7 @@ mlkit-text-recognition-devanagari = { group = "com.google.mlkit", name = "text-r
 
 # --- App infrastructure ---
 play-services-oss-licenses = { group = "com.google.android.gms", name = "play-services-oss-licenses", version.ref = "ossLicenses" }
+play-billing = { group = "com.android.billingclient", name = "billing", version.ref = "playBilling" }
 timber = { group = "com.jakewharton.timber", name = "timber", version.ref = "timber" }
 leakcanary-android = { group = "com.squareup.leakcanary", name = "leakcanary-android", version.ref = "leakcanary" }
 

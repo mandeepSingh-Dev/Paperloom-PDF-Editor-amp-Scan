@@ -5,7 +5,7 @@
  * the composables it hosts. Content is the navigation shell `PaperloomApp` (P2.3), which replaced
  * the template greeting. `PaperloomTheme` (core:ui, P3.1) replaced the template theme;
  * incoming VIEW and SEND PDF intents are parsed and handled in P6.2. The first-run host (P13.1)
- * resolves onboarding before it hands off to the navigation shell. Settings selects the app-wide theme (P13.2).
+ * resolves onboarding before it hands off to navigation. The activity applies theme settings and refreshes Play Pro.
  */
 package com.paperloom.pdf
 
@@ -19,6 +19,8 @@ import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
+import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.model.settings.ThemeMode
@@ -29,6 +31,7 @@ import com.paperloom.pdf.intent.ExternalOpenViewModel
 import com.paperloom.pdf.navigation.PaperloomApp
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
+import kotlinx.coroutines.launch
 
 /** The app's only activity; sets up edge-to-edge drawing, intent parsing, and Compose content. */
 @AndroidEntryPoint
@@ -36,6 +39,10 @@ class MainActivity : ComponentActivity() {
     /** Preferences driving the app-wide appearance. */
     @Inject
     lateinit var settings: SettingsRepository
+
+    /** Rechecks Play ownership when the activity comes to the foreground. */
+    @Inject
+    lateinit var entitlements: EntitlementRepository
 
     private val externalOpenViewModel: ExternalOpenViewModel by viewModels()
 
@@ -70,6 +77,12 @@ class MainActivity : ComponentActivity() {
                 }
             }
         }
+    }
+
+    /** Restores cached Pro and reconciles active Play ownership on each foreground entry. */
+    override fun onResume() {
+        super.onResume()
+        lifecycleScope.launch { entitlements.refresh() }
     }
 
     override fun onNewIntent(intent: Intent) {

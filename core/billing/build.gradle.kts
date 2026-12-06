@@ -15,5 +15,5 @@ plugins {
 
 dependencies {
     implementation(projects.core.domain)
-    // Play Billing library is added in P13.4.
+    implementation(libs.play.billing)
 }

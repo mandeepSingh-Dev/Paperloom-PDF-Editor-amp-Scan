@@ -4,8 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 13D, Codex):** **P13.4 Billing core written, not build-verified, not committed**
+  (Play Billing dependency added; **Gradle sync needed**). Build and run the 13D startup smoke checks. Next:
+  **P13.5 Paywall, Feature locked, Welcome to Pro** in a fresh session.
 - **Latest (2026-12-06, session 13C, Codex):** **P13.3 About & licenses written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 13C phone checks. Next: **P13.4 Billing core** in a fresh session.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `62bbc8e`. P13.3 done; next is
+  **P13.4 Billing core**.
 - **Latest (2026-12-06, session 13B, Codex):** **P13.2 Settings (main) written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 13B phone checks. Next: **P13.3 About & licenses** in a fresh session.
   → ✅ Build passed and works on the phone 2026-12-06 (owner). P13.2 done; next is **P13.3 About & licenses**.
@@ -191,6 +196,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ Build passed and works on the phone 2026-12-06 (owner).
 - 13C (Codex): P13.3 About & licenses (installed version, offline documents and OSS notices)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+- 13D (Codex): P13.4 Billing core (Play catalog, verification, acknowledgement, pending state, cache and restore)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 13 checklist
 - [x] P13.1 Splash & first run
@@ -199,9 +207,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P13.2 Settings (main)
   (Codex, 13B) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13B log).
   ✅ Build passed and works on the phone 2026-12-06 (owner).
-- [ ] P13.3 About & licenses
+- [x] P13.3 About & licenses
   (Codex, 13C) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13C log).
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `62bbc8e`.
 - [ ] P13.4 Billing core
+  (Codex, 13D) — written 2026-12-06, not build-verified; startup smoke check owed (no purchase screen yet).
 - [ ] P13.5 Paywall, Feature locked, Welcome to Pro
 - [ ] P13.6 Ads (optional)
 - [ ] Phase 13 "Done when" (numbered licence-tester purchase, reinstall/Restore and refund checks at phase close)
@@ -346,9 +356,50 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-06 — P13.4 Billing core (session 13D, Codex)
+- **Status:** written, not build-verified, not committed. Play Billing added with owner approval, so Gradle sync
+  is needed. Reviewed P13.3 at `62bbc8e` and recorded the owner's build and phone verification.
+- **Build fix 2026-12-06:** skip a lifetime offer when Play returns a null token; checkout requires a non-null token.
+- **Canvas:** no new screen for P13.4. Settings and paywall entry points retain the existing presentation.
+- **Decisions:** Play supplies localized monthly, yearly and lifetime prices. The seven-day trial appears only
+  if Play returns an eligible offer with that pricing phase. Product, base plan and offer IDs are build
+  properties as requested by the owner. A Play Console public licensing key enables client-side verification.
+  The cache stores only the last confirmed Pro bit in no-backup storage. Full successful Play queries replace
+  stale ownership, including refunds that revoke access. Failed queries retain cached ownership.
+- **What was built:**
+  - Build setup: `gradle/libs.versions.toml` pins Google Play Billing; `core/billing/build.gradle.kts` adds it;
+    `app/build.gradle.kts` maps Play Console properties to application BuildConfig fields.
+  - `core:domain`: `EntitlementRepository.kt` defines offers, pending and ownership state, refresh and restore.
+  - `core:billing`: `PlayBillingConfig.kt` holds the Play identifiers and public key; `PlayBillingModule.kt`
+    binds the repository; `PlayBillingClient.kt` wraps one SDK connection and purchase callbacks;
+    `PlayOfferCatalog.kt` maps eligible purchase options; `PlayPurchaseLauncher.kt` starts checkout from an activity.
+  - `core:billing`: `PlaySignatureVerifier.kt` validates signed receipts; `PlayPurchaseProcessor.kt` filters
+    known products and retries acknowledgement; `PlayEntitlementRepository.kt` reconciles callback and query
+    results; `EntitlementCache.kt` persists the Pro bit.
+  - `app`: `PlayCatalogModule.kt` provides the build configuration; `MainActivity.kt` refreshes on foreground;
+    `paperloom_privacy.txt` describes Google Play billing and the device-local cache.
+  - **Handoff:** this log and checklist, P13.4 plan entry, and app, Billing and Domain READMEs.
+- **Follow-ups (not this step):** connect Paywall, Feature locked, Welcome to Pro, gating and the Restore button
+  in P13.5. Validate actual purchases on a configured Play test build. Refund a test order with entitlement
+  revocation and check that Pro disappears after Play refreshes. Phase 12 acceptance remains open.
+- **Phone test:**
+  1. After Gradle sync and a build, cold-launch the app and wait on Home. Open a PDF through Files.
+  2. Background and reopen the app. Confirm Settings, Go Pro's current information entry and About still open.
+  3. Repeat a cold launch in airplane mode, then reconnect and foreground the app. Confirm normal navigation
+     and PDF viewing remain available. Purchase and Restore controls arrive in P13.5.
+- **Commit message:**
+  ```
+  P13.4: Billing core (session 13D, Codex)
+
+  Add the configurable Play catalog, receipt verification and purchase acknowledgement.
+  Cache and reconcile Pro entitlement and expose restore for the paywall.
+  ```
+
 ### 2026-12-06 — P13.3 About & licenses (session 13C, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the existing working-tree
   diff for P13.2, recorded the owner's build and phone verification, and preserved its uncommitted implementation.
+- **Update 2026-12-06:** owner confirms the build passed and it works on the phone; committed as `62bbc8e`.
+  P13.3 done; next is P13.4 Billing core.
 - **Canvas:** used `Licenses.dc.html` and the Settings entry point from `Settings.dc.html`. About has a version
   card, the seven library rows, and Privacy policy and Terms. The card uses real build metadata. The group also
   links to the full build-generated list. The footer wraps as needed at large text sizes.

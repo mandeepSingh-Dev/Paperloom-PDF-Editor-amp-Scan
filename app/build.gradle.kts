@@ -52,6 +52,18 @@ val releaseSigning: Map<String, String?> = run {
 val hasReleaseSigning: Boolean =
     releaseSigning.values.all { it != null } && rootProject.file(releaseSigning.getValue("storeFile")!!).isFile
 
+/** Public Play identifiers and licensing key. See app/README.md for the Gradle property names. */
+val playCatalog = mapOf(
+    "SUBSCRIPTION_ID" to ("paperloomPlaySubscriptionId" to "paperloom_pro"),
+    "MONTHLY_BASE_PLAN_ID" to ("paperloomPlayMonthlyBasePlanId" to "monthly"),
+    "YEARLY_BASE_PLAN_ID" to ("paperloomPlayYearlyBasePlanId" to "yearly"),
+    "YEARLY_TRIAL_OFFER_ID" to ("paperloomPlayYearlyTrialOfferId" to "7-day-trial"),
+    "LIFETIME_ID" to ("paperloomPlayLifetimeId" to "paperloom_pro_lifetime"),
+    "LICENSING_PUBLIC_KEY" to ("paperloomPlayLicensingPublicKey" to "")
+)
+/** Character set shared by Play IDs and the Base64 licensing key. */
+val playConfigCharacters = Regex("[A-Za-z0-9._+/=-]*")
+
 android {
     namespace = "com.paperloom.pdf"
 
@@ -60,6 +72,12 @@ android {
         applicationId = "com.paperloom.pdf"
         versionCode = 1
         versionName = "1.0"
+        playCatalog.forEach { (field, configuration) ->
+            val (propertyName, defaultValue) = configuration
+            val value = providers.gradleProperty(propertyName).orElse(defaultValue).get().trim()
+            require(playConfigCharacters.matches(value)) { "Invalid Play billing property: $propertyName" }
+            buildConfigField("String", "PLAY_$field", "\"$value\"")
+        }
     }
 
     buildFeatures {
