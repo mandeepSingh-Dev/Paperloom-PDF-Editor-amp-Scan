@@ -35,6 +35,7 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  * @property search search mode (P6.5), or null when it is closed.
  * @property reader active colour, scroll and brightness preferences.
  * @property keepScreenOn keep the display awake while reading.
+ * @property contents embedded outline and personal bookmarks for this PDF.
  * @property readerError failed preference write shown in the sheet, if any.
  * @property showReaderSettings whether the Reader bottom sheet is visible.
  */
@@ -57,7 +58,8 @@ data class ViewerUiState(
     val reader: ReaderPreferences = ReaderPreferences(),
     val keepScreenOn: Boolean = false,
     val showReaderSettings: Boolean = false,
-    val readerError: UiMessage? = null
+    val readerError: UiMessage? = null,
+    val contents: ViewerContentsState = ViewerContentsState()
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size

@@ -73,6 +73,7 @@ import kotlinx.coroutines.launch
  * @param onTool Search / Bookmark / More; null hides them (loading, error).
  * @param modifier position; the bar pads itself below the status bar.
  * @param readerColors optional reader colours for the active PDF mode.
+ * @param currentPageBookmarked shows the filled bookmark for the current page.
  */
 @Composable
 internal fun ViewerTopBar(
@@ -81,7 +82,8 @@ internal fun ViewerTopBar(
     onBack: () -> Unit,
     onTool: ((ViewerTool) -> Unit)?,
     modifier: Modifier = Modifier,
-    readerColors: ReaderColors? = null
+    readerColors: ReaderColors? = null,
+    currentPageBookmarked: Boolean = false
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -110,9 +112,12 @@ internal fun ViewerTopBar(
             )
             if (onTool != null) {
                 ViewerTool.entries.filterNot { it.inDock }.forEach { tool ->
+                    val saved = tool == ViewerTool.Bookmark && currentPageBookmarked
+                    val icon = if (saved) R.drawable.ic_viewer_bookmark_saved else tool.icon
+                    val label = if (saved) R.string.viewer_cd_bookmark_saved else tool.label
                     AppIconButton(
-                        icon = painterResource(tool.icon),
-                        contentDescription = stringResource(tool.label),
+                        icon = painterResource(icon),
+                        contentDescription = stringResource(label),
                         onClick = { onTool(tool) },
                         tint = ink
                     )

@@ -57,3 +57,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **Phase 15 (P15.2, 2026-12-06, not build-verified):** Adds a redacted page text and glyph model for selection.
 
 - **Phase 15 (P15.3, 2026-12-06, not build-verified):** Adds Reader colour, scroll and optional brightness preferences alongside keep-screen-on.
+
+- **Phase 15 (P15.5, 2026-12-06, not build-verified):** Adds a redacted model for a PDF outline heading, nesting level and local destination.

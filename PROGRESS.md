@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15E, Codex):** **P15.5 Outline + My bookmarks written, not build-verified,
+  not committed** (no Gradle sync needed). Build and run the 15E phone checks. Next: **P15.6 Read aloud**.
+  Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
 - **Latest (2026-12-06, session 15D, Codex):** **P15.4 Dark mode written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 15D dark-mode phone audit. Next: **P15.5 Outline + My bookmarks**.
   P15.3 passed build and phone verification and was still uncommitted at the start of this session.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `56de9f6`. Next is **P15.5**.
 - **Latest (2026-12-06, session 15C, Codex):** **P15.3 Reader settings written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 15C phone checks. Next: **P15.4 Dark mode** in a fresh session.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification is still open.
@@ -250,6 +254,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15D (Codex): P15.4 Dark mode (startup, shared surfaces, window icons and contrast audit)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15E (Codex): P15.5 Outline + My bookmarks (Contents tabs, local PDF destinations and personal page bookmarks)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
@@ -260,9 +268,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P15.3 Reader settings
   (Codex, 15C) — written 2026-12-06, not build-verified; layouts, theme and window behaviour phone tests owed.
   ✅ Build passed and works on the phone 2026-12-06 (owner).
-- [ ] P15.4 Dark mode
+- [x] P15.4 Dark mode
   (Codex, 15D) — written 2026-12-06, not build-verified; dark-mode phone audit and launch checks owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `56de9f6`.
 - [ ] P15.5 Outline + My bookmarks
+  (Codex, 15E) — written 2026-12-06, not build-verified; outline navigation and bookmark persistence checks owed.
+- [ ] P15.6 Read aloud
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -436,9 +447,46 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P15.5 Outline + My bookmarks (session 15E, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the P15.4 commit
+  `56de9f6` and recorded the owner's build and phone verification.
+- **Canvas:** used local `Outline.dc.html` for the full-screen Contents title, document subtitle, tabs, indented
+  outline rows and current-page selection. My bookmarks lists saved pages in page order with a remove action.
+- **Decisions:** read the embedded outline lazily with the open PDF's password. Follow local PDF destinations;
+  headings without a local target can still have browsable children. Bound work on malformed or unusually
+  large outline trees. Personal bookmarks are persistent per document URI in existing DataStore preferences
+  under a hashed key, separate from the PDF's embedded outline.
+- **What was built:**
+  - Model: `PdfOutlineEntry.kt` supplies the redacted outline entry; `README.md` records it.
+  - Domain: `ViewerContentsRepositories.kt` defines outline and personal bookmark contracts; `README.md` records them.
+  - PDF: `PdfBoxOutlineRepository.kt` reads the tree and destinations safely; `PdfModule.kt` binds it;
+    `README.md` records the reader.
+  - Data: `DataStorePageBookmarkRepository.kt` observes and atomically changes personal page marks;
+    `DataModule.kt` binds it; `README.md` records persistence.
+  - Viewer: `ViewerContentsState.kt` defines panel state and events; `ViewerContentsController.kt` coordinates
+    reads and writes; `ViewerContents.kt` presents the tabs; `ViewerContentsRows.kt` draws navigable and
+    expandable rows; `ViewerContentsPreviews.kt` covers loading, ready, empty and error. `ViewerUiState.kt`
+    holds the panel state; `ViewerViewModel.kt` wires the toolbar and page jumps; `ViewerScreen.kt` hosts the
+    panel and Back handling; `ViewerChrome.kt` renders the filled mark; `ViewerEvent.kt` documents toolbar
+    actions; `strings.xml` adds labels; `ic_viewer_bookmark_saved.xml` supplies the filled icon;
+    `README.md` documents the flows.
+- **Follow-ups:** P15.6 Read aloud is next. Embedded outline editing remains P16.5. Phase 14 remains deferred.
+- **Phone test:**
+  1. Open a PDF with nested outline entries. Tap Outline, collapse and expand branches, then tap a local heading.
+     Confirm Viewer jumps to the displayed page. Reopen Contents and check the current page indicator.
+  2. Bookmark two pages from the top bar. Tap Outline → My bookmarks and check its count and page order. Tap
+     a saved page, then remove one bookmark from the tab and the other from the Viewer top bar. Check both update.
+  3. Save a bookmark, force-stop and reopen the same file, then open a different PDF. Check persistence and isolation.
+  4. Open a PDF with no embedded outline and no saved marks. Check both empty states, and save a page anyway.
+  5. Open an outline-bearing password-protected PDF, unlock it, and jump from Contents. Repeat in Single page and
+     dark mode. Use Back in Contents to return to the same open document.
+- **Commit message:** `P15.5: Outline + My bookmarks (session 15E, Codex)`
+
 ### 2026-12-06 — P15.4 Dark mode (session 15D, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the uncommitted P15.3
   diff and recorded the owner's build and phone verification. Preserved the P15.3 changes.
+- **Update 2026-12-06:** owner confirms P15.4 passed the build and works on the phone; committed as `56de9f6`.
+  P15.4 done; next is P15.5.
 - **Canvas:** audited against local `HomeDark.dc.html`. The shared Home background, surfaces, text and pill
   colours already follow the canvas. The dark startup brand and white PDF artwork follow their original designs.
 - **Decisions:** keep the branded starting surface until saved appearance and first-run state are available. Resolve

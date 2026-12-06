@@ -22,6 +22,7 @@ import com.paperloom.pdf.core.data.db.PaperloomDatabase
 import com.paperloom.pdf.core.data.db.ReadingPositionDao
 import com.paperloom.pdf.core.data.db.RecentFileDao
 import com.paperloom.pdf.core.data.file.ContentFileRepository
+import com.paperloom.pdf.core.data.library.DataStorePageBookmarkRepository
 import com.paperloom.pdf.core.data.library.RoomFavoritesRepository
 import com.paperloom.pdf.core.data.library.RoomReadingPositionRepository
 import com.paperloom.pdf.core.data.library.RoomRecentFilesRepository
@@ -38,6 +39,7 @@ import com.paperloom.pdf.core.domain.library.SignatureIndexRepository
 import com.paperloom.pdf.core.domain.library.ToolHistoryRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
+import com.paperloom.pdf.core.domain.viewer.PageBookmarkRepository
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
 import dagger.Binds
 import dagger.Module
@@ -86,6 +88,11 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindSettings(impl: DataStoreSettingsRepository): SettingsRepository
+
+    /** Personal Viewer bookmarks, separate from embedded PDF outlines. */
+    @Binds
+    @Singleton
+    abstract fun bindPageBookmarks(impl: DataStorePageBookmarkRepository): PageBookmarkRepository
 
     /** "Remember for this file" passwords, Tink-encrypted (P6.3). */
     @Binds

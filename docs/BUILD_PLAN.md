@@ -750,6 +750,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen) — *Canvas:* `HomeDark` (+ dark check of every screen)
   *As built (15D, 2026-12-06, not build-verified):* Audited app surfaces, gated startup on the saved appearance, matched shared Material colours and dialog system bars, and corrected low-contrast Tools text.
 - P15.5 Outline + My bookmarks — *Canvas:* `Outline`
+  *As built (15E, 2026-12-06, not build-verified):* Viewer Contents reads the embedded outline with expandable branches and local page jumps, and My bookmarks persists personal page marks.
 - P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification) — *Canvas:* `ReadAloud`
 - P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`
 - P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `SettingsGroup`

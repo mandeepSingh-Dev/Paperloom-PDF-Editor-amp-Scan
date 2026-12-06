@@ -100,4 +100,19 @@
     <string name="viewer_reader_reset_brightness">Use system brightness</string>
     <string name="viewer_reader_keep_awake">Keep screen on</string>
     <string name="viewer_reader_error">%1$s (%2$s)</string>
+    <string name="viewer_cd_bookmark_saved">Remove bookmark from current page</string>
+    <string name="viewer_contents_title">Contents</string>
+    <string name="viewer_contents_bookmarks">My bookmarks</string>
+    <string name="viewer_contents_bookmarks_count">My bookmarks · %1$d</string>
+    <string name="viewer_contents_empty">No table of contents</string>
+    <string name="viewer_contents_empty_body">This PDF has no embedded outline. You can still bookmark pages.</string>
+    <string name="viewer_contents_untitled">Untitled section</string>
+    <string name="viewer_contents_expand">Expand %1$s</string>
+    <string name="viewer_contents_collapse">Collapse %1$s</string>
+    <string name="viewer_contents_page_number">%1$d</string>
+    <string name="viewer_bookmarks_empty">No bookmarks yet</string>
+    <string name="viewer_bookmarks_empty_body">Tap the bookmark icon while reading to save a page here.</string>
+    <string name="viewer_bookmark_page">Page %1$d</string>
+    <string name="viewer_bookmark_remove_page">Remove bookmark for page %1$d</string>
+    <string name="viewer_bookmark_error">%1$s (%2$s)</string>
 </resources>

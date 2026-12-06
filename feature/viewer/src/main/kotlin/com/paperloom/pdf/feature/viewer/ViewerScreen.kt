@@ -53,6 +53,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -109,8 +110,9 @@ fun ViewerScreen(
     LifecycleResumeEffect(viewModel) {
         onPauseOrDispose { viewModel.onEvent(ViewerEvent.Paused) }
     }
+    val contentsOpen = state.contents.tab != null
     val overlayOpen = state.showThumbnails || state.search != null ||
-        state.selection != null || state.showReaderSettings
+        state.selection != null || state.showReaderSettings || contentsOpen
     val showPages = state.body == ViewerBody.Pages
     if (showPages) ViewerReaderWindow(state.reader.brightness, state.keepScreenOn)
     val lightStatusBar = when (state.reader.theme) {
@@ -120,7 +122,9 @@ fun ViewerScreen(
     }
     ImmersiveSystemBars(
         hidden = !overlayOpen && showPages && !state.barsVisible,
-        lightStatusBar = lightStatusBar.takeIf { showPages && state.search == null && !state.showThumbnails }
+        lightStatusBar = lightStatusBar.takeIf {
+            showPages && state.search == null && !state.showThumbnails && !contentsOpen
+        }
     )
     BackHandler(enabled = state.showThumbnails) { viewModel.onEvent(ViewerEvent.ThumbnailsClosed) }
     // Off while the grid (drawn on top) is open, so back closes the grid first.
@@ -131,6 +135,8 @@ fun ViewerScreen(
     BackHandler(enabled = state.selection != null && !state.showThumbnails) {
         viewModel.onEvent(TextSelectionEvent.Clear)
     }
+
+    BackHandler(enabled = contentsOpen) { viewModel.onEvent(ContentsEvent.Close) }
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
@@ -199,7 +205,8 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
             .fillMaxSize()
             .background(stage)
     ) {
-        PaperloomCrossfade(targetState = state.body, label = "viewerBody") { body ->
+        val pageSemantics = if (state.contents.tab == null) Modifier else Modifier.clearAndSetSemantics {}
+        PaperloomCrossfade(targetState = state.body, label = "viewerBody", modifier = pageSemantics) { body ->
             when (body) {
                 ViewerBody.Loading -> ViewerLoading(contentPadding)
                 // Nothing behind the password dialog until the file is unlocked.
@@ -240,6 +247,7 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
         ) {
             ViewerThumbnails(state = state, onEvent = onEvent)
         }
+        if (state.contents.tab != null) ViewerContents(state, onEvent)
     }
 }
 
@@ -291,7 +299,8 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
                 subtitle = state.subtitle,
                 onBack = { onEvent(ViewerEvent.Back) },
                 onTool = onTool.takeIf { state.selection == null },
-                readerColors = readerColors
+                readerColors = readerColors,
+                currentPageBookmarked = state.contents.bookmarks?.contains(state.currentPage) == true
             )
         }
         BottomControls(

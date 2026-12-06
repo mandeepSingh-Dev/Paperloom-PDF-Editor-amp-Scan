@@ -18,6 +18,7 @@ import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.pages.PageOpsRepository
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
 import com.paperloom.pdf.core.domain.viewer.DocumentSearchRepository
+import com.paperloom.pdf.core.domain.viewer.PdfOutlineRepository
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.pdf.PdfBoxRepository
 import com.paperloom.pdf.core.pdf.annotation.PdfBoxAnnotationContentRepository
@@ -25,6 +26,7 @@ import com.paperloom.pdf.core.pdf.annotation.PdfBoxPageGeometryRepository
 import com.paperloom.pdf.core.pdf.annotation.write.PdfBoxAnnotationWriterRepository
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
 import com.paperloom.pdf.core.pdf.cache.ThumbnailDiskCache
+import com.paperloom.pdf.core.pdf.outline.PdfBoxOutlineRepository
 import com.paperloom.pdf.core.pdf.pages.PdfBoxPageOpsRepository
 import com.paperloom.pdf.core.pdf.render.PageRenderer
 import com.paperloom.pdf.core.pdf.render.PlatformPageRenderer
@@ -70,6 +72,10 @@ internal abstract class PdfModule {
     @Binds
     @Singleton
     abstract fun bindDocumentSearchRepository(impl: PdfBoxDocumentSearchRepository): DocumentSearchRepository
+
+    /** Embedded document outline for the Viewer. */
+    @Binds
+    abstract fun bindPdfOutline(impl: PdfBoxOutlineRepository): PdfOutlineRepository
 
     /** PdfBox crop box + rotation reader for the Annotate screen (P11.3). */
     @Binds

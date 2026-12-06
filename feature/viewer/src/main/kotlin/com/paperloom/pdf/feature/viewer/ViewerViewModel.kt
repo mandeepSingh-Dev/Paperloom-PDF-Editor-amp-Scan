@@ -62,7 +62,8 @@ class ViewerViewModel @Inject constructor(
     private val recents: RecentFilesRepository,
     private val positions: ReadingPositionRepository,
     private val secrets: ToolSecretStore,
-    private val settings: SettingsRepository
+    private val settings: SettingsRepository,
+    private val contentsController: ViewerContentsController
 ) : BaseViewModel<ViewerUiState, ViewerEvent, ViewerEffect>(
     ViewerUiState(document = PdfDocumentRef(savedStateHandle.toRoute<ViewerRoute>().documentUri))
 ) {
@@ -96,6 +97,15 @@ class ViewerViewModel @Inject constructor(
     private var saveJob: Job? = null
 
     init {
+        contentsController.attach(document, viewModelScope, object : ViewerContentsHost {
+            override val state: ViewerContentsState get() = currentState.contents
+
+            override fun update(transform: ViewerContentsState.() -> ViewerContentsState) {
+                setState { copy(contents = contents.transform()) }
+            }
+
+            override fun message(text: UiText) = sendEffect(ViewerEffect.ShowMessage(text))
+        })
         viewModelScope.launch {
             var started = false
             settings.settings.collect { stored ->
@@ -163,6 +173,8 @@ class ViewerViewModel @Inject constructor(
                 selection.clear()
                 onTool(event.tool)
             }
+
+            is ContentsEvent -> onContentsEvent(event)
 
             is ReaderSettingEvent -> onReaderSetting(event)
 
@@ -243,6 +255,8 @@ class ViewerViewModel @Inject constructor(
      */
     private fun onTool(tool: ViewerTool) {
         when (tool) {
+            ViewerTool.Bookmark -> contentsController.toggleBookmark(currentState.currentPage)
+            ViewerTool.Outline -> contentsController.open(unlocker.openPassword)
             ViewerTool.Reader -> setState { copy(showReaderSettings = true, readerError = null) }
             ViewerTool.Pages -> setState { copy(showThumbnails = true) }
             ViewerTool.Search -> searcher.open(unlocker.openPassword)
@@ -257,6 +271,16 @@ class ViewerViewModel @Inject constructor(
                 sendEffect(effect)
             }
             else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+        }
+    }
+
+    /** Delivers the panel event and scrolls the underlying reader for a valid page jump. */
+    private fun onContentsEvent(event: ContentsEvent) {
+        if (currentState.contents.tab == null) return
+        contentsController.onEvent(event, unlocker.openPassword)
+        if (event is ContentsEvent.Jump && event.pageIndex in currentState.pages.indices) {
+            setState { copy(currentPage = event.pageIndex, jumpToPage = event.pageIndex) }
+            scheduleSave()
         }
     }
 

@@ -52,3 +52,5 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Phase 15 (P15.2, 2026-12-06, not build-verified):** Selects PDF words with handles and a magnifier, with Copy, Highlight and Share actions.
 
 - **Phase 15 (P15.3, 2026-12-06, not build-verified):** Adds Reader swatches, scrolling modes and window-scoped brightness and keep-awake.
+
+- **Phase 15 (P15.5, 2026-12-06, not build-verified):** Adds a Contents overlay, personal bookmark toggle and tab, and page jumps in every reading layout.

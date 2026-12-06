@@ -86,3 +86,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Runs bundled OCR on image-only pages, preserves page content and embeds searchable text for PDFs and scans.
 
 - **Phase 15 (P15.2, 2026-12-06, not build-verified):** Extracts selectable page text and checks PDF permissions.
+
+- **Phase 15 (P15.5, 2026-12-06, not build-verified):** Reads PDF outline trees with bounded traversal and resolves local page destinations.

@@ -160,9 +160,8 @@ sealed interface ViewerEffect {
 
 /**
  * Buttons of the top bar and the dock (canvas `Viewer`). Pages opens the thumbnails grid (P6.4),
- * Search opens search mode (P6.5), Annotate opens the Annotate screen (P11.3); others say "comes
- * in a later update" until their step: outline and reader mode Phase 15, sign Phase 12, bookmarks
- * and more options Phase 15. Sign opens Fill & Sign since P12.2.
+ * Search opens document search (P6.5), Annotate and Sign open their editors, and Reader opens
+ * reading preferences (P15.3). Outline opens Contents and Bookmark toggles the current page (P15.5).
  *
  * @property label text under the dock icon, or the button's content description.
  * @property icon stroke icon.
