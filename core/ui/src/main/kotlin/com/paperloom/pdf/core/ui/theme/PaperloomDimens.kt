@@ -31,6 +31,18 @@ object PaperloomSpacing {
  * values (P3.2). Read through `PaperloomTheme.sizes`.
  */
 object PaperloomSizes {
+    /** Large glass app mark on the startup splash. */
+    val startupMark = 120.dp
+
+    /** Artwork block below the first-run header. */
+    val welcomeArtwork = 280.dp
+
+    /** Folder artwork above the access rationale. */
+    val filesAccessArtwork = 170.dp
+
+    /** Width of the selected onboarding indicator. */
+    val welcomeIndicator = 26.dp
+
     /** Small inline icon, e.g. a check mark inside a chip. */
     val iconSm = 18.dp
 
@@ -457,6 +469,12 @@ object PaperloomSizes {
     /** Height of the live-preview page at the top of the Watermark screen (canvas: 266). */
     val watermarkPreviewHeight = 266.dp
 
+    /** Maximum width of one of the side-by-side pages in the Page Numbers preview (P12.5). */
+    val pageNumbersPreviewWidth = 132.dp
+
+    /** Height of the swipeable Page Numbers spreads (P12.5). */
+    val pageNumbersPreviewHeight = 176.dp
+
     /** A dot of the Watermark position grid (the cell around it is still a 48 dp target). */
     val watermarkPositionDot = 12.dp
 }
@@ -471,6 +489,9 @@ object PaperloomRadii {
 
     /** Bottom sheets and dialogs (canvas: 28). */
     val xl = 28.dp
+
+    /** Glass tile radius on the startup splash. */
+    val startupMark = 36.dp
 
     /** Outlined icon buttons (canvas: 14). */
     val iconButton = 14.dp

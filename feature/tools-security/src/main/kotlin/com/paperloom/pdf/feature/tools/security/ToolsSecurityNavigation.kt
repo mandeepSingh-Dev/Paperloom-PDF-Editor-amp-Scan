@@ -8,7 +8,7 @@
  * file, and decides where each screen leads: `onStart` → Processing with the screen's
  * `ToolOptions`. Only URI strings travel in routes, never bytes or passwords (CLAUDE.md, ADR-010).
  * Since P12.4 (session 12D) the Watermark screen ([WatermarkRoute]) lives here too: it has the same shape (one
- * picked PDF → configure → Processing), so it reuses this module's file card and wiring instead of a new module.
+ * picked PDF → configure → Processing), so it reuses this module's wiring. Page Numbers (P12.5) uses that flow too.
  */
 package com.paperloom.pdf.feature.tools.security
 
@@ -83,6 +83,7 @@ fun NavController.navigateToSecurityTool(tool: ToolId, files: List<PdfDocumentRe
         ToolId.Protect -> ProtectRoute(uri)
         ToolId.Unlock -> UnlockRoute(uri)
         ToolId.Watermark -> WatermarkRoute(uri)
+        ToolId.PageNumbers -> PageNumbersRoute(uri)
         else -> return false
     }
     navigate(route)
@@ -99,7 +100,8 @@ fun NavController.popSecurityToolFlow(): Boolean =
     popBackStack<CompressRoute>(inclusive = true) ||
         popBackStack<ProtectRoute>(inclusive = true) ||
         popBackStack<UnlockRoute>(inclusive = true) ||
-        popBackStack<WatermarkRoute>(inclusive = true)
+        popBackStack<WatermarkRoute>(inclusive = true) ||
+        popBackStack<PageNumbersRoute>(inclusive = true)
 
 /**
  * Adds the Compress destination (slides like every stack screen; draws edge to edge).

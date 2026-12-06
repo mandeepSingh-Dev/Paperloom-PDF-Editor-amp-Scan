@@ -49,3 +49,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   writer so both place it the same) and `ToolOptions.Watermark` (`@SerialName("watermark")`; text, picture URI,
   opacity, angle, position, tile, behind, colour; `toString` hides text and URI). `ToolRegistry` marks Watermark
   `Built`.
+- **Phase 12 (P12.5, 2026-12-06, not build-verified):** Adds serializable Page Numbers settings and shared labels, positions, proportions and ink.
+  Marks Page Numbers built in the registry.

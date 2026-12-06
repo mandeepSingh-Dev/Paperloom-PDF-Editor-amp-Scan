@@ -99,6 +99,25 @@ data class PaperloomGradients(
     val success: GradientPair = successGradient,
     val successGlow: List<Color> = successGlowColors
 ) {
+    /** Emerald-to-sky selection and action fill from the Page Numbers canvas (P12.5). */
+    val pageNumbers: GradientPair get() = pageNumbersGradient
+
+    /** Deep indigo, magenta, violet and sky mesh on Splash and Onboarding. */
+    val startupMesh: List<Color> get() = startupMeshColors
+
+    /** Sky-to-indigo action on the Files access rationale. */
+    val filesAccess: GradientPair get() = filesAccessGradient
+
+    /** Soft blue and indigo glow over the themed rationale background. */
+    val filesAccessGlow: List<Color>
+        get() = filesAccessGlowColors
+
+    /** Whole-layer opacity keeps the rationale glow behind readable text. */
+    val filesAccessGlowOpacity: Float get() = 0.25f
+
+    /** Lavender-to-pink loading accent from the Splash canvas. */
+    val startupProgress: GradientPair get() = startupProgressGradient
+
     /** Gradient for a tool group; falls back to [brand] if a group has none. */
     fun forCategory(category: ToolCategory): GradientPair = categories[category] ?: brand
 
@@ -168,6 +187,17 @@ private val meshHeroColors = listOf(
     BrandPalette.Purple,
     BrandPalette.SkyDeep
 )
+
+private val pageNumbersGradient = GradientPair(BrandPalette.EmeraldDeep, BrandPalette.SkyDeep)
+
+private val startupMeshColors = listOf(
+    Color(0xFF0B0A1F), BrandPalette.Indigo, BrandPalette.Magenta, BrandPalette.Violet, BrandPalette.SkyDeep
+)
+private val filesAccessGradient = GradientPair(BrandPalette.SkyDeep, BrandPalette.Indigo)
+private val filesAccessGlowColors = listOf(
+    Color.Transparent, BrandPalette.SkyDeep, BrandPalette.IndigoBright
+)
+private val startupProgressGradient = GradientPair(Color(0xFFA5B4FC), Color(0xFFF9A8D4))
 
 // Canvas `Result` (P7.6): the tick badge, and the three soft radial glows behind the top
 // (emerald 22 %, indigo 14 %, coral 12 % opacity on the canvas).

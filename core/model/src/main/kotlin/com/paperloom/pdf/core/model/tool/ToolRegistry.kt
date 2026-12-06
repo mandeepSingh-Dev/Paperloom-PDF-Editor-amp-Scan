@@ -163,7 +163,12 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("form fill", "fill form")
         ),
-        Tool(ToolId.PageNumbers, ToolGroup.Edit, keywords = listOf("page numbers", "numbering")),
+        Tool(
+            ToolId.PageNumbers,
+            ToolGroup.Edit,
+            status = ToolStatus.Built,
+            keywords = listOf("page numbers", "numbering")
+        ),
         Tool(ToolId.HeaderFooter, ToolGroup.Edit, keywords = listOf("header", "footer")),
         Tool(ToolId.Bates, ToolGroup.Edit, isPro = true, keywords = listOf("bates numbering", "legal")),
         Tool(ToolId.AddLink, ToolGroup.Edit, isPro = true, keywords = listOf("add link", "hyperlink", "url")),

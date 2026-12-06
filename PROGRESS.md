@@ -4,6 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 13A, Codex):** **P13.1 Splash & first run written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 13A first-run phone checks. Next: **P13.2 Settings (main)** in a fresh session.
+- **Latest (2026-12-06, session 12E, Codex):** **P12.5 Page numbers written, not build-verified, not committed**
+  (no new module or dependency, no Gradle sync needed). Build and run the 12E phone checks and the Phase 12
+  “Done when” checks below. Once verified, next is **P13.1 Splash & first run** in a fresh session.
+  → ✅ **Build passed and works on the phone 2026-12-06 (owner).** P12.5 done. Next implementation step is
+  **P13.1 Splash & first run** in a fresh session. The Phase 12 “Done when” checks still await confirmation.
 - **Latest (2026-12-05, session 12D, Claude Code):** **P12.4 Watermark written, not build-verified, not committed**
   (no new module or library: no Gradle sync). Build in Android Studio, then run the 12D phone test (steps in the 12D
   log entry). Next: **P12.5 Page numbers** in a fresh session.
@@ -165,6 +172,22 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   `Watermark.kt` + `ToolOptions.Watermark`; `core:pdf` `WatermarkProcessor` + `watermark/WatermarkStamp` +
   `di/StampToolsModule`; watermark ink and sizes in `core:ui`; `:app` destination) — written 2026-12-05, not
   build-verified. → ✅ build passed and works on the phone 2026-12-05 (owner).
+- 12E (Codex): P12.5 Page numbers (six formats and positions, start number, cover toggle, real-page preview and
+  numbered PDF output through the tool framework) — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 13A (Codex): P13.1 Splash & first run (native and Compose splash, welcome, Files access and scoped fallback)
+  — written 2026-12-06, not build-verified.
+
+## Phase 13 checklist
+- [ ] P13.1 Splash & first run
+  (Codex, 13A) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13A log).
+- [ ] P13.2 Settings (main)
+- [ ] P13.3 About & licenses
+- [ ] P13.4 Billing core
+- [ ] P13.5 Paywall, Feature locked, Welcome to Pro
+- [ ] P13.6 Ads (optional)
+- [ ] Phase 13 "Done when" (numbered licence-tester purchase, reinstall/Restore and refund checks at phase close)
 
 ## Phase 12 checklist
 - [x] P12.1 Signature pad
@@ -179,7 +202,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P12.4 Watermark
   (Claude Code, 12D) — written 2026-12-05, not build-verified; phone test owed (steps in the 12D entry).
   ✅ Build passed and works on the phone 2026-12-05 (owner).
-- [ ] P12.5 Page numbers
+- [x] P12.5 Page numbers
+  (Codex, 12E) — written 2026-12-06, not build-verified; phone test owed (steps in the 12E entry).
+  ✅ Build passed and works on the phone 2026-12-06 (owner).
 - [ ] Phase 12 "Done when" (a signed + flattened offer letter can't be edited in another app; a government form
   fills, saves and reopens with values intact)
 
@@ -303,6 +328,110 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-06 — P13.1 Splash & first run (session 13A, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed P12.5 at `391feae`.
+  P12.5 was already committed and owner-verified. The Phase 12 "Done when" checks remain open.
+- **Canvas:** read `Splash.dc.html`, `Onboarding.dc.html` and `FilesAccess.dc.html`. Used the gradient splash,
+  welcome page art, brand header, Skip, indicators, white Next action, folder art, privacy card and access actions.
+  Android's system splash uses a solid base and a centered document tile, with a Compose mesh, title, tagline
+  and shimmer during settings load. The pages scroll on smaller screens and use theme styling for dark mode.
+  The fallback action uses the kit's outlined button so its label can wrap.
+- **Decisions:** Skip finishes first run without an access request. Next bypasses the rationale if broad access
+  already exists. Otherwise Allow access is the only path that opens Android Settings or the Android 9–10
+  runtime prompt. Returning from the request finishes first run either way. Files determines the actual grant
+  and offers the existing system picker path. The existing DataStore flags record completion and whether the
+  rationale was shown. External PDF opens wait for the main navigation shell and then continue to the viewer.
+- **What was built:**
+  - `app`: `MainActivity.kt` hosts first run and removes the native splash at handoff. `AndroidManifest.xml`
+    and `values/themes.xml` select the launch theme. `values-v31/themes.xml`, `colors.xml` and
+    `ic_startup_document.xml` style the Android launch window.
+  - `app`: `FirstRunHost.kt` binds platform results and hosts the startup transitions, `FirstRunViewModel.kt`
+    drives the sequence, `StartupSplash.kt` shows the branded loading screen, `WelcomeScreen.kt` lays out
+    page one and `FilesAccessScreen.kt` presents the permission choices. `ic_welcome_artwork.xml` and
+    `ic_files_access_artwork.xml` render the local illustrations. `strings.xml` adds the copy and settings
+    error message. `ComponentGalleryScreen.kt` previews the shared mark.
+  - `core:ui`: `StartupMark.kt` is the shared glass document tile. `PaperloomDimens.kt` and
+    `PaperloomGradients.kt` add the startup theme tokens.
+  - `feature:files`: `FilesSystemActions.kt` exposes the existing settings intents and legacy permission list
+    for first run. The Files tab continues to use the same calls.
+  - **Handoff:** this log and the Phase 13 checklist, the P13.1 plan entry, and the app, UI and Files READMEs.
+- **Follow-ups (not this step):** P13.2 Settings after phone verification. Add the numbered Phase 13 acceptance
+  checks when the phase closes.
+- **Phone test:**
+  1. Cold-launch a fresh debug install with no broad file access. Check the document splash and the welcome page.
+     Tap Next. The Files access explanation appears before any Android prompt. Press Back to return to Welcome.
+  2. Tap Next again, then “Not now, I'll pick files myself.” Home opens. In Files, use the system picker to open
+     a PDF and confirm the viewer works. Force-stop and relaunch. Home opens without onboarding.
+  3. On another fresh debug install, tap Skip on Welcome. Home opens without an Android permission prompt.
+  4. Repeat first run and tap Allow access. On Android 11+, enable All files access and return. On Android 9–10,
+     grant storage permission. Check that Files can list existing PDFs. Repeat with access denied or the system
+     screen dismissed. Home and manual picking remain available.
+  5. With first run complete, open a PDF from another app using Open with or Share. The viewer should open the PDF.
+     On a fresh debug install, try an external open, tap Skip, and confirm the viewer opens the queued PDF.
+  6. On a fresh debug install, try dark mode, large text and Remove animations. Check both pages scroll as
+     needed, actions stay reachable and the startup transition and mesh motion respect the setting.
+- **Commit message:**
+  ```
+  P13.1: Splash & first run (session 13A, Codex)
+
+  Add the native splash and first-run welcome and files-access screens.
+  Persist first-run completion and keep PDF picking available without broad access.
+  ```
+
+### 2026-12-06 — P12.5 Page numbers (session 12E, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the P12.4 implementation
+  at `08043a1` and verification at `6c3a46f`. Static checks only. The owner's local IDE file edit was preserved.
+- **Update 2026-12-06:** owner confirms the build passed and Page numbers works on the phone. P12.5 done.
+  Next implementation step is P13.1 Splash & first run.
+- **Build fix 2026-12-06:** use Compose `AbsoluteAlignment` for the four preview corners so left and right match
+  the physical edges used by the PDF writer.
+- **Canvas:** read `PageNumbers.dc.html`, `Watermark.dc.html` and `Result.dc.html` from the owner's local
+  `PDF App — Premium UI Screens (v1)-project-2` folder. Took the paired page previews, six format examples,
+  two rows of positions, start stepper, cover switch and emerald-to-sky action. The preview shows real swipeable
+  PDF page pairs with labels drawn on the pages. The shared header, switch and bottom CTA use kit spacing and
+  accessible touch targets. The preview shows the actual output ink with no sample badge behind the number.
+- **Decisions:** start at 1, bottom centre, “Page 1 of 8” format and cover skipping on by default for PDFs with
+  multiple pages, as shown in the canvas. A one-page PDF always gets a number. “Of” formats end at the last
+  displayed number, so starting at 5 with three numbered pages gives 5 of 7, 6 of 7 and 7 of 7. The stepper
+  accepts 1–9999. Roman uses lowercase through 3999 and decimal above it. Output uses the canvas's Latin text.
+- **What was built:**
+  - `app`: `PaperloomNavHost.kt` registers the configure destination and uses the existing Processing callback.
+  - `core:model`: `PageNumbering.kt` contains formats, positions and shared proportions and ink. `ToolOptions.kt`
+    serializes settings and resolves the label for each page. `ToolRegistry.kt` makes the tool available.
+  - `core:pdf`: `PageNumbersProcessor.kt` opens the file on IO and exports a numbered copy. `PageNumberStamp.kt`
+    writes the labels. `StampPageCoordinates.kt` holds the crop-box/rotation transform reused by
+    `watermark/WatermarkStamp.kt`. `StampToolsModule.kt` binds the new processor.
+  - `core:ui`: `PaperloomDimens.kt`, `PaperloomGradients.kt` and `PaperloomInks.kt` supply preview dimensions,
+    action and selection gradient, and page ink.
+  - `feature:tools-security`: `PageNumbersNavigation.kt` and `ToolsSecurityNavigation.kt` wire the picker and
+    Result entry points and flow exit. `PageNumbersScreen.kt` hosts the shared scaffold, `PageNumbersControls.kt`
+    lays out the settings, `PageNumbersPreview.kt` renders page pairs, `PageNumbersUiState.kt` defines state and
+    events, `PageNumbersViewModel.kt` manages access and the render session, and `strings.xml` supplies labels.
+  - **Handoff:** this log, the Phase 12 checklist and status, the P12.5 plan entry and the five module READMEs.
+- **Follow-ups (not this step):** owner build and phone verification, then P13.1.
+- **Phone test:**
+  1. Open Tools → Page numbers and pick a four-page PDF. Pages 1 and 2 appear side by side with page 1 blank and
+     page 2 labelled “Page 1 of 3” at bottom centre. Swipe to pages 3 and 4 to see the rest.
+  2. Turn off Skip cover page. Try all six formats and positions and change Start at with both buttons. Check Roman
+     gives i, ii, iii when starting at 1. With four pages and a start of 5, “Page … of …” ends at “Page 8 of 8”.
+  3. Turn skipping back on. Tap Add page numbers, check Processing → Result, and open or save the numbered copy.
+     Verify the original is intact, the cover is blank, and labels match the preview in another PDF app.
+  4. Repeat with a mixed-size PDF containing rotated and cropped pages. Check the numbers remain upright and inside
+     the chosen edges, then check a one-page PDF has a number and a disabled cover switch.
+  5. Open Page numbers from Result's Continue with when offered, and use Back and Result close to verify flow exit.
+     Smoke-test Watermark on a rotated page after the shared coordinate change.
+- **Phase 12 “Done when”:**
+  1. Sign an offer letter, save flattened and open it in another PDF app. Verify the signature cannot be selected
+     or edited as an annotation.
+  2. Fill a government PDF form, save it, close it and reopen it. Verify the values persist.
+- **Commit message:**
+  ```text
+  P12.5: Page numbers (session 12E, Codex)
+
+  Add six formats and positions, start number and cover skipping with a live PDF preview.
+  Stamp the numbered copy through the shared Processing and Result flow.
+  ```
 
 ### 2026-12-05 — P12.4 Watermark (session 12D, Claude Code)
 - **Status:** written 2026-12-05 by Claude Code; **not build-verified, not committed.** No Gradle run, no commit, no

@@ -39,9 +39,11 @@ import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.ui.component.AppTopBar
 import com.paperloom.pdf.core.ui.component.EmptyView
 import com.paperloom.pdf.core.ui.component.ErrorView
+import com.paperloom.pdf.core.ui.component.StartupMark
 import com.paperloom.pdf.core.ui.component.StickyBottomCta
 import com.paperloom.pdf.core.ui.error.ErrorSamples
 import com.paperloom.pdf.core.ui.error.toUiMessage
+import com.paperloom.pdf.core.ui.motion.AnimatedMeshGradient
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 
 /**
@@ -85,6 +87,13 @@ fun ComponentGalleryScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             item { GallerySection("Size & security (canvas, Phase 9)") { SecurityToolsDemo() } }
             item { GallerySection("Text entry (P11.4)") { TextEntryDemo() } }
             item { GallerySection("Tool framework (P7.3, P7.4, P7.7)") { ToolFrameworkDemo() } }
+            item {
+                GallerySection("Startup mark") {
+                    AnimatedMeshGradient(colors = PaperloomTheme.gradients.startupMesh, animate = false) {
+                        StartupMark(modifier = Modifier.padding(spacing.lg), large = true)
+                    }
+                }
+            }
             item { GallerySection("Hero") { HeroDemo() } }
             item { GallerySection("Buttons") { ButtonsDemo() } }
             item {

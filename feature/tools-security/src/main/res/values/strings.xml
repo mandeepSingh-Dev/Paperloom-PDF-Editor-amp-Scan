@@ -126,4 +126,29 @@
         <item quantity="one">Add to %d page</item>
         <item quantity="other">Add to all %d pages</item>
     </plurals>
+
+    <!-- Page numbers (P12.5). -->
+    <string name="page_numbers_title">Page numbers</string>
+    <string name="page_numbers_add">Add page numbers</string>
+    <string name="page_numbers_format">Format</string>
+    <string name="page_numbers_format_number">1</string>
+    <string name="page_numbers_format_page">Page 1</string>
+    <string name="page_numbers_format_of_total">1 of 8</string>
+    <string name="page_numbers_format_page_of_total">Page 1 of 8</string>
+    <string name="page_numbers_format_dashes">- 1 -</string>
+    <string name="page_numbers_position">Position</string>
+    <string name="page_numbers_start">Start at</string>
+    <string name="page_numbers_skip">Skip cover page</string>
+    <string name="page_numbers_roman">i, ii</string>
+    <string name="page_numbers_increase">Increase start number</string>
+    <string name="page_numbers_decrease">Decrease start number</string>
+    <string name="page_numbers_minus">−</string>
+    <string name="page_numbers_plus">+</string>
+    <string name="page_numbers_top_left">Top left</string>
+    <string name="page_numbers_top_centre">Top centre</string>
+    <string name="page_numbers_top_right">Top right</string>
+    <string name="page_numbers_bottom_left">Bottom left</string>
+    <string name="page_numbers_bottom_centre">Bottom centre</string>
+    <string name="page_numbers_bottom_right">Bottom right</string>
+    <string name="page_numbers_preview_page">Preview page %1$d of %2$d</string>
 </resources>

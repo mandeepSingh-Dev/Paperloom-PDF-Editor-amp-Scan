@@ -28,6 +28,7 @@ import com.tom_roush.pdfbox.pdmodel.graphics.state.PDExtendedGraphicsState
 import com.tom_roush.pdfbox.util.Matrix
 import java.io.IOException
 import kotlin.math.PI
+import com.paperloom.pdf.core.pdf.tools.shownToUser as stampShownToUser
 
 /**
  * Stamps one document's pages with the same watermark.
@@ -116,22 +117,9 @@ internal class WatermarkStamp(
         stream.restoreGraphicsState()
     }
 
-    /**
-     * The matrix from the shown page (origin bottom-left of what the reader sees, y up) to PDF user space, for a crop
-     * [box] shown turned clockwise by [rotation]. Worked out per quarter turn: at 90°, the shown top-left corner is
-     * the box's bottom-left and moving right on screen is moving up in the file, so x_user = llx + H − y and
-     * y_user = lly + x (H = shown height = box width). The other turns follow the same way.
-     */
-    private fun shownToUser(box: PDRectangle, rotation: Int, shown: WatermarkSize): Matrix {
-        val left = box.lowerLeftX
-        val bottom = box.lowerLeftY
-        return when (rotation) {
-            QUARTER_TURN -> Matrix(0f, 1f, -1f, 0f, left + shown.height, bottom)
-            HALF_TURN -> Matrix(-1f, 0f, 0f, -1f, left + shown.width, bottom + shown.height)
-            THREE_QUARTER_TURN -> Matrix(0f, -1f, 1f, 0f, left, bottom + shown.width)
-            else -> Matrix(1f, 0f, 0f, 1f, left, bottom)
-        }
-    }
+    /** Maps the shown watermark page to PDF user space using the shared stamp transform. */
+    private fun shownToUser(box: PDRectangle, rotation: Int, shown: WatermarkSize): Matrix =
+        stampShownToUser(box, rotation, shown.width, shown.height)
 
     /** Red part of the text colour, 0–1. */
     private fun red(): Float = (options.colorArgb shr RED_SHIFT and CHANNEL) / CHANNEL_MAX

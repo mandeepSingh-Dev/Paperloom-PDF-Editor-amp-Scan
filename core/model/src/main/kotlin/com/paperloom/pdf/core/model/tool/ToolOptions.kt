@@ -184,6 +184,40 @@ sealed interface ToolOptions {
     ) : ToolOptions
 
     /**
+     * Page numbers (P12.5), applied in visible page coordinates.
+     *
+     * @property format how each number is written.
+     * @property position where each label is placed.
+     * @property start the number assigned to the first numbered page.
+     * @property skipCover leaves the first page blank when the document has more than one page.
+     */
+    @Serializable
+    @SerialName("page_numbers")
+    data class PageNumbers(
+        val format: PageNumberFormat = PageNumberFormat.PageOfTotal,
+        val position: PageNumberPosition = PageNumberPosition.BottomCentre,
+        val start: Int = 1,
+        val skipCover: Boolean = true
+    ) : ToolOptions {
+        /**
+         * Resolves the page label for both preview and processing.
+         *
+         * @param pageIndex zero-based document page.
+         * @param pageCount total document pages.
+         * @return stamp text, or null for a skipped cover.
+         */
+        fun label(pageIndex: Int, pageCount: Int): String? {
+            val first = if (skipCover && pageCount > 1) 1 else 0
+            val startNumber = start.coerceIn(1, PageNumbering.MAX_START).toLong()
+            return if (pageIndex < first) {
+                null
+            } else {
+                format.label(startNumber + pageIndex - first, startNumber + pageCount - first - 1)
+            }
+        }
+    }
+
+    /**
      * Watermark (P12.4, session 12D): text or a picture on every page, placed by [WatermarkLayout].
      *
      * @property text the words to stamp (Latin only in v1, BUILD_PLAN §9.6: characters the PDF's standard font

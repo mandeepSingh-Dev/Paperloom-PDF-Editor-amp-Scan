@@ -21,3 +21,4 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - **Phase 12 (P12.2, 2026-12-05, not build-verified):** the actions sheet's "Fill & sign" row opens Fill & Sign with
   the file (`FilesEffect.OpenFillSign` → `FilesScreen(onOpenFillSign)`, wired by `:app`); `FilesScreen`'s message
   branch was folded to one line (same behaviour) to stay within detekt's function length.
+- **Phase 13 (P13.1, 2026-12-06, not build-verified):** First run reuses the Files settings launcher and Android 9–10 permission list. The tab retains its existing scoped picker and permission behavior.

@@ -79,3 +79,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   `{name}_watermarked.pdf`) and `tools/watermark/WatermarkStamp` (one extra content stream per page, appended or
   prepended for over / behind, `ExtGState` opacity, shown-page → user-space matrix per `/Rotate`, Helvetica-Bold text
   with non-WinAnsi characters as "?"). Bound in the new `di/StampToolsModule`.
+- **Phase 12 (P12.5, 2026-12-06, not build-verified):** Writes the numbered PDF copy through the stamping processor set, sharing Watermark’s
+  visible crop-box transform so labels stay upright on rotated pages.

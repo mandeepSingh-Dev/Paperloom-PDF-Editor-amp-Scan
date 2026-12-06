@@ -7,4 +7,21 @@
     <string name="nav_settings">Settings</string>
     <!-- Temporary text on tabs whose feature isn't built yet; %1$s is the tab name. -->
     <string name="placeholder_coming_soon">%1$s is coming soon</string>
+    <!-- Startup and first-run screens (P13.1). -->
+    <string name="first_run_brand">Paperloom</string>
+    <string name="first_run_tagline">Read · Edit · Sign · Scan</string>
+    <string name="first_run_skip">Skip</string>
+    <string name="first_run_next">Next</string>
+    <string name="first_run_highlight">Highlight</string>
+    <string name="first_run_signed">Signed</string>
+    <string name="first_run_welcome_title">Read, annotate and sign in seconds.</string>
+    <string name="first_run_welcome_body">Open any PDF, highlight what matters, fill forms and add your signature — all on your phone.</string>
+    <string name="first_run_offline">Works offline. No account needed.</string>
+    <string name="first_run_files_title">Find all your PDFs</string>
+    <string name="first_run_files_body">Allow access so Paperloom can show PDFs from Downloads, WhatsApp and your other folders.</string>
+    <string name="first_run_files_local">Files stay on your phone</string>
+    <string name="first_run_files_no_upload">Nothing is uploaded</string>
+    <string name="first_run_allow_access">Allow access</string>
+    <string name="first_run_pick_myself">Not now, I\'ll pick files myself</string>
+    <string name="first_run_save_error">%1$s (%2$s). Try again.</string>
 </resources>

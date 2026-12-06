@@ -40,3 +40,5 @@ P1.1.
 - **P12.4 (2026-12-05, not build-verified):** Watermark (`ToolId.Watermark`, now `Built`) goes through the file picker;
   `openConfigure` already reaches it through `navigateToSecurityTool`; `watermarkScreen(...)` destination added in
   `securityToolDestinations` (`feature:tools-security`). No new module: no Gradle sync.
+- **Phase 12 (P12.5, 2026-12-06, not build-verified):** Registers the Page Numbers configure destination with the existing picker, Processing and Result navigation.
+- **Phase 13 (P13.1, 2026-12-06, not build-verified):** Native splash and `firstrun/` gate the navigation shell using saved onboarding flags and the Files access rationale.

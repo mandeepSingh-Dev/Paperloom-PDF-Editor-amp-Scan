@@ -9,6 +9,7 @@
 package com.paperloom.pdf.core.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import com.paperloom.pdf.core.model.tool.PageNumbering
 
 /** The Annotate colour row and highlighter look. */
 object PaperloomInks {
@@ -67,4 +68,7 @@ object PaperloomInks {
      * `ToolOptions.Watermark.colorArgb`) in the saved PDF; the same in both themes because it lands on white paper.
      */
     val watermark: Color = BrandPalette.WatermarkRose
+
+    /** Emerald ink used on real pages in both the Page Numbers preview and the exported PDF (P12.5). */
+    val pageNumbers: Color = Color(PageNumbering.INK_ARGB)
 }

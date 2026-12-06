@@ -45,22 +45,28 @@ internal object FilesSystemConstants {
 /**
  * Opens this app's "All files access" page (Android 11+). Some OEM builds lack the per-app page;
  * fall back to the list of all apps with that access.
+ *
+ * @param context provides the app package and the default launcher.
+ * @param launch starts the intent; first run supplies an activity-result launcher.
+ * @throws ActivityNotFoundException if neither settings intent can be handled.
  */
 @RequiresApi(Build.VERSION_CODES.R)
-internal fun openAllFilesAccessSettings(context: Context) {
+fun openAllFilesAccessSettings(context: Context, launch: (Intent) -> Unit = { context.startActivity(it) }) {
     val perApp = Intent(
         Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION,
         Uri.fromParts(FilesSystemConstants.PACKAGE_SCHEME, context.packageName, null)
     )
     try {
-        context.startActivity(perApp)
+        launch(perApp)
     } catch (_: ActivityNotFoundException) {
-        context.startActivity(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
+        launch(Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION))
     }
 }
 
-/** READ on Android 9–10, plus WRITE on Android 9 (rename/delete need it there). */
-internal fun legacyStoragePermissions(): Array<String> = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
+/**
+ * @return READ on Android 9–10, plus WRITE on Android 9 (rename/delete need it there).
+ */
+fun legacyStoragePermissions(): Array<String> = if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
     arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE)
 } else {
     arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE)

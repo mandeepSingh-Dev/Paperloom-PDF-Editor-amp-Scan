@@ -59,3 +59,5 @@ UI states and events override `toString` so a password never reaches a log.
   `AppSwitch`, `SecondaryButton`, `TextEntryDialog`, 3 × 3 position grid). Route `WatermarkRoute` +
   `watermarkScreen` in `ToolsSecurityNavigation`. Lives here (not a new module) because it has the same shape as the
   Phase 9 tools: one picked PDF → configure → Processing.
+- **Phase 12 (P12.5, 2026-12-06, not build-verified):** Adds the Page Numbers route, accessible option grids, live page spreads and
+  cover/start controls on ToolScaffold. The ViewModel holds a render session through the viewer repository.
