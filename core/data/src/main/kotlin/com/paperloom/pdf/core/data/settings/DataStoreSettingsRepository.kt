@@ -13,6 +13,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.logging.Logger
@@ -22,6 +23,7 @@ import com.paperloom.pdf.core.common.result.runCatchingApp
 import com.paperloom.pdf.core.data.file.WriteThrowableMapper
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.settings.AppSettings
+import com.paperloom.pdf.core.model.settings.ReaderPreferences
 import java.io.IOException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
@@ -64,7 +66,12 @@ internal class DataStoreSettingsRepository @Inject constructor(
             libraryLayout = enumOr(this[Keys.LIBRARY_LAYOUT], defaults.libraryLayout),
             keepScreenOn = this[Keys.KEEP_SCREEN_ON] ?: defaults.keepScreenOn,
             onboardingCompleted = this[Keys.ONBOARDING_DONE] ?: defaults.onboardingCompleted,
-            filesAccessPromptShown = this[Keys.FILES_PROMPT_SHOWN] ?: defaults.filesAccessPromptShown
+            filesAccessPromptShown = this[Keys.FILES_PROMPT_SHOWN] ?: defaults.filesAccessPromptShown,
+            reader = ReaderPreferences(
+                theme = enumOr(this[Keys.READER_THEME], defaults.reader.theme),
+                layout = enumOr(this[Keys.READER_LAYOUT], defaults.reader.layout),
+                brightness = this[Keys.READER_BRIGHTNESS]?.takeIf { it in 0f..1f }
+            )
         )
     }
 
@@ -75,6 +82,10 @@ internal class DataStoreSettingsRepository @Inject constructor(
         this[Keys.KEEP_SCREEN_ON] = settings.keepScreenOn
         this[Keys.ONBOARDING_DONE] = settings.onboardingCompleted
         this[Keys.FILES_PROMPT_SHOWN] = settings.filesAccessPromptShown
+        this[Keys.READER_THEME] = settings.reader.theme.name
+        this[Keys.READER_LAYOUT] = settings.reader.layout.name
+        val brightness = settings.reader.brightness
+        if (brightness == null) remove(Keys.READER_BRIGHTNESS) else this[Keys.READER_BRIGHTNESS] = brightness
     }
 
     private inline fun <reified E : Enum<E>> enumOr(name: String?, default: E): E =
@@ -88,6 +99,9 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val KEEP_SCREEN_ON = booleanPreferencesKey("keep_screen_on")
         val ONBOARDING_DONE = booleanPreferencesKey("onboarding_completed")
         val FILES_PROMPT_SHOWN = booleanPreferencesKey("files_access_prompt_shown")
+        val READER_THEME = stringPreferencesKey("reader_theme")
+        val READER_LAYOUT = stringPreferencesKey("reader_layout")
+        val READER_BRIGHTNESS = floatPreferencesKey("reader_brightness")
     }
 
     private companion object {

@@ -12,6 +12,7 @@
  * - The page in the middle of the screen is reported as the current page.
  * - While zoomed in, each page also loads a sharper bitmap (twice the width, capped) drawn over
  *   the normal one.
+ * - Reader settings can swap in a horizontal list or add single-page snapping (P15.3).
  * - While searching (P6.5), each page's matches are drawn over it (`SearchHighlights`).
  */
 package com.paperloom.pdf.feature.viewer
@@ -53,6 +54,8 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntSize
+import com.paperloom.pdf.core.model.settings.ReaderLayout
+import com.paperloom.pdf.core.model.settings.ReaderTheme
 import com.paperloom.pdf.core.ui.component.PdfPageImage
 import com.paperloom.pdf.core.ui.component.PrefetchImages
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -78,6 +81,7 @@ internal fun ViewerPageList(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier
 ) {
+    val horizontal = state.reader.layout != ReaderLayout.VERTICAL
     val motion = PaperloomTheme.motion
     val scope = rememberCoroutineScope()
     val currentOnEvent by rememberUpdatedState(onEvent)
@@ -99,7 +103,7 @@ internal fun ViewerPageList(
             .fillMaxSize()
             .onSizeChanged { viewport = it }
             .onGloballyPositioned { pagePositions.viewport = it }
-            .pinchToZoom(zoom, { viewport }, scrollBy, { currentSelection == null }) {
+            .pinchToZoom(zoom, { viewport }, scrollBy, horizontal, { currentSelection == null }) {
                 currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale))
             }
             .pointerInput(zoom) {
@@ -111,86 +115,103 @@ internal fun ViewerPageList(
                     onDoubleTap = { position ->
                         if (currentSelection != null) currentOnEvent(TextSelectionEvent.Clear)
                         else scope.launch {
-                            zoom.animateTo(zoom.doubleTapTarget(), position, viewport, motion.standard(), scrollBy)
+                            zoom.animateTo(
+                                zoom.doubleTapTarget(),
+                                position.inScrollAxis(horizontal),
+                                viewport.inScrollAxis(horizontal),
+                                motion.standard(),
+                                scrollBy
+                            )
                             currentOnEvent(ViewerEvent.ZoomChanged(zoom.scale))
                         }
                     }
                 )
             }
     ) {
-        PageColumn(
-            state = state,
-            listState = listState,
-            zoom = zoom,
-            widthPx = widthPx,
-            detailWidthPx = if (zoomedIn) detailWidthPx else 0,
-            contentPadding = contentPadding,
-            pagePositions = pagePositions,
-            onEvent = onEvent
-        )
+        val page: @Composable (Int) -> Unit = { index ->
+            ViewerPageItem(
+                state = state,
+                index = index,
+                widthPx = widthPx,
+                detailWidthPx = if (zoomedIn) detailWidthPx else 0,
+                pagePositions = pagePositions,
+                onEvent = onEvent
+            )
+        }
+        if (horizontal) {
+            ViewerHorizontalPages(state, listState, zoom, page)
+        } else {
+            PageColumn(state, listState, zoom, contentPadding, page)
+        }
     }
 }
 
-/**
- * The scaled `LazyColumn` of pages.
- *
- * @param widthPx render width of the normal page images; 0 before the list is measured.
- * @param detailWidthPx render width of the sharper overlay; 0 for none (not zoomed in).
- */
+/** The existing continuous vertical page strip. */
 @Composable
 private fun PageColumn(
     state: ViewerUiState,
     listState: LazyListState,
     zoom: ViewerZoomState,
-    widthPx: Int,
-    detailWidthPx: Int,
     contentPadding: PaddingValues,
-    pagePositions: SelectionPagePositions,
-    onEvent: (ViewerEvent) -> Unit
+    page: @Composable (Int) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val spacing = PaperloomTheme.spacing
-    val selectTextLabel = stringResource(R.string.viewer_selection_start)
     LazyColumn(
         state = listState,
-        modifier = Modifier
-            .fillMaxSize()
-            // Read in the layer block so pinch frames redraw without recomposing.
-            .graphicsLayer {
-                scaleX = zoom.scale
-                scaleY = zoom.scale
-                translationX = zoom.offsetX
-            },
+        modifier = modifier.fillMaxSize().graphicsLayer {
+            scaleX = zoom.scale
+            scaleY = zoom.scale
+            translationX = zoom.offsetX
+        },
         contentPadding = contentPadding,
         userScrollEnabled = state.selection == null,
         verticalArrangement = Arrangement.spacedBy(spacing.md)
     ) {
         items(count = state.pageCount, key = { it }) { index ->
-            val detailModel = if (widthPx > 0 && detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null
-            Box(modifier = Modifier.padding(horizontal = spacing.md)) {
-                DisposableEffect(index) {
-                    onDispose { pagePositions.pages.remove(index) }
-                }
-                PdfPageImage(
-                    model = if (widthPx > 0) state.pageImage(index, widthPx) else null,
-                    aspectRatio = state.pages[index].aspectRatio,
-                    contentDescription = stringResource(R.string.viewer_cd_page, index + 1, state.pageCount),
-                    modifier = Modifier
-                        .onGloballyPositioned { pagePositions.pages[index] = it }
-                        .semantics {
-                            if (state.search == null) onLongClick(label = selectTextLabel) {
-                                onEvent(TextSelectionEvent.StartAtBeginning(index))
-                                true
-                            }
-                        },
-                    detailModel = detailModel
-                )
-                state.selection?.takeIf { it.pageIndex == index }?.let { selection ->
-                    ViewerSelectionOverlay(selection, onEvent, modifier = Modifier.matchParentSize())
-                }
-                state.search?.let { search ->
-                    SearchHighlights(search = search, pageIndex = index, modifier = Modifier.matchParentSize())
-                }
-            }
+            Box(modifier = Modifier.padding(horizontal = spacing.md)) { page(index) }
+        }
+    }
+}
+
+@Composable
+private fun ViewerPageItem(
+    state: ViewerUiState,
+    index: Int,
+    widthPx: Int,
+    detailWidthPx: Int,
+    pagePositions: SelectionPagePositions,
+    onEvent: (ViewerEvent) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val selectTextLabel = stringResource(R.string.viewer_selection_start)
+    val detailModel = if (detailWidthPx > 0) state.pageImage(index, detailWidthPx) else null
+    val treatment = state.reader.theme.takeUnless { it == ReaderTheme.DEFAULT }?.colors()
+    Box(modifier = modifier) {
+        DisposableEffect(index) {
+            onDispose { pagePositions.pages.remove(index) }
+        }
+        PdfPageImage(
+            model = if (widthPx > 0) state.pageImage(index, widthPx) else null,
+            aspectRatio = state.pages[index].aspectRatio,
+            contentDescription = stringResource(R.string.viewer_cd_page, index + 1, state.pageCount),
+            modifier = Modifier
+                .onGloballyPositioned { pagePositions.pages[index] = it }
+                .semantics {
+                    if (state.search == null) onLongClick(label = selectTextLabel) {
+                        onEvent(TextSelectionEvent.StartAtBeginning(index))
+                        true
+                    }
+                },
+            detailModel = detailModel,
+            colorFilter = treatment?.filter,
+            paperColor = treatment?.paper
+        )
+        state.selection?.takeIf { it.pageIndex == index }?.let { selection ->
+            ViewerSelectionOverlay(selection, onEvent, modifier = Modifier.matchParentSize())
+        }
+        state.search?.let { search ->
+            SearchHighlights(search = search, pageIndex = index, modifier = Modifier.matchParentSize())
         }
     }
 }
@@ -201,15 +222,17 @@ private fun PageColumn(
  *
  * @param viewport current size of the list.
  * @param onScroll applies a scroll correction to the list.
+ * @param horizontal transposes pan and zoom math when pages scroll sideways.
  * @param onSettled called once when a pinch ends.
  */
 private fun Modifier.pinchToZoom(
     zoom: ViewerZoomState,
     viewport: () -> IntSize,
     onScroll: (Float) -> Unit,
+    horizontal: Boolean,
     enabled: () -> Boolean,
     onSettled: () -> Unit
-): Modifier = pointerInput(zoom) {
+): Modifier = pointerInput(zoom, horizontal) {
     awaitEachGesture {
         awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
         var pinched = false
@@ -221,18 +244,30 @@ private fun Modifier.pinchToZoom(
                 val zoomChange = event.calculateZoom()
                 val pan = event.calculatePan()
                 if (zoomChange != 1f || pan != Offset.Zero) {
-                    onScroll(zoom.transform(event.calculateCentroid(useCurrent = true), pan, zoomChange, viewport()))
+                    onScroll(
+                        zoom.transform(
+                            event.calculateCentroid(useCurrent = true).inScrollAxis(horizontal),
+                            pan.inScrollAxis(horizontal),
+                            zoomChange,
+                            viewport().inScrollAxis(horizontal)
+                        )
+                    )
                 }
                 // Stop the list from scrolling and the tap detector from firing.
                 event.changes.forEach { it.consume() }
                 pinched = true
             } else if (fingers == 1 && zoom.isZoomedIn) {
-                zoom.panBy(event.calculatePan().x, viewport().width)
+                zoom.panBy(event.calculatePan().inScrollAxis(horizontal).x, viewport().inScrollAxis(horizontal).width)
             }
         } while (event.changes.any { it.pressed })
         if (pinched) onSettled()
     }
 }
+
+// ViewerZoomState expects its scroll axis to be Y; swapping axes reuses the same anchor math.
+private fun Offset.inScrollAxis(horizontal: Boolean): Offset = if (horizontal) Offset(y, x) else this
+
+private fun IntSize.inScrollAxis(horizontal: Boolean): IntSize = if (horizontal) IntSize(height, width) else this
 
 /** Reports the page under the middle of the list whenever it changes. */
 @Composable

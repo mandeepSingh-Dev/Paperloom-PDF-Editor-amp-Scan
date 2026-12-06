@@ -102,6 +102,9 @@ object PaperloomTheme {
     /** Spacing scale (same in light and dark). */
     val spacing: PaperloomSpacing get() = PaperloomSpacing
 
+    /** Reader page and surrounding surface tokens. */
+    val readerColors: PaperloomReaderColors get() = PaperloomReaderColors
+
     /** Fixed component sizes (icons, buttons, thumbnails). */
     val sizes: PaperloomSizes get() = PaperloomSizes
 

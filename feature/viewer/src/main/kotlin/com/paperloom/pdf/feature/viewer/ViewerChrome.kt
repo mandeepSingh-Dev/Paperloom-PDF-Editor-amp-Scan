@@ -60,6 +60,7 @@ import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import com.paperloom.pdf.core.ui.theme.ReaderColors
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
 
@@ -71,6 +72,7 @@ import kotlinx.coroutines.launch
  * @param onBack the back arrow.
  * @param onTool Search / Bookmark / More; null hides them (loading, error).
  * @param modifier position; the bar pads itself below the status bar.
+ * @param readerColors optional reader colours for the active PDF mode.
  */
 @Composable
 internal fun ViewerTopBar(
@@ -78,11 +80,14 @@ internal fun ViewerTopBar(
     subtitle: UiText?,
     onBack: () -> Unit,
     onTool: ((ViewerTool) -> Unit)?,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    readerColors: ReaderColors? = null
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
-    Column(modifier = modifier.background(colors.background.copy(alpha = ChromeAlpha.TOP_BAR))) {
+    val background = readerColors?.stage ?: colors.background
+    val ink = readerColors?.chrome ?: colors.content
+    Column(modifier = modifier.background(background.copy(alpha = ChromeAlpha.TOP_BAR))) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -94,15 +99,22 @@ internal fun ViewerTopBar(
             AppIconButton(
                 icon = painterResource(UiR.drawable.ic_arrow_back),
                 contentDescription = stringResource(UiR.string.cd_navigate_back),
-                onClick = onBack
+                onClick = onBack,
+                tint = ink
             )
-            TitleBlock(title = title, subtitle = subtitle, modifier = Modifier.weight(1f))
+            TitleBlock(
+                title = title,
+                subtitle = subtitle,
+                modifier = Modifier.weight(1f),
+                readerColors = readerColors
+            )
             if (onTool != null) {
                 ViewerTool.entries.filterNot { it.inDock }.forEach { tool ->
                     AppIconButton(
                         icon = painterResource(tool.icon),
                         contentDescription = stringResource(tool.label),
-                        onClick = { onTool(tool) }
+                        onClick = { onTool(tool) },
+                        tint = ink
                     )
                 }
             }
@@ -119,13 +131,18 @@ internal fun ViewerTopBar(
 
 /** File name over "3 pages · 2.4 MB", both one line. */
 @Composable
-private fun TitleBlock(title: String, subtitle: UiText?, modifier: Modifier = Modifier) {
+private fun TitleBlock(
+    title: String,
+    subtitle: UiText?,
+    modifier: Modifier = Modifier,
+    readerColors: ReaderColors? = null
+) {
     val colors = PaperloomTheme.colors
     Column(modifier = modifier) {
         Text(
             text = title,
             style = PaperloomTheme.typography.titleSmall,
-            color = colors.content,
+            color = readerColors?.chrome ?: colors.content,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis
         )
@@ -133,7 +150,7 @@ private fun TitleBlock(title: String, subtitle: UiText?, modifier: Modifier = Mo
             Text(
                 text = text.asString(),
                 style = PaperloomTheme.typography.bodySmall,
-                color = colors.contentMuted,
+                color = readerColors?.chrome ?: colors.contentMuted,
                 maxLines = 1
             )
         }

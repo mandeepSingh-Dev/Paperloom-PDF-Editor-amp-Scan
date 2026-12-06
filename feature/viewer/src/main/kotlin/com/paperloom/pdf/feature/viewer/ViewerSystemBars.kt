@@ -23,26 +23,34 @@ import androidx.core.view.WindowInsetsControllerCompat
  * Shows or hides the system bars.
  *
  * @param hidden true to hide the status and navigation bars.
+ * @param lightStatusBar true for dark status icons, null to keep the existing appearance.
  */
 @Composable
-internal fun ImmersiveSystemBars(hidden: Boolean) {
+internal fun ImmersiveSystemBars(hidden: Boolean, lightStatusBar: Boolean? = null) {
     val view = LocalView.current
-    DisposableEffect(view, hidden) {
+    DisposableEffect(view, hidden, lightStatusBar) {
         // Null in previews (no activity window), where there is nothing to hide.
         val window = if (view.isInEditMode) null else view.context.findActivity()?.window
         val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        val previousAppearance = controller?.isAppearanceLightStatusBars
+        if (lightStatusBar != null) controller?.isAppearanceLightStatusBars = lightStatusBar
         controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         if (hidden) {
             controller?.hide(WindowInsetsCompat.Type.systemBars())
         } else {
             controller?.show(WindowInsetsCompat.Type.systemBars())
         }
-        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
+        onDispose {
+            if (lightStatusBar != null && controller != null && previousAppearance != null) {
+                controller.isAppearanceLightStatusBars = previousAppearance
+            }
+            controller?.show(WindowInsetsCompat.Type.systemBars())
+        }
     }
 }
 
-/** The activity behind this context (Compose hands out wrapped contexts). */
-private tailrec fun Context.findActivity(): Activity? = when (this) {
+/** @return the activity behind this context, or null for previews and detached contexts. */
+internal tailrec fun Context.findActivity(): Activity? = when (this) {
     is Activity -> this
     is ContextWrapper -> baseContext.findActivity()
     else -> null

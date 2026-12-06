@@ -746,7 +746,9 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.2 Text selection (handles, magnifier, Copy / Highlight / Share) — *Canvas:* `TextSelection`
   *As built (15B, 2026-12-06, not build-verified):* Viewer selects words with draggable handles and a magnifier, copies or shares text, and opens the existing annotation editor with an undoable highlight.
 - P15.3 Reader settings (scroll direction, single page, night/sepia/dark grey, brightness, keep screen on) — *Canvas:* `ReaderSettings`
+  *As built (15C, 2026-12-06, not build-verified):* Reader sheet persists PDF colour themes, vertical, horizontal and single-page scrolling, window brightness and keep-screen-on.
 - P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen) — *Canvas:* `HomeDark` (+ dark check of every screen)
+  *As built (15D, 2026-12-06, not build-verified):* Audited app surfaces, gated startup on the saved appearance, matched shared Material colours and dialog system bars, and corrected low-contrast Tools text.
 - P15.5 Outline + My bookmarks — *Canvas:* `Outline`
 - P15.6 Read aloud (TextToSpeech, sentence highlight, speed, media-session notification) — *Canvas:* `ReadAloud`
 - P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`

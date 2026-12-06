@@ -141,7 +141,7 @@ fun ToolsHubScreen(
                 Text(
                     text = stringResource(R.string.tools_no_matches, state.query),
                     style = PaperloomTheme.typography.bodyMedium,
-                    color = colors.contentSubtle,
+                    color = colors.contentMuted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier
                         .fillMaxWidth()

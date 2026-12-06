@@ -16,6 +16,7 @@ package com.paperloom.pdf.core.model.settings
  * @property onboardingCompleted true once the first-run flow finished (P13.1).
  * @property filesAccessPromptShown true once the All files access rationale was shown (P13.1),
  *   so the app doesn't nag on every start.
+ * @property reader Viewer colour, scroll and brightness preferences.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -23,7 +24,8 @@ data class AppSettings(
     val libraryLayout: LibraryLayout = LibraryLayout.LIST,
     val keepScreenOn: Boolean = false,
     val onboardingCompleted: Boolean = false,
-    val filesAccessPromptShown: Boolean = false
+    val filesAccessPromptShown: Boolean = false,
+    val reader: ReaderPreferences = ReaderPreferences()
 )
 
 /** App colour scheme choice. */

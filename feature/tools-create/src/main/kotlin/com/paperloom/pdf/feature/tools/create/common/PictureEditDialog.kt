@@ -38,6 +38,7 @@ import com.paperloom.pdf.core.ui.component.AppTextButton
 import com.paperloom.pdf.core.ui.component.CropFrame
 import com.paperloom.pdf.core.ui.component.PhotoView
 import com.paperloom.pdf.core.ui.component.SecondaryButton
+import com.paperloom.pdf.core.ui.system.PaperloomDialogBars
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.feature.tools.create.R
 import kotlin.math.roundToInt
@@ -77,6 +78,7 @@ fun PictureEditDialog(edit: PictureEdit, actions: PictureEditActions) {
         onDismissRequest = actions.onCancel,
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
     ) {
+        PaperloomDialogBars()
         PictureEditContent(edit = edit, actions = actions)
     }
 }

@@ -296,7 +296,7 @@ private fun SizeChangeLine(change: SizeChange, modifier: Modifier = Modifier) {
         Text(
             text = before,
             style = PaperloomTheme.typography.titleLarge.copy(textDecoration = TextDecoration.LineThrough),
-            color = colors.contentSubtle
+            color = colors.contentMuted
         )
         Icon(
             painter = painterResource(R.drawable.ic_result_arrow),

@@ -84,4 +84,20 @@
     <string name="viewer_selection_start_next">Move selection start to next word</string>
     <string name="viewer_selection_end_previous">Move selection end to previous word</string>
     <string name="viewer_selection_end_next">Move selection end to next word</string>
+    <string name="viewer_reader_title">Reading</string>
+    <string name="viewer_reader_default">Default</string>
+    <string name="viewer_reader_night">Night</string>
+    <string name="viewer_reader_sepia">Sepia</string>
+    <string name="viewer_reader_dark_grey">Dark grey</string>
+    <string name="viewer_reader_swatch">Aa</string>
+    <string name="viewer_reader_scroll">Scroll</string>
+    <string name="viewer_reader_vertical">Vertical</string>
+    <string name="viewer_reader_horizontal">Horizontal</string>
+    <string name="viewer_reader_single_page">Single page</string>
+    <string name="viewer_reader_brightness">Brightness</string>
+    <string name="viewer_reader_system">System</string>
+    <string name="viewer_reader_percent">%1$d%%</string>
+    <string name="viewer_reader_reset_brightness">Use system brightness</string>
+    <string name="viewer_reader_keep_awake">Keep screen on</string>
+    <string name="viewer_reader_error">%1$s (%2$s)</string>
 </resources>

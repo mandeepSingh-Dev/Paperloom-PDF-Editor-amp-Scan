@@ -25,7 +25,6 @@ import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.core.billing.PlayPurchaseLauncher
 import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
-import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.model.settings.ThemeMode
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.firstrun.FirstRunHost
@@ -77,14 +76,14 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            val preferences by settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
-            val darkTheme = when (preferences.themeMode) {
-                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+            val preferences by settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            val darkTheme = when (preferences?.themeMode) {
+                null, ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
                 ThemeMode.DARK -> true
             }
             PaperloomTheme(darkTheme = darkTheme) {
-                FirstRunHost(window = window) {
+                FirstRunHost(window = window, appearanceReady = preferences != null) {
                     PaperloomApp(
                         entitlement = entitlements.entitlement,
                         onPurchase = { offer -> purchaseLauncher.launch(this, offer) },

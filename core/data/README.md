@@ -24,3 +24,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
   `filesDir/signatures/` (`sig-<UUID>.png` transparent and cropped to the ink, drawn by `signature/SignaturePng`, plus
   `sig-<UUID>.json` strokes; temp file + rename; registered in the P4.5 Room index); bound in the new
   `di/SignatureDataModule`.
+
+- **Phase 15 (P15.3, 2026-12-06, not build-verified):** Stores Reader preferences in DataStore and defaults cleanly for existing installations.

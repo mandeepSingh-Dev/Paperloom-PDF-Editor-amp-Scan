@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -66,6 +68,8 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param aspectRatio page width ÷ height, known before rendering.
  * @param contentDescription what a screen reader says, e.g. "Page 3 of 12".
  * @param modifier width and position (the height follows [aspectRatio]).
+ * @param colorFilter optional reader treatment applied only to PDF pixels.
+ * @param paperColor optional reader colour for the blank page.
  * @param detailModel sharper version drawn over [model] while zoomed in; null for none.
  */
 @Composable
@@ -74,7 +78,9 @@ fun PdfPageImage(
     aspectRatio: Float,
     contentDescription: String,
     modifier: Modifier = Modifier,
-    detailModel: Any? = null
+    detailModel: Any? = null,
+    colorFilter: ColorFilter? = null,
+    paperColor: Color? = null
 ) {
     val colors = PaperloomTheme.colors
     val shape = RoundedCornerShape(PaperloomTheme.radii.sm / 2)
@@ -90,7 +96,7 @@ fun PdfPageImage(
             .aspectRatio(aspectRatio.coerceIn(PageImage.MIN_ASPECT, PageImage.MAX_ASPECT))
             .shadow(PaperloomTheme.elevation.raised, shape)
             .clip(shape)
-            .background(colors.pagePaper)
+            .background(paperColor ?: colors.pagePaper)
             .shimmer(visible = !loaded && !failed)
             .semantics { this.contentDescription = contentDescription }
     ) {
@@ -101,6 +107,7 @@ fun PdfPageImage(
                     contentDescription = null,
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.FillBounds,
+                    colorFilter = colorFilter,
                     onSuccess = { loaded = true },
                     onError = { failed = true }
                 )
@@ -119,7 +126,8 @@ fun PdfPageImage(
                 model = detailModel,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.FillBounds
+                contentScale = ContentScale.FillBounds,
+                colorFilter = colorFilter
             )
         }
     }

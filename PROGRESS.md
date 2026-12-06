@@ -4,9 +4,18 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15D, Codex):** **P15.4 Dark mode written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 15D dark-mode phone audit. Next: **P15.5 Outline + My bookmarks**.
+  P15.3 passed build and phone verification and was still uncommitted at the start of this session.
+- **Latest (2026-12-06, session 15C, Codex):** **P15.3 Reader settings written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 15C phone checks. Next: **P15.4 Dark mode** in a fresh session.
+  Phase 14 remains deferred at P14.1. P15.1 OCR phone verification is still open.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner). P15.3 done; next is **P15.4 Dark mode**.
 - **Latest (2026-12-06, session 15B, Codex):** **P15.2 Text selection written, not build-verified, not committed**
   (no new Gradle sync needed). Build and run the 15B phone checks. Next: **P15.3 Reader settings** in a fresh session.
   P15.1 is committed as `d36e561`; its build and phone verification are still open. Phase 14 remains deferred.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `924ba09`.
+  P15.2 done; next is **P15.3 Reader settings**.
 - **Latest (2026-12-06, session 15A, Codex):** **P15.1 OCR written, not build-verified, not committed**
   (**Gradle sync needed** for the two bundled ML Kit OCR dependencies). Build and run the 15A phone checks.
   Next: **P15.2 Text selection** in a fresh session after verification. Phase 14 remains deferred.
@@ -233,13 +242,27 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15B (Codex): P15.2 Text selection (word handles, magnifier, Copy, Highlight and Share)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15C (Codex): P15.3 Reader settings (PDF colour treatments, scrolling, brightness and keep awake)
+  — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15D (Codex): P15.4 Dark mode (startup, shared surfaces, window icons and contrast audit)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
   (Codex, 15A) — written 2026-12-06, not build-verified; English, Hindi and Scan review phone tests owed.
-- [ ] P15.2 Text selection
+- [x] P15.2 Text selection
   (Codex, 15B) — written 2026-12-06, not build-verified; Viewer and Annotate phone tests owed.
-- [ ] P15.3 Reader settings
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `924ba09`.
+- [x] P15.3 Reader settings
+  (Codex, 15C) — written 2026-12-06, not build-verified; layouts, theme and window behaviour phone tests owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner).
+- [ ] P15.4 Dark mode
+  (Codex, 15D) — written 2026-12-06, not build-verified; dark-mode phone audit and launch checks owed.
+- [ ] P15.5 Outline + My bookmarks
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -413,9 +436,84 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P15.4 Dark mode (session 15D, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the uncommitted P15.3
+  diff and recorded the owner's build and phone verification. Preserved the P15.3 changes.
+- **Canvas:** audited against local `HomeDark.dc.html`. The shared Home background, surfaces, text and pill
+  colours already follow the canvas. The dark startup brand and white PDF artwork follow their original designs.
+- **Decisions:** keep the branded starting surface until saved appearance and first-run state are available. Resolve
+  stock Material surfaces through Paperloom's palette. Full-screen app dialogs theme their own window icons.
+  PDF page treatment remains the Reader preference. Android-owned pickers and external flows use Android styling.
+- **Source audit:** reviewed surface/background and text colour sources in app startup, Home, Files, Tools, Settings,
+  About, premium screens, Viewer, Annotate, Sign, creation/scan, page/security tools, processing and Result. Checked
+  shared sheets, dialogs, scaffolds and native Home ad bindings. Phone traversal and launch flash checks are pending.
+- **What was built:**
+  - App: `MainActivity.kt` waits for stored appearance; `FirstRunHost.kt` coordinates the startup surface and
+    system bars; `values/themes.xml` supplies a stable native window background and disables Android Force Dark;
+    `README.md` records the changes.
+  - Shared UI: `PaperloomColors.kt` maps Material container roles to Paperloom tokens and pairs coral with legible
+    ink; `PaperloomDialogBars.kt` sets icon contrast on a full-screen dialog window; `README.md` records both changes.
+  - Create tools: `PictureEditDialog.kt` and `ScanScreen.kt` use the dialog window helper for editing and reorder;
+    `README.md` records the changes.
+  - Tools: `ToolsHubScreen.kt` and `ResultScreen.kt` use higher-contrast text for empty search and size comparison;
+    `README.md` records the changes.
+- **Follow-ups:** P15.5 Outline + My bookmarks is next. Phase 14 remains deferred at P14.1.
+- **Phone test:**
+  1. With Android Light, choose Paperloom Dark. Force-stop and relaunch normally, then launch by opening a PDF
+     from another app. Confirm the branded splash leads into dark surfaces without an intervening white frame.
+  2. Switch among Home, Files, Tools and Settings, and open About and a paywall or locked feature. Check cards,
+     sheets, dialogs and system icons for contrast. Check the Home ad card if present.
+  3. In Tools, search for an unmatched query, then run Compress through pick, configure, processing and Result.
+     Read the empty message and both sizes in dark mode. Open a save or rename prompt and inspect its controls.
+  4. In Scan or Images to PDF, use the full-screen image editor, and in Scan open Reorder on a multi-page scan.
+     Check that status and navigation icons are visible. Repeat on gesture and three-button navigation if available.
+  5. In Viewer, open Reader settings and test Default and a reader tint. Open Annotate and Sign, and check their
+     dialogs and tool controls. Confirm the app's theme and the PDF's reading treatment remain independent.
+  6. With Android Dark, select Paperloom Light and repeat a launch and modal check. Select System and change the
+     Android appearance both ways to confirm Paperloom follows it.
+- **Commit message:** `P15.4: Dark mode (session 15D, Codex)`
+
+### 2026-12-06 — P15.3 Reader settings (session 15C, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed P15.2 at `924ba09`
+  and recorded the owner's build and phone verification.
+- **Update 2026-12-06:** owner confirms P15.3 passed the build and works on the phone. Next is P15.4.
+- **Canvas:** used local `ReaderSettings.dc.html` for the Reading sheet, four swatches, scroll segment and wake
+  switch. The existing slider shows a percentage or System and adds a reset action for window brightness.
+- **Decisions:** Reader preferences are shared across PDFs in DataStore. Apply page colour treatments to rendered
+  pixels only. Horizontal scrolling is continuous; Single page snaps to a viewport-sized page. Changing layouts
+  retains the current page and the settled zoom. Brightness and keep-awake are scoped to resumed Viewer windows.
+- **What was built:**
+  - Model: `AppSettings.kt` includes Reader preferences; `ReaderPreferences.kt` defines the theme, layout and
+    brightness values; `README.md` records the model changes.
+  - Data: `DataStoreSettingsRepository.kt` reads/writes the new keys with defaults for existing installs;
+    `README.md` records persistence.
+  - UI: `PdfPageImage.kt` can tint both rendered images; `PaperloomReaderColors.kt` defines palettes and colour
+    filters; `PaperloomTheme.kt` exposes the tokens; `README.md` records the Reader support.
+  - Viewer: `ViewerReaderSheet.kt` renders the controls; `ViewerReaderSettings.kt` defines events and maps
+    preferences; `ViewerReaderWindow.kt` scopes Android window overrides; `ViewerSystemBars.kt` restores status icon
+    contrast and shares activity lookup; `ViewerChrome.kt` tints the top bar; `ViewerPages.kt` adapts selection and
+    zoom across axes; `ViewerHorizontalPages.kt` implements the two horizontal layouts; `ViewerScreen.kt` connects
+    the sheet and keeps the current page on layout change; `ViewerUiState.kt` and `ViewerViewModel.kt` hold and
+    save preferences; `strings.xml` adds labels; `README.md` documents the changes.
+- **Follow-ups:** P15.4 app-wide dark mode is next. Phase 14 remains deferred at P14.1.
+- **Phone test:**
+  1. Open a multi-page PDF, tap Reader and change Default, Night, Sepia and Dark grey. Check the stage, page and
+     top bar update immediately. Zoom into a tinted page and confirm its sharper bitmap has the same treatment.
+  2. Starting on a later page, switch between Vertical, Horizontal and Single page. Verify the page stays selected,
+     scrolling follows the chosen axis, and Single page settles on a full page. Test a thumbnail jump and search next.
+  3. Set Reader brightness, close and reopen the sheet, and verify the level is retained. Leave Viewer and check
+     normal brightness returns. Reopen Viewer and use Use system brightness.
+  4. Enable Keep screen on and wait past the phone's usual timeout. Leave Viewer and check normal timeout resumes.
+     Reopen a PDF and verify the preference persists. Turn the switch off and test the timeout inside Viewer.
+  5. Reopen after relaunching the app and verify the theme and layout persist. Verify a long-press selection still
+     aligns in both vertical and horizontal layouts.
+- **Commit message:** `P15.3: Reader settings (session 15C, Codex)`
+
 ### 2026-12-06 — P15.2 Text selection (session 15B, Codex)
 - **Status:** written, not build-verified, not committed. No new Gradle sync needed. Reviewed P15.1 at `d36e561`;
   build and phone verification for OCR are still open.
+- **Update 2026-12-06:** owner confirms build and phone verification; committed as `924ba09`.
+  P15.2 done; next is P15.3.
 - **Canvas:** used the local `TextSelection.dc.html` for the selection overlay, handles and floating toolbar.
   The canvas's Translate button is outside P15.2. Selection is scoped to one page and snaps to words.
 - **Decisions:** read only the selected page through existing PDFBox extraction, honor extraction and annotation

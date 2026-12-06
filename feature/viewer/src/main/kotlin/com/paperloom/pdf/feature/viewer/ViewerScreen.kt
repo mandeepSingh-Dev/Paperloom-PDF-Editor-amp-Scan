@@ -44,6 +44,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -58,6 +59,8 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.settings.ReaderLayout
+import com.paperloom.pdf.core.model.settings.ReaderTheme
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
 import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.PdfPageImage
@@ -106,9 +109,19 @@ fun ViewerScreen(
     LifecycleResumeEffect(viewModel) {
         onPauseOrDispose { viewModel.onEvent(ViewerEvent.Paused) }
     }
-    // The thumbnails grid and search mode always show the system bars.
-    val overlayOpen = state.showThumbnails || state.search != null || state.selection != null
-    ImmersiveSystemBars(hidden = !overlayOpen && state.body == ViewerBody.Pages && !state.barsVisible)
+    val overlayOpen = state.showThumbnails || state.search != null ||
+        state.selection != null || state.showReaderSettings
+    val showPages = state.body == ViewerBody.Pages
+    if (showPages) ViewerReaderWindow(state.reader.brightness, state.keepScreenOn)
+    val lightStatusBar = when (state.reader.theme) {
+        ReaderTheme.DEFAULT -> null
+        ReaderTheme.SEPIA -> true
+        ReaderTheme.NIGHT, ReaderTheme.DARK_GREY -> false
+    }
+    ImmersiveSystemBars(
+        hidden = !overlayOpen && showPages && !state.barsVisible,
+        lightStatusBar = lightStatusBar.takeIf { showPages && state.search == null && !state.showThumbnails }
+    )
     BackHandler(enabled = state.showThumbnails) { viewModel.onEvent(ViewerEvent.ThumbnailsClosed) }
     // Off while the grid (drawn on top) is open, so back closes the grid first.
     BackHandler(enabled = state.search != null && !state.showThumbnails) {
@@ -151,6 +164,9 @@ fun ViewerScreen(
 
     Box(modifier = modifier.fillMaxSize()) {
         ViewerContent(state = state, onEvent = viewModel::onEvent)
+        if (state.showReaderSettings) {
+            ViewerReaderSheet(state.reader, state.keepScreenOn, state.readerError, viewModel::onEvent)
+        }
         AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -173,10 +189,15 @@ fun ViewerScreen(
 fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier: Modifier = Modifier) {
     val contentPadding = viewerContentPadding()
     val motion = PaperloomTheme.motion
+    val stage = when {
+        state.body != ViewerBody.Pages -> PaperloomTheme.colors.surfaceVariant
+        state.reader.theme == ReaderTheme.DEFAULT -> PaperloomTheme.colors.surfaceVariant
+        else -> state.reader.theme.colors().stage
+    }
     Box(
         modifier = modifier
             .fillMaxSize()
-            .background(PaperloomTheme.colors.surfaceVariant)
+            .background(stage)
     ) {
         PaperloomCrossfade(targetState = state.body, label = "viewerBody") { body ->
             when (body) {
@@ -193,7 +214,9 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
                     )
                 }
 
-                ViewerBody.Pages -> ViewerPagesBody(state = state, onEvent = onEvent, contentPadding = contentPadding)
+                ViewerBody.Pages -> key(state.reader.layout) {
+                    ViewerPagesBody(state = state, onEvent = onEvent, contentPadding = contentPadding)
+                }
             }
         }
         // While loading, locked or failed, only the back arrow and name are offered.
@@ -225,11 +248,14 @@ fun ViewerContent(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, modifier
 private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit, contentPadding: PaddingValues) {
     val motion = PaperloomTheme.motion
     // Created once the document is open, so they start at the remembered page and zoom.
-    val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.initialPage)
+    val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.currentPage)
     val zoom = remember { ViewerZoomState(state.initialZoom) }
     val onTool: (ViewerTool) -> Unit = { onEvent(ViewerEvent.ToolSelected(it)) }
 
     JumpToPage(listState = listState, page = state.jumpToPage, onEvent = onEvent)
+    val vertical = state.reader.layout == ReaderLayout.VERTICAL
+    val showFastScroll = state.barsVisible && state.pageCount > 1 && vertical
+    val readerColors = state.reader.theme.takeUnless { it == ReaderTheme.DEFAULT }?.colors()
 
     Box(modifier = Modifier.fillMaxSize()) {
         ViewerPageList(
@@ -237,11 +263,12 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
             listState = listState,
             zoom = zoom,
             onEvent = onEvent,
-            contentPadding = contentPadding
+            contentPadding = if (vertical) contentPadding else PaddingValues(),
+            modifier = if (vertical) Modifier else Modifier.padding(contentPadding)
         )
         AnimatedVisibility(
             // The results sheet covers the lower part of the handle's track while searching.
-            visible = state.barsVisible && state.pageCount > 1 && state.search == null && state.selection == null,
+            visible = showFastScroll && state.search == null && state.selection == null,
             enter = fadeIn(motion.enter()),
             exit = fadeOut(motion.exit())
         ) {
@@ -263,7 +290,8 @@ private fun ViewerPagesBody(state: ViewerUiState, onEvent: (ViewerEvent) -> Unit
                 title = state.title,
                 subtitle = state.subtitle,
                 onBack = { onEvent(ViewerEvent.Back) },
-                onTool = onTool.takeIf { state.selection == null }
+                onTool = onTool.takeIf { state.selection == null },
+                readerColors = readerColors
             )
         }
         BottomControls(

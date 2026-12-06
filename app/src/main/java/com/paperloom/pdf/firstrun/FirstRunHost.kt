@@ -4,24 +4,27 @@
 package com.paperloom.pdf.firstrun
 
 import android.content.ActivityNotFoundException
+import android.graphics.drawable.ColorDrawable
 import android.os.Build
 import android.view.Window
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.Crossfade
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
 import androidx.core.view.WindowCompat
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -39,6 +42,7 @@ import com.paperloom.pdf.feature.files.openAllFilesAccessSettings
  * Displays the startup screens until the main navigation shell can handle normal and external launches.
  *
  * @param window activity window whose system bar icons need to contrast with the startup background.
+ * @param appearanceReady whether the saved appearance has been read.
  * @param modifier applied to the startup surface.
  * @param viewModel activity-scoped first-run state.
  * @param content main navigation shell, composed once startup is complete.
@@ -46,32 +50,37 @@ import com.paperloom.pdf.feature.files.openAllFilesAccessSettings
 @Composable
 internal fun FirstRunHost(
     window: Window,
+    appearanceReady: Boolean,
     modifier: Modifier = Modifier,
     viewModel: FirstRunViewModel = hiltViewModel(),
     content: @Composable () -> Unit
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val lightBars = !PaperloomTheme.colors.isDark &&
-        (state.page == FirstRunPage.FilesAccess || state.page == FirstRunPage.Main)
-    SideEffect {
+    // The first-run and appearance flows can deliver in either order on a cold start.
+    val target = if (appearanceReady) state.page else FirstRunPage.Splash
+    val appSurface = target == FirstRunPage.FilesAccess || target == FirstRunPage.Main
+    val backdrop = if (appSurface) PaperloomTheme.colors.background else colorResource(R.color.startup_background)
+    val lightBars = appSurface && !PaperloomTheme.colors.isDark
+    LaunchedEffect(window, backdrop, lightBars) {
+        window.setBackgroundDrawable(ColorDrawable(backdrop.toArgb()))
         WindowCompat.getInsetsController(window, window.decorView).apply {
             isAppearanceLightStatusBars = lightBars
             isAppearanceLightNavigationBars = lightBars
         }
     }
     FilesAccessEffects(viewModel)
-    BackHandler(enabled = state.page == FirstRunPage.FilesAccess) { viewModel.onEvent(FirstRunEvent.Back) }
+    BackHandler(enabled = target == FirstRunPage.FilesAccess) { viewModel.onEvent(FirstRunEvent.Back) }
 
     val motion = PaperloomTheme.motion
-    Box(modifier.fillMaxSize()) {
+    Box(modifier.fillMaxSize().background(backdrop)) {
         Crossfade(
-            targetState = state.page,
+            targetState = target,
             modifier = Modifier.fillMaxSize(),
             animationSpec = motion.standard(motion.mediumMillis),
             label = "firstRun"
         ) { page ->
             // Disable the outgoing screen immediately, even while its visual transition is running.
-            val busy = state.busy || page != state.page
+            val busy = state.busy || page != target
             when (page) {
                 FirstRunPage.Splash -> StartupSplash()
                 FirstRunPage.Welcome -> WelcomeScreen(state.copy(busy = busy), viewModel::onEvent)

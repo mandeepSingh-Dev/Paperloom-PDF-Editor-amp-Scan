@@ -71,3 +71,5 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
   is build-verified and run on the owner's phone 2026-12-04.
 - **Phase 13 (P13.2, 2026-12-06, not build-verified):** Save as reads the default new-copy destination. Ask every time opens the system picker and cancellation re-enables the sheet.
 - **Phase 13 (P13.5, 2026-12-06, not build-verified):** Tools forwards Pro entries to the app gate; unreleased Free tools retain their existing coming-soon feedback.
+
+- **Phase 15 (P15.4, 2026-12-06, not build-verified):** Improves text contrast for empty tool search results and the before/after size comparison.

@@ -11,6 +11,7 @@ import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.pdf.PageSize
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfPageRequest
+import com.paperloom.pdf.core.model.settings.ReaderPreferences
 import com.paperloom.pdf.core.ui.error.UiMessage
 
 /**
@@ -32,6 +33,10 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  * @property jumpToPage zero-based page index to jump to, or null when no jump is pending.
  * @property selection current displayed text selection, if any.
  * @property search search mode (P6.5), or null when it is closed.
+ * @property reader active colour, scroll and brightness preferences.
+ * @property keepScreenOn keep the display awake while reading.
+ * @property readerError failed preference write shown in the sheet, if any.
+ * @property showReaderSettings whether the Reader bottom sheet is visible.
  */
 data class ViewerUiState(
     val document: PdfDocumentRef,
@@ -48,7 +53,11 @@ data class ViewerUiState(
     val showThumbnails: Boolean = false,
     val jumpToPage: Int? = null,
     val search: SearchUiState? = null,
-    val selection: ViewerTextSelection? = null
+    val selection: ViewerTextSelection? = null,
+    val reader: ReaderPreferences = ReaderPreferences(),
+    val keepScreenOn: Boolean = false,
+    val showReaderSettings: Boolean = false,
+    val readerError: UiMessage? = null
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size

@@ -97,6 +97,7 @@ import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
+import com.paperloom.pdf.core.ui.system.PaperloomDialogBars
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.tool.gradient
 import com.paperloom.pdf.feature.tools.create.R
@@ -634,6 +635,7 @@ private fun ScanDialogs(state: ScanUiState, onEvent: (ScanEvent) -> Unit) {
             onDismissRequest = { onEvent(ScanEvent.CloseReorder) },
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
+            PaperloomDialogBars()
             ReorderContent(state = state, onEvent = onEvent)
         }
     }

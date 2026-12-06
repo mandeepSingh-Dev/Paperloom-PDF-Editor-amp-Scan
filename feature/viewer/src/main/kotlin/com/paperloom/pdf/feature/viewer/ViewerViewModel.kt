@@ -25,11 +25,13 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
 import com.paperloom.pdf.core.common.error.AppError
+import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.model.file.FileEntry
@@ -45,6 +47,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /** Opens one document, remembers where the user is in it and answers the viewer's taps. */
@@ -57,7 +61,8 @@ class ViewerViewModel @Inject constructor(
     private val files: FileRepository,
     private val recents: RecentFilesRepository,
     private val positions: ReadingPositionRepository,
-    private val secrets: ToolSecretStore
+    private val secrets: ToolSecretStore,
+    private val settings: SettingsRepository
 ) : BaseViewModel<ViewerUiState, ViewerEvent, ViewerEffect>(
     ViewerUiState(document = PdfDocumentRef(savedStateHandle.toRoute<ViewerRoute>().documentUri))
 ) {
@@ -86,11 +91,24 @@ class ViewerViewModel @Inject constructor(
     /** Latest settled zoom, saved with the page. */
     private var zoom = 1f
 
+    private val readerWrites = Mutex()
     private var loadJob: Job? = null
     private var saveJob: Job? = null
 
     init {
-        load()
+        viewModelScope.launch {
+            var started = false
+            settings.settings.collect { stored ->
+                setState {
+                    copy(reader = stored.reader, keepScreenOn = stored.keepScreenOn, initialZoom = zoom)
+                }
+                // Open with the persisted layout before measuring or saving a reading position.
+                if (!started) {
+                    started = true
+                    load()
+                }
+            }
+        }
         searcher.attach(viewModelScope, document) { sendEffect(ViewerEffect.ShowMessage(it)) }
         viewModelScope.launch {
             // Scroll to the current match only when the user moved to one (navigation changed),
@@ -145,6 +163,8 @@ class ViewerViewModel @Inject constructor(
                 selection.clear()
                 onTool(event.tool)
             }
+
+            is ReaderSettingEvent -> onReaderSetting(event)
 
             is TextSelectionEvent -> selection.handle(event, unlocker.openPassword)
 
@@ -223,6 +243,7 @@ class ViewerViewModel @Inject constructor(
      */
     private fun onTool(tool: ViewerTool) {
         when (tool) {
+            ViewerTool.Reader -> setState { copy(showReaderSettings = true, readerError = null) }
             ViewerTool.Pages -> setState { copy(showThumbnails = true) }
             ViewerTool.Search -> searcher.open(unlocker.openPassword)
             ViewerTool.Annotate, ViewerTool.Sign -> if (isOpen) {
@@ -236,6 +257,20 @@ class ViewerViewModel @Inject constructor(
                 sendEffect(effect)
             }
             else -> sendEffect(ViewerEffect.ShowMessage(UiText.Resource(R.string.viewer_soon)))
+        }
+    }
+
+    /** Serializes Reader writes in event order while DataStore atomically updates shared settings. */
+    private fun onReaderSetting(event: ReaderSettingEvent) {
+        if (event == ReaderSettingEvent.Close) {
+            setState { copy(showReaderSettings = false) }
+        } else {
+            viewModelScope.launch {
+                readerWrites.withLock {
+                    val failure = settings.update { it.applyReaderSetting(event) } as? AppResult.Failure
+                    setState { copy(readerError = failure?.error?.toUiMessage()) }
+                }
+            }
         }
     }
 

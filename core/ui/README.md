@@ -64,3 +64,7 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Phase 12 (P12.5, 2026-12-06, not build-verified):** Adds Page Numbers preview dimensions, emerald page ink and the emerald-to-sky gradient.
 - **Phase 13 (P13.1, 2026-12-06, not build-verified):** The shared `StartupMark` and first-run dimension and gradient tokens style the branded startup screens. The mark appears in the debug gallery.
 - **Phase 13 (P13.3, 2026-12-06, not build-verified):** SettingsRow can show an optional supporting subtitle within the row, as used by About license entries and shown in the debug gallery.
+
+- **Phase 15 (P15.3, 2026-12-06, not build-verified):** Exposes Reader colour tokens and optional PDF bitmap treatment.
+
+- **Phase 15 (P15.4, 2026-12-06, not build-verified):** Maps Material surface roles to Paperloom colours and adds full-screen dialog icon contrast.
