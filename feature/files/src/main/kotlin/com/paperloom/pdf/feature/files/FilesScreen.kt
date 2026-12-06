@@ -24,6 +24,7 @@ package com.paperloom.pdf.feature.files
 import android.app.Activity
 import android.net.Uri
 import android.os.Build
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -57,6 +58,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -77,6 +79,7 @@ import com.paperloom.pdf.core.ui.component.ErrorView
 import com.paperloom.pdf.core.ui.component.FileCard
 import com.paperloom.pdf.core.ui.component.FileNameDialog
 import com.paperloom.pdf.core.ui.component.FileRow
+import com.paperloom.pdf.core.ui.component.FolderRow
 import com.paperloom.pdf.core.ui.component.IconButtonStyle
 import com.paperloom.pdf.core.ui.component.ScreenTitleBar
 import com.paperloom.pdf.core.ui.component.SkeletonLoader
@@ -103,7 +106,8 @@ fun FilesScreen(
     modifier: Modifier = Modifier,
     onOpenAnnotate: (PdfDocumentRef) -> Unit = {},
     onOpenFillSign: (PdfDocumentRef) -> Unit = {},
-    viewModel: FilesViewModel = hiltViewModel()
+    viewModel: FilesViewModel = hiltViewModel(),
+    onOpenMerge: (List<PdfDocumentRef>) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
@@ -128,6 +132,17 @@ fun FilesScreen(
         viewModel.onEvent(FilesEvent.FilesChosen(uris.map(Uri::toString)))
     }
 
+    val folderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) {
+            val id = android.provider.DocumentsContract.getTreeDocumentId(uri)
+            val label = id.substringAfter(':').substringAfterLast('/').ifBlank { id }
+            viewModel.onEvent(LibraryEvent.Destination(MoveDestination(uri.toString(), label)))
+        }
+    }
+    BackHandler(enabled = state.library.selecting || state.library.folder != null) {
+        viewModel.onEvent(if (state.library.selecting) LibraryEvent.LeaveSelection else LibraryEvent.Parent)
+    }
+
     // Re-check access and the listing when the user comes back, e.g. from system settings.
     LifecycleResumeEffect(viewModel) {
         viewModel.onEvent(FilesEvent.Resumed)
@@ -136,6 +151,11 @@ fun FilesScreen(
 
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
+            LibraryEffect.PickDestination -> folderPicker.launch(null)
+            is LibraryEffect.OpenMerge -> onOpenMerge(effect.documents)
+            is LibraryEffect.ShareMany -> sharePdfs(context, effect.uris) { message ->
+                scope.launch { snackbarHostState.showSnackbar(message) }
+            }
             FilesEffect.RequestAllFilesAccess ->
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     openAllFilesAccessSettings(context)
@@ -210,19 +230,26 @@ fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: M
             .fillMaxSize()
             .background(PaperloomTheme.colors.background)
     ) {
-        ScreenTitleBar(title = stringResource(R.string.files_title)) {
-            LayoutToggle(layout = state.layout, onClick = { onEvent(FilesEvent.ToggleLayout) })
-        }
-        ChipRow(
-            labels = LibraryFilter.entries.map { stringResource(it.label) },
-            selectedIndex = state.filter.ordinal,
-            onSelect = { onEvent(FilesEvent.SelectFilter(LibraryFilter.entries[it])) },
-            modifier = Modifier.padding(
-                start = spacing.screenHorizontal,
-                end = spacing.screenHorizontal,
-                top = spacing.md
+        LibraryHeader(state, onEvent)
+        if (!state.library.selecting && state.library.folder == null) {
+            ChipRow(
+                labels = LibraryFilter.entries.map { stringResource(it.label) },
+                selectedIndex = state.filter.ordinal,
+                onSelect = { onEvent(FilesEvent.SelectFilter(LibraryFilter.entries[it])) },
+                modifier = Modifier.padding(
+                    start = spacing.screenHorizontal,
+                    end = spacing.screenHorizontal,
+                    top = spacing.md
+                )
             )
-        )
+        }
+        if (state.library.scanning) {
+            Text(
+                stringResource(R.string.library_scanning),
+                Modifier.padding(horizontal = spacing.screenHorizontal),
+                color = PaperloomTheme.colors.contentMuted
+            )
+        }
         PullToRefreshBox(
             isRefreshing = state.isRefreshing,
             onRefresh = { onEvent(FilesEvent.Refresh) },
@@ -241,9 +268,12 @@ fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: M
                         }
                     }
 
-                    FilesBody.Empty -> ScrollableBox { FilesEmptyState(state = state, onEvent = onEvent) }
+                    FilesBody.Empty -> ScrollableBox {
+                        if (state.library.folder != null) EmptyView(stringResource(R.string.library_empty_folder))
+                        else FilesEmptyState(state = state, onEvent = onEvent)
+                    }
 
-                    FilesBody.Files -> if (state.layout == LibraryLayout.GRID) {
+                    FilesBody.Files -> if (state.layout == LibraryLayout.GRID && !state.library.selecting) {
                         FilesGrid(state = state, onEvent = onEvent)
                     } else {
                         FilesList(state = state, onEvent = onEvent)
@@ -251,8 +281,48 @@ fun FilesContent(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: M
                 }
             }
         }
+        if (state.library.selecting) LibrarySelectionBar(state.library, onEvent)
+        LibraryPanels(state.library, onEvent)
         // Sheet and dialogs open in their own windows, so they take no space in this column.
         FilesOverlays(state = state, onEvent = onEvent)
+    }
+}
+
+@Composable
+private fun LibraryHeader(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modifier: Modifier = Modifier) {
+    val library = state.library
+    val title = when {
+        library.selecting -> pluralStringResource(
+            R.plurals.library_selected, library.selected.size, library.selected.size
+        )
+        library.folder != null -> library.folder.substringAfterLast('/')
+        else -> stringResource(R.string.files_title)
+    }
+    ScreenTitleBar(title, modifier) {
+        if (library.selecting) {
+            AppTextButton(stringResource(R.string.library_cancel), { onEvent(LibraryEvent.LeaveSelection) })
+            AppTextButton(stringResource(R.string.library_select_all), { onEvent(LibraryEvent.SelectAll) })
+        } else {
+            if (library.folder != null) {
+                AppIconButton(
+                    painterResource(com.paperloom.pdf.core.ui.R.drawable.ic_arrow_back),
+                    stringResource(R.string.library_folder_up),
+                    { onEvent(LibraryEvent.Parent) }
+                )
+            }
+            LayoutToggle(layout = state.layout, onClick = { onEvent(FilesEvent.ToggleLayout) })
+            AppTextButton(stringResource(R.string.library_sort), { onEvent(LibraryEvent.OpenSort) })
+            AppTextButton(stringResource(R.string.library_select), { onEvent(LibraryEvent.StartSelection) },
+                enabled = state.items.isNotEmpty())
+        }
+    }
+    library.folder?.let { path ->
+        Text(
+            path.replace("/", " / "),
+            modifier = Modifier.padding(horizontal = PaperloomTheme.spacing.screenHorizontal),
+            color = PaperloomTheme.colors.contentMuted,
+            style = PaperloomTheme.typography.bodySmall
+        )
     }
 }
 
@@ -354,13 +424,20 @@ private fun FilesList(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
                 modifier = Modifier.padding(horizontal = PaperloomTheme.spacing.screenHorizontal)
             )
         }
+        if (!state.library.selecting) {
+            items(state.library.folders, key = { "folder:${it.path}" }) { folder ->
+                LibraryFolderItem(folder, onEvent)
+            }
+        }
         items(items = state.items, key = { it.ref.uri }) { item ->
             FileRow(
                 name = item.name,
                 details = item.details.asString(),
                 onClick = { onEvent(FilesEvent.OpenFile(item.ref)) },
                 thumbnail = item.thumbnail,
-                onMoreClick = { onEvent(FileSheetEvent.OpenActions(item.ref)) }
+                onMoreClick = { onEvent(FileSheetEvent.OpenActions(item.ref)) },
+                selected = item.ref in state.library.selected,
+                selectionMode = state.library.selecting
             )
         }
     }
@@ -384,6 +461,9 @@ private fun FilesGrid(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
             // The grid's content padding already insets it, so no extra side padding here.
             FilesHeader(state = state, onEvent = onEvent)
         }
+        items(state.library.folders, key = { "folder:${it.path}" }, span = { GridItemSpan(maxLineSpan) }) { folder ->
+            LibraryFolderItem(folder, onEvent)
+        }
         items(items = state.items, key = { it.ref.uri }) { item ->
             FileCard(
                 name = item.name,
@@ -394,4 +474,14 @@ private fun FilesGrid(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
             )
         }
     }
+}
+
+@Composable
+private fun LibraryFolderItem(folder: LibraryFolder, onEvent: (FilesEvent) -> Unit, modifier: Modifier = Modifier) {
+    FolderRow(
+        name = folder.path.substringAfterLast('/'),
+        details = pluralStringResource(R.plurals.library_folder_items, folder.count, folder.count),
+        onClick = { onEvent(LibraryEvent.Folder(folder.path)) },
+        modifier = modifier
+    )
 }

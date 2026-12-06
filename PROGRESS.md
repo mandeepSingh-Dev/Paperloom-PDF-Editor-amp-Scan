@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15H, Codex):** **P15.8 Library upgrades written, not build-verified,
+  not committed** (no Gradle sync needed). Build and run the 15H phone checks. Next: **P15.9 Global search**.
+  Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
 - **Latest (2026-12-06, session 15G, Codex):** **P15.7 More menu + Link confirm written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 15G phone checks. Next: **P15.8 Library upgrades**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `5b4175a`. Next is **P15.8**.
 - **Latest (2026-12-06, session 15F, Codex):** **P15.6 Read aloud written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 15F phone checks. Next: **P15.7 More menu + Link confirm**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
@@ -274,6 +278,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15G (Codex): P15.7 More menu + Link confirm (Viewer actions, local jumps and confirmed web URLs)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15H (Codex): P15.8 Library upgrades (multi-select, sort/filter, folders, move and info)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
@@ -293,9 +301,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P15.6 Read aloud
   (Codex, 15F) — written 2026-12-06, not build-verified; playback, voice and media-notification phone tests owed.
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `ee20336`.
-- [ ] P15.7 More menu + Link confirm
+- [x] P15.7 More menu + Link confirm
   (Codex, 15G) — written 2026-12-06, not build-verified; menu actions, web confirmation and rotated hits owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `5b4175a`.
 - [ ] P15.8 Library upgrades
+  (Codex, 15H) — written 2026-12-06, not build-verified; bulk actions, scoped moves and metadata phone tests owed.
+- [ ] P15.9 Global search
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
@@ -469,9 +480,48 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P15.8 Library upgrades (session 15H, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `5b4175a`
+  and recorded the owner's P15.7 build and phone verification.
+- **Canvas:** used local `MultiSelect.dc.html`, `SortFilter.dc.html`, `FolderDetail.dc.html`, `MoveTo.dc.html`,
+  and `FileInfo.dc.html` to lay out the flows. Select is explicit in Files and uses checkbox rows even when
+  Grid is configured. The Move sheet delegates choosing and creating destination folders to Android's folder
+  picker. Info's Edit details opens Rename. Files shows folders the chosen storage access mode exposes.
+- **Decisions:** preserve current display or selection order in batch Merge, reuse the regular Merge configure route,
+  and honor per-file storage consent in batches. Move closes a successful destination copy before requesting a
+  source delete, and reports copies retained if deletion fails or is declined. Sort uses available metadata, with
+  unknown values last. Page-count/protection inspection runs only when those controls need it.
+- **What was built:**
+  - App: `PaperloomNavHost.kt` sends selected PDFs to Merge configure via the existing access route; `README.md` records it.
+  - Domain: `FileRepository.kt` adds a copy-into-selected-tree contract; `README.md` records it.
+  - Data: `ContentFileRepository.kt` exposes IO for the tree copy; `FolderPdfCopy.kt` creates and writes the target;
+    `README.md` records the behavior.
+  - Model/PDF: `PdfDocumentInfo.kt` includes version, first-page size and form presence; `PdfBoxRepository.kt`
+    supplies those values; `core/model/README.md` and `core/pdf/README.md` record the changes.
+  - Files: `LibraryState.kt` holds library state; `LibraryEvent.kt` defines events and effects;
+    `LibraryPresentation.kt` filters, sorts and groups folders; `LibraryPanels.kt` renders sheets and selection
+    actions; `FilesUiState.kt` embeds the library state; `FilesViewModel.kt` coordinates metadata and batch operations;
+    `FilesScreen.kt` hosts browsing and the picker; `FilesSystemActions.kt` shares multiple documents;
+    `strings.xml` adds labels and results; `README.md` records the upgrade.
+- **Follow-ups:** P15.9 Global search is next. Phase 14 remains deferred.
+- **Phone test:**
+  1. In Files Select, pick three PDFs in a deliberate order and tap Merge. Confirm Merge opens with those inputs.
+     Try Select all, Share, and More → Add to Favourites, and verify the original list/grid choice returns afterward.
+  2. Apply each sort key, reverse order, toggle protected and hidden filters, then Reset and Apply.
+     Use a password-protected PDF when checking the filter.
+  3. Open a folder that contains PDFs and another folder, enter that folder, then go up using Back.
+     Open a file's More → File info and check available metadata and Edit details.
+  4. Select PDFs, tap Move, and choose or create a destination in Android Files. Confirm Move here and verify the
+     destination PDFs open. Where Android asks to delete an original, decline once and verify both copies remain.
+  5. On disposable copies, select Delete and cancel once. Confirm Delete on a second try and check the batch
+     message and remaining list against the Android consent choices.
+- **Commit message:** `P15.8: Library upgrades (session 15H, Codex)`
+
 ### 2026-12-06 — P15.7 More menu + Link confirm (session 15G, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `ee20336` and
   recorded the owner's P15.6 build and phone verification.
+- **Update 2026-12-06:** owner confirms P15.7 passed the build and works on the phone; committed as `5b4175a`.
+  P15.7 done; next is P15.8.
 - **Canvas:** used the More anchor, three action tiles, and full-address confirmation sheet from local
   `MoreMenu.dc.html` and `LinkConfirm.dc.html`. The Document info sheet shows the Viewer summary.
   Canvas Translate and full document metadata remain scheduled for Phase 18.

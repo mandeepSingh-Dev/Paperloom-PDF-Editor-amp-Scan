@@ -17,6 +17,9 @@ package com.paperloom.pdf.core.model.pdf
  *   password the file didn't strictly need.
  * @property permissions what the document allows with the access level it was opened with.
  * @property hasXfa true if the form carries XFA data (unsupported for editing, E23).
+ * @property version header/catalog PDF version when known.
+ * @property firstPageSize first displayed page dimensions, when known.
+ * @property hasForm true when the document has interactive form fields.
  * @property isSigned true if the file contains digital signature fields (editing breaks them, E24).
  */
 data class PdfDocumentInfo(
@@ -25,7 +28,10 @@ data class PdfDocumentInfo(
     val needsPassword: Boolean,
     val permissions: PdfPermissions,
     val hasXfa: Boolean,
-    val isSigned: Boolean
+    val isSigned: Boolean,
+    val version: Float? = null,
+    val firstPageSize: PageSize? = null,
+    val hasForm: Boolean = false
 )
 
 /**

@@ -122,6 +122,12 @@ internal class ContentFileRepository @Inject constructor(
         }
     }
 
+    /** Creates and closes a complete destination before any caller can delete the source. */
+    override suspend fun copyIntoFolder(source: FileEntry, treeUri: String): AppResult<PdfDocumentRef> =
+        io("copyIntoFolder", write = true) {
+            copyPdfIntoTree(resolver, source, treeUri.toUri())
+        }
+
     /** Streams an open PDF into the new document returned by the system save picker. */
     override suspend fun copyDocument(source: PdfDocumentRef, target: PdfDocumentRef): AppResult<Unit> =
         io("copyDocument", write = true) {

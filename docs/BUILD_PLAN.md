@@ -756,6 +756,7 @@ OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Re
 - P15.7 More menu + Link confirm (full URL shown before opening) — *Canvas:* `MoreMenu`, `LinkConfirm`
   *As built (15G, 2026-12-06, not build-verified):* Viewer More exposes reuse of tool and file actions, view rotation, local PDF link jumps and confirmation before opening validated full web addresses.
 - P15.8 Library: multi-select actions, Sort & filter, Folder detail, Move to, File info — *Canvas:* `MultiSelect`, `SortFilter`, `FolderDetail`, `MoveTo`, `FileInfo` *Kit:* `FileRow` (`selectionMode`), `FolderRow`, `SettingsGroup`
+  *As built (15H, 2026-12-06, not build-verified):* Files adds batch selection/actions, sorting and filtering, nested folder views, Android-selected move destinations and a file information sheet.
 - P15.9 Global search (names first; optional background text index) — *Canvas:* `Search`
 
 Done when: a scanned receipt becomes searchable and selectable in Chrome; dark mode has no white flashes; multi-select merge of 3 files opens Merge.

@@ -14,9 +14,11 @@ import com.paperloom.pdf.core.common.result.flatMap
 import com.paperloom.pdf.core.common.result.onFailure
 import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
+import com.paperloom.pdf.core.model.pdf.PageSize
 import com.paperloom.pdf.core.model.pdf.PdfDocumentInfo
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfPermissions
+import com.paperloom.pdf.core.pdf.annotation.toGeometry
 import com.paperloom.pdf.core.pdf.error.pdfCatching
 import com.tom_roush.pdfbox.pdmodel.PDDocument
 import javax.inject.Inject
@@ -72,7 +74,10 @@ internal class PdfBoxRepository @Inject constructor(
                 canModifyAnnotations = access.canModifyAnnotations()
             ),
             hasXfa = acroForm?.hasXFA() == true,
-            isSigned = pdf.signatureDictionaries.isNotEmpty()
+            isSigned = pdf.signatureDictionaries.isNotEmpty(),
+            version = pdf.version,
+            firstPageSize = pdf.getPage(0).toGeometry().let { PageSize(it.displayedWidth, it.displayedHeight) },
+            hasForm = acroForm?.fields?.isNotEmpty() == true
         )
     }
 

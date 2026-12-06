@@ -230,7 +230,8 @@ fun PaperloomNavHost(
                 onOpenPdf = openPdf,
                 modifier = padded,
                 onOpenAnnotate = { ref -> navController.navigateToAnnotate(ref) },
-                onOpenFillSign = { ref -> navController.navigateToSign(ref) }
+                onOpenFillSign = { ref -> navController.navigateToSign(ref) },
+                onOpenMerge = { refs -> access(ProToolRequest(ToolId.Merge, refs, ProToolEntry.Configure)) }
             )
         }
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }

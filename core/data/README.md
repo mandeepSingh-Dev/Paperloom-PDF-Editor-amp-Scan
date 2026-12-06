@@ -30,3 +30,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
 - **Phase 15 (P15.5, 2026-12-06, not build-verified):** Persists per-document personal bookmarks using hashed keys in existing Preferences DataStore.
 
 - **Phase 15 (P15.7, 2026-12-06, not build-verified):** Streams a PDF into the Android save picker target.
+
+- **Phase 15 (P15.8, 2026-12-06, not build-verified):** Creates completed directory copies before the Files move flow can request source deletion.

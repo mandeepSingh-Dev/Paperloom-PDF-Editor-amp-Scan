@@ -18,22 +18,29 @@ import androidx.lifecycle.viewModelScope
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.file.FileNameValidator
 import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.common.time.TimeSource
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.library.FavoritesRepository
+import com.paperloom.pdf.core.domain.library.RecentFilesRepository
+import com.paperloom.pdf.core.domain.pdf.PdfRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.file.FileChange
 import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.file.SystemConsent
+import com.paperloom.pdf.core.model.library.RecentFile
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfThumbnailRequest
 import com.paperloom.pdf.core.model.settings.LibraryLayout
+import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolRegistry
 import com.paperloom.pdf.core.ui.error.UiAction
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.state.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -47,13 +54,20 @@ class FilesViewModel @Inject constructor(
     private val files: FileRepository,
     private val favorites: FavoritesRepository,
     private val settings: SettingsRepository,
-    private val time: TimeSource
+    private val time: TimeSource,
+    private val recents: RecentFilesRepository,
+    private val pdf: PdfRepository
 ) : BaseViewModel<FilesUiState, FilesEvent, FilesEffect>(FilesUiState()) {
 
     /** Last successful listing, unfiltered. */
     private var entries: List<FileEntry> = emptyList()
     private var favouriteRefs: Set<PdfDocumentRef> = emptySet()
     private var loadJob: Job? = null
+    private var scanJob: Job? = null
+    private var infoJob: Job? = null
+    private var recentByRef: Map<PdfDocumentRef, RecentFile> = emptyMap()
+    private val inspected = mutableMapOf<PdfDocumentRef, InspectedFile>()
+    private var bulkConsent: CompletableDeferred<Boolean>? = null
 
     /** Files deleted but still inside their Undo window → the timer that deletes them. */
     private val undoTimers = mutableMapOf<PdfDocumentRef, Job>()
@@ -65,6 +79,12 @@ class FilesViewModel @Inject constructor(
     private var pendingConsent: PendingChange? = null
 
     init {
+        viewModelScope.launch {
+            recents.observeRecent(Int.MAX_VALUE).collect { recent ->
+                recentByRef = recent.associateBy(RecentFile::ref)
+                publishItems()
+            }
+        }
         viewModelScope.launch {
             favorites.observeFavorites().collect { refs ->
                 favouriteRefs = refs.toSet()
@@ -94,7 +114,11 @@ class FilesViewModel @Inject constructor(
             FilesEvent.ToggleLayout -> toggleLayout()
 
             // The NavHost opens the viewer (P6.1); features can't navigate to each other.
-            is FilesEvent.OpenFile -> sendEffect(FilesEffect.OpenViewer(event.ref))
+            is FilesEvent.OpenFile -> if (currentState.library.selecting) {
+                onLibraryEvent(LibraryEvent.Toggle(event.ref))
+            } else {
+                sendEffect(FilesEffect.OpenViewer(event.ref))
+            }
 
             FilesEvent.AllowAllFilesAccess -> sendEffect(FilesEffect.RequestAllFilesAccess)
 
@@ -103,6 +127,8 @@ class FilesViewModel @Inject constructor(
             is FilesEvent.FilesChosen -> keepChosen(event.uris)
 
             is FilesEvent.ErrorAction -> onErrorAction(event.action)
+
+            is LibraryEvent -> onLibraryEvent(event)
 
             is FileSheetEvent -> onSheetEvent(event)
 
@@ -162,9 +188,11 @@ class FilesViewModel @Inject constructor(
             // Fill & sign (P12.2): the NavHost opens feature:sign with this file.
             FileAction.FillSign -> sendEffect(FilesEffect.OpenFillSign(item.ref))
 
+            FileAction.Info -> openInfo(item.ref)
+
             // Their tools arrive in Phases 8–12 and 17.
             FileAction.Organize, FileAction.Protect,
-            FileAction.Compress, FileAction.Vault, FileAction.Info ->
+            FileAction.Compress, FileAction.Vault ->
                 sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.files_action_soon)))
         }
     }
@@ -329,6 +357,10 @@ class FilesViewModel @Inject constructor(
     }
 
     private fun onConsent(granted: Boolean) {
+        bulkConsent?.let {
+            it.complete(granted)
+            return
+        }
         val change = pendingConsent ?: return
         pendingConsent = null
         when (change) {
@@ -395,8 +427,11 @@ class FilesViewModel @Inject constructor(
             when (val result = files.listPdfs()) {
                 is AppResult.Success -> {
                     entries = result.value
+                    val byRef = entries.associateBy(FileEntry::ref)
+                    inspected.entries.removeAll { (ref, cached) -> byRef[ref] != cached.entry }
                     setState { copy(accessMode = mode, error = null) }
                     publishItems()
+                    inspectForSort()
                 }
 
                 is AppResult.Failure -> {
@@ -416,7 +451,16 @@ class FilesViewModel @Inject constructor(
     private fun publishItems() {
         val filter = currentState.filter
         val now = time.nowMillis()
-        val visible = entries.filter { it.ref !in hiddenRefs && filter.matches(it, it.ref in favouriteRefs) }
+        val library = currentState.library
+        val filtered = entries.filter { it.ref !in hiddenRefs && filter.matches(it, it.ref in favouriteRefs) }
+        val allowed = visibleLibrary(filtered, library.options, inspected)
+        val visible = sortLibrary(
+            allowed.filter { library.folder == null || it.folder?.trim('/') == library.folder },
+            library.options,
+            recentByRef,
+            inspected
+        )
+        val folderItems = folderRows(allowed, library.folder)
         val items = visible.map { entry ->
             FileItem(
                 ref = entry.ref,
@@ -436,11 +480,194 @@ class FilesViewModel @Inject constructor(
             copy(
                 items = items,
                 summary = summary,
+                library = library.copy(
+                    folders = folderItems,
+                    selected = library.selected.intersect(items.mapTo(mutableSetOf(), FileItem::ref))
+                ),
                 // Keep the open sheet's star in step with the favourites table.
                 actions = actions?.let { open -> open.copy(isFavourite = open.ref in favouriteRefs) }
             )
         }
     }
+
+    private fun onLibraryEvent(event: LibraryEvent) {
+        val library = currentState.library
+        if (library.busy) return
+        when (event) {
+            LibraryEvent.StartSelection -> updateLibrary { copy(selecting = true) }
+            LibraryEvent.LeaveSelection -> updateLibrary {
+                copy(selecting = false, selected = emptySet(), panel = null)
+            }
+            LibraryEvent.SelectAll -> updateLibrary { copy(selected = currentState.items.map(FileItem::ref).toSet()) }
+            is LibraryEvent.Toggle -> updateLibrary {
+                copy(selected = if (event.ref in selected) selected - event.ref else selected + event.ref)
+            }
+            LibraryEvent.OpenSort -> updateLibrary { copy(draft = options) }
+            is LibraryEvent.Draft -> updateLibrary { copy(draft = event.options) }
+            LibraryEvent.ApplySort -> {
+                updateLibrary { copy(options = draft ?: options, draft = null) }
+                publishItems()
+                inspectForSort()
+            }
+            is LibraryEvent.Folder -> openFolder(event.path)
+            LibraryEvent.Parent -> openFolder(library.folder?.substringBeforeLast('/', "")?.ifBlank { null })
+            is LibraryEvent.Panel -> updateLibrary { copy(panel = event.panel, destination = null) }
+            LibraryEvent.Dismiss -> {
+                infoJob?.cancel()
+                updateLibrary { copy(panel = null, draft = null, info = null, destination = null) }
+            }
+            LibraryEvent.Share -> shareSelected(library.selected.toList())
+            LibraryEvent.Merge -> {
+                val tool = ToolRegistry[ToolId.Merge]
+                if (library.selected.size in tool.minFiles..tool.maxFiles) {
+                    sendEffect(LibraryEffect.OpenMerge(library.selected.toList()))
+                }
+            }
+            LibraryEvent.PickDestination -> sendEffect(LibraryEffect.PickDestination)
+            is LibraryEvent.Destination -> if (library.panel == BulkPanel.Move) {
+                updateLibrary { copy(destination = event.folder) }
+            }
+            LibraryEvent.ConfirmMove -> library.destination?.let { runBulk(it.uri) }
+            LibraryEvent.ConfirmDelete -> runBulk(null)
+            LibraryEvent.AddFavorites -> viewModelScope.launch {
+                updateLibrary { copy(panel = null) }
+                library.selected.forEach { ref ->
+                    val result = favorites.setFavorite(ref, true)
+                    if (result is AppResult.Failure) showError(result.error)
+                }
+            }
+            LibraryEvent.EditInfo -> library.info?.entry?.let {
+                updateLibrary { copy(info = null) }
+                setState { copy(rename = RenameState(it.ref, baseName(it.displayName))) }
+            }
+        }
+    }
+
+    private fun updateLibrary(change: LibraryState.() -> LibraryState) = setState {
+        copy(library = library.change())
+    }
+
+    private fun openFolder(path: String?) {
+        updateLibrary { copy(folder = path, selecting = false, selected = emptySet()) }
+        publishItems()
+    }
+
+    private fun shareSelected(refs: List<PdfDocumentRef>) {
+        viewModelScope.launch {
+            val uris = mutableListOf<String>()
+            for (ref in refs) {
+                when (val result = files.shareableUri(ref)) {
+                    is AppResult.Success -> uris += result.value
+                    is AppResult.Failure -> {
+                        showError(result.error)
+                        return@launch
+                    }
+                }
+            }
+            if (uris.isNotEmpty()) sendEffect(LibraryEffect.ShareMany(uris))
+        }
+    }
+
+    private fun openInfo(ref: PdfDocumentRef) {
+        val entry = entries.firstOrNull { it.ref == ref } ?: return
+        infoJob?.cancel()
+        updateLibrary { copy(info = LibraryInfo(entry, null, false)) }
+        infoJob = viewModelScope.launch {
+            val information = inspectEntry(entry)
+            if (currentState.library.info?.entry?.ref == ref) {
+                updateLibrary { copy(info = LibraryInfo(entry, information.pdf, information.locked)) }
+            }
+        }
+    }
+
+    private fun inspectForSort() {
+        scanJob?.cancel()
+        val options = currentState.library.options
+        if (options.showProtected && options.sort != LibrarySort.Pages) {
+            updateLibrary { copy(scanning = false) }
+            return
+        }
+        val pending = entries.filter { inspected[it.ref] == null }
+        scanJob = viewModelScope.launch {
+            updateLibrary { copy(scanning = pending.isNotEmpty()) }
+            for (entry in pending) inspectEntry(entry)
+            updateLibrary { copy(scanning = false) }
+            publishItems()
+        }
+    }
+
+    private suspend fun inspectEntry(entry: FileEntry): InspectedFile {
+        inspected[entry.ref]?.let { return it }
+        val result = pdf.inspect(entry.ref)
+        val locked = (result as? AppResult.Failure)?.error is AppError.PasswordRequired
+        return InspectedFile(entry, result.getOrNull(), locked).also { inspected[entry.ref] = it }
+    }
+
+    private fun runBulk(destination: String?) {
+        if (pendingConsent != null || undoTimers.isNotEmpty() || hiddenRefs.isNotEmpty()) {
+            sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.library_finish_existing)))
+            return
+        }
+        val refs = currentState.library.selected
+        val selectedEntries = entries.filter { it.ref in refs }
+        if (selectedEntries.isEmpty()) return
+        updateLibrary { copy(busy = true, panel = null) }
+        viewModelScope.launch {
+            try {
+                if (destination != null) {
+                    val kept = files.keepFolderAccess(destination)
+                    if (kept is AppResult.Failure) {
+                        showError(kept.error)
+                        return@launch
+                    }
+                }
+                val outcomes = selectedEntries.map { changeSelectedFile(it, destination) }
+                val done = outcomes.count { it == BulkOutcome.Done }
+                val copies = outcomes.count { it == BulkOutcome.CopyKept }
+                val failed = outcomes.count { it == BulkOutcome.Failed }
+                val message = if (destination == null) {
+                    UiText.Resource(R.string.library_deleted_result, listOf(done, failed))
+                } else {
+                    UiText.Resource(R.string.library_moved_result, listOf(done, copies, failed))
+                }
+                sendEffect(FilesEffect.ShowMessage(message))
+            } finally {
+                bulkConsent = null
+                updateLibrary { copy(busy = false, selecting = false, selected = emptySet(), destination = null) }
+                load(LoadKind.Silent)
+            }
+        }
+    }
+
+    private suspend fun changeSelectedFile(entry: FileEntry, destination: String?): BulkOutcome {
+        val copy = if (destination != null) {
+            files.copyIntoFolder(entry, destination).getOrNull() ?: return BulkOutcome.Failed
+        } else {
+            null
+        }
+        val wasFavorite = entry.ref in favouriteRefs
+        if (!deleteSelectedFile(entry.ref)) return if (copy == null) BulkOutcome.Failed else BulkOutcome.CopyKept
+        onDeleted(entry.ref)
+        if (copy != null && wasFavorite) favorites.setFavorite(copy, true)
+        return BulkOutcome.Done
+    }
+
+    private suspend fun deleteSelectedFile(ref: PdfDocumentRef): Boolean {
+        return when (val result = files.delete(ref).getOrNull()) {
+            is FileChange.Done -> true
+            is FileChange.NeedsConsent -> {
+                val approval = CompletableDeferred<Boolean>()
+                bulkConsent = approval
+                sendEffect(FilesEffect.RequestConsent(result.consent.request))
+                val granted = approval.await()
+                bulkConsent = null
+                granted && (!result.consent.retryAfterGrant || files.delete(ref).getOrNull() is FileChange.Done)
+            }
+            null -> false
+        }
+    }
+
+    private enum class BulkOutcome { Done, CopyKept, Failed }
 
     /** A change waiting for the system dialog; [retryAfterGrant] from `SystemConsent`. */
     private sealed interface PendingChange {

@@ -39,12 +39,13 @@ data class FilesUiState(
     val error: UiMessage? = null,
     val actions: FileItem? = null,
     val rename: RenameState? = null,
-    val deleteConfirm: FileItem? = null
+    val deleteConfirm: FileItem? = null,
+    val library: LibraryState = LibraryState()
 ) {
     /** Which empty state to show, or null when there is something (or loading/error) to show. */
     val empty: FilesEmpty?
         get() = when {
-            isLoading || error != null || items.isNotEmpty() -> null
+            isLoading || error != null || items.isNotEmpty() || library.folders.isNotEmpty() -> null
             filter != LibraryFilter.All -> FilesEmpty.NoMatches
             accessMode == FileAccessMode.SCOPED -> FilesEmpty.NeedsAccess
             else -> FilesEmpty.NoFiles

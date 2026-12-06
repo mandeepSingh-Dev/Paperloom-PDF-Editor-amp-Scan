@@ -157,3 +157,22 @@ internal class UndoSnackbarSlot {
         }
     }
 }
+
+/** Shares multiple granted PDF [uris] in a single Android chooser. */
+internal fun sharePdfs(context: Context, uris: List<String>, onNoApp: (String) -> Unit) {
+    val streams = ArrayList(uris.map { it.toUri() })
+    val first = streams.firstOrNull() ?: return
+    val clips = ClipData.newRawUri(null, first)
+    streams.drop(1).forEach { clips.addItem(ClipData.Item(it)) }
+    val send = Intent(Intent.ACTION_SEND_MULTIPLE).apply {
+        type = FilesSystemConstants.PDF_MIME_TYPE
+        putParcelableArrayListExtra(Intent.EXTRA_STREAM, streams)
+        clipData = clips
+        addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    try {
+        context.startActivity(Intent.createChooser(send, context.getString(R.string.files_share_title)))
+    } catch (_: ActivityNotFoundException) {
+        onNoApp(context.getString(R.string.files_share_none))
+    }
+}

@@ -90,3 +90,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 15 (P15.5, 2026-12-06, not build-verified):** Reads PDF outline trees with bounded traversal and resolves local page destinations.
 
 - **Phase 15 (P15.7, 2026-12-06, not build-verified):** Reads clickable PDF links and resolves local destinations.
+
+- **Phase 15 (P15.8, 2026-12-06, not build-verified):** Reports first-page dimensions, PDF version and form fields to the library.

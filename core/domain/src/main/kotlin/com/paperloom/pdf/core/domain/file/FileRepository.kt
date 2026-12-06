@@ -93,6 +93,13 @@ interface FileRepository {
      */
     suspend fun saveCopy(source: File, target: SaveTarget): AppResult<PdfDocumentRef>
 
+    /**
+     * Creates a new PDF under writable [treeUri] and copies [source]'s bytes.
+     * @return the created document or a catalogue write error. The source is untouched.
+     */
+    suspend fun copyIntoFolder(source: FileEntry, treeUri: String): AppResult<PdfDocumentRef> =
+        AppResult.Failure(AppError.WriteFailed())
+
     /** Streams [source] into a newly selected PDF [target], or returns a file I/O error. */
     suspend fun copyDocument(source: PdfDocumentRef, target: PdfDocumentRef): AppResult<Unit> =
         AppResult.Failure(AppError.WriteFailed())
