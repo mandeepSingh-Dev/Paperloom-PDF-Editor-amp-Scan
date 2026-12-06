@@ -4,6 +4,11 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 13C, Codex):** **P13.3 About & licenses written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 13C phone checks. Next: **P13.4 Billing core** in a fresh session.
+- **Latest (2026-12-06, session 13B, Codex):** **P13.2 Settings (main) written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 13B phone checks. Next: **P13.3 About & licenses** in a fresh session.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner). P13.2 done; next is **P13.3 About & licenses**.
 - **Latest (2026-12-06, session 13A, Codex):** **P13.1 Splash & first run written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 13A first-run phone checks. Next: **P13.2 Settings (main)** in a fresh session.
   → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `bd72240`. P13.1 done; next is
@@ -181,13 +186,21 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 13A (Codex): P13.1 Splash & first run (native and Compose splash, welcome, Files access and scoped fallback)
   — written 2026-12-06, not build-verified.
   → ✅ Build passed and works on the phone 2026-12-06 (owner).
+- 13B (Codex): P13.2 Settings (main) (appearance, save defaults, preview cache and Settings rows)
+  — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+- 13C (Codex): P13.3 About & licenses (installed version, offline documents and OSS notices)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 13 checklist
 - [x] P13.1 Splash & first run
   (Codex, 13A) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13A log).
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `bd72240`.
-- [ ] P13.2 Settings (main)
+- [x] P13.2 Settings (main)
+  (Codex, 13B) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13B log).
+  ✅ Build passed and works on the phone 2026-12-06 (owner).
 - [ ] P13.3 About & licenses
+  (Codex, 13C) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13C log).
 - [ ] P13.4 Billing core
 - [ ] P13.5 Paywall, Feature locked, Welcome to Pro
 - [ ] P13.6 Ads (optional)
@@ -332,6 +345,94 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-06 — P13.3 About & licenses (session 13C, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the existing working-tree
+  diff for P13.2, recorded the owner's build and phone verification, and preserved its uncommitted implementation.
+- **Canvas:** used `Licenses.dc.html` and the Settings entry point from `Settings.dc.html`. About has a version
+  card, the seven library rows, and Privacy policy and Terms. The card uses real build metadata. The group also
+  links to the full build-generated list. The footer wraps as needed at large text sizes.
+- **Decisions:** the owner asked Codex to write Paperloom’s Privacy Policy and Terms. Both are bundled as offline
+  text. The policy describes current on-device processing, Android storage and backup behavior, and Google ML Kit
+  metrics, using ADR-007 and the connected features of this build. Final publication remains P14.6.
+  PdfBox-Android's LICENSE and NOTICE come from the upstream `v2.0.27.0` tag and are bundled verbatim. The other
+  canvas rows open upstream pages, with the existing OSS Licenses SDK displaying build-generated notices.
+- **What was built:**
+  - `app`: `AboutScreen.kt` shows version and opens upstream or generated notices; `AboutLicenseRows.kt`
+    displays license shortcuts; `AboutReader.kt` shows offline text and error states; `AboutDocuments.kt`
+    reads bundled text on IO; `AboutViewModel.kt` drives document loading and activity launches.
+  - `app`: `PaperloomNavHost.kt` replaces the About placeholder content; `TopLevelDestination.kt` documents
+    the working route; `strings.xml` supplies About copy and canonical upstream URLs; `CanvasKitDemos.kt`
+    shows the license subtitle in the debug component gallery.
+  - `app`: `paperloom_privacy.txt` and `paperloom_terms.txt` are the app documents;
+    `pdfbox_android_license.txt` and `pdfbox_android_notice.txt` are the exact upstream license and notice.
+  - `core:ui`: `SettingsRow.kt` supports an optional subtitle within the accessible row hit target.
+  - **Handoff:** this log and checklist, the P13.3 plan entry, and the app and UI READMEs.
+- **Follow-ups (not this step):** P13.4 Billing core, public policy publication in P14.6, and numbered Phase 13
+  acceptance checks when the phase closes. Phase 12 acceptance remains open.
+- **Phone test:**
+  1. Go to Settings → About. Confirm the displayed version and build number match the install. Check scrolling,
+     dark mode and large font size, then confirm Back returns to Settings.
+  2. Enable airplane mode. Open PdfBox-Android and scroll through the Apache license and the accompanying notice.
+     Open Privacy policy and Terms and confirm both can be read and dismissed offline.
+  3. Reconnect and tap the other six library rows. Confirm each opens the matching upstream notice or terms in
+     the browser. Return to About from the browser.
+  4. Tap All third-party licenses, open an entry in the generated list, and go back to About. Check the debug
+     gallery's subtitle row and a regular Settings row with no subtitle.
+- **Commit message:**
+  ```
+  P13.3: About & licenses (session 13C, Codex)
+
+  Show the installed build and open dependency licenses from Settings.
+  Bundle Paperloom's privacy policy and terms and the PdfBox-Android license and notice.
+  ```
+
+### 2026-12-06 — P13.2 Settings (main) (session 13B, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed the P13.1 verification
+  commit `821502c` and startup wiring in `bd72240`. Phase 12 acceptance remains open.
+- **Update 2026-12-06:** owner confirms the build passed and it works on the phone. P13.2 done; next is P13.3.
+- **Canvas:** used `Settings.dc.html` for the title, mesh Go Pro card, General, Privacy and Help groups, gradient
+  icons and row values. The Go Pro card displays Coming soon while billing is pending. Save location shows the
+  actual Downloads or Ask every time setting instead of the example Documents value. Cache uses measured disk
+  thumbnail size. The About row replaces the canvas license shortcut until the About & licenses step.
+- **Decisions:** appearance applies app-wide and persists through DataStore. Ask every time opens Android's
+  document picker on a new copy; replacement and the explicit folder row keep their existing destinations.
+  Clear cache confirms first and clears rebuildable thumbnails and in-memory previews. The cache button leaves
+  saved outputs, drafts and running jobs available. Help gives brief local guidance while the FAQ and feedback
+  screens are pending. Language, App lock, Private vault and Pro present their pending status.
+- **What was built:**
+  - `app`: `SettingsScreen.kt` assembles the Settings tab and existing debug entries; `SettingsDialogs.kt`
+    presents sheets and confirmations; `SettingsProBanner.kt` draws the membership entry; `SettingsViewModel.kt`
+    holds state and persists preferences; `SettingsCache.kt` manages the preview caches on IO.
+  - `app`: `MainActivity.kt` applies appearance globally; `PaperloomNavHost.kt` and `TopLevelDestination.kt`
+    wire Settings and its About placeholder; `strings.xml` holds Settings copy.
+  - `core:pdf`: `ThumbnailDiskCache.kt` measures disk use and checks deletion results while serializing
+    explicit maintenance with thumbnail writes.
+  - `feature:tools`: `SaveAsViewModel.kt`, `SaveAsUiState.kt`, `SaveAsSheet.kt` and `strings.xml`
+    apply the new-copy default and restore the sheet when its system picker is canceled.
+  - **Handoff:** this log and Phase 13 checklist, the P13.2 plan entry, and app, PDF and Tools READMEs.
+- **Follow-ups (not this step):** P13.3 completes About and licenses. Billing and paywall follow in P13.4–P13.5,
+  security rows in Phase 17, and the language, FAQ and feedback screens in their later planned work.
+- **Phone test:**
+  1. Open Settings. Check all three groups, scrolling and the debug gallery entry on a debug build.
+  2. Under Appearance, choose Dark, Light and System. Confirm other tabs follow the choice immediately and the
+     selected appearance persists across a relaunch. For System, change the device theme and check it follows.
+  3. Select Ask every time, finish a PDF tool, choose Save to, then Save as a new copy. Cancel the system picker
+     and check the sheet is usable. Tap Save again and choose a folder. Reopen the saved PDF.
+  4. Select Downloads and repeat. Confirm Save writes to Download/Paperloom and existing-name choices still
+     appear. Check the explicit folder row still opens Android's picker, and Replace original still follows its
+     confirmation path for a file you can replace.
+  5. Browse PDFs to build thumbnails. Return to Settings, cancel Clear cache once, then confirm it. Check the
+     success message and size update. Confirm thumbnails regenerate and previously saved PDFs still open.
+  6. Open Language, App lock, Private vault and Go Pro, and confirm each shows its current availability. Check
+     FAQ & feedback shows tips and About opens its placeholder with Back returning to Settings.
+- **Commit message:**
+  ```
+  P13.2: Settings (main) (session 13B, Codex)
+
+  Add the Settings tab with app-wide appearance, save defaults and preview cache controls.
+  Apply the default destination to new tool copies and add entries for upcoming settings features.
+  ```
 
 ### 2026-12-06 — P13.1 Splash & first run (session 13A, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed P12.5 at `391feae`.

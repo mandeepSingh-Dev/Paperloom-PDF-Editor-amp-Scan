@@ -291,6 +291,7 @@ internal fun SheetsListsDemo() {
         }
         SettingsGroup(title = "General") {
             SettingsRow(title = "Appearance", icon = icon, value = "System", onClick = {}, showDivider = true)
+            SettingsRow(title = "PdfBox-Android", subtitle = "Apache License 2.0", onClick = {}, showDivider = true)
             SettingsRow(
                 title = "Private vault",
                 icon = icon,

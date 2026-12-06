@@ -36,6 +36,10 @@ data object ToolsRoute
 @Serializable
 data object SettingsRoute
 
+/** Version, legal documents and licenses opened from Settings. */
+@Serializable
+internal data object SettingsAboutRoute
+
 /**
  * The four bottom-navigation tabs, in display order.
  *

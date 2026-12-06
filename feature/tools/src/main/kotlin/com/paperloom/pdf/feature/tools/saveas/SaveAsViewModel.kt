@@ -20,6 +20,7 @@ import com.paperloom.pdf.core.common.file.FileNameValidator
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.domain.file.FileRepository
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.file.SaveTarget
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.error.toUiMessage
@@ -27,21 +28,36 @@ import com.paperloom.pdf.core.ui.state.BaseViewModel
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.io.File
 import javax.inject.Inject
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import com.paperloom.pdf.core.model.settings.SaveLocation as DefaultSaveLocation
 
-/** Saves one tool output. */
+/**
+ * Saves one tool output.
+ *
+ * @param files looks up destinations and writes the copy.
+ * @param settings provides the default destination for new copies.
+ */
 @HiltViewModel
 class SaveAsViewModel @Inject constructor(
-    private val files: FileRepository
+    private val files: FileRepository,
+    private val settings: SettingsRepository
 ) : BaseViewModel<SaveAsUiState, SaveAsEvent, SaveAsEffect>(SaveAsUiState()) {
 
     /** Android 9: the validated name waiting for the storage permission answer. */
     private var pendingName: String? = null
 
+    init {
+        viewModelScope.launch {
+            settings.settings.collect { preferences -> setState { copy(defaultLocation = preferences.saveLocation) } }
+        }
+    }
+
+    /** Applies [event] to the active save sheet. */
     override fun onEvent(event: SaveAsEvent) {
         val state = currentState
-        // While a save runs, only a new opening and the permission answer that save asked for get through.
-        val allowedWhileSaving = event is SaveAsEvent.Open || event is SaveAsEvent.StoragePermissionResult
+        val allowedWhileSaving = event is SaveAsEvent.Open || event is SaveAsEvent.StoragePermissionResult ||
+            event is SaveAsEvent.FolderChosen
         if (state.isSaving && !allowedWhileSaving) return
         when (event) {
             is SaveAsEvent.Open -> open(event.request)
@@ -53,9 +69,15 @@ class SaveAsViewModel @Inject constructor(
                 write(SaveTarget.Document(existing), SaveLocation.Downloads, state.fileName)
             }
 
-            SaveAsEvent.ChooseFolder -> sendEffect(SaveAsEffect.CreateDocument(state.fileName))
-            is SaveAsEvent.FolderChosen -> event.uri?.let { uri ->
-                write(SaveTarget.Document(PdfDocumentRef(uri)), SaveLocation.ChosenPlace, state.fileName)
+            SaveAsEvent.ChooseFolder -> {
+                setState { copy(isSaving = true, error = null) }
+                sendEffect(SaveAsEffect.CreateDocument(state.fileName))
+            }
+
+            is SaveAsEvent.FolderChosen -> if (event.uri == null) {
+                setState { copy(isSaving = false) }
+            } else {
+                write(SaveTarget.Document(PdfDocumentRef(event.uri)), SaveLocation.ChosenPlace, state.fileName)
             }
 
             is SaveAsEvent.StoragePermissionResult -> onStoragePermission(event.granted)
@@ -65,7 +87,9 @@ class SaveAsViewModel @Inject constructor(
     /** Fresh state for [request]; reads the original's name for the replace note. */
     private fun open(request: SaveAsRequest) {
         pendingName = null
-        setState { SaveAsUiState(request = request, name = request.suggestedName) }
+        setState {
+            SaveAsUiState(request = request, name = request.suggestedName, defaultLocation = defaultLocation)
+        }
         val original = request.original ?: return
         viewModelScope.launch {
             val name = files.describe(original).getOrNull()?.displayName
@@ -74,7 +98,7 @@ class SaveAsViewModel @Inject constructor(
         }
     }
 
-    /** Save button: replace the original, or check the name and save a new copy to Downloads. */
+    /** Saves to the selected default or replaces the original when requested. */
     private fun save() {
         val state = currentState
         val original = state.request?.original
@@ -84,14 +108,23 @@ class SaveAsViewModel @Inject constructor(
         }
         when (val valid = FileNameValidator.normalizePdfName(state.name)) {
             is AppResult.Failure -> fail(valid.error)
-            is AppResult.Success -> if (Build.VERSION.SDK_INT <= Build.VERSION_CODES.P) {
-                // Android 9 writes Downloads as a plain folder: WRITE_EXTERNAL_STORAGE first. The
-                // launcher answers at once, without a dialog, when it's already granted.
-                pendingName = valid.value
+            is AppResult.Success -> {
                 setState { copy(isSaving = true, error = null) }
-                sendEffect(SaveAsEffect.RequestStoragePermission)
-            } else {
-                checkThenSave(valid.value)
+                val name = valid.value
+                viewModelScope.launch {
+                    when {
+                        settings.settings.first().saveLocation == DefaultSaveLocation.ASK ->
+                            sendEffect(SaveAsEffect.CreateDocument(name))
+
+                        Build.VERSION.SDK_INT <= Build.VERSION_CODES.P -> {
+                            // Android 9 needs permission because Downloads is a plain folder.
+                            pendingName = name
+                            sendEffect(SaveAsEffect.RequestStoragePermission)
+                        }
+
+                        else -> checkThenSave(name)
+                    }
+                }
             }
         }
     }

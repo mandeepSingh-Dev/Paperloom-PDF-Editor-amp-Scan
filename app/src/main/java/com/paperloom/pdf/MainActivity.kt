@@ -5,7 +5,7 @@
  * the composables it hosts. Content is the navigation shell `PaperloomApp` (P2.3), which replaced
  * the template greeting. `PaperloomTheme` (core:ui, P3.1) replaced the template theme;
  * incoming VIEW and SEND PDF intents are parsed and handled in P6.2. The first-run host (P13.1)
- * resolves onboarding before it hands off to the navigation shell.
+ * resolves onboarding before it hands off to the navigation shell. Settings selects the app-wide theme (P13.2).
  */
 package com.paperloom.pdf
 
@@ -16,16 +16,27 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
+import com.paperloom.pdf.core.model.settings.AppSettings
+import com.paperloom.pdf.core.model.settings.ThemeMode
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.firstrun.FirstRunHost
 import com.paperloom.pdf.intent.ExternalOpenParser
 import com.paperloom.pdf.intent.ExternalOpenViewModel
 import com.paperloom.pdf.navigation.PaperloomApp
 import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /** The app's only activity; sets up edge-to-edge drawing, intent parsing, and Compose content. */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+    /** Preferences driving the app-wide appearance. */
+    @Inject
+    lateinit var settings: SettingsRepository
+
     private val externalOpenViewModel: ExternalOpenViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -44,7 +55,13 @@ class MainActivity : ComponentActivity() {
         }
 
         setContent {
-            PaperloomTheme {
+            val preferences by settings.settings.collectAsStateWithLifecycle(initialValue = AppSettings())
+            val darkTheme = when (preferences.themeMode) {
+                ThemeMode.SYSTEM -> isSystemInDarkTheme()
+                ThemeMode.LIGHT -> false
+                ThemeMode.DARK -> true
+            }
+            PaperloomTheme(darkTheme = darkTheme) {
                 FirstRunHost(window = window) {
                     PaperloomApp(
                         externalOpenViewModel = externalOpenViewModel,

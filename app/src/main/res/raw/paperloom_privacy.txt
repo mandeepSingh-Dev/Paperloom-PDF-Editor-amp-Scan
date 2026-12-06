@@ -1,0 +1,18 @@
+Paperloom Privacy Policy
+December 6, 2026
+
+Paperloom uses the documents and folders you choose to provide its PDF features. Reading and editing documents, creating PDFs, and preparing exports take place on your device. Paperloom does not upload your document contents to its own servers.
+
+File access
+You can open individual documents through Android’s file picker. If you grant broader file access, Paperloom can find PDFs on shared storage and display them in Files. You can change file access in Android Settings. Choosing a document from a cloud provider may involve that provider retrieving the file.
+
+Data stored on your device
+Paperloom can retain your preferences, recent documents, preview cache, drafts, saved signatures, and outputs so you can use them again. Clear cache in Settings removes rebuildable previews. Manage saved PDFs from Files or the storage location you chose. Android or your storage provider may also back up or sync eligible data according to your settings.
+
+Google ML Kit and external apps
+Paperloom uses Google ML Kit for scanning. ML Kit processes inputs on the device. Google may receive SDK usage or performance metrics and provide models or updates. For more information, open ML Kit from the About screen.
+
+If you share or print a document, or open a link outside Paperloom, Android passes that request to the app or provider you select. How that app or provider handles the request is governed by its own privacy practices.
+
+Updates
+If this policy changes, the updated text and date will appear in About.

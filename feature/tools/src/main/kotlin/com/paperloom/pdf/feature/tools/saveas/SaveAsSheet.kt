@@ -60,6 +60,7 @@ import com.paperloom.pdf.core.ui.system.PDF_MIME_TYPE
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.feature.tools.R
+import com.paperloom.pdf.core.model.settings.SaveLocation as DefaultSaveLocation
 import com.paperloom.pdf.core.ui.R as UiR
 
 /**
@@ -210,7 +211,13 @@ private fun NewCopyFields(state: SaveAsUiState, onEvent: (SaveAsEvent) -> Unit) 
                 title = stringResource(R.string.save_as_folder),
                 icon = painterResource(UiR.drawable.ic_folder),
                 iconGradient = PaperloomTheme.gradients.folder,
-                value = stringResource(R.string.result_location_downloads),
+                value = stringResource(
+                    if (state.defaultLocation == DefaultSaveLocation.ASK) {
+                        R.string.save_as_ask_location
+                    } else {
+                        R.string.result_location_downloads
+                    }
+                ),
                 onClick = if (state.isSaving) null else ({ onEvent(SaveAsEvent.ChooseFolder) })
             )
         }

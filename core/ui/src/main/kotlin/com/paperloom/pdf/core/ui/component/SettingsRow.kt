@@ -1,7 +1,7 @@
 /**
  * One row of a settings-style list (`core:ui`, component, P4K.4; canvas `Settings`).
  *
- * Optional gradient icon square, title, optional current value and a chevron (or any trailing
+ * Optional gradient icon square, title and subtitle, optional current value and a chevron (or any trailing
  * content). Normally placed inside a [SettingsGroup].
  */
 package com.paperloom.pdf.core.ui.component
@@ -43,6 +43,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param value current setting shown muted before the chevron ("System"); hidden when null.
  * @param onClick opens the setting (debounced); null makes the row static and hides the chevron.
  * @param showDivider draws a hairline under the row (every row in a group except the last).
+ * @param subtitle optional supporting text below the title.
  * @param trailing replaces value + chevron with custom content (e.g. a switch).
  */
 @Composable
@@ -54,6 +55,7 @@ fun SettingsRow(
     value: String? = null,
     onClick: (() -> Unit)? = null,
     showDivider: Boolean = false,
+    subtitle: String? = null,
     trailing: (@Composable () -> Unit)? = null
 ) {
     val colors = PaperloomTheme.colors
@@ -70,17 +72,28 @@ fun SettingsRow(
             horizontalArrangement = Arrangement.spacedBy(spacing.sm)
         ) {
             if (icon != null) SettingsIcon(icon, iconGradient)
-            Text(
-                text = title,
-                style = PaperloomTheme.typography.bodyLarge,
-                color = colors.content,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
+            SettingsLabel(title, subtitle, Modifier.weight(1f))
             if (trailing != null) trailing() else ValueAndChevron(value = value, showChevron = onClick != null)
         }
         if (showDivider) HorizontalDivider(thickness = sizes.border, color = colors.divider)
+    }
+}
+
+@Composable
+private fun SettingsLabel(title: String, subtitle: String?, modifier: Modifier = Modifier) {
+    val colors = PaperloomTheme.colors
+    val labelModifier = if (subtitle == null) modifier else modifier.padding(vertical = PaperloomTheme.spacing.xs)
+    Column(modifier = labelModifier) {
+        Text(
+            text = title,
+            style = PaperloomTheme.typography.bodyLarge,
+            color = colors.content,
+            maxLines = if (subtitle == null) 1 else Int.MAX_VALUE,
+            overflow = TextOverflow.Ellipsis
+        )
+        if (subtitle != null) {
+            Text(subtitle, style = PaperloomTheme.typography.bodySmall, color = colors.contentMuted)
+        }
     }
 }
 
@@ -142,7 +155,7 @@ private fun SettingsRowPreview() {
                     onClick = {},
                     showDivider = true
                 )
-                SettingsRow(title = "Open-source licenses", onClick = {})
+                SettingsRow(title = "PdfBox-Android", subtitle = "Apache License 2.0", onClick = {})
             }
         }
     }

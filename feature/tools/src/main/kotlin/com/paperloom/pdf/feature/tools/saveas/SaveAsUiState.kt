@@ -11,6 +11,7 @@ package com.paperloom.pdf.feature.tools.saveas
 
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.settings.SaveLocation as DefaultSaveLocation
 
 /** Where a result ends up. */
 enum class SaveLocation {
@@ -52,6 +53,7 @@ data class SaveAsRequest(val source: PdfDocumentRef, val suggestedName: String, 
  * @property error catalogue text under the field (or under the replace note), or null.
  * @property shakeTrigger bumped on every failed try, so the field shakes (ADR-009).
  * @property isSaving the copy is running (sheet disabled, button spinner).
+ * @property defaultLocation preference used for new copies.
  */
 data class SaveAsUiState(
     val request: SaveAsRequest? = null,
@@ -61,7 +63,8 @@ data class SaveAsUiState(
     val conflict: PdfDocumentRef? = null,
     val error: UiText? = null,
     val shakeTrigger: Int = 0,
-    val isSaving: Boolean = false
+    val isSaving: Boolean = false,
+    val defaultLocation: DefaultSaveLocation = DefaultSaveLocation.DOWNLOADS
 ) {
     /** "Replace original" is offered for this output. */
     val canReplaceOriginal: Boolean get() = request?.original != null

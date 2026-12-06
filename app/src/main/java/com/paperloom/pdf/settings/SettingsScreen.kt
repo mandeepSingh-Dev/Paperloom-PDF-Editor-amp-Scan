@@ -1,0 +1,222 @@
+/**
+ * Settings tab (:app). Assembles the canvas groups with the shared title, settings rows and dialogs.
+ */
+package com.paperloom.pdf.settings
+
+import android.text.format.Formatter
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.tooling.preview.PreviewLightDark
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.R
+import com.paperloom.pdf.core.model.settings.AppSettings
+import com.paperloom.pdf.core.model.settings.SaveLocation
+import com.paperloom.pdf.core.model.settings.ThemeMode
+import com.paperloom.pdf.core.ui.component.AppSnackbarHost
+import com.paperloom.pdf.core.ui.component.ScreenTitleBar
+import com.paperloom.pdf.core.ui.component.SettingsGroup
+import com.paperloom.pdf.core.ui.component.SettingsRow
+import com.paperloom.pdf.core.ui.component.SkeletonLoader
+import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
+import com.paperloom.pdf.core.ui.state.CollectEffects
+import com.paperloom.pdf.core.ui.theme.PaperloomTheme
+import com.paperloom.pdf.core.ui.theme.ToolCategory
+import com.paperloom.pdf.core.ui.R as UiR
+
+/**
+ * Settings tab entry point.
+ *
+ * @param onAbout opens the About destination.
+ * @param modifier positions the screen above the bottom navigation.
+ * @param viewModel preferences and preview cache state.
+ * @param extra optional build-specific rows, including the debug gallery.
+ */
+@Composable
+internal fun SettingsScreen(
+    onAbout: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: SettingsViewModel = hiltViewModel(),
+    extra: @Composable () -> Unit = {}
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onEvent(SettingsEvent.RefreshCache)
+        onPauseOrDispose { }
+    }
+    val host = remember { SnackbarHostState() }
+    val cleared = stringResource(R.string.settings_cache_cleared)
+    CollectEffects(viewModel.effects) { host.showSnackbar(cleared) }
+    Scaffold(
+        modifier = modifier,
+        containerColor = PaperloomTheme.colors.background,
+        contentWindowInsets = WindowInsets(0, 0, 0, 0),
+        snackbarHost = { AppSnackbarHost(host) }
+    ) { padding ->
+        SettingsContent(state, viewModel::onEvent, onAbout, Modifier.padding(padding), extra)
+    }
+    SettingsDialogs(state, viewModel::onEvent)
+}
+
+@Composable
+private fun SettingsContent(
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    onAbout: () -> Unit,
+    modifier: Modifier = Modifier,
+    extra: @Composable () -> Unit = {}
+) {
+    val spacing = PaperloomTheme.spacing
+    Column(
+        modifier.fillMaxSize().background(PaperloomTheme.colors.background).verticalScroll(rememberScrollState())
+            .padding(horizontal = spacing.screenHorizontal, vertical = spacing.md),
+        verticalArrangement = Arrangement.spacedBy(spacing.md)
+    ) {
+        ScreenTitleBar(title = stringResource(R.string.nav_settings))
+        PaperloomCrossfade(targetState = state.settings != null, label = "settingsLoading") { loaded ->
+            if (!loaded) {
+                SkeletonLoader()
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+                    val open: (SettingsPanel) -> Unit = { onEvent(SettingsEvent.Open(it)) }
+                    SettingsProBanner(enabled = !state.busy, onClick = { open(SettingsPanel.Pro) })
+                    GeneralSettings(state.settings ?: AppSettings(), state.busy, open)
+                    PrivacySettings(state, open)
+                    HelpSettings(state.busy, open, onAbout)
+                    extra()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GeneralSettings(
+    settings: AppSettings,
+    busy: Boolean,
+    open: (SettingsPanel) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val gradients = PaperloomTheme.gradients
+    SettingsGroup(modifier, title = stringResource(R.string.settings_general)) {
+        SettingsRow(
+            title = stringResource(R.string.settings_appearance),
+            icon = painterResource(UiR.drawable.ic_visibility),
+            iconGradient = gradients.brand,
+            value = stringResource(settings.themeMode.labelRes),
+            onClick = if (busy) null else ({ open(SettingsPanel.Appearance) }),
+            showDivider = true
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_language),
+            icon = painterResource(UiR.drawable.ic_tool_translate),
+            iconGradient = gradients.forCategory(ToolCategory.CreateConvert),
+            value = stringResource(R.string.settings_english),
+            onClick = if (busy) null else ({ open(SettingsPanel.Language) }),
+            showDivider = true
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_save_location),
+            icon = painterResource(UiR.drawable.ic_folder),
+            iconGradient = gradients.folder,
+            value = stringResource(settings.saveLocation.labelRes),
+            onClick = if (busy) null else ({ open(SettingsPanel.SaveLocation) })
+        )
+    }
+}
+
+@Composable
+private fun PrivacySettings(state: SettingsState, open: (SettingsPanel) -> Unit, modifier: Modifier = Modifier) {
+    val gradients = PaperloomTheme.gradients
+    val context = LocalContext.current
+    SettingsGroup(modifier, title = stringResource(R.string.settings_privacy)) {
+        SettingsRow(
+            title = stringResource(R.string.settings_app_lock),
+            icon = painterResource(UiR.drawable.ic_tool_protect),
+            iconGradient = gradients.success,
+            value = stringResource(R.string.settings_off),
+            onClick = if (state.busy) null else ({ open(SettingsPanel.AppLock) }),
+            showDivider = true
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_vault),
+            icon = painterResource(UiR.drawable.ic_tool_digital_id),
+            iconGradient = gradients.neutral,
+            onClick = if (state.busy) null else ({ open(SettingsPanel.Vault) }),
+            showDivider = true
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_clear_cache),
+            icon = painterResource(UiR.drawable.ic_tool_clean),
+            iconGradient = gradients.accent,
+            value = state.cacheBytes?.let { Formatter.formatShortFileSize(context, it) },
+            onClick = if (state.busy) null else ({ open(SettingsPanel.Cache) })
+        )
+    }
+}
+
+@Composable
+private fun HelpSettings(
+    busy: Boolean,
+    open: (SettingsPanel) -> Unit,
+    onAbout: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val gradients = PaperloomTheme.gradients
+    SettingsGroup(modifier, title = stringResource(R.string.settings_help)) {
+        SettingsRow(
+            title = stringResource(R.string.settings_faq),
+            icon = painterResource(UiR.drawable.ic_tool_info),
+            iconGradient = gradients.forCategory(ToolCategory.MergeSplit),
+            onClick = if (busy) null else ({ open(SettingsPanel.Help) }),
+            showDivider = true
+        )
+        SettingsRow(
+            title = stringResource(R.string.settings_about),
+            icon = painterResource(UiR.drawable.ic_description),
+            iconGradient = gradients.neutral,
+            onClick = if (busy) null else onAbout
+        )
+    }
+}
+
+/** String resource for this appearance choice. */
+internal val ThemeMode.labelRes: Int get() = when (this) {
+    ThemeMode.SYSTEM -> R.string.settings_system
+    ThemeMode.LIGHT -> R.string.settings_light
+    ThemeMode.DARK -> R.string.settings_dark
+}
+
+/** String resource for this save destination. */
+internal val SaveLocation.labelRes: Int get() = when (this) {
+    SaveLocation.DOWNLOADS -> R.string.settings_downloads
+    SaveLocation.ASK -> R.string.settings_ask
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsPreview() {
+    PaperloomTheme(reduceMotion = true) { SettingsContent(SettingsState(settings = AppSettings()), {}, {}) }
+}
+
+@PreviewLightDark
+@Composable
+private fun SettingsLoadingPreview() {
+    PaperloomTheme(reduceMotion = true) { SettingsContent(SettingsState(), {}, {}) }
+}

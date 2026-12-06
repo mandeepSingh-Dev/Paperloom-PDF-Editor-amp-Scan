@@ -42,3 +42,5 @@ P1.1.
   `securityToolDestinations` (`feature:tools-security`). No new module: no Gradle sync.
 - **Phase 12 (P12.5, 2026-12-06, not build-verified):** Registers the Page Numbers configure destination with the existing picker, Processing and Result navigation.
 - **Phase 13 (P13.1, 2026-12-06, not build-verified):** Native splash and `firstrun/` gate the navigation shell using saved onboarding flags and the Files access rationale.
+- **Phase 13 (P13.2, 2026-12-06, not build-verified):** Settings applies saved appearance to the activity, changes the new-copy default, and manages preview caches. It preserves the debug gallery and opens the About placeholder.
+- **Phase 13 (P13.3, 2026-12-06, not build-verified):** About shows build metadata and opens bundled policy, terms and PdfBox-Android notices, upstream links and the generated OSS licenses viewer.

@@ -139,6 +139,7 @@
     <string name="save_as_keep_both">Keep both</string>
     <string name="save_as_replace">Replace</string>
     <string name="save_as_folder">Save to</string>
+    <string name="save_as_ask_location">Ask every time</string>
     <string name="save_as_save">Save</string>
     <string name="save_as_replace_original">Replace original</string>
 </resources>

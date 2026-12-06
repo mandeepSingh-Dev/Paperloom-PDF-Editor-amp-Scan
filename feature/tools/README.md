@@ -69,3 +69,4 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 
 - **Status update (2026-12-04):** everything above (Phase 7, and the Phase 8 additions marked "Not build-verified")
   is build-verified and run on the owner's phone 2026-12-04.
+- **Phase 13 (P13.2, 2026-12-06, not build-verified):** Save as reads the default new-copy destination. Ask every time opens the system picker and cancellation re-enables the sheet.

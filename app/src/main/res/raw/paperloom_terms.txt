@@ -1,0 +1,14 @@
+Paperloom Terms of Use
+December 6, 2026
+
+Using Paperloom
+Paperloom provides tools for reading, editing, creating, and exporting PDFs. Use the app only for documents you have permission to access, change, or share, and follow the laws that apply to your use.
+
+Your documents
+You keep the rights you already hold in your documents. Before replacing an original, check the result and keep a copy of important files. Check saved files before submitting or distributing them, especially when a particular layout, signature, or form entry matters.
+
+Third-party services and licenses
+Android, Google ML Kit, storage providers, and other apps can help with scanning, file picking, sharing, and printing. Their own terms apply when you use those services. About lists the applicable licenses and notices for components included in Paperloom.
+
+Changes
+Features and these terms may change with app updates. The current version of the terms is available in About. These terms do not limit rights you have under applicable law.

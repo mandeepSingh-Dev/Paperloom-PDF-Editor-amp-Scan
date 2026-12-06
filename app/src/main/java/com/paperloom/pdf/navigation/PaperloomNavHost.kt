@@ -33,14 +33,13 @@
  */
 package com.paperloom.pdf.navigation
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.navigation.NavDestination
@@ -52,9 +51,11 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
+import com.paperloom.pdf.about.AboutScreen
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolRegistry
+import com.paperloom.pdf.core.ui.component.AppTopBar
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -99,6 +100,7 @@ import com.paperloom.pdf.feature.tools.toolProcessingScreen
 import com.paperloom.pdf.feature.tools.toolResultScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
+import com.paperloom.pdf.settings.SettingsScreen
 
 /**
  * Hosts every destination. Home is the start destination.
@@ -152,10 +154,16 @@ fun PaperloomNavHost(
         }
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
         composable<SettingsRoute> {
-            // Debug builds add a "Component gallery" entry here (P3.5); release adds nothing.
-            PlaceholderScreen(R.string.nav_settings, modifier = padded) {
+            SettingsScreen(onAbout = { navController.navigate(SettingsAboutRoute) }, modifier = padded) {
                 DebugMenuEntries(onNavigate = { route -> navController.navigate(route) })
             }
+        }
+        composable<SettingsAboutRoute> {
+            PlaceholderScreen(
+                R.string.settings_about,
+                onBack = onBack,
+                modifier = padded.consumeWindowInsets(contentPadding)
+            ) { AboutScreen() }
         }
         // The viewer (P6.1), pushed on top of the tab that opened it; draws edge to edge. Its
         // Annotate button (P11.3) pushes Annotate with the open password's ToolSecretStore handle.
@@ -396,18 +404,22 @@ fun NavDestination?.isInTab(tab: TopLevelDestination): Boolean =
     this?.hierarchy?.any { it.hasRoute(tab.route::class) } == true
 
 /**
- * Temporary tab content until the feature exists. Text only; replaced, not reused.
+ * Hosts the Settings detail header and injected destination content.
  *
- * @param extra optional content under the text (the debug menu on the Settings tab).
+ * @param titleRes destination title.
+ * @param onBack returns to Settings.
+ * @param modifier positions the destination inside the navigation shell.
+ * @param extra detail content below the header.
  */
 @Composable
-private fun PlaceholderScreen(titleRes: Int, modifier: Modifier = Modifier, extra: @Composable () -> Unit = {}) {
-    Column(
-        modifier = modifier.fillMaxSize(),
-        verticalArrangement = Arrangement.Center,
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(text = stringResource(R.string.placeholder_coming_soon, stringResource(titleRes)))
+private fun PlaceholderScreen(
+    titleRes: Int,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    extra: @Composable () -> Unit
+) {
+    Column(modifier = modifier.fillMaxSize().background(PaperloomTheme.colors.background)) {
+        AppTopBar(title = stringResource(titleRes), onBack = onBack)
         extra()
     }
 }

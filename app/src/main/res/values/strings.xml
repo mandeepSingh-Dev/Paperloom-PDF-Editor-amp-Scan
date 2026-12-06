@@ -24,4 +24,54 @@
     <string name="first_run_allow_access">Allow access</string>
     <string name="first_run_pick_myself">Not now, I\'ll pick files myself</string>
     <string name="first_run_save_error">%1$s (%2$s). Try again.</string>
+    <!-- Settings (P13.2). -->
+    <string name="settings_general">General</string>
+    <string name="settings_privacy">Privacy</string>
+    <string name="settings_help">Help</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_system">System</string>
+    <string name="settings_light">Light</string>
+    <string name="settings_dark">Dark</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_english">English</string>
+    <string name="settings_language_body">Paperloom is available in English. More languages are planned.</string>
+    <string name="settings_save_location">Save location</string>
+    <string name="settings_downloads">Downloads</string>
+    <string name="settings_ask">Ask every time</string>
+    <string name="settings_app_lock">App lock</string>
+    <string name="settings_off">Off</string>
+    <string name="settings_app_lock_body">App lock is coming soon.</string>
+    <string name="settings_vault">Private vault</string>
+    <string name="settings_vault_body">Private vault is coming soon.</string>
+    <string name="settings_clear_cache">Clear cache</string>
+    <string name="settings_cache_body">Clear cached PDF previews? Paperloom will rebuild them as needed.</string>
+    <string name="settings_cache_cleared">Preview cache cleared</string>
+    <string name="settings_faq">FAQ &amp; feedback</string>
+    <string name="settings_help_body">To open a PDF, go to Files and pick a document. To edit or convert a PDF, choose an action in Tools. The full FAQ and feedback form are coming soon.</string>
+    <string name="settings_about">About</string>
+    <string name="settings_pro">Go Pro</string>
+    <string name="settings_pro_caption">Coming soon</string>
+    <string name="settings_pro_pending">Pro plans are coming soon.</string>
+    <!-- About and licenses (P13.3). -->
+    <string name="about_version">Version %1$s (%2$d)</string>
+    <string name="about_open_source">Open-source licenses</string>
+    <string name="about_all_licenses">All third-party licenses</string>
+    <string name="about_pdfbox">PdfBox-Android</string>
+    <string name="about_ml_kit">ML Kit</string>
+    <string name="about_ml_kit_terms">ML Kit Terms of Service</string>
+    <string name="about_androidx">AndroidX &amp; Jetpack Compose</string>
+    <string name="about_coil">Coil</string>
+    <string name="about_bouncy_castle">Bouncy Castle</string>
+    <string name="about_coroutines">Kotlin Coroutines</string>
+    <string name="about_hilt">Hilt</string>
+    <string name="about_apache">Apache License 2.0</string>
+    <string name="about_bc_license">Bouncy Castle License</string>
+    <string name="about_privacy">Privacy policy</string>
+    <string name="about_terms">Terms</string>
+    <string name="about_ml_kit_url" translatable="false">https://developers.google.com/ml-kit/terms</string>
+    <string name="about_androidx_url" translatable="false">https://github.com/androidx/androidx/blob/androidx-main/LICENSE.txt</string>
+    <string name="about_coil_url" translatable="false">https://github.com/coil-kt/coil/blob/main/LICENSE.txt</string>
+    <string name="about_bouncy_castle_url" translatable="false">https://www.bouncycastle.org/licence.html</string>
+    <string name="about_coroutines_url" translatable="false">https://github.com/Kotlin/kotlinx.coroutines/blob/master/LICENSE.txt</string>
+    <string name="about_hilt_url" translatable="false">https://github.com/google/dagger/blob/master/LICENSE.txt</string>
 </resources>

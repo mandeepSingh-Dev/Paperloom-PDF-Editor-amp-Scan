@@ -35,6 +35,7 @@ class ThumbnailDiskCache(val directory: File, private val maxSizeBytes: Long = D
      * Stores [bitmap] under [key], then trims the folder to its budget. Failures (disk full,
      * folder purged meanwhile) are ignored: the thumbnail is simply re-rendered next time.
      */
+    @Synchronized
     fun put(key: String, bitmap: Bitmap) {
         if (!directory.isDirectory && !directory.mkdirs()) return
         val target = fileFor(key)
@@ -48,9 +49,28 @@ class ThumbnailDiskCache(val directory: File, private val maxSizeBytes: Long = D
         }
     }
 
-    /** Deletes every cached thumbnail. */
+    /** @return bytes held by cached thumbnails. Call on IO. */
+    @Synchronized
+    fun sizeBytes(): Long = directory.listFiles().orEmpty().sumOf { it.length() }
+
+    /** Attempts to delete every cached thumbnail. */
     fun clear() {
-        directory.listFiles()?.forEach { it.delete() }
+        clearChecked()
+    }
+
+    /**
+     * Deletes cached thumbnails after any active encode finishes.
+     *
+     * @return true if the listed thumbnails were removed or were already absent.
+     */
+    @Synchronized
+    fun clearChecked(): Boolean {
+        val files = directory.listFiles()
+        var cleared = files != null || !directory.exists()
+        files?.forEach { file ->
+            if (!file.delete() && file.exists()) cleared = false
+        }
+        return cleared
     }
 
     /** The file a [key] maps to (whether or not it exists). Visible for tests. */

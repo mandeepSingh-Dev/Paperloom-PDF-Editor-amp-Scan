@@ -81,3 +81,4 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
   with non-WinAnsi characters as "?"). Bound in the new `di/StampToolsModule`.
 - **Phase 12 (P12.5, 2026-12-06, not build-verified):** Writes the numbered PDF copy through the stamping processor set, sharing Watermark’s
   visible crop-box transform so labels stay upright on rotated pages.
+- **Phase 13 (P13.2, 2026-12-06, not build-verified):** The thumbnail disk cache reports its size and checks explicit deletion while coordinating with thumbnail writes.
