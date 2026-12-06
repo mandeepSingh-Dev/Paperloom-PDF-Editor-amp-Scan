@@ -6,6 +6,8 @@
 ## Current status
 - **Latest (2026-12-06, session 13A, Codex):** **P13.1 Splash & first run written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 13A first-run phone checks. Next: **P13.2 Settings (main)** in a fresh session.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `bd72240`. P13.1 done; next is
+  **P13.2 Settings (main)**.
 - **Latest (2026-12-06, session 12E, Codex):** **P12.5 Page numbers written, not build-verified, not committed**
   (no new module or dependency, no Gradle sync needed). Build and run the 12E phone checks and the Phase 12
   “Done when” checks below. Once verified, next is **P13.1 Splash & first run** in a fresh session.
@@ -178,10 +180,12 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 13A (Codex): P13.1 Splash & first run (native and Compose splash, welcome, Files access and scoped fallback)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
 
 ## Phase 13 checklist
-- [ ] P13.1 Splash & first run
+- [x] P13.1 Splash & first run
   (Codex, 13A) — written 2026-12-06, not build-verified; phone tests owed (steps in the 13A log).
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `bd72240`.
 - [ ] P13.2 Settings (main)
 - [ ] P13.3 About & licenses
 - [ ] P13.4 Billing core
@@ -332,6 +336,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ### 2026-12-06 — P13.1 Splash & first run (session 13A, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed P12.5 at `391feae`.
   P12.5 was already committed and owner-verified. The Phase 12 "Done when" checks remain open.
+- **Update 2026-12-06:** owner confirms the build passed and it works on the phone, and the code was committed
+  as `bd72240`. P13.1 done; next is P13.2 Settings (main).
 - **Canvas:** read `Splash.dc.html`, `Onboarding.dc.html` and `FilesAccess.dc.html`. Used the gradient splash,
   welcome page art, brand header, Skip, indicators, white Next action, folder art, privacy card and access actions.
   Android's system splash uses a solid base and a centered document tile, with a Compose mesh, title, tagline
