@@ -31,7 +31,10 @@ import androidx.navigation.toRoute
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.common.time.TimeSource
+import com.paperloom.pdf.core.domain.annotation.AnnotationListRepository
 import com.paperloom.pdf.core.domain.annotation.PageGeometryRepository
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
@@ -54,7 +57,8 @@ class AnnotateViewModel @Inject constructor(
     private val geometries: PageGeometryRepository,
     private val passwords: RememberedPasswordRepository,
     private val secrets: ToolSecretStore,
-    repositories: AnnotateRepositories
+    repositories: AnnotateRepositories,
+    panelDependencies: AnnotationPanelDependencies
 ) : BaseViewModel<AnnotateUiState, AnnotateEvent, AnnotateEffect>(
     AnnotateUiState(document = PdfDocumentRef(savedStateHandle.toRoute<AnnotateRoute>().documentUri))
 ) {
@@ -93,15 +97,27 @@ class AnnotateViewModel @Inject constructor(
     /** The Save pill, the save options sheet and the restore dialog (P11.6). */
     private val saveFlow = AnnotateSaveFlow(saver, drafts, host)
 
+    private val panelController = AnnotationPanelController(
+        panelDependencies.annotationList, panelDependencies.settings, host, document,
+        { loader.password }, { saver.sessionTag }
+    )
+
+    private val time = panelDependencies.time
+
     init {
         load()
         drafts.start()
+        panelController.start()
     }
 
     override fun onEvent(event: AnnotateEvent) {
         when (event) {
             is AnnotateEvent.ToolSelected -> onTool(event.tool)
-            is AnnotateEvent.ColorSelected -> setState { withColorChoice(event.color) }
+            is AnnotateEvent.ColorSelected -> {
+                setState { withColorChoice(event.color) }
+                panelController.rememberColour(currentState.colorArgb)
+            }
+            is AnnotatePanelEvent -> panelController.onEvent(event)
             is AnnotateEvent.ShapeSelected -> setState { copy(shape = event.shape) }
             is AnnotateEvent.WidthChanged -> setState { withWidth(event.widthPt) }
             is AnnotateEvent.StrokeFinished -> setState { withStroke(event) }
@@ -172,7 +188,10 @@ class AnnotateViewModel @Inject constructor(
                 }
             }
             is AnnotatePlaceEvent -> {
-                setState { withPlaceEvent(event) }
+                val caption = if (event is AnnotatePlaceEvent.PageTapped) {
+                    currentState.panels.stamp?.placedLabel(time.nowMillis())
+                } else null
+                setState { withPlaceEvent(event, caption) }
                 if (event is AnnotatePlaceEvent.PageTapped && currentState.imagePlacement != null) {
                     sendEffect(AnnotateEffect.PickImage)
                 }
@@ -249,3 +268,15 @@ class AnnotateViewModel @Inject constructor(
         }
     }
 }
+
+/**
+ * Dependencies for Annotate inventory and dynamic presets.
+ * @property annotationList reads embedded annotations.
+ * @property settings persists local annotation choices.
+ * @property time supplies the date for dynamic stamps.
+ */
+class AnnotationPanelDependencies @Inject constructor(
+    val annotationList: AnnotationListRepository,
+    val settings: SettingsRepository,
+    val time: TimeSource
+)

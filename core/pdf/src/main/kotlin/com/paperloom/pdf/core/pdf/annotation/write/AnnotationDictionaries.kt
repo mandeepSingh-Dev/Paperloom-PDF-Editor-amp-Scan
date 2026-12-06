@@ -142,6 +142,9 @@ private fun stampName(kind: StampKind): String = when (kind) {
     StampKind.Rejected -> PDAnnotationRubberStamp.NAME_NOT_APPROVED
     StampKind.Draft -> PDAnnotationRubberStamp.NAME_DRAFT
     StampKind.Confidential -> PDAnnotationRubberStamp.NAME_CONFIDENTIAL
+    StampKind.Void -> PDAnnotationRubberStamp.NAME_EXPIRED
+    StampKind.Paid, StampKind.Received, StampKind.Date, StampKind.DateTime, StampKind.Custom ->
+        PDAnnotationRubberStamp.NAME_AS_IS
 }
 
 /** A solid border of [widthPt] (`/BS`), which apps use when they redraw the annotation themselves. */

@@ -38,6 +38,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -168,20 +169,42 @@ fun AnnotateContent(
     if (state.showDiscard) SaveChangesDialog(unsavedCount = state.unsavedCount, onEvent = onEvent)
     state.saveSheet?.let { sheet -> SaveOptionsSheet(sheet = sheet, isSaving = state.isSaving, onEvent = onEvent) }
     if (state.showRestore) RestoreDraftDialog(onEvent = onEvent)
-    state.textEntry?.let { entry -> TextDialog(entry = entry, onEvent = onEvent) }
+    AnnotationOverlays(state, onEvent)
 }
 
-/** The text dialog for a text box or a note (P11.4, kit `TextEntryDialog`). */
+@Composable
+private fun AnnotationOverlays(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
+    when (state.panels.open) {
+        AnnotationPanel.List -> AnnotationListScreen(state, onEvent)
+        AnnotationPanel.Stamps -> StampPicker(state.panels.presets.stamps, onEvent)
+        AnnotationPanel.Colour -> AnnotationColourPicker(state.colorArgb, state.panels.presets.recentColors, onEvent)
+        null -> Unit
+    }
+    state.textEntry?.let { entry ->
+        if (entry.isNote) {
+            val page = when (val target = entry.target) {
+                is TextTarget.NewNote -> target.placement.pageIndex
+                is TextTarget.Edit -> state.editor.document.find(target.id)?.pageIndex
+                is TextTarget.NewText -> target.placement.pageIndex
+            }
+            NoteEditor(entry, page, onEvent)
+        } else {
+            TextDialog(entry, onEvent)
+        }
+    }
+}
+
+/** The original text-box dialog (P11.4, kit `TextEntryDialog`). */
 @Composable
 private fun TextDialog(entry: TextEntry, onEvent: (AnnotateEvent) -> Unit) {
     TextEntryDialog(
-        title = stringResource(if (entry.isNote) R.string.annotate_note_title else R.string.annotate_text_title),
+        title = stringResource(R.string.annotate_text_title),
         value = entry.text,
         onValueChange = { onEvent(AnnotatePlaceEvent.TextEntryChanged(it)) },
         confirmText = stringResource(R.string.annotate_text_done),
         onConfirm = { onEvent(AnnotatePlaceEvent.TextEntryConfirmed) },
         onDismissRequest = { onEvent(AnnotatePlaceEvent.TextEntryDismissed) },
-        placeholder = stringResource(if (entry.isNote) R.string.annotate_note_hint else R.string.annotate_text_hint),
+        placeholder = stringResource(R.string.annotate_text_hint),
         confirmEnabled = entry.canConfirm
     )
 }
@@ -209,6 +232,12 @@ private fun AnnotateBodyContent(state: AnnotateUiState, onEvent: (AnnotateEvent)
         AnnotateBody.Pages -> {
             val listState = rememberLazyListState(initialFirstVisibleItemIndex = state.initialPage)
             val zoom = remember { PageListZoomState() }
+            LaunchedEffect(state.panels.jumpPage) {
+                state.panels.jumpPage?.let { page ->
+                    listState.scrollToItem(page)
+                    onEvent(AnnotatePanelEvent.JumpHandled)
+                }
+            }
             AnnotatePageList(
                 state = state,
                 listState = listState,
@@ -272,7 +301,14 @@ private fun AnnotateTopBar(
             onClick = { onEvent(AnnotateEvent.Redo) },
             enabled = canRedo
         )
-        if (showSave) SavePill(unsaved = unsaved, onClick = { onEvent(AnnotateSaveEvent.SaveTapped) })
+        if (showSave) {
+            AppIconButton(
+                icon = painterResource(R.drawable.ic_annotate_list),
+                contentDescription = stringResource(R.string.annotate_list_title),
+                onClick = { onEvent(AnnotatePanelEvent.Open(AnnotationPanel.List)) }
+            )
+            SavePill(unsaved = unsaved, onClick = { onEvent(AnnotateSaveEvent.SaveTapped) })
+        }
     }
 }
 

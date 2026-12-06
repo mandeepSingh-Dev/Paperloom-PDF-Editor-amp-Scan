@@ -62,7 +62,7 @@ internal fun AnnotateUiState.withTool(tool: AnnotateTool): AnnotateUiState =
  * colour too, as one undo step (the canvas' "Style").
  */
 internal fun AnnotateUiState.withColorChoice(color: InkColor): AnnotateUiState {
-    val chosen = copy(color = color)
+    val chosen = copy(color = color, panels = panels.copy(customArgb = null))
     return if (tool == AnnotateTool.Hand && editor.selection.isNotEmpty()) {
         chosen.copy(editor = editor.recolorSelected(chosen.colorArgb))
     } else {

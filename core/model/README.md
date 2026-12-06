@@ -63,3 +63,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **Phase 15 (P15.7, 2026-12-06, not build-verified):** Adds displayed PDF link rectangles with local page and redacted web targets.
 
 - **Phase 15 (P15.8, 2026-12-06, not build-verified):** Extends the PDF inspection model with version, first-page size and form presence.
+
+- **Phase 16 (P16.1, 2026-12-06, not build-verified):** Adds annotation inventory entries, stamp wording and reusable annotation presets.

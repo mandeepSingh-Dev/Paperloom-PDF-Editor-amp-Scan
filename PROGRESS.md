@@ -4,10 +4,15 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 16A, Codex):** **P16.1 Annotation list, Stamp picker, Colour picker, Note editor
+  written, not build-verified, not committed** (no Gradle sync needed). Build and run the 16A phone checks.
+  Next: **P16.2 Type signature** in a fresh session. P15.1 and Phase 15 acceptance remain open.
 - **Latest (2026-12-06, session 15I, Codex):** **P15.9 Global search written, not build-verified,
   not committed** (no Gradle sync needed). Phase 15 implementation is written. Run the 15I phone tests and
   Phase 15 acceptance, including the outstanding P15.1 OCR check. Next planned step: **P16.1 Annotation list,
   Stamp picker, Colour picker, Note editor**. Phase 14 remains deferred at P14.1.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `4b825e2`. P15.9 done;
+  next is P16.1 in a fresh session. Phase 15 acceptance remains open.
 - **Latest (2026-12-06, session 15H, Codex):** **P15.8 Library upgrades written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 15H phone checks. Next: **P15.9 Global search**.
   Phase 14 remains deferred at P14.1. P15.1 OCR phone verification remains open.
@@ -291,6 +296,20 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 15I (Codex): P15.9 Global search (filename and tool matches, optional PDF text, exact-page results)
   — written 2026-12-06, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-06 (owner).
+
+- 16A (Codex): P16.1 Annotation list, Stamp picker, Colour picker, Note editor
+  — written 2026-12-06, not build-verified.
+
+## Phase 16 checklist
+- [ ] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
+  (Codex, 16A) — written 2026-12-06, not build-verified; list navigation, stamp and ink persistence, and note edits owed.
+- [ ] P16.2 Type signature
+- [ ] P16.3 Insert pages
+- [ ] P16.4 Crop and Resize
+- [ ] P16.5 Header & footer, Metadata, Bookmarks editor
+- [ ] P16.6 PDF to images and PDF to text
+- [ ] Phase 16 "Done when" (printing, Adobe outline, 50-page 300 DPI export)
 
 ## Phase 15 checklist
 - [ ] P15.1 OCR
@@ -316,8 +335,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P15.8 Library upgrades
   (Codex, 15H) — written 2026-12-06, not build-verified; bulk actions, scoped moves and metadata phone tests owed.
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `c137535`.
-- [ ] P15.9 Global search
+- [x] P15.9 Global search
   (Codex, 15I) — written 2026-12-06, not build-verified; search and navigation phone checks owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `4b825e2`.
 - [ ] Phase 15 "Done when" (OCR in Chrome, no dark flashes, three-file Merge)
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
@@ -492,9 +512,53 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-06 — P16.1 Annotation list, Stamp picker, Colour picker, Note editor (session 16A, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `4b825e2` and
+  recorded the owner's P15.9 build and phone verification.
+- **Canvas:** Used `AnnotationList.dc.html`, `StampPicker.dc.html`, `ColorPicker.dc.html` and
+  `NoteEditor.dc.html`. The list uses the shared rows and filters with actual embedded metadata when available.
+  The note sheet shows its page number. New session notes have no author or date metadata. The stamp picker
+  includes the existing Rejected stamp and date/date-time choices. Colour selection uses the HSV plane, a theme
+  slider for hue, hex entry and recent swatches.
+- **Decisions:** Embedded annotations are read-only page jumps. Session annotations remain editable and undoable.
+  Date-based wording is frozen at placement. Existing annotation save and draft formats accept prior stamps;
+  custom stamp labels and recent inks are local Settings preferences.
+- **What was built:**
+  - **Model:** `Annotation.kt`, `AnnotationStyle.kt`, `EmbeddedAnnotation.kt`, `AppSettings.kt`,
+    `AnnotationPresets.kt` and `README.md` cover persisted stamp wording, list entries and local presets.
+  - **Domain:** `AnnotationListRepository.kt` and `README.md` describe the read-only list source.
+  - **Data:** `DataStoreSettingsRepository.kt` and `README.md` cover durable presets.
+  - **PDF:** `PdfBoxAnnotationList.kt`, `PdfModule.kt`, `AnnotationAppearances.kt`,
+    `AnnotationDictionaries.kt`, `PdfBoxAnnotationWriterRepository.kt` and `README.md` cover reading,
+    binding and exporting annotations.
+  - **Annotate:** `AnnotatePanels.kt`, `AnnotationPanelController.kt`, `AnnotationListScreen.kt`,
+    `StampPicker.kt`, `StampLabels.kt`, `AnnotationColourPicker.kt` and `NoteEditor.kt` implement the screens.
+    `AnnotateScreen.kt`, `AnnotateToolbar.kt`, `AnnotateViewModel.kt`, `AnnotateUiState.kt`,
+    `AnnotatePlacement.kt`, `AnnotateSelection.kt`, `AnnotateSaveUi.kt`,
+    `AnnotationLayer.kt`, `ObjectDrawing.kt`, `ViewerHighlight.kt`, `strings.xml`, `ic_annotate_list.xml`
+    and `README.md` wire and document the entry points, page jumps and rendering.
+- **Follow-ups:** P16.2 Type signature is next. P15.1 verification and Phase 15 acceptance remain open.
+  Phase 14 remains deferred at P14.1.
+- **Phone test:**
+  1. Open a multi-page PDF in Annotate. Tap Annotations and verify the empty state, then close the list.
+  2. Tap Note, choose the Note chip, and tap page 2. Confirm the heading shows page 2. Enter a two-line note,
+     tap Done, select it with Hand, tap Edit, and confirm the edited text. Undo and redo once.
+  3. Under Note → Stamps, place a standard stamp, a Dynamic date/time stamp and a Custom stamp on different pages.
+     Reopen Custom and verify the created label is available.
+  4. Choose Pen → Colour. Change hue and drag on the colour plane. Enter #2673C5 and select it, then draw.
+     Reopen Colour, confirm the colour is in Recent, change the draft and tap Cancel. Draw to confirm the active
+     colour is unchanged. Pick a built-in swatch and confirm it takes over.
+  5. Add a highlight. Open Annotations and switch through All, Highlights, Notes, Ink and Stamps.
+     Tap a row and verify it jumps to the correct page and selects a session annotation.
+  6. Save an editable copy, reopen it in Annotate and verify the embedded rows still jump to their pages.
+     Confirm stamp wording and note text survived and that the custom stamp and recent colour are still available.
+- **Commit message:** `P16.1: Annotation list, stamp picker, colour picker and note editor (session 16A, Codex)`
+
 ### 2026-12-06 — P15.9 Global search (session 15I, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `c137535`
   and recorded the owner's P15.8 build and phone verification.
+- **Update 2026-12-06:** Owner confirms build passed and it works on the phone. P15.9 done at `4b825e2`;
+  next is P16.1. Phase 15 acceptance and P15.1 verification remain open.
 - **Canvas:** used local `Search.dc.html` for the focused search field, counted tabs, filename and snippet
   highlights, page labels, and tool rows. Added a Search inside PDFs action so the optional scan starts only
   on request. Tool results use their normal catalog names and include Scan for the invoice keyword.

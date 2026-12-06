@@ -127,9 +127,7 @@ internal fun SavePill(unsaved: Boolean, onClick: () -> Unit, modifier: Modifier 
 internal fun SaveOptionsSheet(sheet: SaveSheet, isSaving: Boolean, onEvent: (AnnotateEvent) -> Unit) {
     val spacing = PaperloomTheme.spacing
     // Stamps are written with the labels the user sees (their language), read here from strings.xml.
-    val stampLabels = PlaceChoice.entries
-        .mapNotNull { choice -> choice.stamp?.let { it to stringResource(choice.label) } }
-        .toMap()
+    val stampLabels = stampLabels()
     val confirm = { onEvent(AnnotateSaveEvent.SaveConfirmed(stampLabels)) }
     AppBottomSheet(
         onDismissRequest = { onEvent(AnnotateSaveEvent.SheetDismissed) },

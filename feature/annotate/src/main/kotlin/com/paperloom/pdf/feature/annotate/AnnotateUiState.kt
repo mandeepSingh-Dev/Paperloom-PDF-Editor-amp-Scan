@@ -178,6 +178,7 @@ enum class AnnotateBody { Loading, Error, Pages }
  * @property imagePlacement where a tap asked for a picture while the photo picker is open, or null.
  * @property saveSheet the open save options sheet, or null (P11.6).
  * @property isSaving a save is running (the sheet's button shows progress).
+ * @property panels annotation list, pickers and their active selections.
  * @property initialPage start page when entered from Viewer selection.
  * @property showRestore the "Restore unsaved annotations?" dialog is up (P11.6 draft).
  */
@@ -200,7 +201,8 @@ data class AnnotateUiState(
     val saveSheet: SaveSheet? = null,
     val isSaving: Boolean = false,
     val showRestore: Boolean = false,
-    val initialPage: Int = 0
+    val initialPage: Int = 0,
+    val panels: AnnotatePanels = AnnotatePanels()
 ) {
     /** Number of pages; 0 until open. */
     val pageCount: Int get() = pages.size
@@ -258,7 +260,7 @@ data class AnnotateUiState(
     val widthPt: Float get() = widthsPt[tool] ?: tool.defaultWidthPt
 
     /** The active colour as ARGB, as stored in the annotation. */
-    val colorArgb: Int get() = PaperloomInks.swatches[color.ordinal].toArgb()
+    val colorArgb: Int get() = panels.customArgb ?: PaperloomInks.swatches[color.ordinal].toArgb()
 
     /** Ink opacity of the active tool (highlighter and its text markup are see-through). */
     val opacity: Float get() = if (tool == AnnotateTool.Highlighter) PaperloomInks.HIGHLIGHTER_OPACITY else 1f

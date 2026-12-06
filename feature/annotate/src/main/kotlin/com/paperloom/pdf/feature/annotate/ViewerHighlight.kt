@@ -19,7 +19,12 @@ internal fun AnnotateUiState.withViewerHighlight(route: AnnotateRoute): Annotate
         markup.pageIndex == route.highlightPage && markup.kind == MarkupKind.Highlight && markup.lines == lines
     }
     return if (lines.isEmpty() || duplicate) this else {
-        copy(color = InkColor.Amber, markup = MarkupChoice.Highlight, tool = AnnotateTool.Highlighter)
+        copy(
+            color = InkColor.Amber,
+            markup = MarkupChoice.Highlight,
+            tool = AnnotateTool.Highlighter,
+            panels = panels.copy(customArgb = null)
+        )
             .withMarkup(route.highlightPage, lines)
     }
 }

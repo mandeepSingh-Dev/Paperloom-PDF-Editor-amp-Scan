@@ -111,4 +111,41 @@
     <string name="annotate_restore_body">Paperloom closed before your annotations on this file were saved.</string>
     <string name="annotate_restore_confirm">Restore</string>
     <string name="annotate_restore_discard">Discard</string>
+    <string name="annotate_list_title">Annotations</string>
+    <string name="annotate_list_all">All</string>
+    <string name="annotate_list_highlights">Highlights</string>
+    <string name="annotate_list_notes">Notes</string>
+    <string name="annotate_list_ink">Ink</string>
+    <string name="annotate_list_stamps">Stamps</string>
+    <string name="annotate_list_loading">Loading annotations…</string>
+    <string name="annotate_list_empty">No matching annotations</string>
+    <string name="annotate_list_page">Page %1$d</string>
+    <plurals name="annotate_list_summary">
+        <item quantity="one">%1$d annotation across %2$s</item>
+        <item quantity="other">%1$d annotations across %2$s</item>
+    </plurals>
+    <plurals name="annotate_list_page_count">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <string name="annotate_stamp_single">Stamp</string>
+    <string name="annotate_stamp_paid">PAID</string>
+    <string name="annotate_stamp_received">RECEIVED</string>
+    <string name="annotate_stamp_void">VOID</string>
+    <string name="annotate_stamp_date">Date</string>
+    <string name="annotate_stamp_date_time">Date &amp; time</string>
+    <string name="annotate_stamp_picker">Stamp picker</string>
+    <string name="annotate_stamp_standard">Standard</string>
+    <string name="annotate_stamp_dynamic">Dynamic</string>
+    <string name="annotate_stamp_custom">Custom</string>
+    <string name="annotate_stamp_create">Create stamp</string>
+    <string name="annotate_stamp_label">Stamp text</string>
+    <string name="annotate_note_page">Note on page %1$d</string>
+    <string name="annotate_colour_picker">Custom colour</string>
+    <string name="annotate_colour_action">Colour</string>
+    <string name="annotate_colour_hex">Hex colour</string>
+    <string name="annotate_colour_hue">Hue</string>
+    <string name="annotate_colour_recent">Recent</string>
+    <string name="annotate_colour_cancel">Cancel</string>
+    <string name="annotate_colour_select">Select</string>
 </resources>

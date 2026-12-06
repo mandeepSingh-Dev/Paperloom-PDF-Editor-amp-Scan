@@ -54,6 +54,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import com.paperloom.pdf.core.ui.component.AppTextButton
 import com.paperloom.pdf.core.ui.component.ChipRow
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
@@ -82,6 +83,7 @@ internal fun AnnotateToolbar(state: AnnotateUiState, onEvent: (AnnotateEvent) ->
         verticalArrangement = Arrangement.spacedBy(spacing.sm)
     ) {
         ToolChips(state = state, onEvent = onEvent)
+        PickerActions(state, onEvent)
         StyleRow(state = state, onEvent = onEvent)
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
             AnnotateTool.entries.forEach { tool ->
@@ -89,6 +91,28 @@ internal fun AnnotateToolbar(state: AnnotateUiState, onEvent: (AnnotateEvent) ->
                     tool = tool,
                     active = tool == state.tool,
                     onClick = { onEvent(AnnotateEvent.ToolSelected(tool)) }
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun PickerActions(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit, modifier: Modifier = Modifier) {
+    if (state.colorEnabled || state.tool == AnnotateTool.Note) {
+        Row(modifier, horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.xs)) {
+            if (state.colorEnabled) {
+                AppTextButton(
+                    text = stringResource(R.string.annotate_colour_action),
+                    onClick = { onEvent(AnnotatePanelEvent.Open(AnnotationPanel.Colour)) }
+                )
+            }
+            if (state.tool == AnnotateTool.Note) {
+                val chosen = state.panels.stamp
+                val label = chosen?.let { it.label ?: stampLabels()[it.kind] }
+                AppTextButton(
+                    text = label ?: stringResource(R.string.annotate_list_stamps),
+                    onClick = { onEvent(AnnotatePanelEvent.Open(AnnotationPanel.Stamps)) }
                 )
             }
         }
@@ -111,7 +135,7 @@ private fun ToolChips(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) 
         )
         AnnotateTool.Note -> ChipRow(
             labels = PlaceChoice.entries.map { stringResource(it.label) },
-            selectedIndex = state.place.ordinal,
+            selectedIndex = if (state.panels.stamp == null) state.place.ordinal else -1,
             onSelect = { onEvent(AnnotatePlaceEvent.PlaceSelected(PlaceChoice.entries[it])) }
         )
         else -> Unit
@@ -141,7 +165,7 @@ private fun StyleRow(state: AnnotateUiState, onEvent: (AnnotateEvent) -> Unit) {
         InkColor.entries.forEach { color ->
             ColorDot(
                 color = color,
-                selected = color == state.color,
+                selected = color == state.color && state.panels.customArgb == null,
                 enabled = colorEnabled,
                 onClick = { onEvent(AnnotateEvent.ColorSelected(color)) }
             )

@@ -170,7 +170,8 @@ internal fun PDPageContentStream.drawStamp(stamp: Annotation.Stamp, label: Strin
     val half = outline / 2f
     addRoundRect(PageRect(rect.left + half, rect.top + half, rect.right - half, rect.bottom - half), radius)
     stroke()
-    val runs = fonts.runs(cleanText(label).replace('\n', ' ').uppercase(), true)
+    val wording = if (stamp.label == null) label.uppercase() else label
+    val runs = fonts.runs(cleanText(wording).replace('\n', ' '), true)
     val available = rect.width - 2f * rect.height * AnnotationLook.STAMP_PADDING_SHARE
     var size = rect.height * AnnotationLook.STAMP_TEXT_SHARE
     val measured = fonts.width(runs, size)

@@ -86,5 +86,29 @@ enum class StampKind {
 
     /** "Confidential". */
     @SerialName("confidential")
-    Confidential
+    Confidential,
+
+    /** Payment received. */
+    @SerialName("paid")
+    Paid,
+
+    /** Document received. */
+    @SerialName("received")
+    Received,
+
+    /** Document void. */
+    @SerialName("void")
+    Void,
+
+    /** Device date when the stamp is placed. */
+    @SerialName("date")
+    Date,
+
+    /** Device date and time when the stamp is placed. */
+    @SerialName("date_time")
+    DateTime,
+
+    /** A user-defined label. */
+    @SerialName("custom")
+    Custom
 }

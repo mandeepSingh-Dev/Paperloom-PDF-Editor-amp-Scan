@@ -16,10 +16,13 @@ import com.paperloom.pdf.core.model.annotation.PictureSize
 import com.paperloom.pdf.core.model.geometry.PageRect
 
 /** This state after a placement event; the three that read files are handled by the ViewModel. */
-internal fun AnnotateUiState.withPlaceEvent(event: AnnotatePlaceEvent): AnnotateUiState = when (event) {
-    is AnnotatePlaceEvent.PageTapped -> withTap(event)
+internal fun AnnotateUiState.withPlaceEvent(
+    event: AnnotatePlaceEvent,
+    stampLabel: String? = null
+): AnnotateUiState = when (event) {
+    is AnnotatePlaceEvent.PageTapped -> withTap(event, stampLabel)
     is AnnotatePlaceEvent.MarkupSelected -> copy(markup = event.choice)
-    is AnnotatePlaceEvent.PlaceSelected -> copy(place = event.choice)
+    is AnnotatePlaceEvent.PlaceSelected -> copy(place = event.choice, panels = panels.copy(stamp = null))
     is AnnotatePlaceEvent.TextEntryChanged -> textEntry?.let { copy(textEntry = it.copy(text = event.text)) } ?: this
     AnnotatePlaceEvent.TextEntryConfirmed -> withTextConfirmed()
     AnnotatePlaceEvent.TextEntryDismissed -> copy(textEntry = null)
@@ -64,28 +67,31 @@ internal fun AnnotateUiState.withTextLayout(pageIndex: Int, boxes: List<PageRect
     copy(textLayouts = textLayouts + (pageIndex to boxes))
 
 /** A tap on a page: what it does depends on the tool and, for Note, the chosen chip. */
-private fun AnnotateUiState.withTap(event: AnnotatePlaceEvent.PageTapped): AnnotateUiState {
+private fun AnnotateUiState.withTap(event: AnnotatePlaceEvent.PageTapped, stampLabel: String?): AnnotateUiState {
     val placement = ObjectPlacement(event.pageIndex, event.point)
     return when {
         event.pageIndex !in pages.indices -> this
         tool == AnnotateTool.Hand -> withHandTap(event)
         tool == AnnotateTool.Text -> copy(textEntry = TextEntry(TextTarget.NewText(placement), "", isNote = false))
         tool != AnnotateTool.Note -> this
+        panels.stamp != null -> withStamp(placement, stampLabel)
         place == PlaceChoice.Note -> copy(textEntry = TextEntry(TextTarget.NewNote(placement), "", isNote = true))
         place == PlaceChoice.Image -> copy(imagePlacement = placement)
-        else -> withStamp(placement)
+        else -> withStamp(placement, stampLabel)
     }
 }
 
 /** This state with the chosen stamp centred on [placement], kept on the page. */
-private fun AnnotateUiState.withStamp(placement: ObjectPlacement): AnnotateUiState {
-    val kind = place.stamp ?: return this
+private fun AnnotateUiState.withStamp(placement: ObjectPlacement, stampLabel: String?): AnnotateUiState {
+    val kind = panels.stamp?.kind ?: place.stamp ?: return this
     val geometry = pages[placement.pageIndex].geometry
     val rect = centredRect(placement.point, ObjectLayout.STAMP_WIDTH_PT, ObjectLayout.STAMP_HEIGHT_PT)
         .keptOn(geometry)
     val color = colorArgb
     return copy(
-        editor = editor.add(select = true) { id -> Annotation.Stamp(id, placement.pageIndex, color, kind, rect) },
+        editor = editor.add(select = true) { id ->
+            Annotation.Stamp(id, placement.pageIndex, color, kind, rect, stampLabel)
+        },
         tool = AnnotateTool.Hand
     )
 }

@@ -41,7 +41,6 @@ import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerId
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import com.paperloom.pdf.core.model.annotation.Annotation
@@ -187,8 +186,7 @@ private fun rememberLayerLook(): LayerLook {
     val colors = PaperloomTheme.colors
     val measurer = rememberTextMeasurer()
     // Stamp labels are printed on the page: from strings.xml, never from the model.
-    val labels = PlaceChoice.entries.mapNotNull { choice -> choice.stamp?.let { it to stringResource(choice.label) } }
-        .toMap()
+    val labels = stampLabels()
     return with(density) {
         LayerLook(
             eraserRadiusPx = sizes.annotateEraserRadius.toPx(),

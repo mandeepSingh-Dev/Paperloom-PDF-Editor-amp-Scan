@@ -184,7 +184,9 @@ internal class PdfBoxAnnotationWriterRepository @Inject constructor(
         geometry: PageGeometry,
         image: PDImageXObject?
     ): Pair<PDAnnotation, PDAppearanceStream> {
-        val label = (annotation as? Annotation.Stamp)?.let { target.request.stampLabels[it.kind] ?: it.kind.name }
+        val label = (annotation as? Annotation.Stamp)?.let {
+            it.label ?: target.request.stampLabels[it.kind] ?: it.kind.name
+        }
         val box = appearanceBounds(annotation)
         val form = PDAppearanceStream(target.pdf).apply {
             // BBox in page space; the matrix maps it onto /Rect exactly (see the file header).

@@ -234,7 +234,7 @@ private fun DrawScope.drawStamp(annotation: Annotation.Stamp, painter: ObjectPai
         cornerRadius = radius,
         style = Stroke(width = outline)
     )
-    val label = painter.stampLabels[annotation.kind].orEmpty().uppercase()
+    val label = annotation.label ?: painter.stampLabels[annotation.kind].orEmpty().uppercase()
     val layout = fittedLabel(painter.textMeasurer, label, color, rect)
     drawText(
         layout,

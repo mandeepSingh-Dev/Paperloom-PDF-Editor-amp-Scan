@@ -157,9 +157,10 @@ sealed interface Annotation {
     }
 
     /**
-     * A ready-made stamp (PDF `/Stamp`).
+     * A standard, dynamic or custom stamp (PDF `/Stamp`).
      *
      * @property kind which stamp.
+     * @property label the captured dynamic or custom label, when supplied.
      * @property rect where it sits.
      */
     @Serializable
@@ -169,9 +170,13 @@ sealed interface Annotation {
         override val pageIndex: Int,
         override val colorArgb: Int,
         val kind: StampKind,
-        val rect: PageRect
+        val rect: PageRect,
+        val label: String? = null
     ) : Annotation {
         override val bounds: PageRect get() = rect
+
+        /** Hides custom stamp wording. */
+        override fun toString(): String = "Stamp($id, page=$pageIndex, kind=$kind)"
     }
 
     /**

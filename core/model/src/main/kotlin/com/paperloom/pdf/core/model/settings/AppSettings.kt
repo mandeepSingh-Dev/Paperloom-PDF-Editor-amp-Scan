@@ -17,6 +17,7 @@ package com.paperloom.pdf.core.model.settings
  * @property filesAccessPromptShown true once the All files access rationale was shown (P13.1),
  *   so the app doesn't nag on every start.
  * @property reader Viewer colour, scroll and brightness preferences.
+ * @property annotationPresets custom stamps and recent annotation colours.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -25,7 +26,8 @@ data class AppSettings(
     val keepScreenOn: Boolean = false,
     val onboardingCompleted: Boolean = false,
     val filesAccessPromptShown: Boolean = false,
-    val reader: ReaderPreferences = ReaderPreferences()
+    val reader: ReaderPreferences = ReaderPreferences(),
+    val annotationPresets: AnnotationPresets = AnnotationPresets()
 )
 
 /** App colour scheme choice. */

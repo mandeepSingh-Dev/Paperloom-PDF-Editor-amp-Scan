@@ -22,6 +22,7 @@ import com.paperloom.pdf.core.common.result.onFailure
 import com.paperloom.pdf.core.common.result.runCatchingApp
 import com.paperloom.pdf.core.data.file.WriteThrowableMapper
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
+import com.paperloom.pdf.core.model.settings.AnnotationPresets
 import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.model.settings.ReaderPreferences
 import java.io.IOException
@@ -71,6 +72,10 @@ internal class DataStoreSettingsRepository @Inject constructor(
                 theme = enumOr(this[Keys.READER_THEME], defaults.reader.theme),
                 layout = enumOr(this[Keys.READER_LAYOUT], defaults.reader.layout),
                 brightness = this[Keys.READER_BRIGHTNESS]?.takeIf { it in 0f..1f }
+            ),
+            annotationPresets = AnnotationPresets(
+                stamps = this[Keys.ANNOTATION_STAMPS].orEmpty().lineSequence().filter(String::isNotBlank).toList(),
+                recentColors = this[Keys.ANNOTATION_COLORS].orEmpty().split(',').mapNotNull(String::toIntOrNull)
             )
         )
     }
@@ -84,6 +89,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
         this[Keys.FILES_PROMPT_SHOWN] = settings.filesAccessPromptShown
         this[Keys.READER_THEME] = settings.reader.theme.name
         this[Keys.READER_LAYOUT] = settings.reader.layout.name
+        this[Keys.ANNOTATION_STAMPS] = settings.annotationPresets.stamps.joinToString("\n")
+        this[Keys.ANNOTATION_COLORS] = settings.annotationPresets.recentColors.joinToString(",")
         val brightness = settings.reader.brightness
         if (brightness == null) remove(Keys.READER_BRIGHTNESS) else this[Keys.READER_BRIGHTNESS] = brightness
     }
@@ -102,6 +109,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val READER_THEME = stringPreferencesKey("reader_theme")
         val READER_LAYOUT = stringPreferencesKey("reader_layout")
         val READER_BRIGHTNESS = floatPreferencesKey("reader_brightness")
+        val ANNOTATION_STAMPS = stringPreferencesKey("annotation_stamps")
+        val ANNOTATION_COLORS = stringPreferencesKey("annotation_recent_colors")
     }
 
     private companion object {

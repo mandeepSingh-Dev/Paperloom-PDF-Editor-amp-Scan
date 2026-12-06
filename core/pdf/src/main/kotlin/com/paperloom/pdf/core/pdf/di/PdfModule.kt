@@ -12,6 +12,7 @@ import android.content.Context
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.domain.annotation.AnnotationContentRepository
+import com.paperloom.pdf.core.domain.annotation.AnnotationListRepository
 import com.paperloom.pdf.core.domain.annotation.AnnotationWriterRepository
 import com.paperloom.pdf.core.domain.annotation.PageGeometryRepository
 import com.paperloom.pdf.core.domain.file.TempFileManager
@@ -23,6 +24,7 @@ import com.paperloom.pdf.core.domain.viewer.PdfOutlineRepository
 import com.paperloom.pdf.core.domain.viewer.ViewerRepository
 import com.paperloom.pdf.core.pdf.PdfBoxRepository
 import com.paperloom.pdf.core.pdf.annotation.PdfBoxAnnotationContentRepository
+import com.paperloom.pdf.core.pdf.annotation.PdfBoxAnnotationList
 import com.paperloom.pdf.core.pdf.annotation.PdfBoxPageGeometryRepository
 import com.paperloom.pdf.core.pdf.annotation.write.PdfBoxAnnotationWriterRepository
 import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
@@ -92,6 +94,10 @@ internal abstract class PdfModule {
     @Binds
     @Singleton
     abstract fun bindAnnotationContentRepository(impl: PdfBoxAnnotationContentRepository): AnnotationContentRepository
+
+    /** Reads existing PDF annotation metadata. */
+    @Binds
+    abstract fun bindAnnotationList(impl: PdfBoxAnnotationList): AnnotationListRepository
 
     /** Writes Annotate's annotations into a copy of the PDF, with appearance streams (P11.5). */
     @Binds

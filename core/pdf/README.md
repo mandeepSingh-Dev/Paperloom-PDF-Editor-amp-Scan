@@ -94,3 +94,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 15 (P15.8, 2026-12-06, not build-verified):** Reports first-page dimensions, PDF version and form fields to the library.
 
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Searches one page at a time for bounded library snippets without retaining an index.
+
+- **Phase 16 (P16.1, 2026-12-06, not build-verified):** Reads embedded annotation metadata and writes standard, dynamic and custom stamp appearances.
