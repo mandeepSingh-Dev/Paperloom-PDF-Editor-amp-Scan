@@ -715,6 +715,7 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
 - **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall. *Canvas:* `Paywall`, `FeatureLocked`, `ProWelcome`
   *As built (13E, 2026-12-06, not build-verified):* Home and Settings paywall entries, registry gate, Play pricing and restore, offline legal links and verified Pro welcome.
 - **P13.6 Ads (optional).** AdMob native on Home, interstitial only on Result; **UMP consent form** first; never in viewer or editor; no ads for Pro. *Canvas:* —
+  *As built (13F, 2026-12-06, not build-verified):* UMP-gated Home native placement and one Result exit interstitial per process, with Pro suppression, debug test units and configurable production IDs.
 
 **Done when:** a licence-tester purchase unlocks Pro, survives reinstall via Restore, and a refund removes it.
 

@@ -104,4 +104,7 @@
     <string name="paywall_welcome_title">Welcome to Pro</string>
     <string name="paywall_welcome_body">Your Paperloom Pro membership is active. Pro tools will appear in Tools as they’re released.</string>
     <string name="paywall_continue">Continue</string>
+    <!-- Consent and ad attribution (P13.6). -->
+    <string name="ad_attribution">Ad</string>
+    <string name="ad_privacy_options">Ad privacy options</string>
 </resources>

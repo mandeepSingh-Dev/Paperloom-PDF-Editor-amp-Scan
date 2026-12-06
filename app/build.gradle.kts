@@ -64,6 +64,19 @@ val playCatalog = mapOf(
 /** Character set shared by Play IDs and the Base64 licensing key. */
 val playConfigCharacters = Regex("[A-Za-z0-9._+/=-]*")
 
+/** Google's sample app ID keeps builds installable when production AdMob IDs are unset. */
+val sampleAdMobAppId = "ca-app-pub-3940256099942544~3347511713"
+val adMobAppId = providers.gradleProperty("paperloomAdMobAppId").orElse("").get().trim()
+val nativeAdId = providers.gradleProperty("paperloomAdMobNativeId").orElse("").get().trim()
+val resultAdId = providers.gradleProperty("paperloomAdMobResultId").orElse("").get().trim()
+val testAdsEnabled = providers.gradleProperty("paperloomAdMobTestAds").orElse("true").get().toBooleanStrict()
+val productionAdIds = listOf(adMobAppId, nativeAdId, resultAdId)
+val validAdId = Regex("ca-app-pub-[0-9]{16}[~/][0-9]{10}")
+require(productionAdIds.all { it.isEmpty() || validAdId.matches(it) }) { "Invalid Paperloom AdMob ID." }
+require(adMobAppId.isEmpty() || '~' in adMobAppId) { "AdMob application ID must contain ~." }
+require(listOf(nativeAdId, resultAdId).all { it.isEmpty() || '/' in it }) { "AdMob unit IDs must contain /." }
+val productionAdsEnabled = productionAdIds.all { it.isNotEmpty() && !it.startsWith("ca-app-pub-3940256099942544") }
+
 android {
     namespace = "com.paperloom.pdf"
 
@@ -72,6 +85,7 @@ android {
         applicationId = "com.paperloom.pdf"
         versionCode = 1
         versionName = "1.0"
+        manifestPlaceholders["adMobAppId"] = adMobAppId.ifEmpty { sampleAdMobAppId }
         playCatalog.forEach { (field, configuration) ->
             val (propertyName, defaultValue) = configuration
             val value = providers.gradleProperty(propertyName).orElse(defaultValue).get().trim()
@@ -102,8 +116,14 @@ android {
             // Installs side by side with the store build; the label comes from src/debug/res.
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
+            buildConfigField("boolean", "ADS_ENABLED", testAdsEnabled.toString())
+            buildConfigField("String", "HOME_NATIVE_AD_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
+            buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
         }
         release {
+            buildConfigField("boolean", "ADS_ENABLED", productionAdsEnabled.toString())
+            buildConfigField("String", "HOME_NATIVE_AD_ID", "\"$nativeAdId\"")
+            buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"$resultAdId\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -162,6 +182,8 @@ dependencies {
     // Singleton ImageLoader with the PDF thumbnail fetcher (P5.1).
     implementation(libs.coil.compose)
     implementation(libs.play.services.oss.licenses)
+    implementation(libs.google.mobile.ads)
+    implementation(libs.google.ump)
 
     // Debug-only memory leak detection; installs itself, never shipped in release (P1.6).
     debugImplementation(libs.leakcanary.android)

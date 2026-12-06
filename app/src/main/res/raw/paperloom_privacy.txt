@@ -17,5 +17,8 @@ If you share or print a document, or open a link outside Paperloom, Android pass
 Google Play billing
 When Play billing is configured, Paperloom checks whether Google Play reports that you own Pro. Google Play handles payments and provides a purchase receipt to the app to check and acknowledge the purchase. Paperloom keeps the last confirmed Pro status on this device for offline use. The app does not store purchase receipts in that cache.
 
+Advertising
+When advertising is enabled for Free accounts, Google AdMob may use device identifiers, including the advertising ID when available, and advertising interaction data to serve and measure ads. Paperloom uses Google’s User Messaging Platform to collect advertising choices when required before requesting ads. When Google provides a privacy options form, you can reopen it under Settings, Privacy, Ad privacy options. Pro accounts do not receive ads.
+
 Updates
 If this policy changes, the updated text and date will appear in About.

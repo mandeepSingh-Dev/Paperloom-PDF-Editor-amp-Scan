@@ -20,6 +20,8 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
+import com.paperloom.pdf.ads.AdConsent
+import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.core.billing.PlayPurchaseLauncher
 import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
@@ -48,6 +50,14 @@ class MainActivity : ComponentActivity() {
     /** Opens Play checkout from the paywall on this activity. */
     @Inject
     lateinit var purchaseLauncher: PlayPurchaseLauncher
+
+    /** Holds the app-level consent and entitlement gate for ads. */
+    @Inject
+    lateinit var adConsent: AdConsent
+
+    /** Holds the one-shot Result interstitial for this process. */
+    @Inject
+    lateinit var resultInterstitial: ResultInterstitial
 
     private val externalOpenViewModel: ExternalOpenViewModel by viewModels()
 
@@ -78,6 +88,8 @@ class MainActivity : ComponentActivity() {
                     PaperloomApp(
                         entitlement = entitlements.entitlement,
                         onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
+                        adConsent = adConsent,
+                        resultInterstitial = resultInterstitial,
                         externalOpenViewModel = externalOpenViewModel,
                         onFinishActivity = { finish() }
                     )

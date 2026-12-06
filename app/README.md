@@ -66,3 +66,20 @@ build needs the matching application ID, an active catalog and a configured lice
 verification material. Play handles payment, and Paperloom verifies receipts on the device. A successful query
 without an active purchase clears the local entitlement after Play applies the revocation.
 - **Phase 13 (P13.5, 2026-12-06, not build-verified):** Home PRO and Settings open the Play paywall. Registry Pro gating, the locked sheet and the success destination preserve tool context. Test checkout on a configured Play build.
+- **Phase 13 (P13.6, 2026-12-06, not build-verified):** Home native ads and the Result exit interstitial
+  are gated by UMP and entitlement. A configured release needs both AdMob and Play.
+
+### AdMob configuration
+
+Debug uses Google's sample ad units. Set `paperloomAdMobTestAds=false` to disable the debug ad path.
+
+| Gradle property | Purpose |
+|---|---|
+| `paperloomAdMobAppId` | AdMob application ID. Set it on debug too when testing a UMP message published for this app. |
+| `paperloomAdMobNativeId` | Production native ad unit on Home. |
+| `paperloomAdMobResultId` | Production interstitial ad unit for Result exits. |
+
+Release keeps ads disabled until all three production IDs are configured and Play confirms the account is Free.
+Publish the required Privacy & messaging form for the app ID in AdMob. UMP determines whether ads can be
+requested and whether Settings must show Ad privacy options. Follow Google's test-device and test-geography
+setup when exercising a published consent message.

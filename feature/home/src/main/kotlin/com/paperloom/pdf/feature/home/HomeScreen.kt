@@ -70,6 +70,7 @@ import kotlinx.coroutines.launch
  *   sends tools without files to their screen and the rest to the file picker.
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  * @param onUpgrade opens the paywall.
+ * @param nativeAd optional app-owned placement between Recent and popular tools.
  */
 @Composable
 fun HomeScreen(
@@ -78,7 +79,8 @@ fun HomeScreen(
     modifier: Modifier = Modifier,
     onOpenTool: (ToolId) -> Unit = {},
     viewModel: HomeViewModel = hiltViewModel(),
-    onUpgrade: () -> Unit = {}
+    onUpgrade: () -> Unit = {},
+    nativeAd: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -118,7 +120,7 @@ fun HomeScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        HomeContent(state = state, onEvent = viewModel::onEvent)
+        HomeContent(state = state, onEvent = viewModel::onEvent, nativeAd = nativeAd)
         AppSnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -129,9 +131,15 @@ fun HomeScreen(
  * @param state what to show.
  * @param onEvent receives every user action.
  * @param modifier applied to the root box.
+ * @param nativeAd optional placement owned by the app.
  */
 @Composable
-fun HomeContent(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modifier = Modifier) {
+fun HomeContent(
+    state: HomeUiState,
+    onEvent: (HomeEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    nativeAd: @Composable () -> Unit = {}
+) {
     val spacing = PaperloomTheme.spacing
     Box(
         modifier = modifier
@@ -158,6 +166,7 @@ fun HomeContent(state: HomeUiState, onEvent: (HomeEvent) -> Unit, modifier: Modi
             }
             HomeQuickActions(onSelect = { onEvent(HomeEvent.QuickActionSelected(it)) })
             HomeRecentSection(state = state, onEvent = onEvent)
+            nativeAd()
             HomeToolChips(onSelect = { onEvent(HomeEvent.ToolSelected(it)) })
         }
         CreateFab(

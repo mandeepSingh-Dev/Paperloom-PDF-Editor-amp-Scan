@@ -25,6 +25,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavDestination.Companion.hasRoute
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
+import com.paperloom.pdf.ads.AdConsent
+import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProEntitlement
 import com.paperloom.pdf.core.domain.billing.ProOffer
@@ -41,6 +43,8 @@ import kotlinx.coroutines.flow.StateFlow
  *
  * @param entitlement current Play ownership for tool gating.
  * @param onPurchase launches checkout for a selected Play offer.
+ * @param adConsent manages permission to request ads.
+ * @param resultInterstitial result-only ad placement.
  * @param modifier applied to the shell.
  * @param externalOpenViewModel resolves incoming PDFs.
  * @param onFinishActivity closes an externally opened viewer.
@@ -49,6 +53,8 @@ import kotlinx.coroutines.flow.StateFlow
 fun PaperloomApp(
     entitlement: StateFlow<ProEntitlement>,
     onPurchase: suspend (ProOffer) -> AppResult<Unit>,
+    adConsent: AdConsent,
+    resultInterstitial: ResultInterstitial,
     modifier: Modifier = Modifier,
     externalOpenViewModel: ExternalOpenViewModel = hiltViewModel(),
     onFinishActivity: () -> Unit = {}
@@ -112,6 +118,8 @@ fun PaperloomApp(
             contentPadding = innerPadding,
             entitlement = entitlement,
             onPurchase = onPurchase,
+            adConsent = adConsent,
+            resultInterstitial = resultInterstitial,
             onBack = onBack
         )
     }

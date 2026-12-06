@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 13F, Codex):** **P13.6 Ads written, not build-verified, not committed**
+  (Google Mobile Ads and UMP added; **Gradle sync needed**). Build and run the 13F phone and Phase 13 checks.
+  Next: **P14.1 Performance** in a fresh session after verification.
 - **Latest (2026-12-06, session 13E, Codex):** **P13.5 Paywall, Feature locked, Welcome to Pro written, not
   build-verified, not committed** (no Gradle sync needed). Build and run the 13E phone checks. Next in the plan:
   **P13.6 Ads (optional)**. Phase 13 acceptance still needs a configured Play test build.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `6358ba1`. P13.5 done.
+  Phase 13 Play acceptance is still pending.
 - **Latest (2026-12-06, session 13D, Codex):** **P13.4 Billing core written, not build-verified, not committed**
   (Play Billing dependency added; **Gradle sync needed**). Build and run the 13D startup smoke checks. Next:
   **P13.5 Paywall, Feature locked, Welcome to Pro** in a fresh session.
@@ -207,6 +212,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ Build passed and works on the phone 2026-12-06 (owner).
 - 13E (Codex): P13.5 Paywall, Feature locked, Welcome to Pro (Play pricing and restore, registry-based gating)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+- 13F (Codex): P13.6 Ads (Home native card, Result exit interstitial and consent options)
+  — written 2026-12-06, not build-verified.
 
 ## Phase 13 checklist
 - [x] P13.1 Splash & first run
@@ -221,9 +229,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P13.4 Billing core
   (Codex, 13D) — written 2026-12-06, not build-verified; startup smoke check owed (no purchase screen yet).
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `d971aac`.
-- [ ] P13.5 Paywall, Feature locked, Welcome to Pro
+- [x] P13.5 Paywall, Feature locked, Welcome to Pro
   (Codex, 13E) — written 2026-12-06, not build-verified; phone and Play testing owed (steps in the 13E log).
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `6358ba1`.
 - [ ] P13.6 Ads (optional)
+  (Codex, 13F) — written 2026-12-06, not build-verified; phone and configured AdMob tests owed.
 - [ ] Phase 13 "Done when" (numbered licence-tester purchase, reinstall/Restore and refund checks at phase close)
 
 ## Phase 12 checklist
@@ -366,9 +376,59 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-06 — P13.6 Ads (session 13F, Codex)
+- **Status:** written, not build-verified, not committed. Gradle sync is needed for Google Mobile Ads and UMP.
+  Reviewed P13.5 at `6358ba1` and recorded the owner's build and phone verification. Interpreted "start now"
+  as authorization to implement optional Ads with the two required libraries.
+- **Canvas:** none for P13.6. Home places a labeled native ad below Recent; Result may show an interstitial
+  on its close or Home action. No ad placements in the viewer or editor.
+- **Decisions:** UMP must complete and permit requests before SDK initialization. Settings exposes Ad privacy
+  options when UMP requires an entry. Paid accounts are excluded from ad loading and display. Release also
+  requires a successful Play Free check and configured production app and unit IDs. Debug uses Google's
+  test units and can serve them without a billing key. The interstitial is limited to one display per process
+  and never delays an exit if an eligible ad is unavailable.
+- **What was built:**
+  - Build and manifest: `gradle/libs.versions.toml` pins the two SDKs; `app/build.gradle.kts` configures
+    test versus production AdMob IDs; `AndroidManifest.xml` supplies the application ID used by UMP.
+  - `app`: `AdConsent.kt` gates ad requests and privacy choices; `HomeNativeAd.kt` and
+    `paperloom_home_native_ad.xml` bind native creative and attribution with lifecycle cleanup;
+    `ResultInterstitial.kt` loads and shows an eligible interstitial on Result exit.
+  - `app`: `MainActivity.kt`, `PaperloomApp.kt` and `PaperloomNavHost.kt` wire ads into the two
+    destinations. `SettingsScreen.kt` adds privacy options when required; `strings.xml` adds labels;
+    `paperloom_privacy.txt` describes advertising and consent.
+  - `feature:home`: `HomeScreen.kt` exposes an optional app-owned native ad slot.
+  - **Handoff:** this log and checklist, the P13.6 plan item, and the app and Home READMEs.
+- **Follow-ups (not this step):** configure production AdMob IDs and publish the UMP message in AdMob
+  before release. Phase 13 Play acceptance stays open. P14.1 Performance is next after verification.
+- **Phone test:**
+  1. Run a debug build. In a consent-required test region, confirm the UMP form precedes ads. When UMP permits
+     requests, check for a labeled test native ad below Home's Recent section. When UMP does not permit requests,
+     check that Home remains usable without ads.
+  2. In Settings, use Ad privacy options when UMP requires it. Change the choice, return to Home, and confirm
+     ad availability follows the updated UMP result.
+  3. Finish Compress or Merge with the app online. On Result, wait briefly, then use the close or Home button.
+     When the test ad has loaded, confirm it dismisses to the intended destination. Repeat the flow and confirm
+     the same process displays no second interstitial. Repeat offline and confirm exit works without delay.
+  4. Open the viewer and editor and confirm no ad appears. Repeat Home and Result with verified Pro active and
+     confirm neither placement serves an ad.
+- **Phase 13 "Done when" checks (pending):**
+  1. Buy a test plan as a Play license tester and confirm verified Pro unlocks, with ads suppressed.
+  2. Reinstall with the same Play account, use Restore purchases, and confirm Pro is active.
+  3. Refund and revoke the purchase in Play Console. Reopen after Play updates and confirm Pro is no longer
+     active and the Pro gate returns.
+- **Commit message:**
+  ```
+  P13.6: Ads (session 13F, Codex)
+
+  Add consent-gated Home native ads and a Result exit interstitial for Free users.
+  Use test ad units in debug and configurable AdMob IDs for production.
+  ```
+
 ### 2026-12-06 — P13.5 Paywall, Feature locked, Welcome to Pro (session 13E, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed P13.4 at `d971aac`
   and recorded the owner's build and phone verification.
+- **Update 2026-12-06:** owner confirms the build passed and it works on the phone; committed as `6358ba1`.
+  P13.5 done. P13.6 Ads is optional; Play purchase, Restore and refund acceptance checks remain open.
 - **Canvas:** used `Paywall.dc.html`, `FeatureLocked.dc.html`, `ProWelcome.dc.html` and the Tools PRO badges.
   Used the mesh hero, close action, selectable plans, renewal disclosure, Restore and legal links, lock sheet
   and welcome card. Displayed prices and trial eligibility are from Play. The sheet opens the actual requested

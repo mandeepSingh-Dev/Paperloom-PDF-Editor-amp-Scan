@@ -33,6 +33,7 @@
  */
 package com.paperloom.pdf.navigation
 
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -56,8 +57,13 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import androidx.navigation.compose.currentBackStackEntryAsState
 import com.paperloom.pdf.R
 import com.paperloom.pdf.about.AboutScreen
+import com.paperloom.pdf.ads.AdConsent
+import com.paperloom.pdf.ads.HomeNativeAd
+import com.paperloom.pdf.ads.ResultInterstitial
+import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProEntitlement
 import com.paperloom.pdf.core.domain.billing.ProOffer
@@ -65,7 +71,9 @@ import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolRegistry
+import com.paperloom.pdf.core.ui.component.AppDialog
 import com.paperloom.pdf.core.ui.component.AppTopBar
+import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -84,6 +92,7 @@ import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
 import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
 import com.paperloom.pdf.feature.tools.create.popCreateToolFlow
 import com.paperloom.pdf.feature.tools.create.scanScreen
+import com.paperloom.pdf.feature.tools.ToolResultRoute
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
 import com.paperloom.pdf.feature.tools.pages.extractScreen
@@ -124,6 +133,8 @@ import kotlinx.coroutines.flow.StateFlow
  * @param navController the app's single controller, created in `PaperloomApp`.
  * @param entitlement current Play ownership for gating.
  * @param onPurchase launches Play checkout from the paywall.
+ * @param adConsent gates ads and exposes privacy options.
+ * @param resultInterstitial shows an ad only during an explicit Result exit.
  * @param contentPadding the Scaffold's insets + bottom-bar padding, for the tab screens.
  * @param modifier applied to the NavHost.
  */
@@ -133,6 +144,8 @@ fun PaperloomNavHost(
     contentPadding: PaddingValues,
     entitlement: StateFlow<ProEntitlement>,
     onPurchase: suspend (ProOffer) -> AppResult<Unit>,
+    adConsent: AdConsent,
+    resultInterstitial: ResultInterstitial,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { navController.popBackStack() }
 ) {
@@ -140,6 +153,27 @@ fun PaperloomNavHost(
     val padded = Modifier.padding(contentPadding)
     val openPdf: (PdfDocumentRef) -> Unit = { ref -> navController.navigateToViewer(ref) }
     val ownership by entitlement.collectAsStateWithLifecycle()
+    val adStatus by adConsent.status.collectAsStateWithLifecycle()
+    val activeEntry by navController.currentBackStackEntryAsState()
+    val onResult = activeEntry?.destination?.hasRoute(ToolResultRoute::class) == true
+    val activity = LocalActivity.current
+    var privacyError by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(onResult, adStatus.ready, ownership.isPro) {
+        when {
+            !adStatus.ready || ownership.isPro -> resultInterstitial.invalidate()
+            onResult -> resultInterstitial.prepare()
+        }
+    }
+    val exitResult: (() -> Unit) -> Unit = { exit ->
+        val entry = navController.currentBackStackEntry
+        if (activity != null && entry?.destination?.hasRoute(ToolResultRoute::class) == true) {
+            resultInterstitial.exit(activity) {
+                if (navController.currentBackStackEntry == entry) exit()
+            }
+        } else {
+            exit()
+        }
+    }
     var locked by rememberSaveable(stateSaver = proToolRequestSaver) { mutableStateOf<ProToolRequest?>(null) }
     val canOpen: (ProToolRequest) -> Boolean = { request ->
         val registered = ToolRegistry[request.tool]
@@ -174,7 +208,17 @@ fun PaperloomNavHost(
                 onOpenPdf = openPdf,
                 modifier = padded,
                 onOpenTool = openTool,
-                onUpgrade = { navController.openProPaywall() }
+                onUpgrade = { navController.openProPaywall() },
+                nativeAd = {
+                    if (activity != null && activeEntry?.destination?.hasRoute(HomeRoute::class) == true) {
+                        HomeNativeAd(
+                            activity = activity,
+                            consent = adConsent,
+                            freeLoaded = ownership.hasLoaded && !ownership.isPro,
+                            isHomeActive = { navController.currentDestination?.hasRoute(HomeRoute::class) == true }
+                        )
+                    }
+                }
             )
         }
         composable<FilesRoute> {
@@ -191,7 +235,15 @@ fun PaperloomNavHost(
                 onAbout = { navController.navigate(SettingsAboutRoute) },
                 onOpenPro = { navController.openProPaywall() },
                 isPro = ownership.isPro,
-                modifier = padded
+                modifier = padded,
+                onAdPrivacy = if (activity != null && adStatus.privacyOptionsRequired) {
+                    {
+                        resultInterstitial.invalidate()
+                        adConsent.showPrivacyOptions(activity) { success -> privacyError = !success }
+                    }
+                } else {
+                    null
+                }
             ) {
                 DebugMenuEntries(onNavigate = { route -> navController.navigate(route) })
             }
@@ -218,10 +270,15 @@ fun PaperloomNavHost(
         // Form fill (P12.3, feature:sign): pushed, edge to edge, no bottom bar.
         formFillScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
-        toolDestinations(navController, motion, access, start)
+        toolDestinations(navController, motion, access, start, exitResult)
         proDestinations(navController, onPurchase, access)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
+    }
+    if (privacyError) {
+        val dismiss = { privacyError = false }
+        val message = AppError.Unknown().toUiMessage().copy(primaryAction = null, secondaryAction = null)
+        AppDialog(message, { dismiss() }, dismiss)
     }
     locked?.let { request ->
         val tool = ToolRegistry[request.tool]
@@ -263,7 +320,8 @@ private fun NavGraphBuilder.toolDestinations(
     navController: NavHostController,
     motion: PaperloomMotion,
     access: (ProToolRequest) -> Unit,
-    start: ToolStart
+    start: ToolStart,
+    exitResult: (() -> Unit) -> Unit
 ) {
     toolPickerScreen(
         motion = motion,
@@ -300,10 +358,12 @@ private fun NavGraphBuilder.toolDestinations(
     )
     toolResultScreen(
         motion = motion,
-        onClose = { navController.popBackStack() },
+        onClose = { exitResult { navController.popBackStack() } },
         onBackToHome = {
-            navController.popBackStack()
-            navController.navigateToTopLevel(TopLevelDestination.Home)
+            exitResult {
+                navController.popBackStack()
+                navController.navigateToTopLevel(TopLevelDestination.Home)
+            }
         },
         onOpen = { ref -> navController.navigateToViewer(ref) },
         onContinueWith = { tool, files -> access(ProToolRequest(tool, files, ProToolEntry.Continue)) }

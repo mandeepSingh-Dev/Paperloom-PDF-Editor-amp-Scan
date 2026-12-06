@@ -48,6 +48,7 @@ import com.paperloom.pdf.core.ui.R as UiR
  * @param isPro whether to show active membership.
  * @param modifier positions the screen above the bottom navigation.
  * @param viewModel preferences and preview cache state.
+ * @param onAdPrivacy opens the privacy options form when required.
  * @param extra optional build-specific rows, including the debug gallery.
  */
 @Composable
@@ -57,6 +58,7 @@ internal fun SettingsScreen(
     isPro: Boolean,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
+    onAdPrivacy: (() -> Unit)? = null,
     extra: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -75,7 +77,7 @@ internal fun SettingsScreen(
     ) { padding ->
         SettingsContent(
             state, viewModel::onEvent, onAbout, Modifier.padding(padding),
-            onOpenPro = onOpenPro, isPro = isPro, extra = extra
+            onOpenPro = onOpenPro, isPro = isPro, onAdPrivacy = onAdPrivacy, extra = extra
         )
     }
     SettingsDialogs(state, viewModel::onEvent)
@@ -89,6 +91,7 @@ private fun SettingsContent(
     modifier: Modifier = Modifier,
     onOpenPro: (() -> Unit)? = null,
     isPro: Boolean = false,
+    onAdPrivacy: (() -> Unit)? = null,
     extra: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
@@ -110,7 +113,7 @@ private fun SettingsContent(
                         isPro = isPro
                     )
                     GeneralSettings(state.settings ?: AppSettings(), state.busy, open)
-                    PrivacySettings(state, open)
+                    PrivacySettings(state, open, onAdPrivacy = onAdPrivacy)
                     HelpSettings(state.busy, open, onAbout)
                     extra()
                 }
@@ -155,7 +158,12 @@ private fun GeneralSettings(
 }
 
 @Composable
-private fun PrivacySettings(state: SettingsState, open: (SettingsPanel) -> Unit, modifier: Modifier = Modifier) {
+private fun PrivacySettings(
+    state: SettingsState,
+    open: (SettingsPanel) -> Unit,
+    modifier: Modifier = Modifier,
+    onAdPrivacy: (() -> Unit)? = null
+) {
     val gradients = PaperloomTheme.gradients
     val context = LocalContext.current
     SettingsGroup(modifier, title = stringResource(R.string.settings_privacy)) {
@@ -179,8 +187,17 @@ private fun PrivacySettings(state: SettingsState, open: (SettingsPanel) -> Unit,
             icon = painterResource(UiR.drawable.ic_tool_clean),
             iconGradient = gradients.accent,
             value = state.cacheBytes?.let { Formatter.formatShortFileSize(context, it) },
-            onClick = if (state.busy) null else ({ open(SettingsPanel.Cache) })
+            onClick = if (state.busy) null else ({ open(SettingsPanel.Cache) }),
+            showDivider = onAdPrivacy != null
         )
+        if (onAdPrivacy != null) {
+            SettingsRow(
+                title = stringResource(R.string.ad_privacy_options),
+                icon = painterResource(UiR.drawable.ic_tool_digital_id),
+                iconGradient = gradients.neutral,
+                onClick = if (state.busy) null else onAdPrivacy
+            )
+        }
     }
 }
 
