@@ -108,6 +108,7 @@ object ToolRegistry {
             ToolId.Ocr,
             ToolGroup.CreateConvert,
             isPro = true,
+            status = ToolStatus.Built,
             keywords = listOf("ocr", "recognize text", "searchable")
         ),
         Tool(

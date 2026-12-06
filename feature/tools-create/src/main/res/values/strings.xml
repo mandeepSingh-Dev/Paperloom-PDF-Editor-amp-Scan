@@ -92,4 +92,20 @@
         <item quantity="one">Create %1$d blank page</item>
         <item quantity="other">Create %1$d blank pages</item>
     </plurals>
+    <!-- Make Searchable (P15.1). -->
+    <string name="ocr_title">Make searchable</string>
+    <string name="ocr_run">Run OCR</string>
+    <plurals name="ocr_run_pages">
+        <item quantity="one">Run OCR on %d page</item>
+        <item quantity="other">Run OCR on %d pages</item>
+    </plurals>
+    <string name="ocr_pages_without_text">No text found on %1$d of %2$d pages</string>
+    <string name="ocr_already_searchable">All pages already contain searchable text.</string>
+    <string name="ocr_script_title">Text in this document</string>
+    <string name="ocr_latin">English</string>
+    <string name="ocr_latin_description">Latin script</string>
+    <string name="ocr_devanagari">Hindi</string>
+    <string name="ocr_devanagari_description">Devanagari and Latin scripts</string>
+    <string name="ocr_pdf_description">Searchable PDF. Pages keep their appearance and recognized text becomes selectable.</string>
+    <string name="scan_searchable">Make searchable with OCR</string>
 </resources>

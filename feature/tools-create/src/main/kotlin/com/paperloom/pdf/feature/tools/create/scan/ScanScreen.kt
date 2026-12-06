@@ -10,7 +10,7 @@
  * rotate editor; Reorder opens a full-screen grid of kit `NumberedImageTile`s with long-press drag.
  * Without Google Play services it shows kit `ErrorView` with E60 and "Make a PDF from photos".
  *
- * Differences from the canvas: the OCR switch is hidden until Phase 15 (BUILD_PLAN P10.3); Page
+ * Searchable output uses the Pro OCR switch (P15.1). Page
  * size / Quality sit under the filters (the canvas shows only filters there).
  */
 package com.paperloom.pdf.feature.tools.create.scan
@@ -74,6 +74,7 @@ import com.paperloom.pdf.core.model.tool.ScanFilter
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolRegistry
+import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.ui.component.AppDialog
 import com.paperloom.pdf.core.ui.component.AppIconButton
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
@@ -115,6 +116,7 @@ private const val REORDER_COLUMNS = 3
  *
  * @param onBack leaves the flow.
  * @param onStart "Done": `:app` starts Processing with no files and the `ToolOptions.Scan`.
+ * @param onOcrLocked opens Pro plans when the switch requires Pro.
  * @param onOpenImagesToPdf the E60 fallback: replace this flow with Images to PDF.
  * @param viewModel injected by Hilt.
  */
@@ -123,7 +125,8 @@ fun ScanScreen(
     onBack: () -> Unit,
     onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit,
     onOpenImagesToPdf: () -> Unit,
-    viewModel: ScanViewModel = hiltViewModel()
+    viewModel: ScanViewModel = hiltViewModel(),
+    onOcrLocked: () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -141,6 +144,7 @@ fun ScanScreen(
             is ScanEffect.LaunchScanner -> scanner.scan(effect.pageLimit)
             ScanEffect.Leave -> onBack()
             ScanEffect.OpenImagesToPdf -> onOpenImagesToPdf()
+            ScanEffect.OcrLocked -> onOcrLocked()
             is ScanEffect.ShowMessage -> {
                 val message = effect.message.asString(context)
                 scope.launch { snackbarHostState.showSnackbar(message) }
@@ -270,6 +274,11 @@ private fun ReviewContent(state: ScanUiState, onEvent: (ScanEvent) -> Unit) {
                 ),
                 selectedIndex = ImageQuality.entries.indexOf(state.quality),
                 onSelect = { onEvent(ScanEvent.SetQuality(ImageQuality.entries[it])) }
+            )
+            AppSwitch(
+                checked = state.searchable,
+                onCheckedChange = { onEvent(ScanEvent.SetSearchable(it)) },
+                label = stringResource(R.string.scan_searchable)
             )
         }
         ActionRow(state = state, onEvent = onEvent)

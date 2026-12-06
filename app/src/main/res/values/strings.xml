@@ -77,7 +77,7 @@
     <!-- Pro paywall and gated tool flow (P13.5). -->
     <string name="paywall_close">Close paywall</string>
     <string name="paywall_title">Paperloom Pro</string>
-    <string name="paywall_body">Pro tools such as OCR, digital signatures, and private vault are in development.</string>
+    <string name="paywall_body">Make scanned PDFs searchable with OCR. Digital signatures and private vault are in development.</string>
     <string name="paywall_view_plans">See Pro plans</string>
     <string name="paywall_already_pro">Pro is active</string>
     <string name="paywall_membership">View your Pro status</string>
@@ -102,7 +102,7 @@
     <string name="paywall_tool_planned_body">This Pro tool is in development and will appear in Tools when it is released.</string>
     <string name="paywall_not_now">Not now</string>
     <string name="paywall_welcome_title">Welcome to Pro</string>
-    <string name="paywall_welcome_body">Your Paperloom Pro membership is active. Pro tools will appear in Tools as they’re released.</string>
+    <string name="paywall_welcome_body">Your Paperloom Pro membership is active. You can use OCR from Tools or Scan review.</string>
     <string name="paywall_continue">Continue</string>
     <!-- Consent and ad attribution (P13.6). -->
     <string name="ad_attribution">Ad</string>

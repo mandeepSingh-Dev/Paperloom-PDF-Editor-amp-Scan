@@ -155,6 +155,7 @@ sealed interface ToolOptions {
      * @property pages the scanned pages (the scanner's JPEGs) with rotation, crop and filter.
      * @property pageSize Fit image (default: the page keeps the scanned paper's shape) / A4 / Letter.
      * @property quality how much the pages are shrunk ([ImageQuality]).
+     * @property ocrScript recognition model for a searchable scan; null keeps the existing image-only output.
      */
     @Serializable
     @SerialName("scan")
@@ -162,11 +163,21 @@ sealed interface ToolOptions {
         val name: String,
         val pages: List<ImagePage>,
         val pageSize: PdfPageSize = PdfPageSize.FitImage,
-        val quality: ImageQuality = ImageQuality.Balanced
+        val quality: ImageQuality = ImageQuality.Balanced,
+        val ocrScript: OcrScript? = null
     ) : ToolOptions {
         /** Hides the name and URIs (ADR-007). */
         override fun toString(): String = "Scan(${pages.size} pages, $pageSize, $quality)"
     }
+
+    /**
+     * OCR (P15.1): add an invisible text layer to image-only pages of the input document.
+     *
+     * @property script bundled OCR model to run.
+     */
+    @Serializable
+    @SerialName("ocr")
+    data class Ocr(val script: OcrScript = OcrScript.Latin) : ToolOptions
 
     /**
      * Blank PDF (Create sheet, P10.2, Phase 10): empty pages.

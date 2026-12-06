@@ -79,6 +79,7 @@ import kotlinx.coroutines.launch
  *   `ToolSecretStore` handle for a protected file's password, or null.
  * @param onSign opens the document in Fill & Sign (P12.2, dock button); arguments as [onAnnotate].
  * @param viewModel injected by Hilt; scoped to this back-stack entry (reads the route's URI).
+ * @param onOcr opens Make Searchable for the current document.
  */
 @Composable
 fun ViewerScreen(
@@ -86,7 +87,8 @@ fun ViewerScreen(
     modifier: Modifier = Modifier,
     onAnnotate: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
-    viewModel: ViewerViewModel = hiltViewModel()
+    viewModel: ViewerViewModel = hiltViewModel(),
+    onOcr: (PdfDocumentRef) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -119,6 +121,7 @@ fun ViewerScreen(
             }
 
             ViewerEffect.Close -> currentOnBack()
+            ViewerEffect.OpenOcr -> onOcr(state.document)
 
             is ViewerEffect.OpenAnnotate -> currentOnAnnotate(state.document, effect.passwordId)
 

@@ -114,6 +114,7 @@ fun NavGraphBuilder.blankPdfScreen(
  * @param motion the theme's motion values.
  * @param onBack leaves the tool (scanner cancelled before any page, or a discarded scan).
  * @param onStart Done on Scan review: `:app` starts Processing with the [ToolOptions.Scan].
+ * @param onOcrLocked opens Pro plans when searchable output is locked.
  * @param onOpenImagesToPdf "Use photos instead" when the scanner is unavailable (E60): `:app`
  *   replaces this screen with Images to PDF.
  */
@@ -121,7 +122,8 @@ fun NavGraphBuilder.scanScreen(
     motion: PaperloomMotion,
     onBack: () -> Unit,
     onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit,
-    onOpenImagesToPdf: () -> Unit
+    onOpenImagesToPdf: () -> Unit,
+    onOcrLocked: () -> Unit = {}
 ) {
     composable<ScanRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -129,6 +131,11 @@ fun NavGraphBuilder.scanScreen(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ScanScreen(onBack = onBack, onStart = onStart, onOpenImagesToPdf = onOpenImagesToPdf)
+        ScanScreen(
+            onBack = onBack,
+            onStart = onStart,
+            onOpenImagesToPdf = onOpenImagesToPdf,
+            onOcrLocked = onOcrLocked
+        )
     }
 }

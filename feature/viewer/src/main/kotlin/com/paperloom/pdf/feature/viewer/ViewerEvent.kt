@@ -102,7 +102,7 @@ sealed interface ViewerEvent {
         /** "Try again" after a failed search. */
         data object Retry : Search
 
-        /** "Run OCR" on a scanned PDF without text (OCR comes in Phase 15). */
+        /** "Run OCR" on a scanned PDF without text (P15.1). */
         data object RunOcr : Search
 
         /** Back arrow or system back: leave search mode. */
@@ -114,6 +114,9 @@ sealed interface ViewerEvent {
 sealed interface ViewerEffect {
     /** Show [message] in a snackbar. */
     data class ShowMessage(val message: UiText) : ViewerEffect
+
+    /** Opens Make Searchable for this document. */
+    data object OpenOcr : ViewerEffect
 
     /** Leave the viewer. */
     data object Close : ViewerEffect

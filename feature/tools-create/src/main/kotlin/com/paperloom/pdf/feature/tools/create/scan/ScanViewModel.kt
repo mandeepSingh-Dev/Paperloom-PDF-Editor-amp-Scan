@@ -17,6 +17,7 @@ import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.file.FileNameValidator
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.time.TimeSource
+import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.model.tool.ImagePage
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolRegistry
@@ -34,11 +35,18 @@ import java.time.format.DateTimeFormatter
 import java.util.Locale
 import javax.inject.Inject
 
-/** Runs the scanner and Scan review. */
+/**
+ * Runs the scanner and Scan review.
+ *
+ * @param savedStateHandle remembers the initial scanner launch.
+ * @param time names a fresh scan.
+ * @param billing gates searchable scans through verified Pro ownership.
+ */
 @HiltViewModel
 class ScanViewModel @Inject constructor(
     private val savedStateHandle: SavedStateHandle,
-    time: TimeSource
+    time: TimeSource,
+    private val billing: EntitlementRepository
 ) : BaseViewModel<ScanUiState, ScanEvent, ScanEffect>(
     ScanUiState(tool = ToolRegistry[ToolId.Scan], name = defaultName(time.nowMillis()))
 ) {
@@ -81,6 +89,13 @@ class ScanViewModel @Inject constructor(
             ScanEvent.RenameDismiss -> setState { copy(rename = null) }
             is ScanEvent.SetPageSize -> setState { copy(pageSize = event.size) }
             is ScanEvent.SetQuality -> setState { copy(quality = event.quality) }
+            is ScanEvent.SetSearchable -> {
+                if (event.enabled && !billing.entitlement.value.isPro) {
+                    sendEffect(ScanEffect.OcrLocked)
+                } else {
+                    setState { copy(searchable = event.enabled) }
+                }
+            }
             ScanEvent.EditRotateLeft -> updateEdit { it.rotatedLeft() }
             ScanEvent.EditRotateRight -> updateEdit { it.rotatedRight() }
             is ScanEvent.EditCrop -> updateEdit { it.cropped(event.crop) }
@@ -229,7 +244,12 @@ class ScanViewModel @Inject constructor(
     private fun done() {
         val state = currentState
         if (!state.canFinish) return
-        sendEffect(ScanEffect.Start(state.options))
+        if (state.searchable && !billing.entitlement.value.isPro) {
+            setState { copy(searchable = false) }
+            sendEffect(ScanEffect.OcrLocked)
+        } else {
+            sendEffect(ScanEffect.Start(state.options))
+        }
     }
 
     private companion object {

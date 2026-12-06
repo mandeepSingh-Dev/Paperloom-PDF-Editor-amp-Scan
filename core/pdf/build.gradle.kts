@@ -17,6 +17,8 @@ dependencies {
     implementation(projects.core.domain)
     // Apache-2.0 PDF engine for editing operations (ADR-004). Initialised in P4.1.
     implementation(libs.pdfbox.android)
+    implementation(libs.mlkit.text.recognition)
+    implementation(libs.mlkit.text.recognition.devanagari)
     implementation(libs.kotlinx.coroutines.android)
     // String.toUri, createBitmap (lint UseKtx).
     implementation(libs.androidx.core.ktx)

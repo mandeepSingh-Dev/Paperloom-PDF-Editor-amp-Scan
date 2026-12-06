@@ -4,9 +4,17 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-06, session 15A, Codex):** **P15.1 OCR written, not build-verified, not committed**
+  (**Gradle sync needed** for the two bundled ML Kit OCR dependencies). Build and run the 15A phone checks.
+  Next: **P15.2 Text selection** in a fresh session after verification. Phase 14 remains deferred.
+- **Latest (2026-12-06, owner direction):** **Phase 14 — Release hardening, beta & launch deferred.**
+  Resume later at **P14.1 Performance** and work through P14.7. No Phase 14 work is marked complete.
+  Start **Phase 15 — P15.1 OCR** now. Phase 13 Play acceptance remains open.
 - **Latest (2026-12-06, session 13F, Codex):** **P13.6 Ads written, not build-verified, not committed**
   (Google Mobile Ads and UMP added; **Gradle sync needed**). Build and run the 13F phone and Phase 13 checks.
   Next: **P14.1 Performance** in a fresh session after verification.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner); committed as `f37b56e`. P13.6 done; next is
+  **P14.1 Performance**. Phase 13 Play acceptance is still pending.
 - **Latest (2026-12-06, session 13E, Codex):** **P13.5 Paywall, Feature locked, Welcome to Pro written, not
   build-verified, not committed** (no Gradle sync needed). Build and run the 13E phone checks. Next in the plan:
   **P13.6 Ads (optional)**. Phase 13 acceptance still needs a configured Play test build.
@@ -215,6 +223,26 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ Build passed and works on the phone 2026-12-06 (owner).
 - 13F (Codex): P13.6 Ads (Home native card, Result exit interstitial and consent options)
   — written 2026-12-06, not build-verified.
+  → ✅ Build passed and works on the phone 2026-12-06 (owner).
+
+- 15A (Codex): P15.1 OCR (searchable PDF tool, Scan review option and Viewer entry)
+  — written 2026-12-06, not build-verified.
+
+## Phase 15 checklist
+- [ ] P15.1 OCR
+  (Codex, 15A) — written 2026-12-06, not build-verified; English, Hindi and Scan review phone tests owed.
+- [ ] P15.2 Text selection
+
+## Phase 14 checklist — deferred by owner on 2026-12-06
+Resume at P14.1 when the owner returns to release hardening.
+- [ ] P14.1 Performance
+- [ ] P14.2 Memory & low-end
+- [ ] P14.3 Accessibility audit
+- [ ] P14.4 Privacy & security review
+- [ ] P14.5 Release config
+- [ ] P14.6 Store & Play Console
+- [ ] P14.7 Closed testing
+- [ ] Phase 14 release acceptance
 
 ## Phase 13 checklist
 - [x] P13.1 Splash & first run
@@ -232,8 +260,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P13.5 Paywall, Feature locked, Welcome to Pro
   (Codex, 13E) — written 2026-12-06, not build-verified; phone and Play testing owed (steps in the 13E log).
   ✅ Build passed and works on the phone 2026-12-06 (owner), committed `6358ba1`.
-- [ ] P13.6 Ads (optional)
+- [x] P13.6 Ads (optional)
   (Codex, 13F) — written 2026-12-06, not build-verified; phone and configured AdMob tests owed.
+  ✅ Build passed and works on the phone 2026-12-06 (owner), committed `f37b56e`.
 - [ ] Phase 13 "Done when" (numbered licence-tester purchase, reinstall/Restore and refund checks at phase close)
 
 ## Phase 12 checklist
@@ -376,10 +405,50 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Log
 
+### 2026-12-06 — P15.1 OCR (session 15A, Codex)
+- **Status:** written, not build-verified, not committed. Gradle sync is needed for the approved ML Kit dependencies.
+  Reviewed P13.6 at `f37b56e` and recorded the owner's build, phone and commit confirmation.
+- **Canvas:** used local `OCR.dc.html` for the file summary and language choices within the shared tool scaffold.
+  The canvas also shows Chinese and plain-text output. This step offers English and Hindi and exports searchable PDFs.
+- **Decisions:** use bundled, on-device recognizers. The OCR tool processes image-only pages and exports a new
+  PDF. Invisible text is added to the original page content. Scan uses Hindi and Latin recognition together.
+- **What was built:**
+  - App: `PaperloomNavHost.kt` connects Tools, Viewer, Scan and Pro routing; `strings.xml` updates paywall copy;
+    `paperloom_privacy.txt` describes on-device OCR; `README.md` records the step.
+  - Domain: `OcrInspectionRepository.kt` defines the PDF inspection contract; `README.md` records it.
+  - Model: `OcrScript.kt` identifies the recognizers; `ToolOptions.kt` carries OCR options to the worker;
+    `ToolRegistry.kt` activates the existing Pro tool; `README.md` records the step.
+  - PDF: `build.gradle.kts` enables bundled ML Kit; `OcrModule.kt` registers the inspector and processor;
+    `OcrInspection.kt` finds image-only pages; `OcrPageGeometry.kt` maps rendered coordinates;
+    `OcrTextLayer.kt` writes invisible text; `OcrProcessor.kt` creates the searchable copy;
+    `AnnotationFonts.kt` supports the embedded font; `ToolDocuments.kt` checks OCR permissions;
+    `ImagePdfProcessor.kt` adds searchable Scan output; the bundled `noto_sans_devanagari.ttf` and
+    `noto_sans_devanagari_ofl.txt` supply Hindi glyphs and their license; `README.md` records the step.
+  - Create tools: `OcrNavigation.kt` and `ToolsCreateNavigation.kt` wire the tool and Scan callback;
+    `OcrScreen.kt` and `OcrViewModel.kt` handle OCR setup; `ScanScreen.kt`, `ScanUiState.kt` and
+    `ScanViewModel.kt` expose the gated switch; `strings.xml` provides labels; `README.md` records the step.
+  - Viewer: `ViewerEvent.kt`, `ViewerViewModel.kt`, `ViewerScreen.kt` and `ViewerNavigation.kt` send
+    the open document to OCR when the user taps the search prompt; `README.md` records the step.
+- **Follow-ups:** P15.2 Text selection is next. Phase 14 remains deferred at P14.1, and Phase 13 Play acceptance is open.
+- **Phone test:**
+  1. In a Pro test account, open Tools → OCR, pick a multi-page English image-only PDF and start with English.
+     Check page progress, open the result and search for a distinctive word. Compare the pages with the original.
+  2. Repeat with Hindi and search for Hindi and Latin words in a mixed-script image. Reopen the output and search again.
+  3. Open a PDF with text and image-only pages. Check the reported count, run OCR and search for words from both pages.
+     Pick a fully searchable PDF and confirm the OCR screen says it is already searchable.
+  4. Open the original image-only PDF in Viewer, search and tap Run OCR. Confirm the same file is in the OCR setup.
+  5. In Scan review, save with OCR off, then repeat with it on. Search the two saved PDFs and check the second finds text.
+  6. With Free access, try Tools → OCR, Viewer → Run OCR and the Scan review switch. Check the Pro prompt appears.
+     Back out of the Scan prompt and confirm the scan is still in review with OCR off.
+  7. Try a PDF with no legible text and cancel a separate multi-page OCR run. Check neither creates a successful output.
+- **Commit message:** `P15.1: OCR (session 15A, Codex)`
+
 ### 2026-12-06 — P13.6 Ads (session 13F, Codex)
 - **Status:** written, not build-verified, not committed. Gradle sync is needed for Google Mobile Ads and UMP.
   Reviewed P13.5 at `6358ba1` and recorded the owner's build and phone verification. Interpreted "start now"
   as authorization to implement optional Ads with the two required libraries.
+- **Update 2026-12-06:** owner confirms the build passed and it works on the phone; committed as `f37b56e`.
+  P13.6 done; next is P14.1. The Phase 13 Play acceptance checks remain open.
 - **Canvas:** none for P13.6. Home places a labeled native ad below Recent; Result may show an interstitial
   on its close or Home action. No ad placements in the viewer or editor.
 - **Decisions:** UMP must complete and permit requests before SDK initialization. Settings exposes Ad privacy

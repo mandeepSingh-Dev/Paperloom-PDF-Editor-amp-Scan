@@ -742,6 +742,7 @@ These keep rev 1's content, now built on the Phase 2–4 foundations. Each step 
 OCR, Global search, Reader settings, Home dark mode, Outline, Text selection, Read aloud player, More menu, Link confirm, Multi-select, Sort & filter, Folder detail, Move to, File info.
 
 - P15.1 OCR (ML Kit Latin + Devanagari, invisible text layer, per-page progress; turns on Scan review switch and "Run OCR" prompts) — *Canvas:* `OCR`
+  *As built (15A, 2026-12-06, not build-verified):* Bundled English and Hindi OCR writes invisible text to a searchable PDF copy, with per-page progress, a Viewer search entry and a Pro Scan review switch.
 - P15.2 Text selection (handles, magnifier, Copy / Highlight / Share) — *Canvas:* `TextSelection`
 - P15.3 Reader settings (scroll direction, single page, night/sepia/dark grey, brightness, keep screen on) — *Canvas:* `ReaderSettings`
 - P15.4 Dark mode across the whole app (scheme already exists from P3.1; audit every screen) — *Canvas:* `HomeDark` (+ dark check of every screen)

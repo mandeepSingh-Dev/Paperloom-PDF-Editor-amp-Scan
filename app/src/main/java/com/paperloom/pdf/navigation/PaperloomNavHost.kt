@@ -90,7 +90,10 @@ import com.paperloom.pdf.feature.sign.signScreen
 import com.paperloom.pdf.feature.tools.create.blankPdfScreen
 import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
 import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
+import com.paperloom.pdf.feature.tools.create.navigateToOcr
+import com.paperloom.pdf.feature.tools.create.ocrScreen
 import com.paperloom.pdf.feature.tools.create.popCreateToolFlow
+import com.paperloom.pdf.feature.tools.create.popOcrFlow
 import com.paperloom.pdf.feature.tools.create.scanScreen
 import com.paperloom.pdf.feature.tools.ToolResultRoute
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
@@ -261,7 +264,8 @@ fun PaperloomNavHost(
             motion = motion,
             onBack = onBack,
             onAnnotate = { ref, passwordId -> navController.navigateToAnnotate(ref, passwordId) },
-            onSign = { ref, passwordId -> navController.navigateToSign(ref, passwordId) }
+            onSign = { ref, passwordId -> navController.navigateToSign(ref, passwordId) },
+            onOcr = { ref -> access(ProToolRequest(ToolId.Ocr, listOf(ref), ProToolEntry.Configure)) }
         )
         // Annotate (P11.3, feature:annotate): pushed, edge to edge, no bottom bar.
         annotateScreen(motion = motion, onClose = { navController.popBackStack() })
@@ -271,6 +275,7 @@ fun PaperloomNavHost(
         formFillScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion, access, start, exitResult)
+        ocrScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
         proDestinations(navController, onPurchase, access)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
@@ -345,7 +350,7 @@ private fun NavGraphBuilder.toolDestinations(
                 !navController.popPagesToolFlow() &&
                 !navController.popSecurityToolFlow()
             ) {
-                navController.popCreateToolFlow()
+                if (!navController.popOcrFlow()) navController.popCreateToolFlow()
             }
             navController.navigateToToolResult(tool, inputs, outputs)
         },
@@ -473,7 +478,8 @@ private fun NavGraphBuilder.createToolDestinations(
         onOpenImagesToPdf = {
             navController.popBackStack()
             navController.navigateToCreateTool(ToolId.ImagesToPdf)
-        }
+        },
+        onOcrLocked = { navController.openProPaywall() }
     )
 }
 
@@ -510,6 +516,8 @@ internal fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocume
     } else if (tool == ToolId.FormFill && first != null) {
         popToolFlow()
         navigateToFormFill(first)
+    } else if (tool == ToolId.Ocr && first != null) {
+        navigateToOcr(first)
     } else if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {
         navigateToToolConfigure(tool, files)
     }

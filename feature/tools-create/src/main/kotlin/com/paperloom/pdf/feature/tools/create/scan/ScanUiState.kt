@@ -7,8 +7,8 @@
  * a strip of page thumbnails with "+" (scan more), five filters (Original, Auto, B/W, Gray, Magic),
  * Page size / Quality, and Rotate · Crop · Retake · Reorder · Delete. Done hands Processing a
  * `ToolOptions.Scan`. Without Google Play services the scanner can't start ([ScanPhase.Unavailable],
- * catalogue E60 with "Make a PDF from photos"). The OCR switch of the canvas stays hidden until
- * Phase 15 (BUILD_PLAN P10.3).
+ * catalogue E60 with "Make a PDF from photos"). Searchable scans use the optional OCR setting from
+ * P15.1 (BUILD_PLAN).
  */
 package com.paperloom.pdf.feature.tools.create.scan
 
@@ -18,6 +18,7 @@ import com.paperloom.pdf.core.model.tool.CropRect
 import com.paperloom.pdf.core.model.tool.ImagePage
 import com.paperloom.pdf.core.model.tool.ImageQuality
 import com.paperloom.pdf.core.model.tool.PdfPageSize
+import com.paperloom.pdf.core.model.tool.OcrScript
 import com.paperloom.pdf.core.model.tool.ScanFilter
 import com.paperloom.pdf.core.model.tool.Tool
 import com.paperloom.pdf.core.model.tool.ToolOptions
@@ -68,6 +69,7 @@ data class ScanRename(val text: String, val error: UiText? = null, val shakeTrig
  * @property reordering the Reorder sheet is open.
  * @property confirmDiscard the "Discard this scan?" dialog is open.
  * @property unavailable the E60 message shown in [ScanPhase.Unavailable].
+ * @property searchable whether to add the OCR text layer.
  */
 @Immutable
 data class ScanUiState(
@@ -82,7 +84,8 @@ data class ScanUiState(
     val editing: PictureEdit? = null,
     val reordering: Boolean = false,
     val confirmDiscard: Boolean = false,
-    val unavailable: UiMessage? = null
+    val unavailable: UiMessage? = null,
+    val searchable: Boolean = false
 ) {
     /** The page shown big, or null before the first scan. */
     val currentPage: PictureItem? get() = pages.getOrNull(current)
@@ -108,7 +111,13 @@ data class ScanUiState(
 
     /** What Processing gets. */
     val options: ToolOptions.Scan
-        get() = ToolOptions.Scan(name = name, pages = pages.pages, pageSize = pageSize, quality = quality)
+        get() = ToolOptions.Scan(
+            name = name,
+            pages = pages.pages,
+            pageSize = pageSize,
+            quality = quality,
+            ocrScript = if (searchable) OcrScript.Devanagari else null
+        )
 
     /** Never prints the name or URIs (ADR-007). */
     override fun toString(): String = "ScanUiState($phase, ${pages.size} pages, current=$current)"
@@ -179,6 +188,9 @@ sealed interface ScanEvent {
     /** Quality segment. */
     data class SetQuality(val quality: ImageQuality) : ScanEvent
 
+    /** Enables or disables the searchable output setting. */
+    data class SetSearchable(val enabled: Boolean) : ScanEvent
+
     /** Editor: quarter turn counter-clockwise. */
     data object EditRotateLeft : ScanEvent
 
@@ -215,6 +227,8 @@ sealed interface ScanEvent {
 
 /** One-off effects of the Scan flow. */
 sealed interface ScanEffect {
+    /** Opens Pro plans while keeping the scan in review. */
+    data object OcrLocked : ScanEffect
     /** Open Google's scanner for up to [pageLimit] pages. */
     data class LaunchScanner(val pageLimit: Int) : ScanEffect
 

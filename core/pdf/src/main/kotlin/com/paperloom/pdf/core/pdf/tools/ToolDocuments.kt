@@ -22,6 +22,7 @@ import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.pdf.PdfBoxDocumentLoader
 import com.paperloom.pdf.core.pdf.PdfMemory
 import com.tom_roush.pdfbox.pdmodel.PDDocument
+import com.tom_roush.pdfbox.pdmodel.encryption.AccessPermission
 import javax.inject.Inject
 
 /** Opens tool inputs; the caller closes every document it gets back. */
@@ -34,6 +35,7 @@ internal class ToolDocuments @Inject constructor(private val loader: PdfBoxDocum
      * @param name a neutral file name for a decrypted copy (e.g. `input_3.pdf`, ADR-007).
      * @param opened every document opened here is added to this list (also on failure), so the
      *   caller can close them all in one place.
+     * @param permits additional access check for protected inputs, before making a plain scratch copy.
      * @return the document, or E10/E20 (not a PDF / damaged), E27 (no pages), E25
      *   `UnsupportedRestricted` (the file forbids page assembly).
      * @throws java.io.IOException etc.; map them with `pdfCatching` (E21 for a password-protected
@@ -43,13 +45,15 @@ internal class ToolDocuments @Inject constructor(private val loader: PdfBoxDocum
         ref: PdfDocumentRef,
         job: TempJob,
         name: String,
-        opened: MutableList<PDDocument>
+        opened: MutableList<PDDocument>,
+        permits: (AccessPermission) -> Boolean = { true }
     ): AppResult<PDDocument> {
         loader.headerError(ref)?.let { return AppResult.Failure(it) }
         val document = loader.load(ref, null, PdfMemory.heavy(job.directory)).also { opened += it }
         val error = loader.structureError(document)
             ?: AppError.UnsupportedRestricted().takeIf {
-                document.isEncrypted && !document.currentAccessPermission.canAssembleDocument()
+                val access = document.currentAccessPermission
+                document.isEncrypted && (!access.canAssembleDocument() || !permits(access))
             }
         return when {
             error != null -> AppResult.Failure(error)

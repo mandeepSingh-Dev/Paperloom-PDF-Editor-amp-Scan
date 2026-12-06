@@ -127,6 +127,7 @@ class ViewerViewModel @Inject constructor(
 
             is ViewerEvent.Password -> onPasswordEvent(event)
 
+            ViewerEvent.Search.RunOcr -> sendEffect(ViewerEffect.OpenOcr)
             is ViewerEvent.Search -> searcher.onEvent(event)
         }
     }

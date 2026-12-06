@@ -43,10 +43,12 @@ internal data class TextRun(val font: PDFont, val text: String, val fakeBold: Bo
  *
  * @param document the document being written; embedded fonts are added to it.
  * @param systemFontsDir where to look for fallback TrueType fonts (the phone's `/system/fonts`).
+ * @param preferredFont optional embedded font to try before device fonts.
  */
 internal class AnnotationFonts(
     private val document: PDDocument,
-    private val systemFontsDir: File = File(SYSTEM_FONTS_DIR)
+    private val systemFontsDir: File = File(SYSTEM_FONTS_DIR),
+    private val preferredFont: PDFont? = null
 ) : Closeable {
 
     /** Every parsed TrueType font still open; closed in [close] after the save. */
@@ -127,10 +129,16 @@ internal class AnnotationFonts(
 
     /** The first embedded font that has [codePoint], loading Liberation Sans or a system font when needed. */
     private fun fontFor(codePoint: Int): PDFont? {
-        if (codePoint in missing) return null
-        val found = bundledFont()?.takeIf { it.has(codePoint) }
-            ?: fallbacks.firstOrNull { it.has(codePoint) }
-            ?: loadFallbackFor(codePoint)
+        preferredFont?.let { font ->
+            if (canEncode(font, String(Character.toChars(codePoint)))) return font
+        }
+        val found = if (codePoint in missing) {
+            null
+        } else {
+            bundledFont()?.takeIf { it.has(codePoint) }
+                ?: fallbacks.firstOrNull { it.has(codePoint) }
+                ?: loadFallbackFor(codePoint)
+        }
         if (found == null) missing += codePoint
         return found?.font
     }

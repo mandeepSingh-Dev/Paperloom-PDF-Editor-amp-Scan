@@ -51,3 +51,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   `Built`.
 - **Phase 12 (P12.5, 2026-12-06, not build-verified):** Adds serializable Page Numbers settings and shared labels, positions, proportions and ink.
   Marks Page Numbers built in the registry.
+
+- **Phase 15 (P15.1, 2026-12-06, not build-verified):** Adds OCR script and worker options and activates the OCR tool in the registry.

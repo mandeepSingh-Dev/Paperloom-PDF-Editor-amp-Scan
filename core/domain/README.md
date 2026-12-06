@@ -37,3 +37,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
   E23 for a dynamic XFA form; `fill`: changed values into a copy of the PDF, optional flatten, values that can't be
   written counted as skipped; `FormFillRequest` / `FormFillResult`). Implemented in `core:pdf`.
 - **Phase 13 (P13.4, 2026-12-06, not build-verified):** `billing/EntitlementRepository.kt` defines Play-neutral offers, ownership, pending state, refresh and restore for feature callers.
+
+- **Phase 15 (P15.1, 2026-12-06, not build-verified):** Defines OCR inspection for counting image-only PDF pages.

@@ -10,7 +10,7 @@ Data stored on your device
 Paperloom can retain your preferences, recent documents, preview cache, drafts, saved signatures, and outputs so you can use them again. Clear cache in Settings removes rebuildable previews. Manage saved PDFs from Files or the storage location you chose. Android or your storage provider may also back up or sync eligible data according to your settings.
 
 Google ML Kit and external apps
-Paperloom uses Google ML Kit for scanning. ML Kit processes inputs on the device. Google may receive SDK usage or performance metrics and provide models or updates. For more information, open ML Kit from the About screen.
+Paperloom uses Google ML Kit for scanning and on-device text recognition. ML Kit processes inputs on the device. Google may receive SDK usage or performance metrics and provide models or updates. For more information, open ML Kit from the About screen.
 
 If you share or print a document, or open a link outside Paperloom, Android passes that request to the app or provider you select. How that app or provider handles the request is governed by its own privacy practices.
 

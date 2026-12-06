@@ -20,12 +20,14 @@ import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.common.result.AppResult
+import com.paperloom.pdf.core.common.result.flatMap
 import com.paperloom.pdf.core.common.time.TimeSource
 import com.paperloom.pdf.core.domain.tool.ProcessedFile
 import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.domain.tool.ToolRunInput
 import com.paperloom.pdf.core.model.tool.ImagePage
 import com.paperloom.pdf.core.model.tool.ImageQuality
+import com.paperloom.pdf.core.model.tool.OcrScript
 import com.paperloom.pdf.core.model.tool.PageMargin
 import com.paperloom.pdf.core.model.tool.PdfPageSize
 import com.paperloom.pdf.core.model.tool.ToolId
@@ -33,6 +35,7 @@ import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolProgress
 import com.paperloom.pdf.core.model.tool.ToolStep
 import com.paperloom.pdf.core.pdf.PdfMemory
+import com.paperloom.pdf.core.pdf.ocr.OcrTextLayer
 import com.paperloom.pdf.core.pdf.tools.create.PictureLoader
 import com.paperloom.pdf.core.pdf.tools.create.PicturePageLayout
 import com.paperloom.pdf.core.pdf.tools.create.jpegQuality
@@ -50,12 +53,21 @@ import javax.inject.Inject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-/** Makes a PDF from pictures (Images to PDF, Scan). */
+/**
+ * Makes a PDF from pictures.
+ *
+ * @param pictures loads scanned or imported images.
+ * @param time supplies default output timestamps.
+ * @param dispatchers runs PDF work on IO.
+ * @param logger records catalogue errors.
+ * @param ocr appends a text layer to a searchable scan.
+ */
 internal class ImagePdfProcessor @Inject constructor(
     private val pictures: PictureLoader,
     private val time: TimeSource,
     private val dispatchers: DispatcherProvider,
-    private val logger: Logger
+    private val logger: Logger,
+    private val ocr: OcrTextLayer
 ) : ToolProcessor {
 
     override val tools: Set<ToolId> = setOf(ToolId.ImagesToPdf, ToolId.Scan)
@@ -78,15 +90,35 @@ internal class ImagePdfProcessor @Inject constructor(
         return runPageTool(input.tool, dispatchers, logger) {
             PDDocument(PdfMemory.heavy(input.job.directory)).use { document ->
                 val total = job.pages.size
+                val pictureShare = if (job.ocrScript == null) WORK_SHARE else WORK_SHARE / OCR_PROGRESS_PARTS
                 for ((index, page) in job.pages.withIndex()) {
                     currentCoroutineContext().ensureActive()
                     if (!addPicturePage(document, page, job)) return@runPageTool AppResult.Failure(AppError.Corrupt())
-                    onProgress(ToolProgress(ToolStep.Processing, WORK_SHARE * (index + 1) / total, index + 1, total))
+                    onProgress(ToolProgress(ToolStep.Processing, pictureShare * (index + 1) / total, index + 1, total))
                 }
-                onProgress(ToolProgress(ToolStep.Saving, WORK_SHARE))
-                document.save(output)
+                save(document, job, output, onProgress)
             }
-            AppResult.Success(listOf(ProcessedFile(output, job.fileName)))
+        }
+    }
+
+    private suspend fun save(
+        document: PDDocument,
+        job: PictureJob,
+        output: java.io.File,
+        onProgress: suspend (ToolProgress) -> Unit
+    ): AppResult<List<ProcessedFile>> {
+        suspend fun write(): AppResult<List<ProcessedFile>> {
+            onProgress(ToolProgress(ToolStep.Saving, WORK_SHARE))
+            document.save(output)
+            return AppResult.Success(listOf(ProcessedFile(output, job.fileName)))
+        }
+        val script = job.ocrScript ?: return write()
+        val total = document.numberOfPages
+        return ocr.fonts(document, script).use { fonts ->
+            ocr.append(document, (0 until total).toList(), script, fonts) { recognized ->
+                val share = WORK_SHARE / OCR_PROGRESS_PARTS
+                onProgress(ToolProgress(ToolStep.Processing, share + share * recognized / total, recognized, total))
+            }.flatMap { write() }
         }
     }
 
@@ -128,7 +160,8 @@ internal class ImagePdfProcessor @Inject constructor(
             pageSize = options.pageSize,
             margin = PageMargin.None,
             quality = options.quality,
-            fileName = options.name.trim().ifEmpty { "${SCAN_PREFIX}_${timestamp()}" } + PDF_EXTENSION
+            fileName = options.name.trim().ifEmpty { "${SCAN_PREFIX}_${timestamp()}" } + PDF_EXTENSION,
+            ocrScript = options.ocrScript
         )
 
         else -> null
@@ -144,12 +177,14 @@ internal class ImagePdfProcessor @Inject constructor(
         val pageSize: PdfPageSize,
         val margin: PageMargin,
         val quality: ImageQuality,
-        val fileName: String
+        val fileName: String,
+        val ocrScript: OcrScript? = null
     ) {
         override fun toString(): String = "PictureJob(${pages.size} pages)"
     }
 
     private companion object {
+        const val OCR_PROGRESS_PARTS = 2
         const val OUTPUT_NAME = "pictures.pdf"
         const val IMAGES_PREFIX = "Images"
         const val SCAN_PREFIX = "Scan"
