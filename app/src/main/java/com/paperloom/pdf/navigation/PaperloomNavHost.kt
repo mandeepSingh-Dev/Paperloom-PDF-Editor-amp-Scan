@@ -69,7 +69,10 @@ import com.paperloom.pdf.applock.AppLockSettingsScreen
 import com.paperloom.pdf.batch.CleanPdfRoute
 import com.paperloom.pdf.batch.TextPdfRoute
 import com.paperloom.pdf.batch.TranslatePdfRoute
+import com.paperloom.pdf.batch.batchBDestinations
 import com.paperloom.pdf.batch.batchDestinations
+import com.paperloom.pdf.batch.navigateToBatchB
+import com.paperloom.pdf.batch.popBatchBFlow
 import com.paperloom.pdf.batch.popBatchFlow
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
@@ -329,7 +332,7 @@ fun PaperloomNavHost(
         // Form fill (P12.3, feature:sign): pushed, edge to edge, no bottom bar.
         formFillScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3â€“P7.7): pushed, edge to edge, no bottom bar.
-        toolDestinations(navController, motion, access, start, exitResult)
+        toolDestinations(navController, motion, access, start, exitResult, entitlement)
         ocrScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
         proDestinations(navController, onPurchase, access)
         // Debug-only routes (component gallery); a no-op in release builds.
@@ -381,7 +384,8 @@ private fun NavGraphBuilder.toolDestinations(
     motion: PaperloomMotion,
     access: (ProToolRequest) -> Unit,
     start: ToolStart,
-    exitResult: (() -> Unit) -> Unit
+    exitResult: (() -> Unit) -> Unit,
+    entitlement: StateFlow<ProEntitlement>
 ) {
     toolPickerScreen(
         motion = motion,
@@ -392,6 +396,7 @@ private fun NavGraphBuilder.toolDestinations(
     securityToolDestinations(navController, motion, start)
     createToolDestinations(navController, motion, start)
     batchDestinations(navController, start)
+    batchBDestinations(navController, start, entitlement)
     pdfConversionScreens(motion, onBack = { navController.popBackStack() }, onStart = start)
     toolConfigureScreen(
         motion = motion,
@@ -407,11 +412,15 @@ private fun NavGraphBuilder.toolDestinations(
                 !navController.popPagesToolFlow() &&
                 !navController.popSecurityToolFlow()
             ) {
-                if (!navController.popOcrFlow() && !navController.popPdfImagesFlow() && !navController.popBatchFlow(tool)) {
+                if (!navController.popOcrFlow() && !navController.popPdfImagesFlow() &&
+                    !navController.popBatchFlow(tool) && !navController.popBatchBFlow(tool)
+                ) {
                     navController.popCreateToolFlow()
                 }
             }
-            if (tool == ToolId.PdfToImages || tool == ToolId.PdfToText) {
+            if (tool == ToolId.ExtractImages) {
+                navController.navigateToPdfConversionResult(tool, outputs, ImageExportTarget.Gallery)
+            } else if (tool == ToolId.PdfToImages || tool == ToolId.PdfToText) {
                 val destination = (ToolOptions.decode(options) as? ToolOptions.PdfToImages)?.destination
                 navController.navigateToPdfConversionResult(tool, outputs, destination ?: ImageExportTarget.Zip)
             } else {
@@ -584,6 +593,7 @@ internal fun NavHostController.openTool(tool: ToolId) {
  */
 internal fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
     val first = files.firstOrNull()
+    if (navigateToBatchB(tool, first)) return
     if (tool == ToolId.Annotate && first != null) {
         popToolFlow()
         navigateToAnnotate(first)

@@ -56,6 +56,16 @@ sealed interface ToolOptions {
         val hasSelection: Boolean get() = metadata || rewrite || thumbnails || scripts || annotations || bookmarks
     }
 
+    /** Selected drawn images in compact, 1-based range notation. */
+    @Serializable
+    @SerialName("extract_images")
+    data class ExtractImages(val imageCount: Int, val selection: String) : ToolOptions
+
+    /** Optional OCR script to apply after flattening pages into grayscale. */
+    @Serializable
+    @SerialName("grayscale")
+    data class Grayscale(val script: OcrScript? = null) : ToolOptions
+
     /** No settings (Copy PDF, and every tool until its own configure screen exists). */
     @Serializable
     @SerialName("none")

@@ -4,8 +4,12 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 18B, Codex):** Phase 18 Batch B written, not build-verified, not committed.
+  No Gradle sync needed. Run the Batch B build and phone checks. Next is Phase 18 Batch C after owner sign-off.
+
 - **Latest (2026-12-07, session 18A, Codex):** Phase 18 Batch A written, not build-verified, not committed.
   Sync Gradle for ML Kit Translate. Next is Phase 18 Batch B after owner sign-off.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `a9a9282`. Batch A done.
 
 - **Latest (2026-12-07, session 17D, Codex):** **P17.4 App lock written, not build-verified, not committed**
   (no Gradle sync needed). Run the App lock and Phase 17 acceptance checks. Next is Phase 18 Batch A after sign-off.
@@ -366,10 +370,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 18A (Codex): Phase 18 Batch A, Translate, Text to PDF and Clean up — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+- 18B (Codex): Phase 18 Batch B, Extract images, Grayscale, Word count and Document info — written
+  2026-12-07, not build-verified.
 
 ## Phase 18 checklist
-- [ ] Batch A Translate, Text to PDF and Clean up
+- [x] Batch A Translate, Text to PDF and Clean up
   (Codex, 18A) — written 2026-12-07, not build-verified. Gradle sync and phone checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
+- [ ] Batch B Extract images, Grayscale, Word count and Document info
+  (Codex, 18B) — written 2026-12-07, not build-verified. Phone checks owed.
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -608,9 +618,31 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — Phase 18 Batch B (session 18B, Codex)
+
+- **Status** Written. Android Studio build and phone verification pending. No new dependencies.
+- **Canvas** ExtractImages, Grayscale, WordCount and DocInfo. Extract images opens the existing export result to save
+  to Pictures, a folder or ZIP. Thumbnails are bounded. Word count offers all pages and custom ranges. Document info
+  labels dimensions as first-page dimensions, and counts image placements rather than unique image objects.
+- **What was built** App screens and navigation register four tools. Core model adds typed worker options. Core domain
+  defines image inventory, text statistics and content information. Core PDF visits drawn images and nested forms,
+  exports selected PNGs, counts PDF text and resources, and produces grayscale copies with optional existing Pro OCR.
+- **Phone test**
+  1. Open Extract images on a PDF with photos and small logos. Toggle Hide tiny images, select a subset, save to
+     Pictures, and verify only those original-size images were exported. Try a PDF containing only text.
+  2. Compare grayscale previews and convert a color PDF with rotated pages. Verify page size and orientation and
+     grayscale output. With Pro, repeat with OCR and search for a recognized word.
+  3. Count all pages and a custom range in a PDF with searchable text plus a scanned page. Check the empty-page note
+     and try an out-of-range page number.
+  4. Check Document info against a PDF with known fonts, images, annotations and forms. Check printing restrictions
+     on a protected sample and the password message for a document that requires a password.
+- **Follow-ups** Phase 18 Batch C after verification. Earlier phase acceptance remains open pending separate sign-off.
+- **Commit message** `Phase 18 Batch B: Image and document tools (session 18B, Codex)`
+
 ### 2026-12-07 — Phase 18 Batch A (session 18A, Codex)
 
 - **Status** Written. Gradle sync, Android Studio build and phone verification pending.
+- **Update 2026-12-07** Owner confirmed the build passed and works on the phone. Batch A done.
 - **Canvas** Translate, TextToPdf and CleanUp. Language selection is manual. The text draft stays in memory and is
   never written into navigation or work data. Clean up does not predict savings before writing the file.
 - **Decisions** Owner approved ML Kit Translate. Extract and translate text on the device. Use cached models offline

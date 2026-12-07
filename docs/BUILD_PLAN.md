@@ -799,6 +799,8 @@ Done when: vault files unreadable via file manager/USB; recovery code restores a
   *As built (18A, 2026-12-07, not build-verified):* Offline ML Kit translation with mobile-data consent and TXT
   export, styled and paginated Text to PDF, and selected cleanup of a separate PDF copy.
 - Batch B: Extract images, Grayscale, Word count, Document info — *Canvas:* `ExtractImages`, `Grayscale`, `WordCount`, `DocInfo`
+  *As built (18B, 2026-12-07, not build-verified):* Embedded-image selection and PNG export, grayscale copies with
+  optional Pro OCR, scoped text counts, and read-only file, content and security facts.
 - Batch C (Pro): Digital signature (BouncyCastle + PdfBox, .p12 import; verify in Adobe's signature panel), Permissions, Bates numbering, N-up, Add link — *Canvas:* `DigitalSign`, `Permissions`, `Bates`, `Nup`, `AddLink`
 - Batch D: Language (per-app language API, Hindi strings + Hindi listing), Trash screen, Help & FAQ, Send feedback — *Canvas:* `Language`, `Trash`, `FAQ`, `Feedback`
 - Batch E: Onboarding 2 & 3, What's new, Notification pre-prompt, Rate prompt (In-App Review after 3rd success), Tool info — *Canvas:* `Onboarding2`, `Onboarding3`, `WhatsNew`, `NotifPrompt`, `RatePrompt`, `ToolInfo`

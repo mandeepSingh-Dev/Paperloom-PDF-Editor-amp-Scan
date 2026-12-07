@@ -67,3 +67,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - P17.3 adds the session-bound random-access PDF and explicit vault export contracts.
 
 - **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds the local PDF and selection translation contract and TXT export.
+
+- **Phase 18 (Batch B, 2026-12-07, not build-verified):** Defines the read-only image inventory, word counts and document content reports.

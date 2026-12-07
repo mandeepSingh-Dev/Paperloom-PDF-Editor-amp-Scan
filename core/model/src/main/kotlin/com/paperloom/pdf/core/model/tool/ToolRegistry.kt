@@ -2,7 +2,7 @@
  * Every tool the app has or will have (`core:model`, P7.1).
  *
  * The one list the Tools hub (P7.2), Home's popular tools, the file picker (P7.3), tool screens
- * (P7.4+) and "recently used" read. Tools from BUILD_PLAN Phases 8–18 and the canvas `Tools` hub
+ * (P7.4+) and "recently used" read. Tools from BUILD_PLAN Phases 8â€“18 and the canvas `Tools` hub
  * are all here; a tool switches from [ToolStatus.ComingSoon] to [ToolStatus.Built] in the step
  * that builds it (one-line change below). Order inside a group = display order in the hub.
  *
@@ -98,7 +98,7 @@ object ToolRegistry {
             isPro = true,
             keywords = listOf("permissions", "restrict")
         ),
-        Tool(ToolId.Grayscale, ToolGroup.SecurityOptimize, keywords = listOf("grayscale", "black and white")),
+        Tool(ToolId.Grayscale, ToolGroup.SecurityOptimize, accepts = AcceptedFiles.NotEncrypted, status = ToolStatus.Built, keywords = listOf("grayscale", "black and white")),
         Tool(
             ToolId.CleanUp, ToolGroup.SecurityOptimize, accepts = AcceptedFiles.NotEncrypted, status = ToolStatus.Built,
             keywords = listOf("clean up", "remove hidden data")
@@ -161,7 +161,7 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("watermark", "stamp text")
         ),
-        Tool(ToolId.ExtractImages, ToolGroup.CreateConvert, keywords = listOf("extract images", "save pictures")),
+        Tool(ToolId.ExtractImages, ToolGroup.CreateConvert, status = ToolStatus.Built, keywords = listOf("extract images", "save pictures")),
         // Edit
         Tool(
             ToolId.Annotate,
@@ -202,8 +202,8 @@ object ToolRegistry {
             ToolId.Bookmarks, ToolGroup.Edit, status = ToolStatus.Built,
             keywords = listOf("bookmarks", "outline", "table of contents")
         ),
-        Tool(ToolId.WordCount, ToolGroup.Edit, keywords = listOf("word count", "characters")),
-        Tool(ToolId.DocumentInfo, ToolGroup.Edit, keywords = listOf("document info", "details", "properties"))
+        Tool(ToolId.WordCount, ToolGroup.Edit, status = ToolStatus.Built, keywords = listOf("word count", "characters")),
+        Tool(ToolId.DocumentInfo, ToolGroup.Edit, status = ToolStatus.Built, keywords = listOf("document info", "details", "properties"))
     )
 
     /** Home's popular-tool chips (canvas `Main`), in order. */
