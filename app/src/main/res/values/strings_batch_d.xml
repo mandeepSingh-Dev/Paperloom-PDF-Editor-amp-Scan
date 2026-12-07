@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_d_hindi">हिन्दी</string>
+    <string name="batch_d_trash">Trash</string>
+    <string name="batch_d_restored">PDF restored to Downloads/Paperloom.</string>
+    <string name="batch_d_trash_emptied">Trash emptied.</string>
+    <string name="batch_d_empty_trash">Empty Trash</string>
+    <string name="batch_d_empty_confirm">Permanently delete all recovery copies in Trash?</string>
+    <string name="batch_d_trash_retention">Files in Trash are permanently deleted after %1$d days.</string>
+    <string name="batch_d_restore_location">Restored files go to Downloads/Paperloom.</string>
+    <string name="batch_d_trash_empty">Trash is empty.</string>
+    <string name="batch_d_restore">Restore</string>
+    <string name="batch_d_faq">Help &amp; FAQ</string>
+    <string name="batch_d_feedback">Send feedback</string>
+    <string name="batch_d_expand">Show answer</string>
+    <string name="batch_d_collapse">Hide answer</string>
+    <string name="batch_d_message">Your feedback</string>
+    <string name="batch_d_topic">What is it about?</string>
+    <string name="batch_d_bug">Bug</string>
+    <string name="batch_d_idea">Feature idea</string>
+    <string name="batch_d_other">Other</string>
+    <string name="batch_d_image_attached">Screenshot attached</string>
+    <string name="batch_d_remove_image">Remove screenshot</string>
+    <string name="batch_d_attach_image">Attach a screenshot</string>
+    <string name="batch_d_include_device">Include device information</string>
+    <string name="batch_d_device_explanation">Phone model, Android version and Paperloom version.</string>
+    <string name="batch_d_feedback_privacy">Review the draft and add a recipient in your email app. Only the image you select is attached.</string>
+    <string name="batch_d_feedback_no_app">Could not open the picker or email app.</string>
+    <string name="batch_d_feedback_subject">Paperloom feedback — %1$s</string>
+    <string name="batch_d_open_email">Open email draft</string>
+    <string name="batch_d_device_line">Device %1$s %2$s · Android %3$s · Paperloom %4$s</string>
+    <string name="batch_d_faq_whatsapp">Why can’t I see my WhatsApp PDFs?</string>
+    <string name="batch_d_answer_whatsapp">Open the PDF from WhatsApp and choose Paperloom, or add the file with the Android file picker. Enabling All files access lets Paperloom list PDFs the device exposes through shared storage.</string>
+    <string name="batch_d_faq_privacy">Is my data uploaded anywhere?</string>
+    <string name="batch_d_answer_privacy">Paperloom processes PDFs on your phone. Translation may download language packs. Sharing a file or adding it to feedback hands it to the app you select.</string>
+    <string name="batch_d_faq_password">How do I remove a PDF password?</string>
+    <string name="batch_d_answer_password">Choose Unlock in Tools, select the PDF, and enter its password. Save the unlocked copy. A secured PDF may require its owner password to remove restrictions.</string>
+    <string name="batch_d_faq_hindi">Why does Hindi text look broken in a watermark?</string>
+    <string name="batch_d_answer_hindi">Some PDF fonts lack Devanagari glyphs. Use a font that supports Devanagari where available, or use an image watermark containing the correctly rendered text.</string>
+    <string name="batch_d_faq_purchase">How do I restore my purchase?</string>
+    <string name="batch_d_answer_purchase">Use the Google Play account that purchased Paperloom Pro. Open Paperloom Pro in Settings and tap Restore purchases.</string>
+    <string name="batch_d_faq_merge">Can I undo a merge?</string>
+    <string name="batch_d_answer_merge">A merge creates a new PDF from the selected files. Open the source PDFs again or run Merge with a different selection and order.</string>
+    <plurals name="batch_d_trash_count">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
+    <plurals name="batch_d_days_left">
+        <item quantity="one">%d day left</item>
+        <item quantity="other">%d days left</item>
+    </plurals>
+    <string name="batch_d_restore_permission">Allow storage access to restore this PDF. Its recovery copy is still in Trash.</string>
+</resources>

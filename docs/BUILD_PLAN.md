@@ -805,6 +805,8 @@ Done when: vault files unreadable via file manager/USB; recovery code restores a
   *As built (18C, 2026-12-07, not build-verified):* Local PKCS#12 and detached CMS PDF signing, AES owner permissions,
   ordered Bates stamping, A4 vector N-up, and web, page and email link annotations.
 - Batch D: Language (per-app language API, Hindi strings + Hindi listing), Trash screen, Help & FAQ, Send feedback — *Canvas:* `Language`, `Trash`, `FAQ`, `Feedback`
+  *As built (18D, 2026-12-07, not build-verified):* Per-app English/Hindi, Hindi listing copy, private 30-day Trash,
+  expandable FAQ and an opt-in feedback email draft.
 - Batch E: Onboarding 2 & 3, What's new, Notification pre-prompt, Rate prompt (In-App Review after 3rd success), Tool info — *Canvas:* `Onboarding2`, `Onboarding3`, `WhatsNew`, `NotifPrompt`, `RatePrompt`, `ToolInfo`
 
 Done when: every canvas screen is built or deliberately dropped; Hindi ships; crash-free sessions stay above 99 %.

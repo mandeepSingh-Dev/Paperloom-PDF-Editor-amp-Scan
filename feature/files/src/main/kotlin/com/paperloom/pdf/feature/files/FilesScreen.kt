@@ -109,7 +109,8 @@ fun FilesScreen(
     onOpenVault: (PdfDocumentRef) -> Unit = {},
     viewModel: FilesViewModel = hiltViewModel(),
     onOpenMerge: (List<PdfDocumentRef>) -> Unit = {},
-    onOpenSearch: () -> Unit = {}
+    onOpenSearch: () -> Unit = {},
+    onOpenTrash: (() -> Unit)? = null
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val currentOnOpenPdf by rememberUpdatedState(onOpenPdf)
@@ -197,7 +198,12 @@ fun FilesScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        FilesContent(state = state, onEvent = viewModel::onEvent, onOpenSearch = onOpenSearch)
+        FilesContent(
+            state = state,
+            onEvent = viewModel::onEvent,
+            onOpenSearch = onOpenSearch,
+            onOpenTrash = onOpenTrash
+        )
         AppSnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -224,7 +230,8 @@ fun FilesContent(
     state: FilesUiState,
     onEvent: (FilesEvent) -> Unit,
     modifier: Modifier = Modifier,
-    onOpenSearch: () -> Unit = {}
+    onOpenSearch: () -> Unit = {},
+    onOpenTrash: (() -> Unit)? = null
 ) {
     val spacing = PaperloomTheme.spacing
     val body = when {
@@ -240,16 +247,22 @@ fun FilesContent(
     ) {
         LibraryHeader(state, onEvent, onOpenSearch)
         if (!state.library.selecting && state.library.folder == null) {
-            ChipRow(
-                labels = LibraryFilter.entries.map { stringResource(it.label) },
-                selectedIndex = state.filter.ordinal,
-                onSelect = { onEvent(FilesEvent.SelectFilter(LibraryFilter.entries[it])) },
-                modifier = Modifier.padding(
-                    start = spacing.screenHorizontal,
-                    end = spacing.screenHorizontal,
-                    top = spacing.md
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(
+                    start = spacing.screenHorizontal, end = spacing.screenHorizontal, top = spacing.md
+                ),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                ChipRow(
+                    labels = LibraryFilter.entries.map { stringResource(it.label) },
+                    selectedIndex = state.filter.ordinal,
+                    onSelect = { onEvent(FilesEvent.SelectFilter(LibraryFilter.entries[it])) },
+                    modifier = Modifier.weight(1f)
                 )
-            )
+                if (onOpenTrash != null) {
+                    AppTextButton(stringResource(R.string.files_trash), onOpenTrash, enabled = !state.library.busy)
+                }
+            }
         }
         if (state.library.scanning) {
             Text(

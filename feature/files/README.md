@@ -28,3 +28,5 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Adds global search for accessible filenames and built tools, with optional PDF text snippets.
 
 - P17.3 routes the existing Vault action to the authenticated copy or move flow.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds the Trash entry point and recovery snapshots for single and bulk library deletion.

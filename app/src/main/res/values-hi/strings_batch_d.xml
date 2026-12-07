@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_d_hindi">हिन्दी</string>
+    <string name="batch_d_trash">ट्रैश</string>
+    <string name="batch_d_restored">PDF को Downloads/Paperloom में वापस सहेजा गया।</string>
+    <string name="batch_d_trash_emptied">ट्रैश खाली कर दिया गया।</string>
+    <string name="batch_d_empty_trash">ट्रैश खाली करें</string>
+    <string name="batch_d_empty_confirm">ट्रैश में मौजूद सभी रिकवरी कॉपी हमेशा के लिए मिटाएँ?</string>
+    <string name="batch_d_trash_retention">ट्रैश की फ़ाइलें %1$d दिनों के बाद हमेशा के लिए मिटा दी जाती हैं।</string>
+    <string name="batch_d_restore_location">वापस लाई गई फ़ाइलें Downloads/Paperloom में सहेजी जाती हैं।</string>
+    <string name="batch_d_trash_empty">ट्रैश खाली है।</string>
+    <string name="batch_d_restore">वापस लाएँ</string>
+    <string name="batch_d_faq">सहायता और अक्सर पूछे जाने वाले सवाल</string>
+    <string name="batch_d_feedback">सुझाव भेजें</string>
+    <string name="batch_d_expand">जवाब दिखाएँ</string>
+    <string name="batch_d_collapse">जवाब छिपाएँ</string>
+    <string name="batch_d_message">आपका सुझाव</string>
+    <string name="batch_d_topic">यह किस बारे में है?</string>
+    <string name="batch_d_bug">समस्या</string>
+    <string name="batch_d_idea">सुविधा का सुझाव</string>
+    <string name="batch_d_other">अन्य</string>
+    <string name="batch_d_image_attached">स्क्रीनशॉट जोड़ा गया</string>
+    <string name="batch_d_remove_image">स्क्रीनशॉट हटाएँ</string>
+    <string name="batch_d_attach_image">स्क्रीनशॉट जोड़ें</string>
+    <string name="batch_d_include_device">डिवाइस की जानकारी जोड़ें</string>
+    <string name="batch_d_device_explanation">फ़ोन का मॉडल, Android वर्शन और Paperloom वर्शन।</string>
+    <string name="batch_d_feedback_privacy">ईमेल ऐप में ड्राफ़्ट देखें और प्राप्तकर्ता जोड़ें। केवल चुनी गई इमेज संलग्न होगी।</string>
+    <string name="batch_d_feedback_no_app">पिकर या ईमेल ऐप नहीं खुल सका।</string>
+    <string name="batch_d_feedback_subject">Paperloom सुझाव — %1$s</string>
+    <string name="batch_d_open_email">ईमेल ड्राफ़्ट खोलें</string>
+    <string name="batch_d_device_line">डिवाइस %1$s %2$s · Android %3$s · Paperloom %4$s</string>
+    <string name="batch_d_faq_whatsapp">मुझे WhatsApp की PDF फ़ाइलें क्यों नहीं दिख रही हैं?</string>
+    <string name="batch_d_answer_whatsapp">WhatsApp में PDF खोलकर Paperloom चुनें, या Android फ़ाइल पिकर से उसे जोड़ें। सभी फ़ाइलों की अनुमति मिलने पर Paperloom साझा स्टोरेज में उपलब्ध PDF दिखाता है।</string>
+    <string name="batch_d_faq_privacy">क्या मेरा डेटा कहीं अपलोड होता है?</string>
+    <string name="batch_d_answer_privacy">Paperloom आपके फ़ोन पर PDF संसाधित करता है। अनुवाद के लिए भाषा पैक डाउनलोड हो सकते हैं। फ़ाइल साझा करने या सुझाव में जोड़ने पर वह आपके चुने हुए ऐप को दी जाती है।</string>
+    <string name="batch_d_faq_password">मैं PDF का पासवर्ड कैसे हटाऊँ?</string>
+    <string name="batch_d_answer_password">टूल्स में अनलॉक चुनें, PDF चुनकर उसका पासवर्ड डालें और खुली हुई कॉपी सहेजें। प्रतिबंध हटाने के लिए मालिक का पासवर्ड ज़रूरी हो सकता है।</string>
+    <string name="batch_d_faq_hindi">वॉटरमार्क में हिन्दी टेक्स्ट बिगड़ा क्यों दिखता है?</string>
+    <string name="batch_d_answer_hindi">कुछ PDF फ़ॉन्ट में देवनागरी अक्षर नहीं होते। उपलब्ध होने पर देवनागरी वाला फ़ॉन्ट चुनें, या सही दिखने वाले टेक्स्ट की इमेज से वॉटरमार्क बनाएँ।</string>
+    <string name="batch_d_faq_purchase">मैं अपनी खरीदारी कैसे वापस पाऊँ?</string>
+    <string name="batch_d_answer_purchase">उसी Google Play खाते का इस्तेमाल करें जिससे Paperloom Pro खरीदा था। सेटिंग्स में Paperloom Pro खोलकर खरीदारी वापस पाएँ चुनें।</string>
+    <string name="batch_d_faq_merge">क्या मैं PDF मर्ज को वापस कर सकता हूँ?</string>
+    <string name="batch_d_answer_merge">मर्ज करने पर चुनी हुई फ़ाइलों से नई PDF बनती है। मूल PDF फिर से खोलें, या अलग फ़ाइलों और क्रम के साथ दोबारा मर्ज करें।</string>
+    <plurals name="batch_d_trash_count">
+        <item quantity="one">%1$d फ़ाइल · %2$s</item>
+        <item quantity="other">%1$d फ़ाइलें · %2$s</item>
+    </plurals>
+    <plurals name="batch_d_days_left">
+        <item quantity="one">%d दिन बाकी</item>
+        <item quantity="other">%d दिन बाकी</item>
+    </plurals>
+    <string name="batch_d_restore_permission">PDF वापस लाने के लिए स्टोरेज की अनुमति दें। उसकी रिकवरी कॉपी ट्रैश में है।</string>
+</resources>

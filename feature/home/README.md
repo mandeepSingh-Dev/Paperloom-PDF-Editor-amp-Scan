@@ -26,3 +26,5 @@ chips and the Create button, which opens a placeholder Create sheet.
 - **Phase 13 (P13.6, 2026-12-06, not build-verified):** Home supplies an optional content slot below Recent. The app owns native ad loading and consent and leaves the slot empty when ads are unavailable.
 
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens global search from the Home header.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds Hindi resources for Home.

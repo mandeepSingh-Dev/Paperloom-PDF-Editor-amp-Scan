@@ -118,3 +118,5 @@ setup when exercising a published consent message.
 - **Phase 18 (Batch B, 2026-12-07, not build-verified):** Adds four Tools screens and routes, grayscale previews and image selection.
 
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Adds Pro configuration for certificate signing, permissions, Bates, N-up and drag-to-place PDF links.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds language selection, Trash, FAQ and consented feedback drafts.

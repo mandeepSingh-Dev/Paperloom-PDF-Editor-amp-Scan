@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_greeting_morning">सुप्रभात</string>
+    <string name="home_greeting_afternoon">नमस्कार</string>
+    <string name="home_greeting_evening">शुभ संध्या</string>
+    <string name="home_title">आपके दस्तावेज़</string>
+    <string name="home_cd_upgrade">Pro लें</string>
+    <string name="home_cd_search">खोजें</string>
+    <string name="home_cd_create">PDF बनाएँ</string>
+    <string name="home_continue_overline">पढ़ना जारी रखें</string>
+    <string name="home_continue_page_of">पेज %1$d / %2$d</string>
+    <string name="home_continue_page">पेज %1$d</string>
+    <string name="home_continue_action">जारी रखें</string>
+    <string name="home_quick_scan">स्कैन करें</string>
+    <string name="home_quick_images">इमेज</string>
+    <string name="home_quick_merge">जोड़ें</string>
+    <string name="home_quick_compress">आकार घटाएँ</string>
+    <string name="home_recent_title">हाल की फ़ाइलें</string>
+    <string name="home_recent_see_all">सभी देखें</string>
+    <string name="home_recent_empty_title">अभी कोई PDF नहीं है</string>
+    <string name="home_recent_empty_body">आपकी खोली या सहेजी गई PDF यहाँ दिखेंगी।</string>
+    <string name="home_recent_empty_action">फ़ाइलें देखें</string>
+    <string name="home_tool_sign">हस्ताक्षर करें</string>
+    <string name="home_tool_protect">सुरक्षित करें</string>
+    <string name="home_tool_split">बाँटें</string>
+    <string name="home_tool_rotate">घुमाएँ</string>
+    <string name="home_create_title">PDF बनाएँ</string>
+    <string name="home_create_scan">दस्तावेज़ स्कैन करें</string>
+    <string name="home_create_scan_subtitle">कैमरा इस्तेमाल करें</string>
+    <string name="home_create_images">इमेज से PDF</string>
+    <string name="home_create_images_subtitle">गैलरी से चुनें</string>
+    <string name="home_create_text">टेक्स्ट से PDF</string>
+    <string name="home_create_text_subtitle">टेक्स्ट लिखें या पेस्ट करें</string>
+    <string name="home_create_blank">खाली PDF</string>
+    <string name="home_create_blank_subtitle">खाली पेज से शुरू करें</string>
+    <string name="home_create_import">डिवाइस से इंपोर्ट करें</string>
+    <string name="home_create_import_subtitle">स्टोरेज से PDF खोलें</string>
+    <string name="home_soon">यह अगले अपडेट में आएगा।</string>
+</resources>

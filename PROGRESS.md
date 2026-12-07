@@ -4,8 +4,12 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 18D, Codex):** Phase 18 Batch D written, not build-verified, not committed.
+  No Gradle sync needed. Run language, Trash, FAQ and feedback phone checks. Next is Phase 18 Batch E.
+
 - **Latest (2026-12-07, session 18C, Codex):** Phase 18 Batch C written, not build-verified, not committed.
   No Gradle sync needed. Run the build, phone checks, and Adobe signature-panel check. Next is Phase 18 Batch D.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `feac1f0`. Batch C done.
 
 - **Latest (2026-12-07, session 18B, Codex):** Phase 18 Batch B written, not build-verified, not committed.
   No Gradle sync needed. Run the Batch B build and phone checks. Next is Phase 18 Batch C after owner sign-off.
@@ -379,6 +383,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   2026-12-07, not build-verified.
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 - 18C (Codex): Phase 18 Batch C, five Pro tools — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+- 18D (Codex): Phase 18 Batch D, Language, Trash, Help and Feedback — written 2026-12-07, not build-verified.
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
@@ -387,8 +393,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] Batch B Extract images, Grayscale, Word count and Document info
   (Codex, 18B) — written 2026-12-07, not build-verified. Phone checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] Batch C Digital signature, Permissions, Bates numbering, N-up and Add link
+- [x] Batch C Digital signature, Permissions, Bates numbering, N-up and Add link
   (Codex, 18C) — written 2026-12-07, not build-verified. Phone and Adobe signature-panel checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner). Adobe verification was not separately reported.
+- [ ] Batch D Language, Trash, Help and Feedback
+  (Codex, 18D) — written 2026-12-07, not build-verified. Phone checks owed.
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -627,9 +636,34 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — Phase 18 Batch D (session 18D, Codex)
+
+- **Status** Written. Android Studio build and physical phone verification pending. No new dependencies.
+- **Canvas** Language, Trash, FAQ and Feedback. Language offers System, English and Hindi. Hindi covers the main
+  navigation, Files, Home, viewer, tool labels and shared errors. Other existing tool copy uses the English fallback.
+- **What was built** Android 13+ uses system per-app locales and Android 9–12 uses a localized activity context.
+  Settings and Files open Trash. Single and bulk library deletion create a private recovery copy first, preserve the
+  existing short Undo window for single files, and respect Android consent. Restore saves to Downloads/Paperloom.
+  WorkManager prunes expired entries. Help has six expandable answers and connects to a feedback email draft.
+- **Privacy and decisions** Trash lives in app-private no-backup storage for 30 days. Empty Trash requires confirmation.
+  The owner chose a blank feedback recipient. Device info is off until selected and a screenshot is only attached
+  when the user picks it. Feedback is opened as a draft. The Hindi Play listing lives in docs/play-store/hi-IN.md.
+- **Phone test**
+  1. Switch to Hindi from Settings and check the main tabs, file actions and viewer. Restart, then switch back to
+     System. On Android 13+, verify Android Settings reflects the app language.
+  2. Delete a disposable test PDF in Files. Undo once. Repeat and allow the countdown to finish, then restore it
+     from Trash and open the restored copy. Test the Android consent decline path if shown.
+  3. Move several test PDFs to Trash using bulk selection. Check the count, cancel the Empty Trash dialog once,
+     then confirm it with disposable copies only.
+  4. Expand the FAQ answers. Open a feedback draft with diagnostics off, then with diagnostics and an explicit
+     screenshot. Verify the recipient is blank and that the attachment and device details reflect the selections.
+- **Follow-ups** Phase 18 Batch E; secondary tool Hindi coverage and Adobe signature-panel confirmation remain open.
+- **Commit message** `Phase 18 Batch D: Hindi, Trash, Help and Feedback (session 18D, Codex)`
+
 ### 2026-12-07 — Phase 18 Batch C (session 18C, Codex)
 
 - **Status** Written. Android Studio build, physical phone checks and Adobe signature-panel verification pending.
+- **Update 2026-12-07** Owner confirmed build and phone checks. Adobe signature-panel verification remains open.
 - **Canvas** DigitalSign, Permissions, Bates, Nup and AddLink. Certificate, appearance and details controls are on one
   scrollable screen. Certificate identities are picked from local .p12/.pfx files with an optional first-page stamp.
   The app creates standard detached CMS signatures without a timestamping service. Existing Pro access checks apply.

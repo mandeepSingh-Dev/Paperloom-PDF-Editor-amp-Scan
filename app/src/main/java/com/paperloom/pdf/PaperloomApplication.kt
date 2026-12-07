@@ -37,6 +37,7 @@ import com.paperloom.pdf.thumbnail.PdfPageFetcher
 import com.paperloom.pdf.thumbnail.PdfPageKeyer
 import com.paperloom.pdf.thumbnail.PdfThumbnailFetcher
 import com.paperloom.pdf.thumbnail.PdfThumbnailKeyer
+import com.paperloom.pdf.core.work.scheduleTrashPruning
 import dagger.hilt.android.HiltAndroidApp
 import javax.inject.Inject
 import javax.inject.Provider
@@ -86,6 +87,7 @@ class PaperloomApplication :
         applicationScope.launch {
             tempFileManager.cleanStaleFiles()
             tempFileManager.freeSpaceIfLow()
+            scheduleTrashPruning(this@PaperloomApplication)
         }
     }
 

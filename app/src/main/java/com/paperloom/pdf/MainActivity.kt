@@ -9,6 +9,7 @@
  */
 package com.paperloom.pdf
 
+import android.content.Context
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -33,6 +34,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.firstrun.FirstRunHost
 import com.paperloom.pdf.intent.ExternalOpenParser
 import com.paperloom.pdf.intent.ExternalOpenViewModel
+import com.paperloom.pdf.language.AppLanguages
 import com.paperloom.pdf.navigation.PaperloomApp
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
@@ -65,6 +67,10 @@ class MainActivity : ComponentActivity() {
     private var appLockSecureFlag = false
     private var lockGateComposed = false
     private val externalOpenViewModel: ExternalOpenViewModel by viewModels()
+
+    override fun attachBaseContext(newBase: Context) {
+        super.attachBaseContext(AppLanguages.wrap(newBase))
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(R.style.Theme_PDFEditorScan)

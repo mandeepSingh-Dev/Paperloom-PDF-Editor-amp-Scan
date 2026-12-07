@@ -46,3 +46,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
   restarts; biometrics prove access with an Android Keystore auth-per-use key.
 
 - P17.3 adds seekable ciphertext reading and authenticated staging for explicit exports.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Stores complete private recovery copies and restores them into Downloads/Paperloom.

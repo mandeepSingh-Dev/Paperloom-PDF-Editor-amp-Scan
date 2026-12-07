@@ -23,6 +23,7 @@ import com.paperloom.pdf.core.data.db.ReadingPositionDao
 import com.paperloom.pdf.core.data.db.RecentFileDao
 import com.paperloom.pdf.core.data.file.ContentFileRepository
 import com.paperloom.pdf.core.data.file.ContentPdfConversionFiles
+import com.paperloom.pdf.core.data.file.PrivateTrashRepository
 import com.paperloom.pdf.core.data.library.DataStorePageBookmarkRepository
 import com.paperloom.pdf.core.data.library.RoomFavoritesRepository
 import com.paperloom.pdf.core.data.library.RoomReadingPositionRepository
@@ -38,6 +39,7 @@ import com.paperloom.pdf.core.data.vault.VaultAccessSession
 import com.paperloom.pdf.core.data.settings.DataStoreSettingsRepository
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.file.PdfConversionFiles
+import com.paperloom.pdf.core.domain.file.TrashRepository
 import com.paperloom.pdf.core.domain.library.FavoritesRepository
 import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
@@ -88,6 +90,11 @@ internal abstract class DataModule {
     @Binds
     @Singleton
     abstract fun bindFileRepository(impl: ContentFileRepository): FileRepository
+
+    /** App-private recovery for library deletions. */
+    @Binds
+    @Singleton
+    abstract fun bindTrashRepository(impl: PrivateTrashRepository): TrashRepository
 
     /** Recents. */
     @Binds

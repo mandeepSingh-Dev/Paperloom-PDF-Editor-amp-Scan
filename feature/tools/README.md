@@ -75,3 +75,5 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 - **Phase 15 (P15.4, 2026-12-06, not build-verified):** Improves text contrast for empty tool search results and the before/after size comparison.
 
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** Processing hands its original options back to the NavHost so Result can use the chosen destination.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds Hindi resources for tool browsing, picking, processing and results.

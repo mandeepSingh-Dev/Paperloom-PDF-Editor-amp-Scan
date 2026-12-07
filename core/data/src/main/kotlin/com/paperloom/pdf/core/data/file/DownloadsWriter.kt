@@ -94,7 +94,10 @@ internal class DownloadsWriter @Inject constructor(@ApplicationContext private v
         try {
             val output = resolver.openOutputStream(uri) ?: missing("No output stream")
             output.use { out -> source.inputStream().use { it.copyTo(out) } }
-            resolver.update(uri, ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }, null, null)
+            val published = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+            if (resolver.update(uri, published, null, null) != 1) {
+                throw java.io.IOException("Download could not be published")
+            }
         } catch (e: java.io.IOException) {
             // Remove the half-written pending row so it never appears in Downloads.
             resolver.delete(uri, null, null)

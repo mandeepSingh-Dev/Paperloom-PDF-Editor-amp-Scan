@@ -27,6 +27,8 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.R
 import com.paperloom.pdf.applock.LocalAppLock
+import com.paperloom.pdf.language.AppLanguages
+import com.paperloom.pdf.language.label
 import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.model.settings.SaveLocation
 import com.paperloom.pdf.core.model.settings.ThemeMode
@@ -40,6 +42,14 @@ import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 import com.paperloom.pdf.core.ui.R as UiR
+
+/** Routes from Settings to the completed language, recovery and help pages. */
+internal class SettingsDestinations(
+    val language: () -> Unit,
+    val trash: () -> Unit,
+    val help: () -> Unit,
+    val feedback: () -> Unit
+)
 
 /**
  * Settings tab entry point.
@@ -63,6 +73,7 @@ internal fun SettingsScreen(
     viewModel: SettingsViewModel = hiltViewModel(),
     onAdPrivacy: (() -> Unit)? = null,
     onOpenAppLock: (() -> Unit)? = null,
+    destinations: SettingsDestinations? = null,
     extra: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -82,7 +93,7 @@ internal fun SettingsScreen(
         SettingsContent(
             state, viewModel::onEvent, onAbout, Modifier.padding(padding),
             onOpenPro = onOpenPro, isPro = isPro, onAdPrivacy = onAdPrivacy,
-            onOpenAppLock = onOpenAppLock, extra = extra
+            onOpenAppLock = onOpenAppLock, destinations = destinations, extra = extra
         )
     }
     SettingsDialogs(
@@ -105,6 +116,7 @@ private fun SettingsContent(
     isPro: Boolean = false,
     onAdPrivacy: (() -> Unit)? = null,
     onOpenAppLock: (() -> Unit)? = null,
+    destinations: SettingsDestinations? = null,
     extra: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
@@ -125,9 +137,12 @@ private fun SettingsContent(
                         onClick = onOpenPro ?: { open(SettingsPanel.Pro) },
                         isPro = isPro
                     )
-                    GeneralSettings(state.settings ?: AppSettings(), state.busy, open)
-                    PrivacySettings(state, open, onAdPrivacy = onAdPrivacy, onOpenAppLock = onOpenAppLock)
-                    HelpSettings(state.busy, open, onAbout)
+                    GeneralSettings(state.settings ?: AppSettings(), state.busy, open, destinations?.language)
+                    PrivacySettings(
+                        state, open, onAdPrivacy = onAdPrivacy,
+                        onOpenAppLock = onOpenAppLock, onOpenTrash = destinations?.trash
+                    )
+                    HelpSettings(state.busy, open, onAbout, destinations)
                     extra()
                 }
             }
@@ -140,6 +155,7 @@ private fun GeneralSettings(
     settings: AppSettings,
     busy: Boolean,
     open: (SettingsPanel) -> Unit,
+    onOpenLanguage: (() -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val gradients = PaperloomTheme.gradients
@@ -156,8 +172,8 @@ private fun GeneralSettings(
             title = stringResource(R.string.settings_language),
             icon = painterResource(UiR.drawable.ic_tool_translate),
             iconGradient = gradients.forCategory(ToolCategory.CreateConvert),
-            value = stringResource(R.string.settings_english),
-            onClick = if (busy) null else ({ open(SettingsPanel.Language) }),
+            value = stringResource(AppLanguages.selected(LocalContext.current).label),
+            onClick = if (busy) null else (onOpenLanguage ?: { open(SettingsPanel.Language) }),
             showDivider = true
         )
         SettingsRow(
@@ -176,7 +192,8 @@ private fun PrivacySettings(
     open: (SettingsPanel) -> Unit,
     modifier: Modifier = Modifier,
     onAdPrivacy: (() -> Unit)? = null,
-    onOpenAppLock: (() -> Unit)? = null
+    onOpenAppLock: (() -> Unit)? = null,
+    onOpenTrash: (() -> Unit)? = null
 ) {
     val gradients = PaperloomTheme.gradients
     val context = LocalContext.current
@@ -197,6 +214,15 @@ private fun PrivacySettings(
             onClick = if (state.busy) null else ({ open(SettingsPanel.Vault) }),
             showDivider = true
         )
+        if (onOpenTrash != null) {
+            SettingsRow(
+                title = stringResource(R.string.batch_d_trash),
+                icon = painterResource(UiR.drawable.ic_tool_clean),
+                iconGradient = gradients.neutral,
+                onClick = if (state.busy) null else onOpenTrash,
+                showDivider = true
+            )
+        }
         SettingsRow(
             title = stringResource(R.string.settings_clear_cache),
             icon = painterResource(UiR.drawable.ic_tool_clean),
@@ -221,6 +247,7 @@ private fun HelpSettings(
     busy: Boolean,
     open: (SettingsPanel) -> Unit,
     onAbout: () -> Unit,
+    destinations: SettingsDestinations?,
     modifier: Modifier = Modifier
 ) {
     val gradients = PaperloomTheme.gradients
@@ -229,9 +256,18 @@ private fun HelpSettings(
             title = stringResource(R.string.settings_faq),
             icon = painterResource(UiR.drawable.ic_tool_info),
             iconGradient = gradients.forCategory(ToolCategory.MergeSplit),
-            onClick = if (busy) null else ({ open(SettingsPanel.Help) }),
+            onClick = if (busy) null else (destinations?.help ?: { open(SettingsPanel.Help) }),
             showDivider = true
         )
+        if (destinations != null) {
+            SettingsRow(
+                title = stringResource(R.string.batch_d_feedback),
+                icon = painterResource(UiR.drawable.ic_description),
+                iconGradient = gradients.neutral,
+                onClick = if (busy) null else destinations.feedback,
+                showDivider = true
+            )
+        }
         SettingsRow(
             title = stringResource(R.string.settings_about),
             icon = painterResource(UiR.drawable.ic_description),

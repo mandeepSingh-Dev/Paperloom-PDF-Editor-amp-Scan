@@ -64,3 +64,5 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds on-device translation as a viewer selection action using an in-memory handle.
 
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Opens confirmed single-recipient email links in Android.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds Hindi resources for the PDF viewer.

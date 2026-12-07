@@ -74,3 +74,5 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Phase 16 (P16.4, 2026-12-07, not build-verified):** The Crop screen reuses the page preview and crop frame with a bounded preview-height token.
 
 - **Phase 17 (P17.2, 2026-12-07, not build-verified):** E83 and E84 give localized recovery and vault-session error feedback.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds shared Hindi tool names, actions and error messages.

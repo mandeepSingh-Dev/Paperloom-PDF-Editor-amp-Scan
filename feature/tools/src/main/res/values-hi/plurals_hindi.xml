@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="picker_next">
+        <item quantity="one">आगे · %1$d चुनी गई</item>
+        <item quantity="other">आगे · %1$d चुनी गईं</item>
+    </plurals>
+    <plurals name="picker_need_more">
+        <item quantity="one">%1$d और फ़ाइल चुनें</item>
+        <item quantity="other">%1$d और फ़ाइलें चुनें</item>
+    </plurals>
+    <plurals name="picker_limit">
+        <item quantity="one">आप अधिकतम %1$d फ़ाइल चुन सकते हैं</item>
+        <item quantity="other">आप अधिकतम %1$d फ़ाइलें चुन सकते हैं</item>
+    </plurals>
+    <plurals name="picker_folder_count">
+        <item quantity="one">%1$d PDF</item>
+        <item quantity="other">%1$d PDF</item>
+    </plurals>
+    <plurals name="configure_files">
+        <item quantity="one">%1$d फ़ाइल</item>
+        <item quantity="other">%1$d फ़ाइलें</item>
+    </plurals>
+    <plurals name="configure_pages">
+        <item quantity="one">%1$d पेज</item>
+        <item quantity="other">%1$d पेज</item>
+    </plurals>
+    <plurals name="result_files_ready">
+        <item quantity="one">%1$d फ़ाइल तैयार है</item>
+        <item quantity="other">%1$d फ़ाइलें तैयार हैं</item>
+    </plurals>
+    <plurals name="result_pages">
+        <item quantity="one">%1$d पेज</item>
+        <item quantity="other">%1$d पेज</item>
+    </plurals>
+</resources>

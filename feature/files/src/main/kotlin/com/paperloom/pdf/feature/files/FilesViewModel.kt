@@ -22,6 +22,7 @@ import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.common.time.TimeSource
 import com.paperloom.pdf.core.domain.file.FileRepository
+import com.paperloom.pdf.core.domain.file.TrashRepository
 import com.paperloom.pdf.core.domain.library.FavoritesRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
@@ -42,10 +43,14 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /** Loads, filters and formats the library, and runs the file actions. */
 @Suppress("TooManyFunctions") // One screen's event handlers; each is small and single-purpose.
@@ -56,7 +61,8 @@ class FilesViewModel @Inject constructor(
     private val settings: SettingsRepository,
     private val time: TimeSource,
     private val recents: RecentFilesRepository,
-    private val pdf: PdfRepository
+    private val pdf: PdfRepository,
+    private val trash: TrashRepository
 ) : BaseViewModel<FilesUiState, FilesEvent, FilesEffect>(FilesUiState()) {
 
     /** Last successful listing, unfiltered. */
@@ -68,6 +74,7 @@ class FilesViewModel @Inject constructor(
     private var recentByRef: Map<PdfDocumentRef, RecentFile> = emptyMap()
     private val inspected = mutableMapOf<PdfDocumentRef, InspectedFile>()
     private var bulkConsent: CompletableDeferred<Boolean>? = null
+    private val deleteGate = Mutex()
 
     /** Files deleted but still inside their Undo window → the timer that deletes them. */
     private val undoTimers = mutableMapOf<PdfDocumentRef, Job>()
@@ -299,7 +306,7 @@ class FilesViewModel @Inject constructor(
 
     // --- P5.3 delete with Undo ---
 
-    /** Hides the file, shows Undo and deletes it for real when the window ends. */
+    /** Hides the file, then moves it to Trash when the Undo window ends. */
     private fun scheduleDelete(item: FileItem) {
         val ref = item.ref
         setState { copy(deleteConfirm = null) }
@@ -324,17 +331,58 @@ class FilesViewModel @Inject constructor(
     }
 
     private suspend fun commitDelete(ref: PdfDocumentRef) {
-        when (val result = files.delete(ref)) {
-            is AppResult.Success -> when (val change = result.value) {
-                is FileChange.Done -> onDeleted(ref)
-                is FileChange.NeedsConsent -> askConsent(PendingChange.Delete(ref), change.consent)
-            }
+        commitTrash(ref, snapshotId = null)
+    }
 
+    private suspend fun commitTrash(ref: PdfDocumentRef, snapshotId: String?) = deleteGate.withLock {
+        if (pendingConsent != null) {
+            if (snapshotId != null) discardSnapshot(snapshotId)
+            restore(ref)
+            sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.library_finish_existing)))
+            return@withLock
+        }
+        val id = snapshotId ?: when (val saved = trash.snapshot(ref)) {
+            is AppResult.Success -> saved.value.id
             is AppResult.Failure -> {
                 restore(ref)
-                showError(result.error)
+                showError(saved.error)
+                return@withLock
             }
         }
+        var awaitingConsent = false
+        try {
+            when (val result = files.delete(ref)) {
+                is AppResult.Success -> when (val change = result.value) {
+                    is FileChange.Done -> onTrashed(ref, id)
+                    is FileChange.NeedsConsent -> if (snapshotId == null && pendingConsent == null) {
+                        askConsent(PendingChange.Delete(ref, id), change.consent)
+                        awaitingConsent = true
+                    } else {
+                        restore(ref)
+                        discardSnapshot(id)
+                        showError(AppError.PermissionLost())
+                    }
+                }
+                is AppResult.Failure -> {
+                    restore(ref)
+                    discardSnapshot(id)
+                    showError(result.error)
+                }
+            }
+        } finally {
+            if (!awaitingConsent) withContext(NonCancellable) { trash.finish(id) }
+        }
+    }
+
+    private suspend fun discardSnapshot(id: String) {
+        val result = trash.discard(id)
+        if (result is AppResult.Failure) showError(result.error)
+    }
+
+    private suspend fun onTrashed(ref: PdfDocumentRef, id: String) {
+        trash.finish(id)
+        onDeleted(ref)
+        sendEffect(FilesEffect.ShowMessage(UiText.Resource(R.string.files_moved_to_trash)))
     }
 
     private suspend fun onDeleted(ref: PdfDocumentRef) {
@@ -371,13 +419,16 @@ class FilesViewModel @Inject constructor(
             }
 
             is PendingChange.Delete -> when {
-                !granted -> restore(change.ref)
+                !granted -> {
+                    restore(change.ref)
+                    viewModelScope.launch { discardSnapshot(change.snapshotId) }
+                }
 
-                // Android 10: the grant only allows the delete; run it again.
-                change.retryAfterGrant -> viewModelScope.launch { commitDelete(change.ref) }
+                // Android 10: use the same recovery copy while retrying with the write grant.
+                change.retryAfterGrant -> viewModelScope.launch { commitTrash(change.ref, change.snapshotId) }
 
-                // Android 11+: the system already deleted the file.
-                else -> viewModelScope.launch { onDeleted(change.ref) }
+                // Android 11+: the system already deleted the source.
+                else -> viewModelScope.launch { onTrashed(change.ref, change.snapshotId) }
             }
         }
     }
@@ -647,7 +698,20 @@ class FilesViewModel @Inject constructor(
             null
         }
         val wasFavorite = entry.ref in favouriteRefs
-        if (!deleteSelectedFile(entry.ref)) return if (copy == null) BulkOutcome.Failed else BulkOutcome.CopyKept
+        val recovery = if (destination == null) {
+            trash.snapshot(entry.ref).getOrNull() ?: return BulkOutcome.Failed
+        } else {
+            null
+        }
+        val deleted = try {
+            deleteSelectedFile(entry.ref)
+        } finally {
+            recovery?.let { withContext(NonCancellable) { trash.finish(it.id) } }
+        }
+        if (!deleted) {
+            if (recovery != null) discardSnapshot(recovery.id)
+            return if (copy == null) BulkOutcome.Failed else BulkOutcome.CopyKept
+        }
         onDeleted(entry.ref)
         if (copy != null && wasFavorite) favorites.setFavorite(copy, true)
         return BulkOutcome.Done
@@ -686,8 +750,11 @@ class FilesViewModel @Inject constructor(
             override fun toString(): String = "Rename(<redacted>)"
         }
 
-        data class Delete(override val ref: PdfDocumentRef, override val retryAfterGrant: Boolean = true) :
-            PendingChange {
+        data class Delete(
+            override val ref: PdfDocumentRef,
+            val snapshotId: String,
+            override val retryAfterGrant: Boolean = true
+        ) : PendingChange {
             override fun copyWithRetry(retry: Boolean) = copy(retryAfterGrant = retry)
         }
     }

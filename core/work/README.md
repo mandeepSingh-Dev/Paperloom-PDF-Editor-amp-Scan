@@ -29,3 +29,5 @@ Background processing for tools (P7.5): the "process" step of pick → configure
   additions build-verified and run on the owner's phone 2026-12-04.
 
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** The output store preserves TXT in addition to ZIP and PDF for the conversion results.
+
+- **Phase 18 (Batch D, 2026-12-07, not build-verified):** Schedules private Trash expiry with WorkManager.

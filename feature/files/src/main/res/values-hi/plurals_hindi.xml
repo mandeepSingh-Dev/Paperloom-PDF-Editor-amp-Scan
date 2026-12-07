@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="files_summary">
+        <item quantity="one">%1$d PDF · %2$s</item>
+        <item quantity="other">%1$d PDF · %2$s</item>
+    </plurals>
+    <plurals name="library_selected">
+        <item quantity="one">%d चुनी गई</item>
+        <item quantity="other">%d चुनी गईं</item>
+    </plurals>
+    <plurals name="library_folder_items">
+        <item quantity="one">%d PDF</item>
+        <item quantity="other">%d PDF</item>
+    </plurals>
+    <plurals name="library_move_title">
+        <item quantity="one">%d फ़ाइल ले जाएँ</item>
+        <item quantity="other">%d फ़ाइलें ले जाएँ</item>
+    </plurals>
+    <plurals name="library_delete_title">
+        <item quantity="one">%d फ़ाइल ट्रैश में डालें?</item>
+        <item quantity="other">%d फ़ाइलें ट्रैश में डालें?</item>
+    </plurals>
+    <plurals name="global_search_skipped">
+        <item quantity="one">%d PDF में खोज नहीं हो सकी।</item>
+        <item quantity="other">%d PDF में खोज नहीं हो सकी।</item>
+    </plurals>
+</resources>

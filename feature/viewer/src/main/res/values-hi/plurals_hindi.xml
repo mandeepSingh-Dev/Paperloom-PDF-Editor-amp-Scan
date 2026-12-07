@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <plurals name="viewer_pages">
+        <item quantity="one">%1$d पेज</item>
+        <item quantity="other">%1$d पेज</item>
+    </plurals>
+    <plurals name="viewer_search_results">
+        <item quantity="one">%d नतीजा</item>
+        <item quantity="other">%d नतीजे</item>
+    </plurals>
+    <plurals name="viewer_search_pages">
+        <item quantity="one">%d पेज में</item>
+        <item quantity="other">%d पेजों में</item>
+    </plurals>
+</resources>

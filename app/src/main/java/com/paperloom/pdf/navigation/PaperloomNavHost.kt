@@ -148,7 +148,16 @@ import com.paperloom.pdf.feature.tools.toolResultScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
 import com.paperloom.pdf.premium.FeatureLockedSheet
+import com.paperloom.pdf.help.FeedbackRoute
+import com.paperloom.pdf.help.FeedbackScreen
+import com.paperloom.pdf.help.HelpRoute
+import com.paperloom.pdf.help.HelpScreen
+import com.paperloom.pdf.language.LanguageRoute
+import com.paperloom.pdf.language.LanguageScreen
+import com.paperloom.pdf.settings.SettingsDestinations
 import com.paperloom.pdf.settings.SettingsScreen
+import com.paperloom.pdf.trash.TrashRoute
+import com.paperloom.pdf.trash.TrashScreen
 import com.paperloom.pdf.vault.VaultAccessRoute
 import com.paperloom.pdf.vault.VaultAccessScreen
 import kotlinx.coroutines.flow.StateFlow
@@ -263,7 +272,8 @@ fun PaperloomNavHost(
                     else navController.openProPaywall()
                 },
                 onOpenMerge = { refs -> access(ProToolRequest(ToolId.Merge, refs, ProToolEntry.Configure)) },
-                onOpenSearch = { navController.navigateToGlobalSearch() }
+                onOpenSearch = { navController.navigateToGlobalSearch() },
+                onOpenTrash = { navController.navigate(TrashRoute) }
             )
         }
         globalSearchScreen(
@@ -282,11 +292,26 @@ fun PaperloomNavHost(
             )
         }
         composable<AppLockSettingsRoute> { AppLockSettingsScreen(onBack = { navController.popBackStack() }) }
+        composable<LanguageRoute> { LanguageScreen(onBack = { navController.popBackStack() }) }
+        composable<TrashRoute> { TrashScreen(onBack = { navController.popBackStack() }) }
+        composable<HelpRoute> {
+            HelpScreen(
+                onBack = { navController.popBackStack() },
+                onFeedback = { navController.navigate(FeedbackRoute) }
+            )
+        }
+        composable<FeedbackRoute> { FeedbackScreen(onBack = { navController.popBackStack() }) }
         composable<SettingsRoute> {
             SettingsScreen(
                 onAbout = { navController.navigate(SettingsAboutRoute) },
                 onOpenVault = { navController.navigate(VaultAccessRoute()) },
                 onOpenAppLock = { navController.navigate(AppLockSettingsRoute) },
+                destinations = SettingsDestinations(
+                    language = { navController.navigate(LanguageRoute) },
+                    trash = { navController.navigate(TrashRoute) },
+                    help = { navController.navigate(HelpRoute) },
+                    feedback = { navController.navigate(FeedbackRoute) }
+                ),
                 onOpenPro = { navController.openProPaywall() },
                 isPro = ownership.isPro,
                 modifier = padded,

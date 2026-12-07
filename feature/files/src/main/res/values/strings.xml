@@ -46,7 +46,7 @@
     <string name="files_action_favourite">Favourite</string>
     <string name="files_action_unfavourite">Unfavourite</string>
     <string name="files_action_rename">Rename</string>
-    <string name="files_action_delete">Delete</string>
+    <string name="files_action_delete">Move to Trash</string>
     <string name="files_action_annotate">Annotate</string>
     <string name="files_action_fill_sign">Fill &amp; sign</string>
     <string name="files_action_organize">Organize pages</string>
@@ -64,12 +64,14 @@
     <string name="files_rename_title">Rename file</string>
     <string name="files_rename_confirm">Rename</string>
     <string name="files_renamed">Renamed</string>
-    <string name="files_delete_title">Delete this file?</string>
+    <string name="files_delete_title">Move this file to Trash?</string>
     <!-- %1$s = the file name. -->
-    <string name="files_delete_body">“%1$s” will be removed from your phone. You can undo right after.</string>
-    <string name="files_delete_confirm">Delete</string>
+    <string name="files_delete_body">“%1$s” stays in Trash for 30 days. You can undo right away.</string>
+    <string name="files_delete_confirm">Move to Trash</string>
     <string name="files_delete_cancel">Cancel</string>
-    <string name="files_deleted">File deleted</string>
+    <string name="files_deleted">Moving file to Trash…</string>
+    <string name="files_moved_to_trash">File moved to Trash</string>
+    <string name="files_trash">Trash</string>
     <string name="files_undo">Undo</string>
     <string name="library_working">Working on selected files…</string>
     <string name="library_merge">Merge</string>
@@ -100,7 +102,7 @@
     <string name="library_show_hidden">Show hidden folders</string>
     <string name="library_reset">Reset</string>
     <string name="library_apply">Apply</string>
-    <string name="library_delete_explanation">This removes the selected PDFs. Android may ask you to confirm.</string>
+    <string name="library_delete_explanation">These PDFs stay in Trash for 30 days. Android may ask you to confirm.</string>
     <string name="library_choose_explanation">Choose a destination in Android Files. You can create a folder there.</string>
     <string name="library_choose_folder">Choose folder</string>
     <string name="library_move_here">Move here</string>
@@ -116,7 +118,7 @@
     <string name="library_password">Password protection</string>
     <string name="library_form">Fillable form</string>
     <string name="library_edit_details">Edit details</string>
-    <string name="library_deleted_result">Deleted: %1$d · Failed or declined: %2$d</string>
+    <string name="library_deleted_result">Moved to Trash: %1$d · Failed or declined: %2$d</string>
     <string name="library_moved_result">Moved: %1$d · Copies kept: %2$d · Failed: %3$d</string>
     <string name="library_finish_existing">Finish the current file change before starting a batch.</string>
     <plurals name="library_selected">
@@ -132,8 +134,8 @@
         <item quantity="other">Move %d files</item>
     </plurals>
     <plurals name="library_delete_title">
-        <item quantity="one">Delete %d file?</item>
-        <item quantity="other">Delete %d files?</item>
+        <item quantity="one">Move %d file to Trash?</item>
+        <item quantity="other">Move %d files to Trash?</item>
     </plurals>
     <string name="global_search_invoice_keyword">invoice</string>
     <string name="global_search_title">Global search</string>
