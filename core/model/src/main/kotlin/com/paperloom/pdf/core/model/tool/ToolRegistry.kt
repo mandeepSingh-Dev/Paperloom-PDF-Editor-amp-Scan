@@ -99,7 +99,10 @@ object ToolRegistry {
             keywords = listOf("permissions", "restrict")
         ),
         Tool(ToolId.Grayscale, ToolGroup.SecurityOptimize, keywords = listOf("grayscale", "black and white")),
-        Tool(ToolId.CleanUp, ToolGroup.SecurityOptimize, keywords = listOf("clean up", "remove hidden data")),
+        Tool(
+            ToolId.CleanUp, ToolGroup.SecurityOptimize, accepts = AcceptedFiles.NotEncrypted, status = ToolStatus.Built,
+            keywords = listOf("clean up", "remove hidden data")
+        ),
         // Create & Convert
         Tool(
             ToolId.Scan,
@@ -126,7 +129,10 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("images to pdf", "photos", "jpg to pdf")
         ),
-        Tool(ToolId.TextToPdf, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, keywords = listOf("text to pdf")),
+        Tool(
+            ToolId.TextToPdf, ToolGroup.CreateConvert, minFiles = 0, maxFiles = 0, status = ToolStatus.Built,
+            keywords = listOf("text to pdf")
+        ),
         Tool(
             ToolId.BlankPdf,
             ToolGroup.CreateConvert,
@@ -144,7 +150,10 @@ object ToolRegistry {
             ToolId.PdfToText, ToolGroup.CreateConvert, status = ToolStatus.Built,
             keywords = listOf("pdf to text", "txt")
         ),
-        Tool(ToolId.Translate, ToolGroup.CreateConvert, keywords = listOf("translate", "language")),
+        Tool(
+            ToolId.Translate, ToolGroup.CreateConvert, status = ToolStatus.Built,
+            keywords = listOf("translate", "language")
+        ),
         Tool(
             ToolId.Watermark,
             ToolGroup.CreateConvert,

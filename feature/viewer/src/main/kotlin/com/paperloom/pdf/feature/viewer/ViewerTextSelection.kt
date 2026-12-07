@@ -48,6 +48,9 @@ sealed interface TextSelectionEvent : ViewerEvent {
     /** Shares the current selection through Android's chooser. */
     data object Share : TextSelectionEvent
 
+    /** Sends the current selection to local translation. */
+    data object Translate : TextSelectionEvent
+
     /** Opens the existing annotation editor with this selection highlighted. */
     data object Highlight : TextSelectionEvent
 }

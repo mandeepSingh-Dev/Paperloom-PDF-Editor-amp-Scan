@@ -25,6 +25,7 @@ coil = "3.6.3"
 pdfbox = "2.0.27.0"
 mlkitDocumentScanner = "16.0.0"
 mlkitTextRecognition = "16.0.1"
+mlkitTranslate = "17.0.3"
 ossLicensesPlugin = "0.13.0"
 ossLicenses = "17.5.3"
 playBilling = "9.1.0"
@@ -93,6 +94,7 @@ coil-compose = { group = "io.coil-kt.coil3", name = "coil-compose", version.ref 
 # --- PDF & ML Kit (ADR-004) ---
 pdfbox-android = { group = "com.tom-roush", name = "pdfbox-android", version.ref = "pdfbox" }
 mlkit-document-scanner = { group = "com.google.android.gms", name = "play-services-mlkit-document-scanner", version.ref = "mlkitDocumentScanner" }
+mlkit-translate = { group = "com.google.mlkit", name = "translate", version.ref = "mlkitTranslate" }
 mlkit-text-recognition = { group = "com.google.mlkit", name = "text-recognition", version.ref = "mlkitTextRecognition" }
 mlkit-text-recognition-devanagari = { group = "com.google.mlkit", name = "text-recognition-devanagari", version.ref = "mlkitTextRecognition" }
 

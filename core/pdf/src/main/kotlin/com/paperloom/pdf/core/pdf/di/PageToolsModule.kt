@@ -9,6 +9,7 @@ package com.paperloom.pdf.core.pdf.di
 
 import com.paperloom.pdf.core.domain.pages.CropBoundsRepository
 import com.paperloom.pdf.core.domain.pages.DocumentEditRepository
+import com.paperloom.pdf.core.domain.tool.PdfTranslation
 import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.pdf.tools.ExtractProcessor
 import com.paperloom.pdf.core.pdf.tools.MergeProcessor
@@ -16,6 +17,9 @@ import com.paperloom.pdf.core.pdf.tools.OrganizeProcessor
 import com.paperloom.pdf.core.pdf.tools.PageSizingProcessor
 import com.paperloom.pdf.core.pdf.tools.PdfBoxCropBoundsRepository
 import com.paperloom.pdf.core.pdf.tools.SplitProcessor
+import com.paperloom.pdf.core.pdf.tools.batch.CleanPdfProcessor
+import com.paperloom.pdf.core.pdf.tools.batch.MlKitPdfTranslation
+import com.paperloom.pdf.core.pdf.tools.batch.TextPdfProcessor
 import com.paperloom.pdf.core.pdf.tools.conversion.PdfConversionProcessor
 import com.paperloom.pdf.core.pdf.tools.documentedit.DocumentEditProcessor
 import com.paperloom.pdf.core.pdf.tools.documentedit.PdfBoxDocumentEditRepository
@@ -72,4 +76,18 @@ internal abstract class PageToolsModule {
     @Binds
     @IntoSet
     abstract fun bindPdfConversionProcessor(impl: PdfConversionProcessor): ToolProcessor
+
+    /** PDF cleanup worker. */
+    @Binds
+    @IntoSet
+    abstract fun bindCleanPdfProcessor(impl: CleanPdfProcessor): ToolProcessor
+
+    /** Text to PDF worker. */
+    @Binds
+    @IntoSet
+    abstract fun bindTextPdfProcessor(impl: TextPdfProcessor): ToolProcessor
+
+    /** Private on-device PDF translation. */
+    @Binds
+    abstract fun bindTranslation(impl: MlKitPdfTranslation): PdfTranslation
 }

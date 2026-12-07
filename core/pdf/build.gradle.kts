@@ -19,6 +19,7 @@ dependencies {
     implementation(libs.pdfbox.android)
     implementation(libs.mlkit.text.recognition)
     implementation(libs.mlkit.text.recognition.devanagari)
+    implementation(libs.mlkit.translate)
     implementation(libs.kotlinx.coroutines.android)
     // String.toUri, createBitmap (lint UseKtx).
     implementation(libs.androidx.core.ktx)

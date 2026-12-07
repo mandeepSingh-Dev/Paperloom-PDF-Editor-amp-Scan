@@ -23,6 +23,39 @@ import kotlinx.serialization.json.Json
 @Serializable
 sealed interface ToolOptions {
 
+    /** Text creation using an in-memory draft id and PDF page style. */
+    @Serializable
+    @SerialName("text_to_pdf")
+    data class TextToPdf(
+        val draftId: String,
+        val paper: TextPdfPaper,
+        val landscape: Boolean,
+        val fontSize: Int,
+        val narrowMargins: Boolean
+    ) : ToolOptions {
+        override fun toString(): String = "TextToPdf(<redacted>)"
+
+        companion object {
+            /** Bounds layout size and draft memory. */
+            const val MAX_CHARACTERS = 100_000
+        }
+    }
+
+    /** Categories to remove while saving an independent cleaned copy. */
+    @Serializable
+    @SerialName("clean_up")
+    data class CleanUp(
+        val metadata: Boolean = true,
+        val rewrite: Boolean = true,
+        val thumbnails: Boolean = true,
+        val scripts: Boolean = true,
+        val annotations: Boolean = false,
+        val bookmarks: Boolean = false
+    ) : ToolOptions {
+        /** True when at least one cleanup operation was selected. */
+        val hasSelection: Boolean get() = metadata || rewrite || thumbnails || scripts || annotations || bookmarks
+    }
+
     /** No settings (Copy PDF, and every tool until its own configure screen exists). */
     @Serializable
     @SerialName("none")
@@ -250,7 +283,7 @@ sealed interface ToolOptions {
     /**
      * Blank PDF (Create sheet, P10.2, Phase 10): empty pages.
      *
-     * @property pageCount pages, 1–[BLANK_MAX_PAGES].
+     * @property pageCount pages, 1â€“[BLANK_MAX_PAGES].
      * @property pageSize A4 or Letter ([PdfPageSize.FitImage] is treated as A4).
      * @property landscape wide pages instead of tall ones.
      */
@@ -299,12 +332,12 @@ sealed interface ToolOptions {
     /**
      * Watermark (P12.4, session 12D): text or a picture on every page, placed by [WatermarkLayout].
      *
-     * @property text the words to stamp (Latin only in v1, BUILD_PLAN §9.6: characters the PDF's standard font
+     * @property text the words to stamp (Latin only in v1, BUILD_PLAN Â§9.6: characters the PDF's standard font
      *   can't write become "?"); used when [imageUri] is null. Typed or picked by the user for this file; kept in
      *   WorkManager's app-private database like [Scan.name] and never logged (ADR-007).
      * @property imageUri a picture from the Photo Picker to stamp instead of text, or null. Never logged.
-     * @property opacity 0.1–1.
-     * @property angle degrees clockwise as shown on screen (0, −35, 45 or 90 from the chips).
+     * @property opacity 0.1â€“1.
+     * @property angle degrees clockwise as shown on screen (0, âˆ’35, 45 or 90 from the chips).
      * @property position where a single copy goes (ignored when [tile] is true).
      * @property tile repeat the watermark across the whole page.
      * @property behind draw under the page's content instead of over it.

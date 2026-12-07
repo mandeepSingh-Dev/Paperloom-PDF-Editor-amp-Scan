@@ -112,3 +112,5 @@ setup when exercising a published consent message.
 
 - **Phase 17 (P17.4, 2026-12-07, not build-verified):** Added an activity-scoped unlock gate, background
   timeouts, device authentication and Recents privacy settings.
+
+- **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds the Batch A tool screens, navigation, draft state and translation output actions.

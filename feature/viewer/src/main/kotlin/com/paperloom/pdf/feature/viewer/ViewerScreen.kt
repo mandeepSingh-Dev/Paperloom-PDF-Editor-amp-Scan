@@ -106,7 +106,8 @@ fun ViewerScreen(
     viewModel: ViewerViewModel = hiltViewModel(),
     onOcr: (PdfDocumentRef) -> Unit = {},
     onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> },
-    onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> }
+    onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> },
+    onTranslateSelection: (String) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -178,6 +179,7 @@ fun ViewerScreen(
 
             ViewerEffect.Close -> currentOnBack()
             ViewerEffect.OpenOcr -> onOcr(state.document)
+            is ViewerEffect.TranslateSelection -> onTranslateSelection(effect.draftId)
             is ViewerEffect.HighlightSelection -> onHighlightSelection(state.document, effect)
             is ViewerEffect.UseSelectedText -> {
                 if (!deliverViewerText(context, effect)) {

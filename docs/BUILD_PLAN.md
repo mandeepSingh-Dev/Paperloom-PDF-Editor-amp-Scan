@@ -796,6 +796,8 @@ Done when: vault files unreadable via file manager/USB; recovery code restores a
 ### Phase 18 (v1.4+) — Extra tools, settings pages & polish · 22 screens, in batches
 
 - Batch A: Translate (ML Kit on-device; ask before ~30 MB downloads on mobile data), Text to PDF, Clean up — *Canvas:* `Translate`, `TextToPdf`, `CleanUp`
+  *As built (18A, 2026-12-07, not build-verified):* Offline ML Kit translation with mobile-data consent and TXT
+  export, styled and paginated Text to PDF, and selected cleanup of a separate PDF copy.
 - Batch B: Extract images, Grayscale, Word count, Document info — *Canvas:* `ExtractImages`, `Grayscale`, `WordCount`, `DocInfo`
 - Batch C (Pro): Digital signature (BouncyCastle + PdfBox, .p12 import; verify in Adobe's signature panel), Permissions, Bates numbering, N-up, Add link — *Canvas:* `DigitalSign`, `Permissions`, `Bates`, `Nup`, `AddLink`
 - Batch D: Language (per-app language API, Hindi strings + Hindi listing), Trash screen, Help & FAQ, Send feedback — *Canvas:* `Language`, `Trash`, `FAQ`, `Feedback`

@@ -55,7 +55,8 @@ fun NavGraphBuilder.viewerScreen(
     onSign: (PdfDocumentRef, String?) -> Unit = { _, _ -> },
     onOcr: (PdfDocumentRef) -> Unit = {},
     onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> },
-    onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> }
+    onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> },
+    onTranslateSelection: (String) -> Unit = {}
 ) {
     composable<ViewerRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -69,7 +70,8 @@ fun NavGraphBuilder.viewerScreen(
             onSign = onSign,
             onOcr = onOcr,
             onHighlightSelection = onHighlightSelection,
-            onMoreTool = onMoreTool
+            onMoreTool = onMoreTool,
+            onTranslateSelection = onTranslateSelection
         )
     }
 }

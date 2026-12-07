@@ -78,3 +78,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** PDF raster settings define image encoding, DPI and the preferred Result export location.
 
 - **Phase 17 (P17.1, 2026-12-07, not build-verified):** Vault readiness and encrypted-record metadata are shared as private-storage domain values.
+
+- **Phase 18 (Batch A, 2026-12-07, not build-verified):** Registers the three Batch A tools and their typed worker options.

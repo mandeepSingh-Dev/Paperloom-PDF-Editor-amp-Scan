@@ -81,9 +81,10 @@ class ViewerViewModel @Inject constructor(
     private val speechOwner = Any()
 
     private val selection = ViewerSelectionController(
-        searcher.repository,
-        document,
-        viewModelScope,
+        repository = searcher.repository,
+        document = document,
+        scope = viewModelScope,
+        stageTranslation = secrets::put,
         update = { value -> setState { copy(selection = value) } },
         effect = { effect ->
             sendEffect(

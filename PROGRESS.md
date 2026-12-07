@@ -4,8 +4,12 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 18A, Codex):** Phase 18 Batch A written, not build-verified, not committed.
+  Sync Gradle for ML Kit Translate. Next is Phase 18 Batch B after owner sign-off.
+
 - **Latest (2026-12-07, session 17D, Codex):** **P17.4 App lock written, not build-verified, not committed**
   (no Gradle sync needed). Run the App lock and Phase 17 acceptance checks. Next is Phase 18 Batch A after sign-off.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `6f03b7f`. P17.4 done.
 - **Latest (2026-12-07, session 17C, Codex):** P17.3 Vault screen and document access written, not
   build-verified, not committed. Run the 17C phone checks. Next is P17.4 App lock after owner verification.
   → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `81ec104`. P17.3 done.
@@ -359,6 +363,13 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 17C (Codex): P17.3 Vault screen and document access written 2026-12-07, pending owner verification.
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 - 17D (Codex): P17.4 App lock — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 18A (Codex): Phase 18 Batch A, Translate, Text to PDF and Clean up — written 2026-12-07, not build-verified.
+
+## Phase 18 checklist
+- [ ] Batch A Translate, Text to PDF and Clean up
+  (Codex, 18A) — written 2026-12-07, not build-verified. Gradle sync and phone checks owed.
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -370,8 +381,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P17.3 Vault screen and document access
   (Codex, 17C) — written 2026-12-07, not build-verified.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P17.4 App lock
+- [x] P17.4 App lock
   (Codex, 17D) — written 2026-12-07, not build-verified. App lock and Phase 17 acceptance checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] Phase 17 "Done when" (file isolation, recovery, screenshot protection, restart and fingerprint changes)
 
 ## Phase 16 checklist
@@ -596,9 +608,34 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — Phase 18 Batch A (session 18A, Codex)
+
+- **Status** Written. Gradle sync, Android Studio build and phone verification pending.
+- **Canvas** Translate, TextToPdf and CleanUp. Language selection is manual. The text draft stays in memory and is
+  never written into navigation or work data. Clean up does not predict savings before writing the file.
+- **Decisions** Owner approved ML Kit Translate. Extract and translate text on the device. Use cached models offline
+  and ask before a model download can use mobile data. The translation is exported as plain UTF-8 text.
+- **What was built** The app adds Batch A screens, typed navigation, local draft and translation state, output picker
+  and sharing. The viewer adds Translate to the text selection toolbar using an in-memory draft handle. Core model
+  registers the tools and settings. Core domain supplies the translation contract. Core PDF adds the language model
+  integration, bounded extraction, paginated Text to PDF worker and cleanup worker. App resources provide labels and
+  download consent. The version catalogue pins ML Kit Translate and the app declares network-state access for consent.
+- **Phone test**
+  1. Create a Text to PDF draft long enough for multiple pages. Change paper, font size, margins or orientation and
+     verify the created PDF retains the complete draft in order.
+  2. Clean a disposable PDF with metadata, bookmarks and comments. Verify selected data is removed from the new copy,
+     the original remains readable and unchanged, and form fields and links still work.
+  3. Translate one page, a page range and a small whole PDF. Translate a selection from the viewer as well. Save UTF-8
+     TXT and test Android sharing. Confirm a scanned image without a text layer gets a readable message.
+  4. For an uncached language, decline the mobile data prompt, then download over Wi-Fi. Enable airplane mode and
+     use the same language pair. The saved packs should be sufficient.
+- **Follow-ups** Phase 18 Batch B. Prior phase acceptance remains open pending separate confirmation.
+- **Commit message** `Phase 18 Batch A: Translate, Text to PDF and Clean up (session 18A, Codex)`
+
 ### 2026-12-07 — P17.4 App lock (session 17D, Codex)
 
 - **Status** Written, pending Android Studio build and physical phone verification.
+- **Update 2026-12-07** Owner confirmed the build passed and works on the phone. P17.4 done.
 - **Canvas** Lock and AppLockSettings. Reused the enable and biometric choices, Recents privacy, and four timeout
   choices. Android supplies the credential screen and device security settings in place of a Paperloom keypad and
   app-specific recovery code. The vault continues to use its separate PIN and recovery code.

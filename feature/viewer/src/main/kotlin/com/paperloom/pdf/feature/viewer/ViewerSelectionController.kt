@@ -19,7 +19,8 @@ internal class ViewerSelectionController(
     private val document: PdfDocumentRef,
     private val scope: CoroutineScope,
     private val update: (ViewerTextSelection?) -> Unit,
-    private val effect: (ViewerEffect) -> Unit
+    private val effect: (ViewerEffect) -> Unit,
+    private val stageTranslation: (String) -> String
 ) {
     private var selected: SelectedPdfWords? = null
     private var geometry: ViewerTextSelection? = null
@@ -35,6 +36,10 @@ internal class ViewerSelectionController(
             TextSelectionEvent.Clear -> clear()
             TextSelectionEvent.Copy -> deliver(share = false)
             TextSelectionEvent.Share -> deliver(share = true)
+            TextSelectionEvent.Translate -> selected?.let {
+                effect(ViewerEffect.TranslateSelection(stageTranslation(it.text())))
+                clear()
+            }
             TextSelectionEvent.Highlight -> geometry?.takeIf { it.canHighlight }?.let {
                 effect(ViewerEffect.HighlightSelection(it))
                 clear()

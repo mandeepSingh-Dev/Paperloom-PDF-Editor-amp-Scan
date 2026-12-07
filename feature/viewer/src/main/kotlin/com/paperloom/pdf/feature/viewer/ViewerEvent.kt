@@ -115,6 +115,9 @@ sealed interface ViewerEffect {
     /** Delivers [text] to the clipboard or share sheet according to [share]. Never logs it. */
     class UseSelectedText(val text: String, val share: Boolean) : ViewerEffect
 
+    /** Opens Translate with an opaque in-memory selection handle. */
+    class TranslateSelection(val draftId: String) : ViewerEffect
+
     /** Sends [selection] to Annotate; [passwordId] is its optional in-memory password handle. */
     data class HighlightSelection(
         val selection: ViewerTextSelection,

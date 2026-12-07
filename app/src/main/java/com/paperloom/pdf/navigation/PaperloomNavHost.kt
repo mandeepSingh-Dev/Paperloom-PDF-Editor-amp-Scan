@@ -66,6 +66,11 @@ import com.paperloom.pdf.ads.HomeNativeAd
 import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.applock.AppLockSettingsRoute
 import com.paperloom.pdf.applock.AppLockSettingsScreen
+import com.paperloom.pdf.batch.CleanPdfRoute
+import com.paperloom.pdf.batch.TextPdfRoute
+import com.paperloom.pdf.batch.TranslatePdfRoute
+import com.paperloom.pdf.batch.batchDestinations
+import com.paperloom.pdf.batch.popBatchFlow
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProEntitlement
@@ -306,6 +311,7 @@ fun PaperloomNavHost(
             onAnnotate = { ref, passwordId -> navController.navigateToAnnotate(ref, passwordId) },
             onSign = { ref, passwordId -> navController.navigateToSign(ref, passwordId) },
             onOcr = { ref -> access(ProToolRequest(ToolId.Ocr, listOf(ref), ProToolEntry.Configure)) },
+            onTranslateSelection = { id -> navController.navigate(TranslatePdfRoute(draftId = id)) },
             onHighlightSelection = { ref, effect ->
                 navController.navigateToTextHighlight(
                     ref,
@@ -385,6 +391,7 @@ private fun NavGraphBuilder.toolDestinations(
     pagesToolDestinations(navController, motion, start)
     securityToolDestinations(navController, motion, start)
     createToolDestinations(navController, motion, start)
+    batchDestinations(navController, start)
     pdfConversionScreens(motion, onBack = { navController.popBackStack() }, onStart = start)
     toolConfigureScreen(
         motion = motion,
@@ -400,7 +407,9 @@ private fun NavGraphBuilder.toolDestinations(
                 !navController.popPagesToolFlow() &&
                 !navController.popSecurityToolFlow()
             ) {
-                if (!navController.popOcrFlow() && !navController.popPdfImagesFlow()) navController.popCreateToolFlow()
+                if (!navController.popOcrFlow() && !navController.popPdfImagesFlow() && !navController.popBatchFlow(tool)) {
+                    navController.popCreateToolFlow()
+                }
             }
             if (tool == ToolId.PdfToImages || tool == ToolId.PdfToText) {
                 val destination = (ToolOptions.decode(options) as? ToolOptions.PdfToImages)?.destination
@@ -556,6 +565,10 @@ private fun NavGraphBuilder.createToolDestinations(
  * Since P12.2 it does: Fill & Sign takes one file, so it reaches the picker like Annotate.
  */
 internal fun NavHostController.openTool(tool: ToolId) {
+    if (tool == ToolId.TextToPdf) {
+        navigate(TextPdfRoute)
+        return
+    }
     if (ToolRegistry[tool].minFiles > 0 || !navigateToCreateTool(tool)) {
         navigateToToolPicker(tool)
     }
@@ -582,6 +595,10 @@ internal fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocume
     } else if (tool == ToolId.FormFill && first != null) {
         popToolFlow()
         navigateToFormFill(first)
+    } else if (tool == ToolId.CleanUp && first != null) {
+        navigate(CleanPdfRoute(first.uri))
+    } else if (tool == ToolId.Translate && first != null) {
+        navigate(TranslatePdfRoute(first.uri))
     } else if (tool == ToolId.PdfToImages && first != null) {
         navigateToPdfImages(first)
     } else if (tool == ToolId.Ocr && first != null) {

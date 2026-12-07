@@ -65,3 +65,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 17 (P17.2, 2026-12-07, not build-verified):** Vault settings expose a credential repository and share a process-local session gate with file storage.
 
 - P17.3 adds the session-bound random-access PDF and explicit vault export contracts.
+
+- **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds the local PDF and selection translation contract and TXT export.

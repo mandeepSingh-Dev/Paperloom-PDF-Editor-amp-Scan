@@ -87,6 +87,7 @@ private fun SelectionActionBar(
             }
         }
         SelectionAction(R.string.viewer_selection_share) { onEvent(TextSelectionEvent.Share) }
+        SelectionAction(R.string.viewer_selection_translate) { onEvent(TextSelectionEvent.Translate) }
     }
 }
 
