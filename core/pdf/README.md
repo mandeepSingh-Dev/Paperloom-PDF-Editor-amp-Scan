@@ -101,3 +101,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 
 - **Phase 16 (P16.4, 2026-12-07, not build-verified):** Crop updates visible boxes and uses bounded rasters only for detection. Resize transforms page
   streams and common annotation coordinates while preserving vector content.
+
+- **Phase 16 (P16.5, 2026-12-07, not build-verified):** Document edit worker stamps page bands, edits or removes document Info/XMP, and rewrites embedded outlines.

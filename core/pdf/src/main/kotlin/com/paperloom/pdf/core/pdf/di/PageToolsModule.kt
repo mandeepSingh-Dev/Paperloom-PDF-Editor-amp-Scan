@@ -8,6 +8,7 @@
 package com.paperloom.pdf.core.pdf.di
 
 import com.paperloom.pdf.core.domain.pages.CropBoundsRepository
+import com.paperloom.pdf.core.domain.pages.DocumentEditRepository
 import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.pdf.tools.ExtractProcessor
 import com.paperloom.pdf.core.pdf.tools.MergeProcessor
@@ -15,6 +16,8 @@ import com.paperloom.pdf.core.pdf.tools.OrganizeProcessor
 import com.paperloom.pdf.core.pdf.tools.PageSizingProcessor
 import com.paperloom.pdf.core.pdf.tools.PdfBoxCropBoundsRepository
 import com.paperloom.pdf.core.pdf.tools.SplitProcessor
+import com.paperloom.pdf.core.pdf.tools.documentedit.DocumentEditProcessor
+import com.paperloom.pdf.core.pdf.tools.documentedit.PdfBoxDocumentEditRepository
 import dagger.Binds
 import dagger.Module
 import dagger.hilt.InstallIn
@@ -54,4 +57,13 @@ internal abstract class PageToolsModule {
     /** Crop preview margin detection (P16.4). */
     @Binds
     abstract fun bindCropBoundsRepository(impl: PdfBoxCropBoundsRepository): CropBoundsRepository
+
+    /** Header & footer, Metadata and Bookmarks (P16.5). */
+    @Binds
+    @IntoSet
+    abstract fun bindDocumentEditProcessor(impl: DocumentEditProcessor): ToolProcessor
+
+    /** Metadata and Bookmarks configure snapshots (P16.5). */
+    @Binds
+    abstract fun bindDocumentEditRepository(impl: PdfBoxDocumentEditRepository): DocumentEditRepository
 }

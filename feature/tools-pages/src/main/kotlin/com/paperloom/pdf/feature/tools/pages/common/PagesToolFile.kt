@@ -14,6 +14,7 @@ import com.paperloom.pdf.core.common.result.flatMap
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.pdf.PdfRepository
+import com.paperloom.pdf.core.model.pdf.PageSize
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfPageRequest
 import com.paperloom.pdf.feature.tools.pages.R
@@ -24,13 +25,15 @@ import com.paperloom.pdf.feature.tools.pages.R
  * @property ref the file. Never logged.
  * @property name display name with `.pdf`. User data: never logged.
  * @property sizeBytes size in bytes, or -1 when unknown.
+ * @property firstPageSize the displayed size of the first page when known.
  * @property pageCount pages, at least 1.
  */
 data class PagesToolFile(
     val ref: PdfDocumentRef,
     val name: String,
     val sizeBytes: Long,
-    val pageCount: Int
+    val pageCount: Int,
+    val firstPageSize: PageSize? = null
 ) {
     /** The name without `.pdf`, as the processors use it for output names (`{base}_part1.pdf`). */
     val baseName: String
@@ -75,6 +78,6 @@ suspend fun loadPagesToolFile(
     ref: PdfDocumentRef
 ): AppResult<PagesToolFile> = files.describe(ref).flatMap { entry ->
     pdf.inspect(ref).flatMap { info ->
-        AppResult.Success(PagesToolFile(ref, entry.displayName, entry.sizeBytes, info.pageCount))
+        AppResult.Success(PagesToolFile(ref, entry.displayName, entry.sizeBytes, info.pageCount, info.firstPageSize))
     }
 }

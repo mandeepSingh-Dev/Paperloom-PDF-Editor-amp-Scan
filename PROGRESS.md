@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 16E, Codex):** **P16.5 Header & footer, Metadata and Bookmarks editor written,
+  not build-verified, not committed** (no Gradle sync needed). Build and run the 16E phone checks.
+  Next: **P16.6 PDF to images and PDF to text** in a fresh session after owner verification.
 - **Latest (2026-12-07, session 16D, Codex):** **P16.4 Crop and Resize written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 16D phone checks. Next: **P16.5 Header & footer,
   Metadata and Bookmarks editor** in a fresh session after owner verification.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `f9342c6`. P16.4 done; next is P16.5.
 - **Latest (2026-12-07, session 16C, Codex):** **P16.3 Insert pages written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 16C phone checks. Next: **P16.4 Crop and Resize** in a fresh session
   after owner verification. P15.1 OCR and Phase 15 acceptance remain open.
@@ -321,6 +325,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 16D (Codex): P16.4 Crop and Resize — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 16E (Codex): P16.5 Header & footer, Metadata and Bookmarks editor — written 2026-12-07, not build-verified.
 
 ## Phase 16 checklist
 - [x] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
@@ -332,9 +339,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P16.3 Insert pages
   (Codex, 16C) — written 2026-12-07, not build-verified; verify all four sources and ordering in the saved copy.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P16.4 Crop and Resize
+- [x] P16.4 Crop and Resize
   (Codex, 16D) — written 2026-12-07, not build-verified; verify page scopes, visible bounds and PDF output sizes.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P16.5 Header & footer, Metadata, Bookmarks editor
+  (Codex, 16E) — written 2026-12-07, not build-verified; verify stamped pages, metadata removal and saved outline.
 - [ ] P16.6 PDF to images and PDF to text
 - [ ] Phase 16 "Done when" (printing, Adobe outline, 50-page 300 DPI export)
 
@@ -539,8 +548,49 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P16.5 Header & footer, Metadata and Bookmarks editor (session 16E, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.4 at `f9342c6`.
+- **Canvas:** Used `HeaderFooter.dc.html`, `Metadata.dc.html` and `Bookmarks.dc.html`. The common tool scaffold
+  puts Save in its bottom action area. Metadata uses comma-separated keyword entry. Bookmark moves use explicit
+  Move up/down controls and the Canvas Indent/Outdent actions. Add/Edit accepts any local page number.
+- **Decisions:** Header and footer have six fields with page number, total, date and file name tokens. Standard-font
+  text is selectable. Other glyphs use Android bitmap text fallback. Metadata writes edited Info fields and
+  synchronizes recognized properties in readable XMP. The privacy action removes the document Info and catalog
+  XMP, without removing embedded personal data from page content, attachments or annotations. Bookmarks edit
+  the embedded outline. Existing destinations and actions are reused until the target changes. Deleting one row
+  promotes its descendants. Private text stays in the existing expiring in-memory store; Processing receives
+  only the handle. A draft must be reopened after process death or expiry.
+- **What was built:**
+  - **App:** `PaperloomNavHost.kt` and `README.md` wire the editing route.
+  - **Domain:** `DocumentEditRepository.kt`, `ToolSecretStore.kt` and `README.md` define private snapshot and handoff.
+  - **Model:** `DocumentEdits.kt`, `HeaderTokens.kt`, `ToolOptions.kt`, `ToolRegistry.kt` and `README.md` model drafts,
+    expand stamp tokens and enable the tools.
+  - **PDF:** `PdfBoxOutlineRepository.kt` exposes strict traversal for the writer. `OutlineWriter.kt` rebuilds shape
+    with preserved destinations. `DocumentDetails.kt` and `EditableXmp.kt` handle Info/XMP. `HeaderFooterStamp.kt`
+    stamps bands. `PdfBoxDocumentEditRepository.kt`, `DocumentEditProcessor.kt`, `PageToolsModule.kt` and
+    `README.md` connect the loaders, worker and bindings.
+  - **Pages:** `DocumentEditNavigation.kt`, `ToolsPagesNavigation.kt` and `PagesToolFile.kt` supply routing and preview
+    dimensions. `DocumentEditState.kt`, `DocumentEditViewModel.kt`, `OutlineDraftEdits.kt` and
+    `BookmarkFormEdits.kt` hold edits. `DocumentEditScreen.kt`, `BandsEditor.kt`, `DetailsEditor.kt`,
+    `BookmarksEditor.kt`, `strings.xml` and `README.md` implement the Canvas controls.
+- **Follow-ups:** P16.6 is next after owner verification. P15.1 OCR and Phase 15 acceptance remain open.
+- **Phone test:**
+  1. Open a PDF with upright and rotated pages in Header & footer. Add text in left and right slots and insert
+     page number, total, date and file-name tokens. Apply, Save as, reopen and verify alignment and values on both pages.
+  2. Edit Title, Author and Keywords in Metadata. Save a copy, reopen Metadata on the copy and check the new fields.
+     Use Remove all details for privacy, cancel once, then confirm and export. Verify fields disappear from the
+     resulting copy, the PDF version shows and the original and its pages are intact.
+  3. Open Bookmarks on a PDF with nested entries. Add a bookmark, rename another, change a page target, try moving
+     a branch, indent and outdent, and delete a parent. Verify descendants remain present. Save and open the copy's
+     Viewer outline. Check that the new targets work and existing untouched links still jump correctly.
+  4. Add a first bookmark to a PDF with an empty outline. Verify that an out-of-range page disables Add and a valid
+     page is saved to the resulting PDF outline.
+- **Commit message:** `P16.5: Header & footer, Metadata and Bookmarks editor (session 16E, Codex)`
+
+
 ### 2026-12-07 — P16.4 Crop and Resize (session 16D, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.3 sign-off at `8e3d01c`.
+- **Update 2026-12-07:** Owner confirms build passed and works on the phone. P16.4 done at `f9342c6`; next is P16.5.
 - **Canvas:** `Crop.dc.html` supplies the preview and scope chips; `Resize.dc.html` supplies the file card, preset grid,
   layout mode and margin field. Uses the existing theme, tool scaffold, crop frame and page preview. The Crop preview
   adds Previous and Next; Resize exposes numeric millimetre fields for Custom and margins.

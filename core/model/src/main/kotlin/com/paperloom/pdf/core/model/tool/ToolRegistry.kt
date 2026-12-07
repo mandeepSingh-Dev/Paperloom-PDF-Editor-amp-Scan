@@ -176,11 +176,17 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("page numbers", "numbering")
         ),
-        Tool(ToolId.HeaderFooter, ToolGroup.Edit, keywords = listOf("header", "footer")),
+        Tool(ToolId.HeaderFooter, ToolGroup.Edit, status = ToolStatus.Built, keywords = listOf("header", "footer")),
         Tool(ToolId.Bates, ToolGroup.Edit, isPro = true, keywords = listOf("bates numbering", "legal")),
         Tool(ToolId.AddLink, ToolGroup.Edit, isPro = true, keywords = listOf("add link", "hyperlink", "url")),
-        Tool(ToolId.Metadata, ToolGroup.Edit, keywords = listOf("metadata", "title", "author", "properties")),
-        Tool(ToolId.Bookmarks, ToolGroup.Edit, keywords = listOf("bookmarks", "outline", "table of contents")),
+        Tool(
+            ToolId.Metadata, ToolGroup.Edit, status = ToolStatus.Built,
+            keywords = listOf("metadata", "title", "author", "properties")
+        ),
+        Tool(
+            ToolId.Bookmarks, ToolGroup.Edit, status = ToolStatus.Built,
+            keywords = listOf("bookmarks", "outline", "table of contents")
+        ),
         Tool(ToolId.WordCount, ToolGroup.Edit, keywords = listOf("word count", "characters")),
         Tool(ToolId.DocumentInfo, ToolGroup.Edit, keywords = listOf("document info", "details", "properties"))
     )

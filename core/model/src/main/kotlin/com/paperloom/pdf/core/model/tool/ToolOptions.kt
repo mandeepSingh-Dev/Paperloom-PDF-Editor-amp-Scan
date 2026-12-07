@@ -121,6 +121,18 @@ sealed interface ToolOptions {
     data class Resize(val pageCount: Int, val spec: ResizeSpec) : ToolOptions
 
     /**
+     * A sensitive document edit held in process memory.
+     *
+     * @property draftId opaque handle for the edit payload.
+     */
+    @Serializable
+    @SerialName("document_edit")
+    data class DocumentEdit(val draftId: String) : ToolOptions {
+        /** Hides the draft handle. */
+        override fun toString(): String = "DocumentEdit(<redacted>)"
+    }
+
+    /**
      * Compress (P9.1, Phase 9).
      *
      * @property level how hard images are squeezed ([CompressLevel]).

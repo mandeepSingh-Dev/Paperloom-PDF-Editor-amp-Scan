@@ -102,6 +102,7 @@ import com.paperloom.pdf.feature.tools.create.scanScreen
 import com.paperloom.pdf.feature.tools.ToolResultRoute
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
 import com.paperloom.pdf.feature.tools.navigateToToolConfigure
+import com.paperloom.pdf.feature.tools.pages.documentEditScreen
 import com.paperloom.pdf.feature.tools.pages.extractScreen
 import com.paperloom.pdf.feature.tools.pages.mergeScreen
 import com.paperloom.pdf.feature.tools.pages.navigateToPagesTool
@@ -429,6 +430,7 @@ private fun NavGraphBuilder.pagesToolDestinations(
         onStart = start
     )
     pageSizingScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
+    documentEditScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
     organizeScreen(
         motion = motion,
         onBack = { navController.popBackStack() },

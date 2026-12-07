@@ -13,13 +13,13 @@
  */
 package com.paperloom.pdf.core.domain.tool
 
-/** Short-lived, in-memory store for tool passwords. */
+/** Short-lived in-memory store for passwords and sensitive document edit drafts. */
 interface ToolSecretStore {
 
     /**
      * Keeps [secret] in memory for a while (see the implementation's expiry).
      *
-     * @param secret the password (may be empty). Never logged.
+     * @param secret the password or encoded private draft (may be empty). Never logged.
      * @return a random, unguessable id to put in `ToolOptions` instead of the password.
      */
     fun put(secret: String): String

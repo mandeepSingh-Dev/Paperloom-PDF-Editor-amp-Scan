@@ -232,4 +232,53 @@
         <item quantity="one">Resize %d page</item>
         <item quantity="other">Resize %d pages</item>
     </plurals>
+    <!-- P16.5 Header &amp; footer, Metadata and Bookmarks -->
+    <string name="doc_edit_bands">Header &amp; footer</string>
+    <string name="doc_edit_header">Header</string>
+    <string name="doc_edit_footer">Footer</string>
+    <string name="doc_edit_left">Left</string>
+    <string name="doc_edit_centre">Centre</string>
+    <string name="doc_edit_right">Right</string>
+    <string name="doc_edit_insert">Insert into the selected field</string>
+    <string name="doc_edit_page_token">+ Page no.</string>
+    <string name="doc_edit_total_token">+ Total</string>
+    <string name="doc_edit_date_token">+ Date</string>
+    <string name="doc_edit_file_token">+ File name</string>
+    <string name="doc_edit_preview">First page preview</string>
+    <string name="doc_edit_details">Document details</string>
+    <string name="doc_edit_title_field">Title</string>
+    <string name="doc_edit_author_field">Author</string>
+    <string name="doc_edit_subject_field">Subject</string>
+    <string name="doc_edit_creator_field">Creator</string>
+    <string name="doc_edit_keywords_field">Keywords</string>
+    <string name="doc_edit_keywords_hint">Separate keywords with commas.</string>
+    <string name="doc_edit_created">Created</string>
+    <string name="doc_edit_modified">Modified</string>
+    <string name="doc_edit_version">PDF version</string>
+    <string name="doc_edit_producer">Producer</string>
+    <string name="doc_edit_unavailable">—</string>
+    <string name="doc_edit_remove_details">Remove all details for privacy</string>
+    <string name="doc_edit_remove_body">Create a copy without document properties and embedded document metadata. Page contents are kept.</string>
+    <string name="doc_edit_remove_action">Remove details</string>
+    <string name="doc_edit_bookmarks">Bookmarks</string>
+    <string name="doc_edit_bookmarks_empty">This PDF has no embedded bookmarks.</string>
+    <string name="doc_edit_unnamed">Unnamed bookmark</string>
+    <string name="doc_edit_page_label">Page %1$d</string>
+    <string name="doc_edit_no_page">No local page destination</string>
+    <string name="doc_edit_add_bookmark">Add bookmark</string>
+    <string name="doc_edit_edit_bookmark">Edit bookmark</string>
+    <string name="doc_edit_delete_bookmark">Delete bookmark</string>
+    <string name="doc_edit_bookmark_name">Name</string>
+    <string name="doc_edit_target_page">Goes to page</string>
+    <string name="doc_edit_page_range">Pages 1–%1$d</string>
+    <string name="doc_edit_move_up">Move up</string>
+    <string name="doc_edit_move_down">Move down</string>
+    <string name="doc_edit_indent">Indent</string>
+    <string name="doc_edit_outdent">Outdent</string>
+    <string name="doc_edit_cancel">Cancel</string>
+    <string name="doc_edit_save">Save</string>
+    <plurals name="doc_edit_apply">
+        <item quantity="one">Apply to %d page</item>
+        <item quantity="other">Apply to %d pages</item>
+    </plurals>
 </resources>

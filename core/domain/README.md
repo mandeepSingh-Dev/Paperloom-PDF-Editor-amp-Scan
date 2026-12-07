@@ -55,3 +55,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 16 (P16.2, 2026-12-07, not build-verified):** The signature repository accepts typed and pen signatures in the same library.
 
 - **Phase 16 (P16.4, 2026-12-07, not build-verified):** Crop can request a page's suggested margin bounds through a main-safe preview contract.
+
+- **Phase 16 (P16.5, 2026-12-07, not build-verified):** Metadata and Bookmarks load private PDF snapshots; the private draft handoff uses an opaque handle.

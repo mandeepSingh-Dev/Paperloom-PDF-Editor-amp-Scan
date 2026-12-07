@@ -69,3 +69,5 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
 
 - **Phase 16 (P16.4, 2026-12-07, not build-verified):** Crop previews manual or automatic margins with four page scopes. Resize supports
   six size choices, three content modes and millimetre margins.
+
+- **Phase 16 (P16.5, 2026-12-07, not build-verified):** Added Header & footer preview, PDF Metadata editing and embedded Bookmarks editing.

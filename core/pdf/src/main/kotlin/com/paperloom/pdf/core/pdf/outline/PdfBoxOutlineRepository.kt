@@ -10,6 +10,7 @@ import com.paperloom.pdf.core.domain.file.TempFileManager
 import com.paperloom.pdf.core.domain.viewer.PdfOutlineRepository
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfOutlineEntry
+import com.paperloom.pdf.core.model.tool.OutlineDraftRow
 import com.paperloom.pdf.core.pdf.PdfBoxDocumentLoader
 import com.paperloom.pdf.core.pdf.PdfMemory
 import com.paperloom.pdf.core.pdf.error.pdfCatching
@@ -47,7 +48,17 @@ internal class PdfBoxOutlineRepository @Inject constructor(
         }
 }
 
-private suspend fun PDDocument.readOutline(): List<PdfOutlineEntry> {
+private suspend fun PDDocument.readOutline(): List<PdfOutlineEntry> =
+    outlineNodes(strict = false).orEmpty().map { PdfOutlineEntry(it.row.title, it.row.depth, it.row.page) }
+
+/**
+ * Walks this PDF's outline in reading order. Strict readers get null on truncation or cyclic links
+ * so an editor cannot accidentally save only part of a tree.
+ *
+ * @param strict whether the complete tree is required.
+ * @return live nodes with their snapshot rows, or null when strict traversal cannot finish.
+ */
+internal suspend fun PDDocument.outlineNodes(strict: Boolean): List<OutlineNode>? {
     val first = documentCatalog.documentOutline?.firstChild ?: return emptyList()
     val pageIndices = IdentityHashMap<COSDictionary, Int>()
     val coroutine = currentCoroutineContext()
@@ -58,19 +69,33 @@ private suspend fun PDDocument.readOutline(): List<PdfOutlineEntry> {
 
     val pending = ArrayDeque<Pair<PDOutlineItem, Int>>()
     val visited = IdentityHashMap<COSDictionary, Unit>()
-    val sections = mutableListOf<PdfOutlineEntry>()
+    val sections = mutableListOf<OutlineNode>()
     pending.addLast(first to 0)
     while (pending.isNotEmpty() && sections.size < Limits.MAX_ITEMS) {
         coroutine.ensureActive()
         val (item, depth) = pending.removeLast()
         // Linked outline dictionaries may repeat or point to an ancestor in malformed PDFs.
-        if (visited.put(item.cosObject, Unit) != null) continue
-        sections += PdfOutlineEntry(item.title.orEmpty(), depth, item.localPage(this, pageIndices))
+        if (visited.put(item.cosObject, Unit) != null) {
+            if (strict) return null
+            continue
+        }
+        val row = OutlineDraftRow(sections.size, item.title.orEmpty(), depth, item.localPage(this, pageIndices))
+        sections += OutlineNode(item, row)
         item.nextSibling?.let { pending.addLast(it to depth) }
-        if (depth < Limits.MAX_DEPTH) item.firstChild?.let { pending.addLast(it to depth + 1) }
+        val child = item.firstChild
+        if (depth == Limits.MAX_DEPTH && child != null && strict) return null
+        if (depth < Limits.MAX_DEPTH && child != null) pending.addLast(child to depth + 1)
     }
-    return sections
+    return if (strict && pending.isNotEmpty()) null else sections
 }
+
+/**
+ * Live PDF outline item paired with the immutable row shown in the editor.
+ *
+ * @property item original node, including any exact destination, action or styling.
+ * @property row editable snapshot.
+ */
+internal class OutlineNode(val item: PDOutlineItem, val row: OutlineDraftRow)
 
 private fun PDOutlineItem.localPage(pdf: PDDocument, indices: Map<COSDictionary, Int>): Int? =
     try {
