@@ -116,3 +116,5 @@ setup when exercising a published consent message.
 - **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds the Batch A tool screens, navigation, draft state and translation output actions.
 
 - **Phase 18 (Batch B, 2026-12-07, not build-verified):** Adds four Tools screens and routes, grayscale previews and image selection.
+
+- **Phase 18 (Batch C, 2026-12-07, not build-verified):** Adds Pro configuration for certificate signing, permissions, Bates, N-up and drag-to-place PDF links.

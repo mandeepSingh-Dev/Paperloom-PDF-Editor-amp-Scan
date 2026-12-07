@@ -36,7 +36,10 @@ object ToolRegistry {
             ToolId.Resize, ToolGroup.Organize, status = ToolStatus.Built,
             keywords = listOf("resize", "page size", "a4", "letter")
         ),
-        Tool(ToolId.Nup, ToolGroup.Organize, isPro = true, keywords = listOf("n-up", "pages per sheet")),
+        Tool(
+            ToolId.Nup, ToolGroup.Organize, accepts = AcceptedFiles.NotEncrypted,
+            status = ToolStatus.Built, isPro = true, keywords = listOf("n-up", "pages per sheet")
+        ),
         Tool(ToolId.InsertPages, ToolGroup.Organize, keywords = listOf("insert pages", "add pages", "blank page")),
         // Merge & Split
         Tool(
@@ -89,13 +92,13 @@ object ToolRegistry {
         Tool(
             ToolId.DigitalSignature,
             ToolGroup.SecurityOptimize,
-            isPro = true,
+            accepts = AcceptedFiles.NotEncrypted, status = ToolStatus.Built, isPro = true,
             keywords = listOf("digital id", "digital signature", "certificate")
         ),
         Tool(
             ToolId.Permissions,
             ToolGroup.SecurityOptimize,
-            isPro = true,
+            accepts = AcceptedFiles.NotEncrypted, status = ToolStatus.Built, isPro = true,
             keywords = listOf("permissions", "restrict")
         ),
         Tool(ToolId.Grayscale, ToolGroup.SecurityOptimize, accepts = AcceptedFiles.NotEncrypted, status = ToolStatus.Built, keywords = listOf("grayscale", "black and white")),
@@ -192,8 +195,14 @@ object ToolRegistry {
             keywords = listOf("page numbers", "numbering")
         ),
         Tool(ToolId.HeaderFooter, ToolGroup.Edit, status = ToolStatus.Built, keywords = listOf("header", "footer")),
-        Tool(ToolId.Bates, ToolGroup.Edit, isPro = true, keywords = listOf("bates numbering", "legal")),
-        Tool(ToolId.AddLink, ToolGroup.Edit, isPro = true, keywords = listOf("add link", "hyperlink", "url")),
+        Tool(
+            ToolId.Bates, ToolGroup.Edit, accepts = AcceptedFiles.NotEncrypted, maxFiles = MAX_MERGE_FILES,
+            status = ToolStatus.Built, isPro = true, keywords = listOf("bates numbering", "legal")
+        ),
+        Tool(
+            ToolId.AddLink, ToolGroup.Edit, accepts = AcceptedFiles.NotEncrypted,
+            status = ToolStatus.Built, isPro = true, keywords = listOf("add link", "hyperlink", "url")
+        ),
         Tool(
             ToolId.Metadata, ToolGroup.Edit, status = ToolStatus.Built,
             keywords = listOf("metadata", "title", "author", "properties")

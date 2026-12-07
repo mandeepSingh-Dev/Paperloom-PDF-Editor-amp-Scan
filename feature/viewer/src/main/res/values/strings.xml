@@ -145,6 +145,6 @@
     <string name="viewer_link_check">Check the address before you sign in or pay.</string>
     <string name="viewer_link_open">Open link</string>
     <string name="viewer_link_copy">Copy link</string>
-    <string name="viewer_link_unsupported">Paperloom can only open standard web links from a PDF.</string>
+    <string name="viewer_link_unsupported">Paperloom opens standard web and single-recipient email links from a PDF.</string>
     <string name="viewer_link_unavailable">Unable to open or copy this link.</string>
 </resources>

@@ -4,8 +4,12 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 18C, Codex):** Phase 18 Batch C written, not build-verified, not committed.
+  No Gradle sync needed. Run the build, phone checks, and Adobe signature-panel check. Next is Phase 18 Batch D.
+
 - **Latest (2026-12-07, session 18B, Codex):** Phase 18 Batch B written, not build-verified, not committed.
   No Gradle sync needed. Run the Batch B build and phone checks. Next is Phase 18 Batch C after owner sign-off.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `f0497be`. Batch B done.
 
 - **Latest (2026-12-07, session 18A, Codex):** Phase 18 Batch A written, not build-verified, not committed.
   Sync Gradle for ML Kit Translate. Next is Phase 18 Batch B after owner sign-off.
@@ -373,13 +377,18 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 - 18B (Codex): Phase 18 Batch B, Extract images, Grayscale, Word count and Document info — written
   2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+- 18C (Codex): Phase 18 Batch C, five Pro tools — written 2026-12-07, not build-verified.
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
   (Codex, 18A) — written 2026-12-07, not build-verified. Gradle sync and phone checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] Batch B Extract images, Grayscale, Word count and Document info
+- [x] Batch B Extract images, Grayscale, Word count and Document info
   (Codex, 18B) — written 2026-12-07, not build-verified. Phone checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
+- [ ] Batch C Digital signature, Permissions, Bates numbering, N-up and Add link
+  (Codex, 18C) — written 2026-12-07, not build-verified. Phone and Adobe signature-panel checks owed.
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -618,9 +627,37 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — Phase 18 Batch C (session 18C, Codex)
+
+- **Status** Written. Android Studio build, physical phone checks and Adobe signature-panel verification pending.
+- **Canvas** DigitalSign, Permissions, Bates, Nup and AddLink. Certificate, appearance and details controls are on one
+  scrollable screen. Certificate identities are picked from local .p12/.pfx files with an optional first-page stamp.
+  The app creates standard detached CMS signatures without a timestamping service. Existing Pro access checks apply.
+- **What was built** App screens and typed navigation for all five tools. Core model includes worker settings and
+  stable Pro registrations. Core domain provides certificate inspection. Core PDF uses the Bouncy Castle version already
+  bundled with PDFBox for RSA/EC signing, applies AES owner permissions, stamps Bates numbers across ordered files,
+  imposes vector pages onto A4 landscape sheets and places clipped, rotation-aware link annotations.
+  Viewer confirms single-recipient email links before opening an Android email app.
+- **Decisions** PDF copies use separate output files. Owner passwords, certificate credentials, Bates affixes and link
+  destinations pass to workers as process-memory handles. N-up uses page content and leaves interactive annotations
+  and forms off the imposed sheets. The certificate authority's trust status is independent of the PDF byte check.
+- **Phone test**
+  1. With Pro, import a valid test .p12 or .pfx. Try a wrong password, then the right one. Sign a PDF and open the
+     output in Adobe Acrobat. Inspect the signature panel for integrity and the expected certificate.
+  2. Apply permissions with an owner password. Open the copy without an open password and check Document Properties >
+     Security in a reader that enforces PDF permissions. Compare printing and copying with the selected settings.
+  3. Select two PDFs for Bates and verify the second copy continues the sequence. Turn continuation off and verify
+     that each copy restarts at the same number. Check the stamps on rotated pages.
+  4. Create N-up sheets, compare across-first and down-first order, and test 2, 4, 6 and 9 pages per sheet.
+  5. Draw link rectangles on an ordinary and rotated page. Test web, internal page and email links and their
+     appearances. Verify the source files remain unchanged.
+- **Follow-ups** Phase 18 Batch D. Owner still needs to confirm the signature in Adobe's signature panel.
+- **Commit message** `Phase 18 Batch C: Pro signing and PDF editing tools (session 18C, Codex)`
+
 ### 2026-12-07 — Phase 18 Batch B (session 18B, Codex)
 
 - **Status** Written. Android Studio build and phone verification pending. No new dependencies.
+- **Update 2026-12-07** Owner confirmed the build passed and works on the phone. Batch B done.
 - **Canvas** ExtractImages, Grayscale, WordCount and DocInfo. Extract images opens the existing export result to save
   to Pictures, a folder or ZIP. Thumbnails are bounded. Word count offers all pages and custom ranges. Document info
   labels dimensions as first-page dimensions, and counts image placements rather than unique image objects.

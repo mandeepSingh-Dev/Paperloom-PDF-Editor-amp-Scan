@@ -15,7 +15,7 @@ import android.os.PersistableBundle
 /** @return whether copying or opening the confirmed link succeeded. */
 internal fun runViewerLinkAction(context: Context, effect: ViewerMoreEffect.Link): Boolean {
     val address = effect.link.address
-    if (validatedWebLink(address) == null) return false
+    val safe = validatedViewerLink(address) ?: return false
     return try {
         if (effect.copy) {
             val clipboard = context.getSystemService(ClipboardManager::class.java)
@@ -26,7 +26,10 @@ internal fun runViewerLinkAction(context: Context, effect: ViewerMoreEffect.Link
             clipboard?.setPrimaryClip(clip)
             clipboard != null
         } else {
-            context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(address)).addCategory(Intent.CATEGORY_BROWSABLE))
+            val uri = Uri.parse(safe.address)
+            val intent = if (safe.email) Intent(Intent.ACTION_SENDTO, uri)
+            else Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE)
+            context.startActivity(intent)
             true
         }
     } catch (_: ActivityNotFoundException) {

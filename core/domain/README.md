@@ -69,3 +69,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds the local PDF and selection translation contract and TXT export.
 
 - **Phase 18 (Batch B, 2026-12-07, not build-verified):** Defines the read-only image inventory, word counts and document content reports.
+
+- **Phase 18 (Batch C, 2026-12-07, not build-verified):** Defines on-device signing certificate inspection.

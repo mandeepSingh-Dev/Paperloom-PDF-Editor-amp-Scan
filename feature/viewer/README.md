@@ -62,3 +62,5 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens text search results on the supplied page while ordinary opens restore reading position.
 
 - **Phase 18 (Batch A, 2026-12-07, not build-verified):** Adds on-device translation as a viewer selection action using an in-memory handle.
+
+- **Phase 18 (Batch C, 2026-12-07, not build-verified):** Opens confirmed single-recipient email links in Android.

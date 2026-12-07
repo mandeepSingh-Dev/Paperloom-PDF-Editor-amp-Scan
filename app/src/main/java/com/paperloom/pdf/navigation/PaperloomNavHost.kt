@@ -70,9 +70,12 @@ import com.paperloom.pdf.batch.CleanPdfRoute
 import com.paperloom.pdf.batch.TextPdfRoute
 import com.paperloom.pdf.batch.TranslatePdfRoute
 import com.paperloom.pdf.batch.batchBDestinations
+import com.paperloom.pdf.batch.batchCDestinations
 import com.paperloom.pdf.batch.batchDestinations
 import com.paperloom.pdf.batch.navigateToBatchB
+import com.paperloom.pdf.batch.navigateToBatchC
 import com.paperloom.pdf.batch.popBatchBFlow
+import com.paperloom.pdf.batch.popBatchCFlow
 import com.paperloom.pdf.batch.popBatchFlow
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
@@ -397,6 +400,7 @@ private fun NavGraphBuilder.toolDestinations(
     createToolDestinations(navController, motion, start)
     batchDestinations(navController, start)
     batchBDestinations(navController, start, entitlement)
+    batchCDestinations(navController, start)
     pdfConversionScreens(motion, onBack = { navController.popBackStack() }, onStart = start)
     toolConfigureScreen(
         motion = motion,
@@ -412,11 +416,7 @@ private fun NavGraphBuilder.toolDestinations(
                 !navController.popPagesToolFlow() &&
                 !navController.popSecurityToolFlow()
             ) {
-                if (!navController.popOcrFlow() && !navController.popPdfImagesFlow() &&
-                    !navController.popBatchFlow(tool) && !navController.popBatchBFlow(tool)
-                ) {
-                    navController.popCreateToolFlow()
-                }
+                navController.popSpecialToolFlow(tool)
             }
             if (tool == ToolId.ExtractImages) {
                 navController.navigateToPdfConversionResult(tool, outputs, ImageExportTarget.Gallery)
@@ -567,6 +567,12 @@ private fun NavGraphBuilder.createToolDestinations(
     )
 }
 
+private fun NavHostController.popSpecialToolFlow(tool: ToolId) {
+    val removed = popOcrFlow() || popPdfImagesFlow() || popBatchFlow(tool) ||
+        popBatchBFlow(tool) || popBatchCFlow(tool)
+    if (!removed) popCreateToolFlow()
+}
+
 /**
  * Opens [tool] from Home, the Create sheet or the Tools hub: tools without files (Phase 10) go
  * straight to their screen, every other tool to the file picker. Fill & Sign (P12.1) opens its
@@ -593,7 +599,7 @@ internal fun NavHostController.openTool(tool: ToolId) {
  */
 internal fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocumentRef>) {
     val first = files.firstOrNull()
-    if (navigateToBatchB(tool, first)) return
+    if (navigateToBatchB(tool, first) || navigateToBatchC(tool, files)) return
     if (tool == ToolId.Annotate && first != null) {
         popToolFlow()
         navigateToAnnotate(first)

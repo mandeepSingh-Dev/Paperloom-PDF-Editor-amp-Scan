@@ -13,6 +13,7 @@ import com.paperloom.pdf.core.domain.viewer.PdfLinkRepository
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfLink
 import com.paperloom.pdf.core.model.pdf.PdfLinkTarget
+import com.paperloom.pdf.core.model.tool.PdfLinkAddress
 import com.paperloom.pdf.core.model.tool.ToolId
 import java.io.OutputStream
 import java.net.URI
@@ -43,8 +44,8 @@ sealed interface ViewerMoreEvent : ViewerEvent {
     class SaveTo(val destination: PdfDocumentRef) : ViewerMoreEvent
 }
 
-/** A validated HTTP or HTTPS [address]. Kept out of diagnostics. */
-class ViewerWebLink internal constructor(val address: String)
+/** A confirmed web or single-recipient email link kept out of diagnostics. */
+class ViewerWebLink internal constructor(val address: String, val email: Boolean = false)
 
 /** Platform actions emitted by More and the link sheet. */
 sealed interface ViewerMoreEffect : ViewerEffect {
@@ -122,4 +123,21 @@ internal fun validatedWebLink(address: String): ViewerWebLink? = try {
     } else null
 } catch (_: URISyntaxException) {
     null
+}
+
+/** Allows validated web links and single-recipient email links without address headers. */
+internal fun validatedViewerLink(address: String): ViewerWebLink? {
+    validatedWebLink(address)?.let { return it }
+    return try {
+        val uri = URI(address)
+        val recipient = uri.schemeSpecificPart
+        if (uri.scheme.equals("mailto", true) && uri.fragment == null && recipient != null &&
+            PdfLinkAddress.isEmail(recipient)) {
+            ViewerWebLink(URI("mailto", recipient, null).toASCIIString(), email = true)
+        } else {
+            null
+        }
+    } catch (_: URISyntaxException) {
+        null
+    }
 }

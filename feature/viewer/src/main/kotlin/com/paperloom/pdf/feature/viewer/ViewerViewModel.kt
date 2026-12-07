@@ -355,7 +355,7 @@ class ViewerViewModel @Inject constructor(
                     scheduleSave()
                 }
                 is PdfLinkTarget.Web -> {
-                    val safe = validatedWebLink(target.address)
+                    val safe = validatedViewerLink(target.address)
                     if (safe == null) unavailableLink() else setState { copy(webLink = safe) }
                 }
                 PdfLinkTarget.Unsupported -> unavailableLink()

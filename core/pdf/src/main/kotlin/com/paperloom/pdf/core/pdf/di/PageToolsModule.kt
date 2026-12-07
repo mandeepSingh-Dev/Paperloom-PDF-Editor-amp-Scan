@@ -11,6 +11,7 @@ import com.paperloom.pdf.core.domain.pages.CropBoundsRepository
 import com.paperloom.pdf.core.domain.pages.DocumentEditRepository
 import com.paperloom.pdf.core.domain.tool.BatchPdfInspection
 import com.paperloom.pdf.core.domain.tool.PdfTranslation
+import com.paperloom.pdf.core.domain.tool.SigningCertificates
 import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.pdf.tools.ExtractProcessor
 import com.paperloom.pdf.core.pdf.tools.MergeProcessor
@@ -23,6 +24,8 @@ import com.paperloom.pdf.core.pdf.tools.batch.MlKitPdfTranslation
 import com.paperloom.pdf.core.pdf.tools.batch.TextPdfProcessor
 import com.paperloom.pdf.core.pdf.tools.batchb.BatchBProcessor
 import com.paperloom.pdf.core.pdf.tools.batchb.PdfBoxBatchInspection
+import com.paperloom.pdf.core.pdf.tools.batchc.BatchCProcessor
+import com.paperloom.pdf.core.pdf.tools.batchc.Pkcs12Certificates
 import com.paperloom.pdf.core.pdf.tools.conversion.PdfConversionProcessor
 import com.paperloom.pdf.core.pdf.tools.documentedit.DocumentEditProcessor
 import com.paperloom.pdf.core.pdf.tools.documentedit.PdfBoxDocumentEditRepository
@@ -102,4 +105,13 @@ internal abstract class PageToolsModule {
     /** Read-only PDF inventory and statistics. */
     @Binds
     abstract fun bindBatchPdfInspection(impl: PdfBoxBatchInspection): BatchPdfInspection
+
+    /** Phase 18 Pro workers. */
+    @Binds
+    @IntoSet
+    abstract fun bindBatchCProcessor(impl: BatchCProcessor): ToolProcessor
+
+    /** On-device PKCS#12 identity inspection. */
+    @Binds
+    abstract fun bindSigningCertificates(impl: Pkcs12Certificates): SigningCertificates
 }

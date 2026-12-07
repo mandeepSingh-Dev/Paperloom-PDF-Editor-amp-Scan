@@ -66,6 +66,67 @@ sealed interface ToolOptions {
     @SerialName("grayscale")
     data class Grayscale(val script: OcrScript? = null) : ToolOptions
 
+    /** PDF action limits protected by an owner password in process memory. */
+    @Serializable
+    @SerialName("permissions")
+    data class Permissions(
+        val ownerId: String,
+        val print: Boolean,
+        val highQualityPrint: Boolean,
+        val copy: Boolean,
+        val edit: Boolean,
+        val comments: Boolean,
+        val forms: Boolean
+    ) : ToolOptions {
+        override fun toString(): String = "Permissions(<redacted>)"
+    }
+
+    /** Sequential Bates stamps. The affixes are held behind in-memory handles. */
+    @Serializable
+    @SerialName("bates")
+    data class Bates(
+        val prefixId: String,
+        val suffixId: String,
+        val start: Long,
+        val digits: Int,
+        val position: PageNumberPosition,
+        val continueAcross: Boolean
+    ) : ToolOptions {
+        override fun toString(): String = "Bates(<redacted>)"
+    }
+
+    /** A4 page imposition settings. */
+    @Serializable
+    @SerialName("nup")
+    data class Nup(val perSheet: Int, val border: Boolean, val downFirst: Boolean) : ToolOptions
+
+    /** Links use upright page fractions and an in-memory destination handle. */
+    @Serializable
+    @SerialName("add_link")
+    data class AddLink(
+        val page: Int,
+        val bounds: CropRect,
+        val kind: LinkKind,
+        val look: LinkLook,
+        val targetId: String
+    ) : ToolOptions {
+        override fun toString(): String = "AddLink(<redacted>)"
+    }
+
+    /** Signs with a local certificate. Private inputs stay in the in-memory store. */
+    @Serializable
+    @SerialName("digital_signature")
+    data class DigitalSignature(
+        val certificateId: String,
+        val passwordId: String,
+        val aliasId: String,
+        val reasonId: String,
+        val locationId: String,
+        val visible: Boolean
+    ) : ToolOptions {
+        override fun toString(): String = "DigitalSignature(<redacted>)"
+    }
+
     /** No settings (Copy PDF, and every tool until its own configure screen exists). */
     @Serializable
     @SerialName("none")
