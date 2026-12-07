@@ -89,6 +89,9 @@ fun NavController.navigateToPagesTool(tool: ToolId, files: List<PdfDocumentRef>)
 
     ToolId.Organize -> files.firstOrNull()?.let { navigate(OrganizeRoute(it.uri)) } != null
 
+    ToolId.Crop, ToolId.Resize ->
+        files.firstOrNull()?.let { navigate(PageSizingRoute(tool.key, it.uri)) } != null
+
     else -> false
 }
 
@@ -102,7 +105,8 @@ fun NavController.popPagesToolFlow(): Boolean =
     popBackStack<MergeRoute>(inclusive = true) ||
         popBackStack<ExtractRoute>(inclusive = true) ||
         popBackStack<SplitRoute>(inclusive = true) ||
-        popBackStack<OrganizeRoute>(inclusive = true)
+        popBackStack<OrganizeRoute>(inclusive = true) ||
+        popBackStack<PageSizingRoute>(inclusive = true)
 
 /**
  * Adds the Merge destination (slides like every stack screen; draws edge to edge).

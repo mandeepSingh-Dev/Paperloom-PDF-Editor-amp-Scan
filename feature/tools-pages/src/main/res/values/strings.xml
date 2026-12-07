@@ -190,4 +190,46 @@
     <string name="insert_pdf_action">Choose PDF</string>
     <string name="insert_images_action">Choose images</string>
     <string name="insert_images_limit">Choose up to %1$d images.</string>
+    <!-- P16.4 Crop and Resize -->
+    <string name="sizing_crop_title">Crop pages</string>
+    <string name="sizing_resize_title">Resize pages</string>
+    <string name="sizing_page_of">Page %1$d of %2$d</string>
+    <string name="sizing_previous">Previous</string>
+    <string name="sizing_next">Next</string>
+    <string name="sizing_reset">Reset</string>
+    <string name="sizing_auto_detect">Auto-detect margins</string>
+    <string name="sizing_auto_active">Margins will be detected separately on each selected page.</string>
+    <string name="sizing_apply_to">Apply to</string>
+    <string name="sizing_current">This page</string>
+    <string name="sizing_all">All pages</string>
+    <string name="sizing_odd">Odd</string>
+    <string name="sizing_even">Even</string>
+    <string name="sizing_crop_frame">Crop area, %1$d%% wide and %2$d%% tall</string>
+    <string name="sizing_change">Change</string>
+    <string name="sizing_mixed_sizes">%1$s · mixed sizes</string>
+    <string name="sizing_new_size">New page size</string>
+    <string name="sizing_a4">A4</string>
+    <string name="sizing_letter">Letter</string>
+    <string name="sizing_legal">Legal</string>
+    <string name="sizing_a5">A5</string>
+    <string name="sizing_a3">A3</string>
+    <string name="sizing_custom">Custom</string>
+    <string name="sizing_custom_hint">Set width and height</string>
+    <string name="sizing_dimensions_mm">%1$d × %2$d mm</string>
+    <string name="sizing_content">Content</string>
+    <string name="sizing_fit">Fit to page</string>
+    <string name="sizing_stretch">Stretch</string>
+    <string name="sizing_keep">Keep size</string>
+    <string name="sizing_width">Width (mm)</string>
+    <string name="sizing_height">Height (mm)</string>
+    <string name="sizing_margin">Margins (mm)</string>
+    <string name="sizing_resize_invalid">Enter dimensions from 10 to 2000 mm and margins smaller than half each side.</string>
+    <plurals name="sizing_crop_count">
+        <item quantity="one">Crop %d page</item>
+        <item quantity="other">Crop %d pages</item>
+    </plurals>
+    <plurals name="sizing_resize_count">
+        <item quantity="one">Resize %d page</item>
+        <item quantity="other">Resize %d pages</item>
+    </plurals>
 </resources>

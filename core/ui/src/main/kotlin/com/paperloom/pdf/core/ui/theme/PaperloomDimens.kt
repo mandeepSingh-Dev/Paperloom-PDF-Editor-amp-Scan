@@ -353,6 +353,9 @@ object PaperloomSizes {
     /** The ✕ on a picture tile (canvas: 28; the touch target is still 48). */
     val imageTileRemove = 28.dp
 
+    /** Maximum height of the Crop tool's upright page preview. */
+    val cropPreviewHeight = 260.dp
+
     /** A corner handle of the crop frame (drawn size). */
     val cropHandle = 16.dp
 

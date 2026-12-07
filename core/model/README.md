@@ -70,3 +70,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
   Stroke-only signatures retain their existing serialized format.
 
 - **Phase 16 (P16.3, 2026-12-07, not build-verified):** Insert pages jobs carry an organizer order, slot and source kind; files use input refs.
+
+- **Phase 16 (P16.4, 2026-12-07, not build-verified):** Crop scope and resize settings serialize through the existing tool options.

@@ -7,10 +7,13 @@
  */
 package com.paperloom.pdf.core.pdf.di
 
+import com.paperloom.pdf.core.domain.pages.CropBoundsRepository
 import com.paperloom.pdf.core.domain.tool.ToolProcessor
 import com.paperloom.pdf.core.pdf.tools.ExtractProcessor
 import com.paperloom.pdf.core.pdf.tools.MergeProcessor
 import com.paperloom.pdf.core.pdf.tools.OrganizeProcessor
+import com.paperloom.pdf.core.pdf.tools.PageSizingProcessor
+import com.paperloom.pdf.core.pdf.tools.PdfBoxCropBoundsRepository
 import com.paperloom.pdf.core.pdf.tools.SplitProcessor
 import dagger.Binds
 import dagger.Module
@@ -42,4 +45,13 @@ internal abstract class PageToolsModule {
     @Binds
     @IntoSet
     abstract fun bindOrganizeProcessor(impl: OrganizeProcessor): ToolProcessor
+
+    /** Crop and Resize (P16.4). */
+    @Binds
+    @IntoSet
+    abstract fun bindPageSizingProcessor(impl: PageSizingProcessor): ToolProcessor
+
+    /** Crop preview margin detection (P16.4). */
+    @Binds
+    abstract fun bindCropBoundsRepository(impl: PdfBoxCropBoundsRepository): CropBoundsRepository
 }

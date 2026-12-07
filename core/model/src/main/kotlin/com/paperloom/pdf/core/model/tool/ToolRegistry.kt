@@ -28,8 +28,14 @@ object ToolRegistry {
             keywords = listOf("organize pages", "reorder", "delete pages")
         ),
         Tool(ToolId.Rotate, ToolGroup.Organize, keywords = listOf("rotate", "turn")),
-        Tool(ToolId.Crop, ToolGroup.Organize, isPro = true, keywords = listOf("crop", "margins", "trim")),
-        Tool(ToolId.Resize, ToolGroup.Organize, keywords = listOf("resize", "page size", "a4", "letter")),
+        Tool(
+            ToolId.Crop, ToolGroup.Organize, isPro = true, status = ToolStatus.Built,
+            keywords = listOf("crop", "margins", "trim")
+        ),
+        Tool(
+            ToolId.Resize, ToolGroup.Organize, status = ToolStatus.Built,
+            keywords = listOf("resize", "page size", "a4", "letter")
+        ),
         Tool(ToolId.Nup, ToolGroup.Organize, isPro = true, keywords = listOf("n-up", "pages per sheet")),
         Tool(ToolId.InsertPages, ToolGroup.Organize, keywords = listOf("insert pages", "add pages", "blank page")),
         // Merge & Split

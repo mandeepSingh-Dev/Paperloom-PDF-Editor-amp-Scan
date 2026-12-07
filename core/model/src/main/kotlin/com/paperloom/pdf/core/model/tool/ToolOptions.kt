@@ -93,6 +93,34 @@ sealed interface ToolOptions {
     data class InsertPages(val order: Organize, val at: Int, val source: InsertPageSource) : ToolOptions
 
     /**
+     * CropBox change for selected pages; the page contents are retained.
+     *
+     * @property pageCount expected count for staleness checks.
+     * @property previewPage zero-based anchor for the current-page scope.
+     * @property scope pages to crop.
+     * @property crop manual bounds in upright page fractions.
+     * @property autoDetect whether to detect margins independently on each target page.
+     */
+    @Serializable
+    @SerialName("crop")
+    data class Crop(
+        val pageCount: Int,
+        val previewPage: Int,
+        val scope: CropPageScope,
+        val crop: CropRect,
+        val autoDetect: Boolean
+    ) : ToolOptions
+
+    /**
+     * Resize every page to [spec] with the configured content placement.
+     *
+     * @property pageCount expected count for staleness checks.
+     */
+    @Serializable
+    @SerialName("resize")
+    data class Resize(val pageCount: Int, val spec: ResizeSpec) : ToolOptions
+
+    /**
      * Compress (P9.1, Phase 9).
      *
      * @property level how hard images are squeezed ([CompressLevel]).

@@ -70,3 +70,5 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 - **Phase 15 (P15.4, 2026-12-06, not build-verified):** Maps Material surface roles to Paperloom colours and adds full-screen dialog icon contrast.
 
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Lets the shared FileRow highlight a matched filename.
+
+- **Phase 16 (P16.4, 2026-12-07, not build-verified):** The Crop screen reuses the page preview and crop frame with a bounded preview-height token.

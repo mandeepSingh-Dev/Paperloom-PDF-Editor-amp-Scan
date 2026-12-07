@@ -98,3 +98,6 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 16 (P16.1, 2026-12-06, not build-verified):** Reads embedded annotation metadata and writes standard, dynamic and custom stamp appearances.
 
 - **Phase 16 (P16.3, 2026-12-07, not build-verified):** Organizer insertion uses PageOps, converting photos and scans to a job-private PDF first.
+
+- **Phase 16 (P16.4, 2026-12-07, not build-verified):** Crop updates visible boxes and uses bounded rasters only for detection. Resize transforms page
+  streams and common annotation coordinates while preserving vector content.

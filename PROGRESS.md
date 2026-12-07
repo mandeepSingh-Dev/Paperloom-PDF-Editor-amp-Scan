@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 16D, Codex):** **P16.4 Crop and Resize written, not build-verified,
+  not committed** (no Gradle sync needed). Build and run the 16D phone checks. Next: **P16.5 Header & footer,
+  Metadata and Bookmarks editor** in a fresh session after owner verification.
 - **Latest (2026-12-07, session 16C, Codex):** **P16.3 Insert pages written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 16C phone checks. Next: **P16.4 Crop and Resize** in a fresh session
   after owner verification. P15.1 OCR and Phase 15 acceptance remain open.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `8e3d01c`. P16.3 done; next is P16.4.
 - **Latest (2026-12-07, session 16B, Codex):** **P16.2 Type signature written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 16B phone checks. Next: **P16.3 Insert pages** in a fresh session
   after owner verification. P15.1 and Phase 15 acceptance remain open.
@@ -314,6 +318,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 16C (Codex): P16.3 Insert pages — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 16D (Codex): P16.4 Crop and Resize — written 2026-12-07, not build-verified.
 
 ## Phase 16 checklist
 - [x] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
@@ -322,9 +329,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P16.2 Type signature
   (Codex, 16B) — written 2026-12-07, not build-verified; library reload, placement and PDF export phone checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P16.3 Insert pages
+- [x] P16.3 Insert pages
   (Codex, 16C) — written 2026-12-07, not build-verified; verify all four sources and ordering in the saved copy.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P16.4 Crop and Resize
+  (Codex, 16D) — written 2026-12-07, not build-verified; verify page scopes, visible bounds and PDF output sizes.
 - [ ] P16.5 Header & footer, Metadata, Bookmarks editor
 - [ ] P16.6 PDF to images and PDF to text
 - [ ] Phase 16 "Done when" (printing, Adobe outline, 50-page 300 DPI export)
@@ -530,9 +539,47 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P16.4 Crop and Resize (session 16D, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.3 sign-off at `8e3d01c`.
+- **Canvas:** `Crop.dc.html` supplies the preview and scope chips; `Resize.dc.html` supplies the file card, preset grid,
+  layout mode and margin field. Uses the existing theme, tool scaffold, crop frame and page preview. The Crop preview
+  adds Previous and Next; Resize exposes numeric millimetre fields for Custom and margins.
+- **Decisions:** Crop updates only the target CropBoxes. Auto-detect finds non-white foreground in a low-resolution
+  preview and repeats per target page during Processing. A blank page keeps its current box. Crop is still Pro.
+  Resize centres existing vector content, clips to the old visible area and the new margins, and keeps page rotation.
+  Keep size clips overflow when the output interior is smaller. Annotation rectangles and common point arrays follow
+  the resize transform; internal destination coordinates are retained as stored.
+- **What was built:**
+  - **App:** `PaperloomNavHost.kt` registers the configure destination; `README.md` records routing.
+  - **Model:** `PageSizing.kt` defines PDF sizing choices and validation; `ToolOptions.kt` serializes jobs;
+    `ToolRegistry.kt` enables Crop/Resize; `README.md` documents the models.
+  - **Domain:** `CropBoundsRepository.kt` and `README.md` define the main-safe margin preview contract.
+  - **PDF:** `PageMarginDetector.kt` implements the shared preview and worker detector; `PageSizingProcessor.kt`
+    routes the jobs; `PageBoxTransforms.kt` crops or resizes page boxes and wraps content; `ResizeAnnotations.kt`
+    moves annotation geometry; `PageToolsModule.kt` binds the worker and repository; `README.md` documents the flow.
+  - **UI:** `PaperloomDimens.kt` adds the Crop preview height token; `README.md` records reuse of the existing kit.
+  - **Pages:** `PageSizingNavigation.kt` and `ToolsPagesNavigation.kt` register picker routing. `PageSizingState.kt`
+    and `PageSizingViewModel.kt` hold drafts and detection. `PageSizingScreen.kt`, `CropControls.kt` and
+    `ResizeControls.kt` render both screens. `strings.xml` and `README.md` document the controls.
+- **Follow-ups:** P16.5 is next after verification. P15.1 OCR and Phase 15 acceptance remain open; Phase 14 is deferred.
+- **Phone test:**
+  1. Open Tools → Crop with a multi-page PDF containing a rotated page. Preview that page, drag a corner and
+     choose This page. Save a copy and verify only that page's visible area changed and the crop matches the preview.
+  2. Open a PDF with different white margins and a blank page. Tap Auto-detect margins and choose Odd. Verify
+     the preview frame moves, the export fits the content on odd pages, even pages stay the same, and a targeted
+     blank page keeps its bounds. Try Reset before exporting to return to the whole page.
+  3. Open Tools → Resize and choose A4 with Fit to page and 10 mm margins. Verify the output page size, centered
+     content and selectable text on portrait and rotated pages.
+  4. Try a Custom width/height with Stretch, then Keep size on a smaller sheet. Verify the image fills the
+     inner area in Stretch, Keep size clips overflow, and an oversized margin disables Resize. Check an existing
+     link or note still aligns with the content after Resize.
+- **Commit message:** `P16.4: Crop and Resize (session 16D, Codex)`
+
+
 ### 2026-12-07 — P16.3 Insert pages (session 16C, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.2 verification at
   `46b85d2`.
+- **Update 2026-12-07:** Owner confirms build passed and works on the phone. P16.3 done at `8e3d01c`; next is P16.4.
 - **Canvas:** `InsertPages.dc.html` supplies the Where choices, page stepper, four source tiles, and primary action.
   The sheet opens over the loaded Organizer grid from More. PDF and image choices open Android pickers.
 - **Decisions:** Page numbers refer to the current Organizer order, including pending rotations and moves.
