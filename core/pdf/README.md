@@ -105,3 +105,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 16 (P16.5, 2026-12-07, not build-verified):** Document edit worker stamps page bands, edits or removes document Info/XMP, and rewrites embedded outlines.
 
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** PDF conversion writes a page-at-a-time raster ZIP or plain and page-marked UTF-8 text results.
+
+- P17.3 adds in-memory vault previews with a private Android proxy file descriptor.

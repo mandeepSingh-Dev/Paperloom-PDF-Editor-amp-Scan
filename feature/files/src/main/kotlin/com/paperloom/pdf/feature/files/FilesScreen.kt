@@ -106,6 +106,7 @@ fun FilesScreen(
     modifier: Modifier = Modifier,
     onOpenAnnotate: (PdfDocumentRef) -> Unit = {},
     onOpenFillSign: (PdfDocumentRef) -> Unit = {},
+    onOpenVault: (PdfDocumentRef) -> Unit = {},
     viewModel: FilesViewModel = hiltViewModel(),
     onOpenMerge: (List<PdfDocumentRef>) -> Unit = {},
     onOpenSearch: () -> Unit = {}
@@ -175,6 +176,7 @@ fun FilesScreen(
 
             // P12.2, same as above: the latest lambda.
             is FilesEffect.OpenFillSign -> onOpenFillSign(effect.ref)
+            is FilesEffect.OpenVault -> onOpenVault(effect.ref)
 
             is FilesEffect.Share -> sharePdf(context, effect.uri) { message ->
                 scope.launch { snackbarHostState.showSnackbar(message) }

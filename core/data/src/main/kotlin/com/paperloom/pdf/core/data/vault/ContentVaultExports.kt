@@ -42,29 +42,33 @@ internal class ContentVaultExports @Inject constructor(
     private val session: VaultAccessSession
 ) : VaultExports {
     /** Stages [id] then copies to the granted [destination], removing incomplete outputs on failure. */
-    override suspend fun export(id: UUID, destination: PdfDocumentRef): AppResult<Unit> =
-        withContext(dispatchers.io) {
-            val ticket = session.ticket()
-            var complete = false
-            try {
-                runCatchingApp(WriteThrowableMapper) {
-                    val temp = java.io.File.createTempFile("vault-stage-", ".tmp", context.cacheDir)
-                    try {
-                        RandomAccessFile(temp, "rw").use { scratch ->
-                            // Unlink before decryption so a process death cannot leave a named plaintext file.
-                            if (!temp.delete()) throw IOException("Cannot unlink private staging")
-                            vault.copyTo(id, RandomAccessSink(scratch)).flatMap {
-                                copyVerified(scratch, destination, ticket).also { complete = it is AppResult.Success }
-                            }
-                        }
-                    } finally {
-                        temp.delete()
-                    }
-                }.flatMap { it }
-            } finally {
-                if (!complete) withContext(NonCancellable) { discard(destination) }
+    override suspend fun export(id: UUID, destination: PdfDocumentRef): AppResult<Unit> {
+        var complete = false
+        try {
+            return withContext(dispatchers.io) {
+                val ticket = session.ticket()
+                stageExport(id, destination, ticket).also { complete = it is AppResult.Success }
             }
+        } finally {
+            if (!complete) withContext(NonCancellable) { discard(destination) }
         }
+    }
+
+    private suspend fun stageExport(id: UUID, destination: PdfDocumentRef, ticket: Long): AppResult<Unit> =
+        runCatchingApp(WriteThrowableMapper) {
+            val temp = java.io.File.createTempFile("vault-stage-", ".tmp", context.cacheDir)
+            try {
+                RandomAccessFile(temp, "rw").use { scratch ->
+                    // Unlink before decryption so a process death cannot leave a named plaintext file.
+                    if (!temp.delete()) throw IOException("Cannot unlink private staging")
+                    vault.copyTo(id, RandomAccessSink(scratch)).flatMap {
+                        copyVerified(scratch, destination, ticket)
+                    }
+                }
+            } finally {
+                temp.delete()
+            }
+        }.flatMap { it }
 
     /** Removes a newly created [destination] after cancellation or an incomplete write. */
     override suspend fun discard(destination: PdfDocumentRef) {

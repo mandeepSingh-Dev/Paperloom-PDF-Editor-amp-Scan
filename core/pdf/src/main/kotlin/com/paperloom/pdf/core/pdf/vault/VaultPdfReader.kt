@@ -45,15 +45,17 @@ class VaultPdfReader @Inject constructor(
     suspend fun open(id: UUID): AppResult<VaultPdfSession> = withContext(dispatchers.io) {
         vault.openDocument(id).flatMap { source ->
             runCatchingApp {
-                val service = context.getSystemService(StorageManager::class.java)
-                    ?: throw IOException("PDF descriptor unavailable")
-                val thread = HandlerThread("vault-pdf-io").apply { start() }
+                val thread = HandlerThread("vault-pdf-io")
                 var descriptor: ParcelFileDescriptor? = null
                 try {
-                    descriptor = service.openProxyFileDescriptor(
+                    val service = context.getSystemService(StorageManager::class.java)
+                        ?: throw IOException("PDF descriptor unavailable")
+                    thread.start()
+                    val opened = service.openProxyFileDescriptor(
                         ParcelFileDescriptor.MODE_READ_ONLY, VaultDescriptor(source), Handler(thread.looper)
                     )
-                    val renderer = PdfRenderer(descriptor)
+                    descriptor = opened
+                    val renderer = PdfRenderer(opened)
                     VaultPdfSession(renderer, source, thread, dispatchers)
                 } catch (error: Throwable) {
                     runCatching { descriptor?.close() }
@@ -96,7 +98,7 @@ class VaultPdfSession internal constructor(
         gate.withLock {
             runCatchingApp {
                 check(!closed)
-                source.size  // Fails closed even if PdfRenderer could render a page from its own cache.
+                check(source.size > 0) // Fail closed even when PdfRenderer already cached the page.
                 renderer.openPage(index).use { page ->
                     val scale = minOf(MAX_WIDTH / page.width, MAX_HEIGHT / page.height)
                     val width = (page.width * scale).toInt().coerceAtLeast(1)
@@ -105,7 +107,7 @@ class VaultPdfSession internal constructor(
                     try {
                         bitmap.eraseColor(Color.WHITE)
                         page.render(bitmap, null, null, PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY)
-                        source.size
+                        check(source.size > 0)
                         bitmap
                     } catch (error: Throwable) {
                         bitmap.recycle()
@@ -117,7 +119,7 @@ class VaultPdfSession internal constructor(
     }
 
     /** Closes the proxy, its byte source and the dedicated callback thread. */
-    suspend fun close() = withContext(dispatchers.io) {
+    suspend fun close(): Unit = withContext(dispatchers.io) {
         gate.withLock {
             if (!closed) {
                 closed = true

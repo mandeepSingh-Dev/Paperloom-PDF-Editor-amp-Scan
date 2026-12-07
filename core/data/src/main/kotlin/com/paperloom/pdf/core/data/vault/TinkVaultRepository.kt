@@ -119,7 +119,7 @@ internal class TinkVaultRepository @Inject constructor(
         val ticket = session.ticket()
         val cipher = requireCipher(ticket)
         openSeekableVaultDocument(record(id), id, cipher) {
-            if (!session.isUnlocked || session.ticket() != ticket) throw IOException("Vault reader locked")
+            if (!session.permits(ticket)) throw IOException("Vault reader locked")
         }
     }
 
@@ -166,7 +166,7 @@ internal class TinkVaultRepository @Inject constructor(
 
     /** Rejects locked access and streams started by earlier sessions. */
     private fun requireSession(ticket: Long) {
-        if (!session.isUnlocked || session.ticket() != ticket) throw VaultAccessLocked()
+        if (!session.permits(ticket)) throw VaultAccessLocked()
     }
 
     /** Reads the private directory; an unreadable directory is never treated as empty. */

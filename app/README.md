@@ -107,3 +107,5 @@ setup when exercising a published consent message.
 - **Phase 17 (P17.1, 2026-12-07, not build-verified):** Settings → Private vault prepares and verifies encrypted storage; file actions are wired in P17.3.
 
 - **Phase 17 (P17.2, 2026-12-07, not build-verified):** Settings opens the protected vault PIN, biometric and recovery flow.
+
+- P17.3 adds the authenticated Vault workspace, picker and chooser actions, and inactivity locking.

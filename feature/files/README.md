@@ -26,3 +26,5 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - **Phase 15 (P15.8, 2026-12-06, not build-verified):** Adds multi-select actions, sort and filter, folder navigation, moves and file details.
 
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Adds global search for accessible filenames and built tools, with optional PDF text snippets.
+
+- P17.3 routes the existing Vault action to the authenticated copy or move flow.

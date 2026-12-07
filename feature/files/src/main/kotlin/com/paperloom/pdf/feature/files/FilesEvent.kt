@@ -106,6 +106,11 @@ sealed interface FilesEffect {
     /** Open [ref] in Fill & Sign to place a signature (P12.2, the actions sheet's "Fill & sign" row). */
     data class OpenFillSign(val ref: PdfDocumentRef) : FilesEffect
 
+    /** Opens the authenticated Vault import flow. */
+    data class OpenVault(val ref: PdfDocumentRef) : FilesEffect {
+        override fun toString(): String = "OpenVault(<redacted>)"
+    }
+
     /** Open the system share sheet for [uri] (a PDF other apps may read). */
     data class Share(val uri: String) : FilesEffect
 

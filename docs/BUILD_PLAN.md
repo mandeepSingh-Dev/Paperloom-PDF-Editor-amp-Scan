@@ -786,6 +786,8 @@ Done when: cropped/resized pages print correctly; bookmarks show in Adobe's outl
 - P17.2 Set PIN + biometrics, growing cooldown, recovery code shown once — *Canvas:* `SetPin`
   *As built (17B, 2026-12-07, not build-verified):* Vault credentials, strong biometrics and persistent retry waits.
 - P17.3 Vault screen (add/move/copy, open, move out, share with warning, `FLAG_SECURE`, auto-lock) — *Canvas:* `Vault`
+  *As built (17C, 2026-12-07, pending owner verification)* Authenticated vault workspace, session-bound PDF previews,
+  Android-mediated transfers, confirmed sharing, screenshot protection and one-minute inactivity locking.
 - P17.4 App lock (timeouts, hide content in Recents, lock screen from Splash) — *Canvas:* `Lock`, `AppLockSettings`
 
 Done when: vault files unreadable via file manager/USB; recovery code restores access; screenshots show a blank vault; works after reboot and after a new fingerprint is added. **UI must state clearly that losing both PIN and recovery code means the files can't be recovered.**

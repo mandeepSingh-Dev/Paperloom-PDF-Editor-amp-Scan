@@ -4,6 +4,8 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 17C, Codex):** P17.3 Vault screen and document access written, not
+  build-verified, not committed. Run the 17C phone checks. Next is P17.4 App lock after owner verification.
 - **Latest (2026-12-07, session 17B, Codex):** **P17.2 PIN, biometrics, cooldowns and recovery code written,
   not build-verified, not committed** (no Gradle sync needed). Run the 17B phone checks. Next: **P17.3 Vault screen
   and document access** in a fresh session after owner verification. Phase 16 and Phase 15 acceptance remain open.
@@ -351,6 +353,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 17B (Codex): P17.2 PIN, biometrics, cooldowns and recovery code — written 2026-12-07, not build-verified.
+- 17C (Codex): P17.3 Vault screen and document access written 2026-12-07, pending owner verification.
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 ## Phase 17 checklist
@@ -361,6 +364,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   (Codex, 17B) — written 2026-12-07, not build-verified; PIN, biometric, retry and recovery checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P17.3 Vault screen and document access
+  (Codex, 17C) — written 2026-12-07, not build-verified.
 - [ ] P17.4 App lock
 - [ ] Phase 17 "Done when" (file isolation, recovery, screenshot protection, restart and fingerprint changes)
 
@@ -585,6 +589,28 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-07 — P17.3 Vault screen and document access (session 17C, Codex)
+
+- **Status** Written, pending Android Studio build and physical phone verification.
+- **Design** Vault Canvas. The workspace uses the app top bar, vault summary and file actions with a separate
+  security page for the existing credential controls.
+- **What was built** Settings opens the authenticated workspace. Pro can add copies via the Android picker or
+  copy and move a PDF from Files. In-vault preview uses a seekable encrypted source and in-memory page rendering.
+  Move out saves to an Android-selected destination before removing the encrypted source. Share requires a warning and
+  uses a short-lived FileProvider copy. Existing entries remain accessible if Pro expires.
+- **Deviations from the Canvas** Android provides the document picker and any original-deletion consent. The reader
+  uses previous and next page controls. Backgrounding locks immediately except while a vault-owned picker or consent
+  dialog is pending, when the one-minute inactivity limit still applies. Password-protected PDFs require external
+  opening after export or share.
+- **Phone test steps**
+  1. Unlock in Settings. Copy PDFs with Add files and verify originals remain. From Files try Copy and Move to vault.
+  2. With a source that requires system consent, decline deletion and verify both copies remain.
+  3. Open a multi-page copy, change pages, try a screenshot, and verify the normal viewer history is unchanged.
+  4. Cancel the Move out picker and verify the encrypted copy remains. Retry, save, and open the output.
+  5. Cancel the share warning, then confirm it and open the shared PDF with a local target.
+  6. Verify Lock now, regular backgrounding and one minute of inactivity require authentication again.
+- **Commit message** `P17.3: Vault screen and document access (session 17C, Codex)`
 
 ### 2026-12-07 — P17.2 PIN, biometrics, cooldowns and recovery code (session 17B, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P17.1 sign-off at `3cf132f`.

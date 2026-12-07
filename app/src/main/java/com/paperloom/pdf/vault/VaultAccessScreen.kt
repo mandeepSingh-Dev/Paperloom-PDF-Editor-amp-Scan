@@ -9,6 +9,7 @@ import android.content.ContextWrapper
 import android.view.WindowManager
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,9 +26,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -48,9 +53,11 @@ import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import kotlinx.coroutines.delay
 
-/** The Settings route opens setup or unlock without carrying any secret navigation arguments. */
+/** Opens vault access with an optional shared-storage PDF to import after authentication. */
 @kotlinx.serialization.Serializable
-internal data object VaultAccessRoute
+internal data class VaultAccessRoute(val sourceUri: String? = null) {
+    override fun toString(): String = "VaultAccessRoute(<redacted>)"
+}
 
 /**
  * Presents setup, unlock and recovery using the private in-memory ViewModel.
@@ -59,17 +66,53 @@ internal data object VaultAccessRoute
  * @param viewModel holds the keypad and authentication state.
  */
 @Composable
-internal fun VaultAccessScreen(onBack: () -> Unit, viewModel: VaultAccessViewModel = hiltViewModel()) {
+internal fun VaultAccessScreen(
+    sourceUri: String?,
+    canImport: Boolean,
+    onOpenPro: () -> Unit,
+    onBack: () -> Unit,
+    viewModel: VaultAccessViewModel = hiltViewModel(),
+    workspace: VaultWorkspaceViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val activity = context.findActivity()
     val canPrompt = remember(context) { context.canPromptForVaultBiometrics() }
-    val exit = {
+    val workspaceState by workspace.state.collectAsStateWithLifecycle()
+    val preview by workspace.preview.state.collectAsStateWithLifecycle()
+    val launchers = rememberVaultLaunchers(workspace)
+    val unlocked = state.stage == VaultStage.Unlocked
+    var security by remember { mutableStateOf(false) }
+    val lock = {
         viewModel.lock()
-        onBack()
+        workspace.clear()
+        security = false
     }
-    SecureVaultWindow(activity, onStop = viewModel::lock)
+    val exit: () -> Unit = {
+        when {
+            preview != null -> workspace.preview.closePreview()
+            unlocked && security -> security = false
+            else -> {
+                lock()
+                onBack()
+            }
+        }
+    }
+    SecureVaultWindow(
+        activity,
+        onStop = { if (!workspace.hasSystemRequest() || workspace.expired()) lock() },
+        onStart = { if (workspace.expired()) lock() }
+    )
     BackHandler(onBack = exit)
+    LaunchedEffect(unlocked) {
+        if (unlocked) {
+            workspace.activate()
+            while (!workspace.expired()) delay(COUNTDOWN_TICK)
+            lock()
+        } else {
+            workspace.clear()
+        }
+    }
     val waiting = state.status.retryAfterSeconds > 0 || state.status.recoveryRetryAfterSeconds > 0
     LaunchedEffect(waiting) {
         if (waiting) {
@@ -80,14 +123,33 @@ internal fun VaultAccessScreen(onBack: () -> Unit, viewModel: VaultAccessViewMod
         }
     }
     state.biometric?.let { VaultBiometricPrompt(it, viewModel::onEvent) }
-    VaultAccessContent(state = state, canPrompt = canPrompt, onEvent = viewModel::onEvent, onBack = exit)
+    Box(Modifier.fillMaxSize().pointerInput(workspace) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                if (event.changes.any { it.pressed }) workspace.touch()
+            }
+        }
+    }) {
+        if (unlocked && !security) {
+            VaultWorkspaceScreen(
+                workspaceState, preview, workspace, launchers, sourceUri, canImport, onOpenPro,
+                onBack = exit, onLock = lock, onSecurity = { security = true }
+            )
+        } else {
+            VaultAccessContent(state, canPrompt, onEvent = { event ->
+                if (event == VaultAccessEvent.Lock) lock() else viewModel.onEvent(event)
+            }, onBack = exit)
+        }
+    }
 }
 
 /** Adds screenshot protection and locks when the app goes to the background. */
 @Composable
-private fun SecureVaultWindow(activity: Activity?, onStop: () -> Unit) {
+private fun SecureVaultWindow(activity: Activity?, onStop: () -> Unit, onStart: () -> Unit) {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val currentOnStop by rememberUpdatedState(onStop)
+    val currentOnStart by rememberUpdatedState(onStart)
     DisposableEffect(activity, lifecycle) {
         val window = activity?.window
         val secure = WindowManager.LayoutParams.FLAG_SECURE
@@ -95,6 +157,7 @@ private fun SecureVaultWindow(activity: Activity?, onStop: () -> Unit) {
         if (!originallySecure) window?.addFlags(secure)
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_STOP && activity?.isChangingConfigurations != true) currentOnStop()
+            if (event == Lifecycle.Event.ON_START) currentOnStart()
         }
         lifecycle.addObserver(observer)
         onDispose {
@@ -155,7 +218,7 @@ private fun VaultStage.title(): Int = when (this) {
     VaultStage.RecoveryInput -> R.string.vault_access_recover
     VaultStage.RecoveryDisplay -> R.string.vault_code_title
     VaultStage.OfferBiometric -> R.string.vault_bio_title
-    VaultStage.Unlocked -> R.string.vault_access_unlocked
+    VaultStage.Unlocked -> R.string.vault_security_title
 }
 
 /** Shows code entry and independent recovery cooldown feedback. */
@@ -213,7 +276,7 @@ private fun BiometricChoices(state: VaultAccessState, canPrompt: Boolean, onEven
             modifier = Modifier.fillMaxWidth()
         )
     } else {
-        Text(stringResource(R.string.vault_access_files_later))
+        Text(stringResource(R.string.vault_security_help))
         if (state.managesCredentials) SecondaryButton(
             text = stringResource(R.string.vault_code_replace),
             onClick = { onEvent(VaultAccessEvent.ReplaceCode) },

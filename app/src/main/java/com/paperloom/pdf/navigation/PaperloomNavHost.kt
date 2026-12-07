@@ -58,6 +58,7 @@ import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
+import androidx.navigation.toRoute
 import com.paperloom.pdf.R
 import com.paperloom.pdf.about.AboutScreen
 import com.paperloom.pdf.ads.AdConsent
@@ -244,6 +245,10 @@ fun PaperloomNavHost(
                 modifier = padded,
                 onOpenAnnotate = { ref -> navController.navigateToAnnotate(ref) },
                 onOpenFillSign = { ref -> navController.navigateToSign(ref) },
+                onOpenVault = { ref ->
+                    if (ownership.isPro) navController.navigate(VaultAccessRoute(ref.uri))
+                    else navController.openProPaywall()
+                },
                 onOpenMerge = { refs -> access(ProToolRequest(ToolId.Merge, refs, ProToolEntry.Configure)) },
                 onOpenSearch = { navController.navigateToGlobalSearch() }
             )
@@ -255,11 +260,18 @@ fun PaperloomNavHost(
             onOpenTool = openTool
         )
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
-        composable<VaultAccessRoute> { VaultAccessScreen(onBack = { navController.popBackStack() }) }
+        composable<VaultAccessRoute> { entry ->
+            VaultAccessScreen(
+                sourceUri = entry.toRoute<VaultAccessRoute>().sourceUri,
+                canImport = ownership.isPro,
+                onOpenPro = { navController.openProPaywall() },
+                onBack = { navController.popBackStack() }
+            )
+        }
         composable<SettingsRoute> {
             SettingsScreen(
                 onAbout = { navController.navigate(SettingsAboutRoute) },
-                onOpenVault = { navController.navigate(VaultAccessRoute) },
+                onOpenVault = { navController.navigate(VaultAccessRoute()) },
                 onOpenPro = { navController.openProPaywall() },
                 isPro = ownership.isPro,
                 modifier = padded,

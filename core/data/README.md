@@ -44,3 +44,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
 
 - **Phase 17 (P17.2, 2026-12-07, not build-verified):** Vault credentials are encrypted and committed atomically. PIN and recovery retries persist across
   restarts; biometrics prove access with an Android Keystore auth-per-use key.
+
+- P17.3 adds seekable ciphertext reading and authenticated staging for explicit exports.
