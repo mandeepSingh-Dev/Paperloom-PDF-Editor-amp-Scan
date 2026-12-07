@@ -204,7 +204,7 @@ fun NavGraphBuilder.toolConfigureScreen(
  */
 fun NavGraphBuilder.toolProcessingScreen(
     motion: PaperloomMotion,
-    onFinished: (tool: ToolId, inputs: List<PdfDocumentRef>, outputs: List<PdfDocumentRef>) -> Unit,
+    onFinished: (tool: ToolId, inputs: List<PdfDocumentRef>, outputs: List<PdfDocumentRef>, options: String?) -> Unit,
     onLeave: () -> Unit,
     onChangeFiles: (ToolId, List<PdfDocumentRef>) -> Unit
 ) {
@@ -215,9 +215,10 @@ fun NavGraphBuilder.toolProcessingScreen(
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) { entry ->
         // The inputs come from the route itself, so ProcessingScreen's own callback stays as it was.
-        val inputs = entry.toRoute<ToolProcessingRoute>().documentUris.map(::PdfDocumentRef)
+        val route = entry.toRoute<ToolProcessingRoute>()
+        val inputs = route.documentUris.map(::PdfDocumentRef)
         ProcessingScreen(
-            onFinished = { tool, outputs -> onFinished(tool, inputs, outputs) },
+            onFinished = { tool, outputs -> onFinished(tool, inputs, outputs, route.options) },
             onLeave = onLeave,
             onChangeFiles = onChangeFiles
         )

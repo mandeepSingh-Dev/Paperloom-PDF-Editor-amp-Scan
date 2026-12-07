@@ -97,22 +97,18 @@ class ToolOutputStore @Inject constructor(
     }
 
     /**
-     * A valid `.pdf` name, or a neutral fallback when the tool's suggestion isn't allowed. A `.zip`
-     * name (Split's "one ZIP" output, session 8A) is checked with the same PDF name rules and keeps
-     * its `.zip` extension.
+     * Validates the display name using the PDF naming rules while retaining supported archive and text suffixes.
      */
     private fun cleanName(raw: String): String {
-        if (!raw.endsWith(ZIP_EXTENSION, ignoreCase = true)) {
-            return FileNameValidator.normalizePdfName(raw).getOrNull() ?: FALLBACK_NAME
-        }
-        val asPdf = raw.dropLast(ZIP_EXTENSION.length) + FileNameValidator.PDF_EXTENSION
+        val extension = preservedExtension(raw)
+        val asPdf = if (extension == null) raw else raw.dropLast(extension.length) + FileNameValidator.PDF_EXTENSION
         val cleaned = FileNameValidator.normalizePdfName(asPdf).getOrNull() ?: FALLBACK_NAME
-        return cleaned.removeSuffix(FileNameValidator.PDF_EXTENSION) + ZIP_EXTENSION
+        return if (extension == null) cleaned else cleaned.removeSuffix(FileNameValidator.PDF_EXTENSION) + extension
     }
 
     /** [name], or "name (2).pdf", "name (3).pdf" … when already in [used]. Adds the result to [used]. */
     private fun uniqueName(name: String, used: MutableSet<String>): String {
-        val extension = if (name.endsWith(ZIP_EXTENSION)) ZIP_EXTENSION else FileNameValidator.PDF_EXTENSION
+        val extension = preservedExtension(name) ?: FileNameValidator.PDF_EXTENSION
         val base = name.removeSuffix(extension)
         var candidate = name
         var counter = 2
@@ -121,6 +117,13 @@ class ToolOutputStore @Inject constructor(
             counter++
         }
         return candidate
+    }
+
+    /** Non-PDF formats produced by built-in processors that retain their own extension. */
+    private fun preservedExtension(raw: String): String? = when {
+        raw.endsWith(ZIP_EXTENSION, ignoreCase = true) -> ZIP_EXTENSION
+        raw.endsWith(TEXT_EXTENSION, ignoreCase = true) -> TEXT_EXTENSION
+        else -> null
     }
 
     /** Defaults. */
@@ -133,8 +136,9 @@ class ToolOutputStore @Inject constructor(
 
         const val FALLBACK_NAME = "document.pdf"
 
-        /** Extension of Split's ZIP output; every other output is a PDF. */
+        /** Extensions retained for archives and exported text. */
         const val ZIP_EXTENSION = ".zip"
+        const val TEXT_EXTENSION = ".txt"
         const val TAG = "ToolOutputs"
     }
 }

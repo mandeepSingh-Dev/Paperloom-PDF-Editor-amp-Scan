@@ -27,3 +27,5 @@ Background processing for tools (P7.5): the "process" step of pick → configure
 
 - **Status update (2026-12-04):** P7.5 build-verified and run on a phone 2026-12-03; the Phase 8 tool-options
   additions build-verified and run on the owner's phone 2026-12-04.
+
+- **Phase 16 (P16.6, 2026-12-07, not build-verified):** The output store preserves TXT in addition to ZIP and PDF for the conversion results.

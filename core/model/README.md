@@ -74,3 +74,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **Phase 16 (P16.4, 2026-12-07, not build-verified):** Crop scope and resize settings serialize through the existing tool options.
 
 - **Phase 16 (P16.5, 2026-12-07, not build-verified):** Document edit drafts model six page slots, metadata fields and original/proposed outline rows.
+
+- **Phase 16 (P16.6, 2026-12-07, not build-verified):** PDF raster settings define image encoding, DPI and the preferred Result export location.

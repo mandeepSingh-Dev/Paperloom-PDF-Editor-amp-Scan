@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 16F, Codex):** **P16.6 PDF to images and PDF to text written, not build-verified,
+  not committed** (no Gradle sync needed). Run the 16F phone checks and Phase 16 acceptance. Next: **P17.1 Encrypted
+  storage** in a fresh session after sign-off. Phase 15 acceptance and P15.1 OCR verification remain open.
 - **Latest (2026-12-07, session 16E, Codex):** **P16.5 Header & footer, Metadata and Bookmarks editor written,
   not build-verified, not committed** (no Gradle sync needed). Build and run the 16E phone checks.
   Next: **P16.6 PDF to images and PDF to text** in a fresh session after owner verification.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `f7e4909`. P16.5 done; next is P16.6.
 - **Latest (2026-12-07, session 16D, Codex):** **P16.4 Crop and Resize written, not build-verified,
   not committed** (no Gradle sync needed). Build and run the 16D phone checks. Next: **P16.5 Header & footer,
   Metadata and Bookmarks editor** in a fresh session after owner verification.
@@ -328,6 +332,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 16E (Codex): P16.5 Header & footer, Metadata and Bookmarks editor — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 16F (Codex): P16.6 PDF to images and PDF to text — written 2026-12-07, not build-verified.
 
 ## Phase 16 checklist
 - [x] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
@@ -342,9 +349,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P16.4 Crop and Resize
   (Codex, 16D) — written 2026-12-07, not build-verified; verify page scopes, visible bounds and PDF output sizes.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P16.5 Header & footer, Metadata, Bookmarks editor
+- [x] P16.5 Header & footer, Metadata, Bookmarks editor
   (Codex, 16E) — written 2026-12-07, not build-verified; verify stamped pages, metadata removal and saved outline.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P16.6 PDF to images and PDF to text
+  (Codex, 16F) — written 2026-12-07, not build-verified; verify all save destinations and both text variants.
 - [ ] Phase 16 "Done when" (printing, Adobe outline, 50-page 300 DPI export)
 
 ## Phase 15 checklist
@@ -548,8 +557,45 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P16.6 PDF to images and PDF to text (session 16F, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.5 at `f7e4909`.
+- **Canvas:** `PdfToImages.dc.html` supplies format, lossy quality, resolution, preferred destination and estimate.
+  `PdfToTxt.dc.html` supplies a bounded monospace preview, page-break choice and Copy, Share and Save actions.
+  The configured destination becomes the primary Save action on Result after conversion completes.
+- **Decisions:** The image worker renders one page at a time, recycles each bitmap and writes directly to a ZIP
+  so result navigation stays small. DPI controls pixel dimensions. Gallery and Folder unpack through storage IO
+  after the user presses Save on Result. The Android 9 Gallery path uses the existing storage permission.
+  Text extracts selectable content to UTF-8 with or without visible numbered separators; image-only documents
+  need OCR. Large previews are shortened, and saving/sharing use the complete file.
+- **What was built:**
+  - **App:** `PaperloomNavHost.kt`, `README.md` wire image settings and specialized conversion Result destinations.
+  - **Model:** `PdfConversion.kt`, `ToolOptions.kt`, `ToolRegistry.kt` and `README.md` add formats, DPI and tool options.
+  - **Domain:** `PdfConversionFiles.kt` and `README.md` define the bounded text reader and image publishing contract.
+  - **Data:** `ContentPdfConversionFiles.kt`, `ImageArchivePublisher.kt`, `DataModule.kt` and `README.md` implement
+    Result reads and MediaStore or folder publishing with cleanup on failure.
+  - **PDF:** `PdfConversionProcessor.kt`, `ImageArchiveWriter.kt`, `PdfTextWriter.kt`, `PageToolsModule.kt` and
+    `README.md` implement PDF permission checks, raster ZIP conversion and streaming text extraction.
+  - **Work:** `ToolOutputStore.kt` and `README.md` retain TXT suffixes alongside ZIP and PDF outputs.
+  - **Tools:** `ToolsNavigation.kt` and `README.md` pass configure options to the app on successful Processing.
+  - **Create:** `PdfConversionNavigation.kt`, `PdfImagesScreen.kt`, `PdfImagesState.kt`, `PdfImagesViewModel.kt`,
+    `ConversionResultScreen.kt`, `ConversionResultViewModel.kt`, `strings.xml` and `README.md` implement both tools.
+- **Follow-ups:** P17.1 Encrypted storage is next after the Phase 16 gate. P15.1 OCR and Phase 15 acceptance are open.
+- **Phone test:**
+  1. Convert portrait and rotated pages to JPG at 150 DPI. Save to Gallery and check the image count, readable
+     orientation and order. Try PNG to a chosen folder, then WebP as a ZIP. Check suffixes and extract the ZIP.
+  2. Extract a multi-page PDF with selectable text. Toggle page breaks, then Copy, Share and Save. Verify the
+     selected variant is used. Try an image-only PDF and confirm the screen points to OCR.
+- **Phase 16 "Done when":**
+  1. Print or use print preview on one cropped and one resized PDF. Verify visible content, orientation and sheet size.
+  2. Open an edited PDF in Adobe Acrobat Reader and check the outline hierarchy and destinations.
+  3. Export a 50-page A4 or Letter PDF at Print · 300 DPI. Confirm the run completes without running out of memory,
+     the ZIP contains 50 images, and the page dimensions match the DPI and orientation.
+- **Commit message:** `P16.6: PDF to images and PDF to text (session 16F, Codex)`
+
+
 ### 2026-12-07 — P16.5 Header & footer, Metadata and Bookmarks editor (session 16E, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.4 at `f9342c6`.
+- **Update 2026-12-07:** Owner confirms build passed and works on the phone. P16.5 done at `f7e4909`; next is P16.6.
 - **Canvas:** Used `HeaderFooter.dc.html`, `Metadata.dc.html` and `Bookmarks.dc.html`. The common tool scaffold
   puts Save in its bottom action area. Metadata uses comma-separated keyword entry. Bookmark moves use explicit
   Move up/down controls and the Canvas Indent/Outdent actions. Add/Edit accepts any local page number.

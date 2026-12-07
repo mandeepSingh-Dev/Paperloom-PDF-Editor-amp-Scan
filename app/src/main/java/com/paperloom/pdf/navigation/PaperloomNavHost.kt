@@ -68,6 +68,7 @@ import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProEntitlement
 import com.paperloom.pdf.core.domain.billing.ProOffer
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
+import com.paperloom.pdf.core.model.tool.ImageExportTarget
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolRegistry
@@ -94,10 +95,14 @@ import com.paperloom.pdf.feature.tools.create.blankPdfScreen
 import com.paperloom.pdf.feature.tools.create.common.rememberDocumentScanner
 import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
 import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
+import com.paperloom.pdf.feature.tools.create.navigateToPdfConversionResult
+import com.paperloom.pdf.feature.tools.create.navigateToPdfImages
 import com.paperloom.pdf.feature.tools.create.navigateToOcr
 import com.paperloom.pdf.feature.tools.create.ocrScreen
 import com.paperloom.pdf.feature.tools.create.popCreateToolFlow
 import com.paperloom.pdf.feature.tools.create.popOcrFlow
+import com.paperloom.pdf.feature.tools.create.pdfConversionScreens
+import com.paperloom.pdf.feature.tools.create.popPdfImagesFlow
 import com.paperloom.pdf.feature.tools.create.scanScreen
 import com.paperloom.pdf.feature.tools.ToolResultRoute
 import com.paperloom.pdf.feature.tools.hub.ToolsHubRoute
@@ -360,6 +365,7 @@ private fun NavGraphBuilder.toolDestinations(
     pagesToolDestinations(navController, motion, start)
     securityToolDestinations(navController, motion, start)
     createToolDestinations(navController, motion, start)
+    pdfConversionScreens(motion, onBack = { navController.popBackStack() }, onStart = start)
     toolConfigureScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
@@ -368,15 +374,20 @@ private fun NavGraphBuilder.toolDestinations(
     )
     toolProcessingScreen(
         motion = motion,
-        onFinished = { tool, inputs, outputs ->
+        onFinished = { tool, inputs, outputs, options ->
             // Picker / generic configure first; a tool screen opened without the picker otherwise.
             if (!navController.popToolFlow() &&
                 !navController.popPagesToolFlow() &&
                 !navController.popSecurityToolFlow()
             ) {
-                if (!navController.popOcrFlow()) navController.popCreateToolFlow()
+                if (!navController.popOcrFlow() && !navController.popPdfImagesFlow()) navController.popCreateToolFlow()
             }
-            navController.navigateToToolResult(tool, inputs, outputs)
+            if (tool == ToolId.PdfToImages || tool == ToolId.PdfToText) {
+                val destination = (ToolOptions.decode(options) as? ToolOptions.PdfToImages)?.destination
+                navController.navigateToPdfConversionResult(tool, outputs, destination ?: ImageExportTarget.Zip)
+            } else {
+                navController.navigateToToolResult(tool, inputs, outputs)
+            }
         },
         onLeave = { navController.popBackStack() },
         onChangeFiles = { tool, files ->
@@ -551,6 +562,8 @@ internal fun NavHostController.openConfigure(tool: ToolId, files: List<PdfDocume
     } else if (tool == ToolId.FormFill && first != null) {
         popToolFlow()
         navigateToFormFill(first)
+    } else if (tool == ToolId.PdfToImages && first != null) {
+        navigateToPdfImages(first)
     } else if (tool == ToolId.Ocr && first != null) {
         navigateToOcr(first)
     } else if (!navigateToPagesTool(tool, files) && !navigateToSecurityTool(tool, files)) {

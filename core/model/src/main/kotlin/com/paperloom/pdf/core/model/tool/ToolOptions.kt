@@ -133,6 +133,23 @@ sealed interface ToolOptions {
     }
 
     /**
+     * PDF page rasterization.
+     *
+     * @property format image encoding for each page in the archive.
+     * @property resolution requested print or screen resolution.
+     * @property quality encoder quality (ignored for PNG).
+     * @property destination preferred export action displayed on Result.
+     */
+    @Serializable
+    @SerialName("pdf_to_images")
+    data class PdfToImages(
+        val format: PdfImageFormat,
+        val resolution: PdfImageResolution,
+        val quality: Int,
+        val destination: ImageExportTarget
+    ) : ToolOptions
+
+    /**
      * Compress (P9.1, Phase 9).
      *
      * @property level how hard images are squeezed ([CompressLevel]).

@@ -73,3 +73,5 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 - **Phase 13 (P13.5, 2026-12-06, not build-verified):** Tools forwards Pro entries to the app gate; unreleased Free tools retain their existing coming-soon feedback.
 
 - **Phase 15 (P15.4, 2026-12-06, not build-verified):** Improves text contrast for empty tool search results and the before/after size comparison.
+
+- **Phase 16 (P16.6, 2026-12-07, not build-verified):** Processing hands its original options back to the NavHost so Result can use the chosen destination.

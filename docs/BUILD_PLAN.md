@@ -775,6 +775,7 @@ Done when: a scanned receipt becomes searchable and selectable in Chrome; dark m
 - P16.5 Header & footer, Metadata ("remove all details"), Bookmarks editor — *Canvas:* `HeaderFooter`, `Metadata`, `Bookmarks`
   *As built (16E, 2026-12-07, not build-verified):* Six stamp slots, Info/XMP clearing, and editable embedded outline.
 - P16.6 PDF to images (format, DPI, size estimate, Gallery/folder/ZIP) and PDF to text — *Canvas:* `PdfToImages`, `PdfToTxt`
+  *As built (16F, 2026-12-07, not build-verified):* Streaming raster ZIP and text conversion with export actions.
 
 Done when: cropped/resized pages print correctly; bookmarks show in Adobe's outline; 300 DPI export of 50 pages doesn't OOM.
 

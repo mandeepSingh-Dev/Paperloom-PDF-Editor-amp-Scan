@@ -22,6 +22,7 @@ import com.paperloom.pdf.core.data.db.PaperloomDatabase
 import com.paperloom.pdf.core.data.db.ReadingPositionDao
 import com.paperloom.pdf.core.data.db.RecentFileDao
 import com.paperloom.pdf.core.data.file.ContentFileRepository
+import com.paperloom.pdf.core.data.file.ContentPdfConversionFiles
 import com.paperloom.pdf.core.data.library.DataStorePageBookmarkRepository
 import com.paperloom.pdf.core.data.library.RoomFavoritesRepository
 import com.paperloom.pdf.core.data.library.RoomReadingPositionRepository
@@ -32,6 +33,7 @@ import com.paperloom.pdf.core.data.security.InMemoryToolSecretStore
 import com.paperloom.pdf.core.data.security.TinkRememberedPasswordRepository
 import com.paperloom.pdf.core.data.settings.DataStoreSettingsRepository
 import com.paperloom.pdf.core.domain.file.FileRepository
+import com.paperloom.pdf.core.domain.file.PdfConversionFiles
 import com.paperloom.pdf.core.domain.library.FavoritesRepository
 import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
@@ -53,6 +55,10 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 internal abstract class DataModule {
+
+    /** Conversion result IO, including Gallery and folder publication. */
+    @Binds
+    abstract fun bindPdfConversionFiles(impl: ContentPdfConversionFiles): PdfConversionFiles
 
     /** Shared-storage file layer (ADR-002). */
     @Binds

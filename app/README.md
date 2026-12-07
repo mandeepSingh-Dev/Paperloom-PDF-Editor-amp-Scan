@@ -101,3 +101,5 @@ setup when exercising a published consent message.
 - **Phase 16 (P16.4, 2026-12-07, not build-verified):** The tool picker opens Crop and Resize through the shared page sizing destination.
 
 - **Phase 16 (P16.5, 2026-12-07, not build-verified):** The picker opens Header & footer, Metadata and Bookmarks through the shared editor destination.
+
+- **Phase 16 (P16.6, 2026-12-07, not build-verified):** The tool graph routes image configuration and image/text files to conversion-specific Result screens.

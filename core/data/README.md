@@ -36,3 +36,5 @@ Repository implementations for files and persistence: MediaStore / All files acc
 - **Phase 16 (P16.1, 2026-12-06, not build-verified):** Stores custom stamp text and recent ARGB colours in Settings DataStore.
 
 - **Phase 16 (P16.2, 2026-12-07, not build-verified):** Typed signatures use the existing private index and cropped transparent PNG writer.
+
+- **Phase 16 (P16.6, 2026-12-07, not build-verified):** Conversion Result reads a bounded text preview and streams image ZIP entries to MediaStore or SAF.

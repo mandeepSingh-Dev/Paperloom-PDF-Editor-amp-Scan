@@ -16,6 +16,7 @@ import com.paperloom.pdf.core.pdf.tools.OrganizeProcessor
 import com.paperloom.pdf.core.pdf.tools.PageSizingProcessor
 import com.paperloom.pdf.core.pdf.tools.PdfBoxCropBoundsRepository
 import com.paperloom.pdf.core.pdf.tools.SplitProcessor
+import com.paperloom.pdf.core.pdf.tools.conversion.PdfConversionProcessor
 import com.paperloom.pdf.core.pdf.tools.documentedit.DocumentEditProcessor
 import com.paperloom.pdf.core.pdf.tools.documentedit.PdfBoxDocumentEditRepository
 import dagger.Binds
@@ -66,4 +67,9 @@ internal abstract class PageToolsModule {
     /** Metadata and Bookmarks configure snapshots (P16.5). */
     @Binds
     abstract fun bindDocumentEditRepository(impl: PdfBoxDocumentEditRepository): DocumentEditRepository
+
+    /** PDF to images and text (P16.6). */
+    @Binds
+    @IntoSet
+    abstract fun bindPdfConversionProcessor(impl: PdfConversionProcessor): ToolProcessor
 }

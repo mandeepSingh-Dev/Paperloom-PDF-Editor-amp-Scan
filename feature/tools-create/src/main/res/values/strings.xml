@@ -108,4 +108,56 @@
     <string name="ocr_devanagari_description">Devanagari and Latin scripts</string>
     <string name="ocr_pdf_description">Searchable PDF. Pages keep their appearance and recognized text becomes selectable.</string>
     <string name="scan_searchable">Make searchable with OCR</string>
+    <!-- P16.6 PDF to images and PDF to text -->
+    <string name="pdf_convert_images">PDF to images</string>
+    <string name="pdf_convert_text">PDF to text</string>
+    <string name="pdf_convert_images_ready">Images ready</string>
+    <string name="pdf_convert_file_details">%1$s · %2$s</string>
+    <string name="pdf_convert_change">Change</string>
+    <string name="pdf_convert_format">Format</string>
+    <string name="pdf_convert_jpg">JPG</string>
+    <string name="pdf_convert_png">PNG</string>
+    <string name="pdf_convert_webp">WebP</string>
+    <string name="pdf_convert_quality">Quality · %1$d%%</string>
+    <string name="pdf_convert_resolution">Resolution</string>
+    <string name="pdf_convert_screen">Screen · %1$d DPI</string>
+    <string name="pdf_convert_standard">Standard · %1$d DPI</string>
+    <string name="pdf_convert_print">Print · %1$d DPI</string>
+    <string name="pdf_convert_pixels">First page ≈ %1$d × %2$d px</string>
+    <string name="pdf_convert_save_to">Save to</string>
+    <string name="pdf_convert_gallery">Gallery</string>
+    <string name="pdf_convert_folder">Folder</string>
+    <string name="pdf_convert_zip">ZIP file</string>
+    <string name="pdf_convert_estimate">About %1$s in total</string>
+    <string name="pdf_convert_large_raster">Choose a lower resolution for the largest pages in this PDF.</string>
+    <string name="pdf_convert_save_gallery">Save to Gallery</string>
+    <string name="pdf_convert_save_folder">Choose folder and save</string>
+    <string name="pdf_convert_save_zip">Save ZIP</string>
+    <string name="pdf_convert_saved">File saved</string>
+    <string name="pdf_convert_save">Save</string>
+    <string name="pdf_convert_share">Share</string>
+    <string name="pdf_convert_share_zip">Share ZIP</string>
+    <string name="pdf_convert_copy">Copy</string>
+    <string name="pdf_convert_copied">Text copied</string>
+    <string name="pdf_convert_breaks_on">Keep page breaks</string>
+    <string name="pdf_convert_breaks_off">Plain text</string>
+    <string name="pdf_convert_breaks">Page breaks</string>
+    <string name="pdf_convert_breaks_hint">Adds numbered page separators.</string>
+    <string name="pdf_convert_no_text">No selectable text found. Use OCR for scanned pages.</string>
+    <string name="pdf_convert_preview_limit">This preview is shortened. Share or Save includes the full text.</string>
+    <string name="pdf_convert_clipboard_limit">This text is too large to copy. Share or Save the full file.</string>
+    <string name="pdf_convert_permission">Storage permission is needed to save these images to Gallery.</string>
+    <string name="pdf_convert_missing">The conversion result is unavailable. Run the conversion again.</string>
+    <plurals name="pdf_convert_pages">
+        <item quantity="one">Convert %d page</item>
+        <item quantity="other">Convert %d pages</item>
+    </plurals>
+    <plurals name="pdf_convert_source_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="pdf_convert_images_saved">
+        <item quantity="one">%d image saved</item>
+        <item quantity="other">%d images saved</item>
+    </plurals>
 </resources>

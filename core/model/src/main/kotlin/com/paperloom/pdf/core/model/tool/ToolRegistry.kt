@@ -136,8 +136,14 @@ object ToolRegistry {
             status = ToolStatus.Built,
             keywords = listOf("blank pdf", "empty pages")
         ),
-        Tool(ToolId.PdfToImages, ToolGroup.CreateConvert, keywords = listOf("pdf to jpg", "pdf to images", "png")),
-        Tool(ToolId.PdfToText, ToolGroup.CreateConvert, keywords = listOf("pdf to text", "txt")),
+        Tool(
+            ToolId.PdfToImages, ToolGroup.CreateConvert, status = ToolStatus.Built,
+            keywords = listOf("pdf to jpg", "pdf to images", "png")
+        ),
+        Tool(
+            ToolId.PdfToText, ToolGroup.CreateConvert, status = ToolStatus.Built,
+            keywords = listOf("pdf to text", "txt")
+        ),
         Tool(ToolId.Translate, ToolGroup.CreateConvert, keywords = listOf("translate", "language")),
         Tool(
             ToolId.Watermark,
