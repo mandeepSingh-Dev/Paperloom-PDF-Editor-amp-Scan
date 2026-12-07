@@ -30,7 +30,8 @@ import javax.inject.Inject
 /** Applies an organized page order. */
 internal class OrganizeProcessor @Inject constructor(
     private val files: FileRepository,
-    private val pageOps: PageOpsRepository
+    private val pageOps: PageOpsRepository,
+    private val insertPages: InsertPagesProcessor
 ) : ToolProcessor {
 
     override val tools: Set<ToolId> = setOf(ToolId.Organize)
@@ -46,6 +47,9 @@ internal class OrganizeProcessor @Inject constructor(
         input: ToolRunInput,
         onProgress: suspend (ToolProgress) -> Unit
     ): AppResult<List<ProcessedFile>> {
+        val insertion = input.options as? ToolOptions.InsertPages
+        if (insertion != null) return insertPages.process(input, insertion, onProgress)
+
         val ref = input.inputs.firstOrNull()
         val options = input.options as? ToolOptions.Organize
         val pages = options?.let { OrganizePages.decode(it.pages, it.pageCount) }

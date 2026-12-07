@@ -169,4 +169,25 @@
     <!-- TalkBack: move actions on a page. -->
     <string name="organize_move_earlier">Move earlier</string>
     <string name="organize_move_later">Move later</string>
+    <!-- P16.3 Insert pages -->
+    <string name="insert_pages_title">Insert pages</string>
+    <string name="insert_where">Where</string>
+    <string name="insert_before">Before page</string>
+    <string name="insert_after">After page</string>
+    <string name="insert_end">At end</string>
+    <string name="insert_page">Page</string>
+    <string name="insert_page_number">%1$d</string>
+    <string name="insert_prev_page">Previous page</string>
+    <string name="insert_next_page">Next page</string>
+    <string name="insert_decrease">−</string>
+    <string name="insert_increase">+</string>
+    <string name="insert_what">What</string>
+    <string name="insert_blank">Blank page</string>
+    <string name="insert_pdf">From a PDF</string>
+    <string name="insert_images">From images</string>
+    <string name="insert_scan">Scan a page</string>
+    <string name="insert_blank_action">Insert blank page</string>
+    <string name="insert_pdf_action">Choose PDF</string>
+    <string name="insert_images_action">Choose images</string>
+    <string name="insert_images_limit">Choose up to %1$d images.</string>
 </resources>

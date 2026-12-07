@@ -11,6 +11,8 @@
 package com.paperloom.pdf.feature.tools.pages.organize
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -76,21 +78,40 @@ private const val LIFTED_TILE_SCALE = 1.06f
  * @param onBack leaves the tool (back to the picker); after "Discard" or a load error's
  *   "Choose another file" too.
  * @param onStart Save: `:app` starts Processing with the file and the finished page order.
+ * @param rememberScan composable factory for the app's one-page scanner launcher.
  * @param viewModel injected by Hilt; reads the file from the route.
  */
 @Composable
 fun OrganizeScreen(
     onBack: () -> Unit,
     onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit,
+    rememberScan: @Composable ((List<String>?) -> Unit) -> (() -> Unit),
     viewModel: OrganizeViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbarHostState = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
+    val pdfPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        val refs = listOfNotNull(uri?.toString()?.let(::PdfDocumentRef))
+        viewModel.onEvent(InsertPagesEvent.Picked(InsertSource.Pdf, refs))
+    }
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        viewModel.onEvent(InsertPagesEvent.Picked(InsertSource.Images, uris.map { PdfDocumentRef(it.toString()) }))
+    }
+    val scan = rememberScan { uris ->
+        viewModel.onEvent(InsertPagesEvent.Picked(InsertSource.Scan, uris?.map(::PdfDocumentRef)))
+    }
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
-            is OrganizeEffect.Start -> onStart(ToolId.Organize, listOf(effect.file), effect.options)
+            is OrganizeEffect.Start ->
+                onStart(ToolId.Organize, listOf(effect.file) + effect.additionalInputs, effect.options)
+            is OrganizeEffect.PickInsertSource -> when (effect.source) {
+                InsertSource.Pdf -> pdfPicker.launch(arrayOf("application/pdf"))
+                InsertSource.Images -> imagePicker.launch(arrayOf("image/*"))
+                InsertSource.Scan -> scan()
+                InsertSource.Blank -> Unit
+            }
             OrganizeEffect.Back -> onBack()
             is OrganizeEffect.Message -> scope.launch {
                 snackbarHostState.currentSnackbarData?.dismiss()
@@ -169,6 +190,7 @@ fun OrganizeContent(
         }
     }
     if (state.showMore) MoreSheet(hasSelection = state.hasSelection, onEvent = onEvent)
+    state.insertion?.let { InsertPagesSheet(it, state.pages.size, onEvent) }
     if (state.showDiscard) {
         AppDialog(
             title = stringResource(R.string.organize_discard_title),

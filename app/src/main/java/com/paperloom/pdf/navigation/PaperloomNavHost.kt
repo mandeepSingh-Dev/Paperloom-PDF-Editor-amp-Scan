@@ -91,6 +91,7 @@ import com.paperloom.pdf.feature.sign.form.navigateToFormFill
 import com.paperloom.pdf.feature.sign.navigateToSign
 import com.paperloom.pdf.feature.sign.signScreen
 import com.paperloom.pdf.feature.tools.create.blankPdfScreen
+import com.paperloom.pdf.feature.tools.create.common.rememberDocumentScanner
 import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
 import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
 import com.paperloom.pdf.feature.tools.create.navigateToOcr
@@ -429,7 +430,16 @@ private fun NavGraphBuilder.pagesToolDestinations(
     organizeScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
-        onStart = start
+        onStart = start,
+        rememberScan = { onResult ->
+            val scanner = rememberDocumentScanner(
+                onPages = onResult,
+                onCancelled = { onResult(emptyList()) },
+                onUnavailable = { onResult(null) }
+            )
+            val launch: () -> Unit = { scanner.scan(pageLimit = 1) }
+            launch
+        }
     )
 }
 

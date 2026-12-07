@@ -44,12 +44,16 @@ class OrganizeViewModel @Inject constructor(
     private val pdf: PdfRepository
 ) : BaseViewModel<OrganizeUiState, OrganizeEvent, OrganizeEffect>(initialState(savedStateHandle)) {
 
+    /** Coordinates the insertion sheet and the transition to Processing. */
+    private val inserts = InsertPagesFlow(files, viewModelScope, { currentState }, ::setState, ::sendEffect)
+
     init {
         load()
     }
 
     override fun onEvent(event: OrganizeEvent) {
         when (event) {
+            is InsertPagesEvent -> inserts.onEvent(event)
             is OrganizeEvent.TogglePage -> toggle(event.key)
             is OrganizeEvent.Quick -> setState { copy(selected = keysFor(event.selection)) }
             is OrganizeEvent.Act -> act(event.action)

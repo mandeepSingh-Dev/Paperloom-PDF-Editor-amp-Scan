@@ -52,7 +52,7 @@ class DocumentScannerLauncher internal constructor(private val launch: (Int) -> 
  * @return the launcher; call [DocumentScannerLauncher.scan] from a click or a one-off effect.
  */
 @Composable
-internal fun rememberDocumentScanner(
+fun rememberDocumentScanner(
     onPages: (List<String>) -> Unit,
     onCancelled: () -> Unit,
     onUnavailable: () -> Unit

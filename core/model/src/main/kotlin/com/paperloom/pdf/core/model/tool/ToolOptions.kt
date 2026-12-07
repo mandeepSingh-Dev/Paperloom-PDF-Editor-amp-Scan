@@ -82,6 +82,17 @@ sealed interface ToolOptions {
     data class Organize(val pageCount: Int, val pages: String) : ToolOptions
 
     /**
+     * Inserts pages into the last in-memory organizer order.
+     *
+     * @property order base page order and original page count.
+     * @property at zero-based insertion slot in that order.
+     * @property source whether to insert a blank page, a PDF or images (including scans).
+     */
+    @Serializable
+    @SerialName("insert_pages")
+    data class InsertPages(val order: Organize, val at: Int, val source: InsertPageSource) : ToolOptions
+
+    /**
      * Compress (P9.1, Phase 9).
      *
      * @property level how hard images are squeezed ([CompressLevel]).

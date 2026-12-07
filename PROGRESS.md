@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 16C, Codex):** **P16.3 Insert pages written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 16C phone checks. Next: **P16.4 Crop and Resize** in a fresh session
+  after owner verification. P15.1 OCR and Phase 15 acceptance remain open.
 - **Latest (2026-12-07, session 16B, Codex):** **P16.2 Type signature written, not build-verified, not committed**
   (no Gradle sync needed). Build and run the 16B phone checks. Next: **P16.3 Insert pages** in a fresh session
   after owner verification. P15.1 and Phase 15 acceptance remain open.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `46b85d2`. P16.2 done; next is P16.3.
 - **Latest (2026-12-06, session 16A, Codex):** **P16.1 Annotation list, Stamp picker, Colour picker, Note editor
   written, not build-verified, not committed** (no Gradle sync needed). Build and run the 16A phone checks.
   Next: **P16.2 Type signature** in a fresh session. P15.1 and Phase 15 acceptance remain open.
@@ -307,14 +311,19 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 16B (Codex): P16.2 Type signature — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 16C (Codex): P16.3 Insert pages — written 2026-12-07, not build-verified.
 
 ## Phase 16 checklist
 - [x] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
   (Codex, 16A) — written 2026-12-06, not build-verified; list navigation, stamp and ink persistence, and note edits owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P16.2 Type signature
+- [x] P16.2 Type signature
   (Codex, 16B) — written 2026-12-07, not build-verified; library reload, placement and PDF export phone checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P16.3 Insert pages
+  (Codex, 16C) — written 2026-12-07, not build-verified; verify all four sources and ordering in the saved copy.
 - [ ] P16.4 Crop and Resize
 - [ ] P16.5 Header & footer, Metadata, Bookmarks editor
 - [ ] P16.6 PDF to images and PDF to text
@@ -521,9 +530,42 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P16.3 Insert pages (session 16C, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.2 verification at
+  `46b85d2`.
+- **Canvas:** `InsertPages.dc.html` supplies the Where choices, page stepper, four source tiles, and primary action.
+  The sheet opens over the loaded Organizer grid from More. PDF and image choices open Android pickers.
+- **Decisions:** Page numbers refer to the current Organizer order, including pending rotations and moves.
+  Confirming the sheet hands that order and one insertion to the existing Processing/Result flow. Blank uses the
+  original's first page dimensions, with A4 as fallback. PDF imports all its pages, while each image and the one-page
+  scan become fitted pages through the existing image converter before PageOps assembles the output.
+- **What was built:**
+  - **App:** `PaperloomNavHost.kt` supplies the scanner launcher to the organizer route and `README.md` records it.
+  - **Create:** `DocumentScanner.kt` exposes the existing launcher to app routing; `README.md` records the reuse.
+  - **Pages:** `InsertPagesSheet.kt` and `InsertPagesFlow.kt` implement choice, picker and submit handling.
+    `OrganizeComponents.kt`, `OrganizeScreen.kt`, `ToolsPagesNavigation.kt`, `OrganizeUiState.kt`,
+    `OrganizeViewModel.kt`, `strings.xml` and `README.md` connect the Organizer, picker and Processing.
+  - **Model:** `ToolOptions.kt` and `InsertPageSource.kt` add serialized page order, insertion slot and source kind;
+    `README.md` documents the payload.
+  - **PDF:** `OrganizeProcessor.kt` forwards insertion jobs to `InsertPagesProcessor.kt`, which resolves the source
+    and applies PageOps. `README.md` documents the processing and result.
+- **Follow-ups:** Next is P16.4 Crop and Resize. P15.1 OCR and Phase 15 acceptance remain open; Phase 14 is deferred.
+- **Phone test:**
+  1. Open Tools → Page organizer and pick a multi-page PDF. Reorder or rotate a page. Tap More → Insert pages,
+     choose Before page 1 and insert a blank. Save a copy. Verify the blank comes first and the existing edit is kept.
+  2. In a new run, choose After page 2 and insert a PDF with two distinct pages. Open the result and verify both
+     source pages appear in order immediately after page 2. Try a protected source and check the friendly error.
+  3. Choose At end and From images. Cancel the picker once, then select two pictures. Verify the original pages
+     are followed by the pictures as separate pages in the picker-returned order.
+  4. Choose Scan a page and scan one sheet. Save and reopen the result to verify placement and scan orientation.
+     On a device where the scanner cannot run, check the in-sheet error and try another source.
+- **Commit message:** `P16.3: Insert pages (session 16C, Codex)`
+
+
 ### 2026-12-07 — P16.2 Type signature (session 16B, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded the owner's P16.1 sign-off
   for `4ce16ec`.
+- **Update 2026-12-07:** Owner confirms build passed and it works on the phone. P16.2 done at `46b85d2`; next is P16.3.
 - **Canvas:** `TypeSignature.dc.html` supplies the leading close action, name field, four style rows, three ink
   swatches and Save signature. The app uses Android system fonts to approximate the Canvas browser fonts and reuses
   its existing ink swatches. The editor scrolls on small screens and when the keyboard is visible.

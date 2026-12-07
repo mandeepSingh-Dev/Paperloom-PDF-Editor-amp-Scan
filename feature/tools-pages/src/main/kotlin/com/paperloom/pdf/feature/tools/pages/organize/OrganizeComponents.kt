@@ -395,6 +395,12 @@ internal fun MoreSheet(hasSelection: Boolean, onEvent: (OrganizeEvent) -> Unit) 
             )
         }
         ActionListRow(
+            label = stringResource(R.string.insert_pages_title),
+            icon = painterResource(UiR.drawable.ic_add),
+            onClick = { onEvent(InsertPagesEvent.Open) },
+            showChevron = false
+        )
+        ActionListRow(
             label = stringResource(R.string.organize_reverse),
             icon = painterResource(R.drawable.ic_reverse),
             onClick = { onEvent(OrganizeEvent.Act(OrganizeAction.Reverse)) },

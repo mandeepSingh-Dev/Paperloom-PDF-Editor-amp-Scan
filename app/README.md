@@ -95,3 +95,5 @@ setup when exercising a published consent message.
 - **Phase 15 (P15.8, 2026-12-06, not build-verified):** Routes the Files selection into Merge configure.
 
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens global search from Home and Files and routes its PDF and tool results.
+
+- **Phase 16 (P16.3, 2026-12-07, not build-verified):** Organizer receives the one-page document scanner launcher from the NavHost.

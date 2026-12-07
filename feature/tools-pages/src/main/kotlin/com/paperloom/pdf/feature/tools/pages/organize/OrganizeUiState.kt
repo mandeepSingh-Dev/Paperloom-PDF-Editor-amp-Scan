@@ -43,6 +43,7 @@ data class OrganizeDrag(val key: Long, val from: Int, val to: Int)
  * @property showMore the "More" sheet is open.
  * @property showDiscard the "Discard changes?" dialog is open.
  * @property isStarting the file is being checked before Processing.
+ * @property insertion open Insert pages sheet and its pending picker, or null.
  */
 data class OrganizeUiState(
     val tool: Tool,
@@ -56,7 +57,8 @@ data class OrganizeUiState(
     val drag: OrganizeDrag? = null,
     val showMore: Boolean = false,
     val showDiscard: Boolean = false,
-    val isStarting: Boolean = false
+    val isStarting: Boolean = false,
+    val insertion: InsertPagesDraft? = null
 ) {
     /** Name and page count are still being read. */
     val isLoading: Boolean get() = file == null && loadError == null
@@ -177,10 +179,17 @@ sealed interface OrganizeEvent {
 
 /** One-off effects of the organizer. */
 sealed interface OrganizeEffect {
+    /** Opens the external picker or scanner for [source]. */
+    data class PickInsertSource(val source: InsertSource) : OrganizeEffect
+
     /** Hand the job to Processing. */
-    data class Start(val file: PdfDocumentRef, val options: ToolOptions.Organize) : OrganizeEffect {
+    data class Start(
+        val file: PdfDocumentRef,
+        val options: ToolOptions,
+        val additionalInputs: List<PdfDocumentRef> = emptyList()
+    ) : OrganizeEffect {
         /** Hides the ref (ADR-007). */
-        override fun toString(): String = "Start(pages=${options.pageCount})"
+        override fun toString(): String = "Start(${additionalInputs.size} extra inputs)"
     }
 
     /** Leave the screen (back to the picker). */

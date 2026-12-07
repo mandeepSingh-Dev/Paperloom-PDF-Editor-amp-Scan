@@ -769,6 +769,7 @@ Done when: a scanned receipt becomes searchable and selectable in Chrome; dark m
 - P16.2 Type signature (same signature library) — *Canvas:* `TypeSignature`
   *As built (16B, 2026-12-07, not build-verified):* Live name previews, four styles and three inks save to the existing signature library.
 - P16.3 Insert pages (blank, from PDF, from images, scan) — uses `PageOps` — *Canvas:* `InsertPages`
+  *As built (16C, 2026-12-07, not build-verified):* Organizer More opens Insert pages and assembles a copy via PageOps.
 - P16.4 Crop (CropBox, auto-detect margins) and Resize (A4/Letter/Legal/custom) — *Canvas:* `Crop`, `Resize`
 - P16.5 Header & footer, Metadata ("remove all details"), Bookmarks editor — *Canvas:* `HeaderFooter`, `Metadata`, `Bookmarks`
 - P16.6 PDF to images (format, DPI, size estimate, Gallery/folder/ZIP) and PDF to text — *Canvas:* `PdfToImages`, `PdfToTxt`

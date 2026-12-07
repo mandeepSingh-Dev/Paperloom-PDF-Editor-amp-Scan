@@ -68,3 +68,5 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 
 - **Phase 16 (P16.2, 2026-12-07, not build-verified):** Added an optional private typed signature payload and a platform font style enum.
   Stroke-only signatures retain their existing serialized format.
+
+- **Phase 16 (P16.3, 2026-12-07, not build-verified):** Insert pages jobs carry an organizer order, slot and source kind; files use input refs.

@@ -43,3 +43,5 @@ temporary: after process death a queued run can fail with E02, and the user pick
 - **Phase 15 (P15.1, 2026-12-06, not build-verified):** Adds OCR setup and the Pro searchable-PDF switch in Scan review.
 
 - **Phase 15 (P15.4, 2026-12-06, not build-verified):** Matches full-screen picture editing and Scan reorder window icons to the app appearance.
+
+- **Phase 16 (P16.3, 2026-12-07, not build-verified):** The app reuses the existing document scanner for one-page insertion in Organizer.

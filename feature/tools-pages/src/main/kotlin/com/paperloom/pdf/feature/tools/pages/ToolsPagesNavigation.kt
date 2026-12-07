@@ -11,6 +11,7 @@
  */
 package com.paperloom.pdf.feature.tools.pages
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -182,12 +183,14 @@ fun NavGraphBuilder.splitScreen(
  * @param onBack leaves the tool (back to the picker); the screen asks first if there are
  *   unsaved changes.
  * @param onStart Save: `:app` starts Processing with the file and the finished
- *   [ToolOptions.Organize].
+ *   [ToolOptions.Organize] or [ToolOptions.InsertPages].
+ * @param rememberScan app-provided one-page scanner launcher factory.
  */
 fun NavGraphBuilder.organizeScreen(
     motion: PaperloomMotion,
     onBack: () -> Unit,
-    onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit
+    onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit,
+    rememberScan: @Composable ((List<String>?) -> Unit) -> (() -> Unit)
 ) {
     composable<OrganizeRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -195,6 +198,6 @@ fun NavGraphBuilder.organizeScreen(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        OrganizeScreen(onBack = onBack, onStart = onStart)
+        OrganizeScreen(onBack = onBack, onStart = onStart, rememberScan = rememberScan)
     }
 }

@@ -63,3 +63,6 @@ chains them. The PDF work runs in the tools' `ToolProcessor`s in `:core:pdf` (`t
 
 - **Status:** Phase 8 (P8.1 Merge 8A, P8.3 Split + P8.4 Extract 8B, P8.2 Page organizer 8C) build-verified and run on
   the owner's phone 2026-12-04, including the Phase 8 "Done when" list.
+
+- **Phase 16 (P16.3, 2026-12-07, not build-verified):** Organizer More opens the Insert pages sheet; Processing receives its current page
+  order and one blank, PDF, image or scanner insertion.
