@@ -109,3 +109,6 @@ setup when exercising a published consent message.
 - **Phase 17 (P17.2, 2026-12-07, not build-verified):** Settings opens the protected vault PIN, biometric and recovery flow.
 
 - P17.3 adds the authenticated Vault workspace, picker and chooser actions, and inactivity locking.
+
+- **Phase 17 (P17.4, 2026-12-07, not build-verified):** Added an activity-scoped unlock gate, background
+  timeouts, device authentication and Recents privacy settings.

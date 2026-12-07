@@ -4,8 +4,11 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 17D, Codex):** **P17.4 App lock written, not build-verified, not committed**
+  (no Gradle sync needed). Run the App lock and Phase 17 acceptance checks. Next is Phase 18 Batch A after sign-off.
 - **Latest (2026-12-07, session 17C, Codex):** P17.3 Vault screen and document access written, not
   build-verified, not committed. Run the 17C phone checks. Next is P17.4 App lock after owner verification.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `81ec104`. P17.3 done.
 - **Latest (2026-12-07, session 17B, Codex):** **P17.2 PIN, biometrics, cooldowns and recovery code written,
   not build-verified, not committed** (no Gradle sync needed). Run the 17B phone checks. Next: **P17.3 Vault screen
   and document access** in a fresh session after owner verification. Phase 16 and Phase 15 acceptance remain open.
@@ -355,6 +358,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 17B (Codex): P17.2 PIN, biometrics, cooldowns and recovery code — written 2026-12-07, not build-verified.
 - 17C (Codex): P17.3 Vault screen and document access written 2026-12-07, pending owner verification.
   → ✅ build passed and works on the phone 2026-12-07 (owner).
+- 17D (Codex): P17.4 App lock — written 2026-12-07, not build-verified.
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -363,9 +367,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P17.2 PIN, biometrics, growing cooldown and recovery code
   (Codex, 17B) — written 2026-12-07, not build-verified; PIN, biometric, retry and recovery checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P17.3 Vault screen and document access
+- [x] P17.3 Vault screen and document access
   (Codex, 17C) — written 2026-12-07, not build-verified.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P17.4 App lock
+  (Codex, 17D) — written 2026-12-07, not build-verified. App lock and Phase 17 acceptance checks owed.
 - [ ] Phase 17 "Done when" (file isolation, recovery, screenshot protection, restart and fingerprint changes)
 
 ## Phase 16 checklist
@@ -590,9 +596,35 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P17.4 App lock (session 17D, Codex)
+
+- **Status** Written, pending Android Studio build and physical phone verification.
+- **Canvas** Lock and AppLockSettings. Reused the enable and biometric choices, Recents privacy, and four timeout
+  choices. Android supplies the credential screen and device security settings in place of a Paperloom keypad and
+  app-specific recovery code. The vault continues to use its separate PIN and recovery code.
+- **Decisions** Start locked when enabled on every cold process launch. Use monotonic time while the activity is in the
+  background. Use the task screenshot API on API 33+ and the secure window flag on API 28–32, which also blocks screenshots.
+- **What was built** In :app, `AppLockStore.kt` persists device-local policy and `AppLockViewModel.kt` owns the gate.
+  `AppLockAuthentication.kt` brokers Android credentials and biometrics. `AppLockHost.kt` gates startup and navigation.
+  `AppLockSettingsScreen.kt` exposes policy. `MainActivity.kt` tracks foreground timing and protects task previews.
+  `SettingsScreen.kt` and `PaperloomNavHost.kt` expose the route. App string resources provide UI and error labels.
+- **Phone test**
+  1. Enable in Settings and confirm the device credential. Force stop and launch normally and via a PDF open intent.
+     Both should show the gate first. Cancel a prompt, confirm you are still locked, then authenticate.
+  2. With Immediately selected, open a PDF, press Home, and reopen it. With 1 minute selected, return once within
+     the delay and once after it. Verify the settings offer 5 and 15 minutes as well.
+  3. Enable biometrics, open the gate with it, then use the device credential fallback. Toggle Recents privacy and
+     compare the task card. Disable App lock with device authentication and verify the next launch opens normally.
+- **Phase 17 acceptance** With a disposable PDF, check that vault files are inaccessible via file manager or USB,
+  that screenshots do not show the vault, that a recovery code works, and that losing both secrets is explained.
+  After a reboot or fingerprint change, verify PIN fallback and biometric reenrollment.
+- **Follow-ups** Phase 18 Batch A and any outstanding Phase 15 or 16 acceptance checks.
+- **Commit message** `P17.4: App lock and Recents privacy (session 17D, Codex)`
+
 ### 2026-12-07 — P17.3 Vault screen and document access (session 17C, Codex)
 
 - **Status** Written, pending Android Studio build and physical phone verification.
+- **Update 2026-12-07** Owner confirmed the build passed and works on the phone. P17.3 done.
 - **Design** Vault Canvas. The workspace uses the app top bar, vault summary and file actions with a separate
   security page for the existing credential controls.
 - **What was built** Settings opens the authenticated workspace. Pro can add copies via the Android picker or

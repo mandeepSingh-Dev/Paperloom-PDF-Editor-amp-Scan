@@ -12,6 +12,7 @@ package com.paperloom.pdf
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -22,6 +23,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.paperloom.pdf.ads.AdConsent
 import com.paperloom.pdf.ads.ResultInterstitial
+import com.paperloom.pdf.applock.AppLockHost
+import com.paperloom.pdf.applock.AppLockViewModel
 import com.paperloom.pdf.core.billing.PlayPurchaseLauncher
 import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
@@ -58,6 +61,9 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var resultInterstitial: ResultInterstitial
 
+    private val appLock: AppLockViewModel by viewModels()
+    private var appLockSecureFlag = false
+    private var lockGateComposed = false
     private val externalOpenViewModel: ExternalOpenViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -68,6 +74,12 @@ class MainActivity : ComponentActivity() {
             splashScreen.setOnExitAnimationListener { view -> view.remove() }
         }
         enableEdgeToEdge()
+        applyRecentsProtection(appLock.state.value.policy?.hideRecents != false)
+        // Android can start drawing before Compose replaces a resumed PDF with the gate.
+        window.decorView.viewTreeObserver.addOnPreDrawListener { !appLock.state.value.locked || lockGateComposed }
+        lifecycleScope.launch {
+            appLock.state.collect { applyRecentsProtection(it.policy?.hideRecents != false) }
+        }
 
         if (savedInstanceState == null) {
             ExternalOpenParser.parse(intent)?.let { ref ->
@@ -83,17 +95,40 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             PaperloomTheme(darkTheme = darkTheme) {
-                FirstRunHost(window = window, appearanceReady = preferences != null) {
-                    PaperloomApp(
-                        entitlement = entitlements.entitlement,
-                        onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
-                        adConsent = adConsent,
-                        resultInterstitial = resultInterstitial,
-                        externalOpenViewModel = externalOpenViewModel,
-                        onFinishActivity = { finish() }
-                    )
+                AppLockHost(appLock, onExit = { finish() }, onGateComposed = { lockGateComposed = it }) {
+                    FirstRunHost(window = window, appearanceReady = preferences != null) {
+                        PaperloomApp(
+                            entitlement = entitlements.entitlement,
+                            onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
+                            adConsent = adConsent,
+                            resultInterstitial = resultInterstitial,
+                            externalOpenViewModel = externalOpenViewModel,
+                            onFinishActivity = { finish() }
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    override fun onStart() {
+        appLock.onStart()
+        super.onStart()
+    }
+
+    override fun onStop() {
+        if (!isChangingConfigurations) appLock.onStop()
+        super.onStop()
+    }
+
+    private fun applyRecentsProtection(hide: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            setRecentsScreenshotEnabled(!hide)
+        } else if (hide != appLockSecureFlag) {
+            // Before API 33 the secure window flag protects task snapshots and screenshots together.
+            val secure = WindowManager.LayoutParams.FLAG_SECURE
+            if (hide) window.addFlags(secure) else window.clearFlags(secure)
+            appLockSecureFlag = hide
         }
     }
 

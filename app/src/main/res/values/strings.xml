@@ -192,4 +192,25 @@
         <item quantity="one">Try again in %d second.</item>
         <item quantity="other">Try again in %d seconds.</item>
     </plurals>
+    <string name="app_lock_title">App lock</string>
+    <string name="app_lock_on">On</string>
+    <string name="app_lock_enable">Lock the whole app</string>
+    <string name="app_lock_enable_summary">Require device authentication when opening Paperloom.</string>
+    <string name="app_lock_biometric_preference">Use biometrics</string>
+    <string name="app_lock_hide_recents">Hide content in Recents</string>
+    <string name="app_lock_after">Lock after leaving the app</string>
+    <string name="app_lock_immediate">Immediately</string>
+    <string name="app_lock_one_minute">1 minute</string>
+    <string name="app_lock_five_minutes">5 minutes</string>
+    <string name="app_lock_fifteen_minutes">15 minutes</string>
+    <string name="app_lock_locked_message">Unlock Paperloom to continue.</string>
+    <string name="app_lock_biometric_unlock">Unlock with biometrics</string>
+    <string name="app_lock_device_unlock">Use device screen lock</string>
+    <string name="app_lock_device_prompt">Confirm your device PIN, pattern, or password.</string>
+    <string name="app_lock_device_settings">Open device security settings</string>
+    <string name="app_lock_recovery_help">Manage your device screen lock in Android Settings. Vault PIN and recovery are managed separately in Vault.</string>
+    <string name="app_lock_read_error">Could not read app lock settings. Try again.</string>
+    <string name="app_lock_save_error">Could not save app lock settings. Try again.</string>
+    <string name="app_lock_auth_error">Could not authenticate. Try your device screen lock.</string>
+    <string name="app_lock_no_credential">Set a PIN, pattern, or password in Android Settings to use App lock.</string>
 </resources>

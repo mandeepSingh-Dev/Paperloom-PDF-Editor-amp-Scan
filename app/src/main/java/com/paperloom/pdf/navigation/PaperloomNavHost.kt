@@ -6,8 +6,8 @@
  * Files or Home pushes the viewer (`feature:viewer`, P6.1) through the screens' `onOpenPdf`
  * callbacks. Transitions come from `PaperloomTransitions` (core:ui, P3.1b): tabs crossfade;
  * pushed screens (viewer, later tools) slide in, via the per-destination overrides.
- * The tool framework (P7.3–P7.7, `feature:tools`) adds the file picker, the generic configure
- * screen, Processing and Result; `:app` chains them: picker → configure → Processing (P7.5) →
+ * The tool framework (P7.3â€“P7.7, `feature:tools`) adds the file picker, the generic configure
+ * screen, Processing and Result; `:app` chains them: picker â†’ configure â†’ Processing (P7.5) â†’
  * Result (P7.6, with the Save as sheet of P7.7). Tools with their own configure screen (Merge,
  * `feature:tools-pages`, session 8A; Compress / Protect / Unlock, `feature:tools-security`,
  * Phase 9) replace the generic configure step. The create & scan tools (Phase 10,
@@ -64,6 +64,8 @@ import com.paperloom.pdf.about.AboutScreen
 import com.paperloom.pdf.ads.AdConsent
 import com.paperloom.pdf.ads.HomeNativeAd
 import com.paperloom.pdf.ads.ResultInterstitial
+import com.paperloom.pdf.applock.AppLockSettingsRoute
+import com.paperloom.pdf.applock.AppLockSettingsScreen
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProEntitlement
@@ -212,7 +214,7 @@ fun PaperloomNavHost(
         startDestination = HomeRoute,
         modifier = modifier,
         // Default = tab crossfade. Stack screens added later pass screenEnter/screenExit etc. to
-        // their own composable<Route>(enterTransition = …) so pushes slide and tabs don't.
+        // their own composable<Route>(enterTransition = â€¦) so pushes slide and tabs don't.
         enterTransition = { PaperloomTransitions.tabEnter(motion) },
         exitTransition = { PaperloomTransitions.tabExit(motion) },
         popEnterTransition = { PaperloomTransitions.tabEnter(motion) },
@@ -268,10 +270,12 @@ fun PaperloomNavHost(
                 onBack = { navController.popBackStack() }
             )
         }
+        composable<AppLockSettingsRoute> { AppLockSettingsScreen(onBack = { navController.popBackStack() }) }
         composable<SettingsRoute> {
             SettingsScreen(
                 onAbout = { navController.navigate(SettingsAboutRoute) },
                 onOpenVault = { navController.navigate(VaultAccessRoute()) },
+                onOpenAppLock = { navController.navigate(AppLockSettingsRoute) },
                 onOpenPro = { navController.openProPaywall() },
                 isPro = ownership.isPro,
                 modifier = padded,
@@ -318,7 +322,7 @@ fun PaperloomNavHost(
         signScreen(motion = motion, onClose = { navController.popBackStack() })
         // Form fill (P12.3, feature:sign): pushed, edge to edge, no bottom bar.
         formFillScreen(motion = motion, onClose = { navController.popBackStack() })
-        // Tool framework (P7.3–P7.7): pushed, edge to edge, no bottom bar.
+        // Tool framework (P7.3â€“P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion, access, start, exitResult)
         ocrScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
         proDestinations(navController, onPurchase, access)
@@ -352,17 +356,17 @@ fun PaperloomNavHost(
 }
 
 /**
- * The tool flow, chained: picker → configure → Processing → Result.
+ * The tool flow, chained: picker â†’ configure â†’ Processing â†’ Result.
  *
  * When a run finishes, the picker / configure / Processing entries are removed first
- * (`popToolFlow`), so ✕ or Back on the Result returns to where the tool was opened. "Continue with"
+ * (`popToolFlow`), so âœ• or Back on the Result returns to where the tool was opened. "Continue with"
  * starts the next tool on top of the Result with its outputs: multi-select tools (Merge) open their
  * picker with the files preselected, the others go straight to configure.
  *
  * Configure step by `ToolId` ([openConfigure]): tools with their own screen open it (Phase 8 page
  * tools in `feature:tools-pages`: Merge (8A), Extract pages and Split (8B), Page organizer (8C);
  * Phase 9 tools in `feature:tools-security`: Compress, Protect, Unlock), all others the generic
- * one. Later phases add their feature's `navigateTo…Tool` there the same way. Tools without files
+ * one. Later phases add their feature's `navigateToâ€¦Tool` there the same way. Tools without files
  * (Phase 10) never reach configure: [openTool] opens their screen, and a finished run pops it with
  * `popCreateToolFlow`.
  */
@@ -560,7 +564,7 @@ internal fun NavHostController.openTool(tool: ToolId) {
 /**
  * Opens [tool]'s configure step: its own screen if a tool feature has one, else the generic one.
  * Annotate (P11.3) isn't a run-and-save tool: the picked file opens in its editor, which replaces
- * the picker so ✕ goes back to where the tool was opened. Fill & Sign (P12.1, e.g. Result's
+ * the picker so âœ• goes back to where the tool was opened. Fill & Sign (P12.1, e.g. Result's
  * "Continue with") opens its signature screen; the file is used once placement exists (P12.2).
  * P12.2: Fill & Sign opens with the picked file for placement, replacing the picker like Annotate.
  * P12.3: Form fill opens with the picked file the same way.

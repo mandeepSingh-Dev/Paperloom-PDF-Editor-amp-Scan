@@ -789,6 +789,7 @@ Done when: cropped/resized pages print correctly; bookmarks show in Adobe's outl
   *As built (17C, 2026-12-07, pending owner verification)* Authenticated vault workspace, session-bound PDF previews,
   Android-mediated transfers, confirmed sharing, screenshot protection and one-minute inactivity locking.
 - P17.4 App lock (timeouts, hide content in Recents, lock screen from Splash) — *Canvas:* `Lock`, `AppLockSettings`
+  *As built (17D, 2026-12-07, not build-verified):* Android-authenticated startup and return gate with Recents privacy.
 
 Done when: vault files unreadable via file manager/USB; recovery code restores access; screenshots show a blank vault; works after reboot and after a new fingerprint is added. **UI must state clearly that losing both PIN and recovery code means the files can't be recovered.**
 

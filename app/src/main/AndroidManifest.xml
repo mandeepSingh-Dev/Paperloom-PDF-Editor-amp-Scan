@@ -47,7 +47,8 @@
         </activity>
 
         <!-- P13.6: Explicit initialization runs after UMP consent. -->
-        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID" android:value="${adMobAppId}" />
+        <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
+          android:value="${adMobAppId}" />
 
         <!-- P7.5: WorkManager is initialised on demand with PaperloomApplication's configuration
              (Configuration.Provider + HiltWorkerFactory), so its default start-up initializer is

@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.R
+import com.paperloom.pdf.applock.LocalAppLock
 import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.model.settings.SaveLocation
 import com.paperloom.pdf.core.model.settings.ThemeMode
@@ -44,6 +45,7 @@ import com.paperloom.pdf.core.ui.R as UiR
  * Settings tab entry point.
  *
  * @param onAbout opens the About destination.
+ * @param onOpenAppLock opens the App lock preferences.
  * @param onOpenPro opens the paywall.
  * @param isPro whether to show active membership.
  * @param modifier positions the screen above the bottom navigation.
@@ -60,6 +62,7 @@ internal fun SettingsScreen(
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
     onAdPrivacy: (() -> Unit)? = null,
+    onOpenAppLock: (() -> Unit)? = null,
     extra: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -78,7 +81,8 @@ internal fun SettingsScreen(
     ) { padding ->
         SettingsContent(
             state, viewModel::onEvent, onAbout, Modifier.padding(padding),
-            onOpenPro = onOpenPro, isPro = isPro, onAdPrivacy = onAdPrivacy, extra = extra
+            onOpenPro = onOpenPro, isPro = isPro, onAdPrivacy = onAdPrivacy,
+            onOpenAppLock = onOpenAppLock, extra = extra
         )
     }
     SettingsDialogs(
@@ -100,6 +104,7 @@ private fun SettingsContent(
     onOpenPro: (() -> Unit)? = null,
     isPro: Boolean = false,
     onAdPrivacy: (() -> Unit)? = null,
+    onOpenAppLock: (() -> Unit)? = null,
     extra: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
@@ -121,7 +126,7 @@ private fun SettingsContent(
                         isPro = isPro
                     )
                     GeneralSettings(state.settings ?: AppSettings(), state.busy, open)
-                    PrivacySettings(state, open, onAdPrivacy = onAdPrivacy)
+                    PrivacySettings(state, open, onAdPrivacy = onAdPrivacy, onOpenAppLock = onOpenAppLock)
                     HelpSettings(state.busy, open, onAbout)
                     extra()
                 }
@@ -170,17 +175,19 @@ private fun PrivacySettings(
     state: SettingsState,
     open: (SettingsPanel) -> Unit,
     modifier: Modifier = Modifier,
-    onAdPrivacy: (() -> Unit)? = null
+    onAdPrivacy: (() -> Unit)? = null,
+    onOpenAppLock: (() -> Unit)? = null
 ) {
     val gradients = PaperloomTheme.gradients
     val context = LocalContext.current
+    val locked = LocalAppLock.current?.state?.policy?.enabled == true
     SettingsGroup(modifier, title = stringResource(R.string.settings_privacy)) {
         SettingsRow(
             title = stringResource(R.string.settings_app_lock),
             icon = painterResource(UiR.drawable.ic_tool_protect),
             iconGradient = gradients.success,
-            value = stringResource(R.string.settings_off),
-            onClick = if (state.busy) null else ({ open(SettingsPanel.AppLock) }),
+            value = stringResource(if (locked) R.string.app_lock_on else R.string.settings_off),
+            onClick = if (state.busy) null else (onOpenAppLock ?: { open(SettingsPanel.AppLock) }),
             showDivider = true
         )
         SettingsRow(
