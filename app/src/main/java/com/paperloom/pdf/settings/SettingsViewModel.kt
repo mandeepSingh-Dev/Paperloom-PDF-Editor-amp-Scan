@@ -8,9 +8,11 @@ import androidx.lifecycle.viewModelScope
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
+import com.paperloom.pdf.core.domain.vault.VaultRepository
 import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.model.settings.SaveLocation
 import com.paperloom.pdf.core.model.settings.ThemeMode
+import com.paperloom.pdf.core.model.vault.VaultStorageStatus
 import com.paperloom.pdf.core.ui.error.UiMessage
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.core.ui.state.BaseViewModel
@@ -30,6 +32,7 @@ internal enum class SettingsPanel { Appearance, Language, SaveLocation, AppLock,
  * @property cacheBytes size of the thumbnail cache when known.
  * @property busy a change or cache operation is underway.
  * @property error catalogue message for the last failed operation.
+ * @property vaultStatus authenticated readiness of device-bound storage.
  */
 @Immutable
 internal data class SettingsState(
@@ -37,7 +40,8 @@ internal data class SettingsState(
     val panel: SettingsPanel? = null,
     val cacheBytes: Long? = null,
     val busy: Boolean = false,
-    val error: UiMessage? = null
+    val error: UiMessage? = null,
+    val vaultStatus: VaultStorageStatus? = null
 )
 
 /** Events from the Settings tab and dialogs. */
@@ -56,6 +60,9 @@ internal sealed interface SettingsEvent {
 
     /** Confirms clearing rendered previews. */
     data object ClearCache : SettingsEvent
+    /** Prepares device-bound encrypted vault storage. */
+    data object PrepareVault : SettingsEvent
+
     /** Dismisses the active panel or message. */
     data object Dismiss : SettingsEvent
 }
@@ -68,11 +75,13 @@ internal enum class SettingsEffect { CacheCleared }
  *
  * @param repository application preferences.
  * @param cache rebuildable preview storage.
+ * @param vault prepares and verifies app-private encrypted storage.
  */
 @HiltViewModel
 internal class SettingsViewModel @Inject constructor(
     private val repository: SettingsRepository,
-    private val cache: SettingsCache
+    private val cache: SettingsCache,
+    private val vault: VaultRepository
 ) : BaseViewModel<SettingsState, SettingsEvent, SettingsEffect>(SettingsState()) {
 
     private var cacheRefresh: Job? = null
@@ -85,9 +94,13 @@ internal class SettingsViewModel @Inject constructor(
 
     /** Applies a settings [event]. Ignores new actions while a write or cache clear is in flight. */
     override fun onEvent(event: SettingsEvent) {
-        if (currentState.busy) return
+        val closingVault = event == SettingsEvent.Dismiss && currentState.panel == SettingsPanel.Vault
+        if (currentState.busy && !closingVault) return
         when (event) {
-            is SettingsEvent.Open -> setState { copy(panel = event.panel, error = null) }
+            is SettingsEvent.Open -> {
+                setState { copy(panel = event.panel, error = null) }
+                if (event.panel == SettingsPanel.Vault) handleVault(prepare = false)
+            }
             is SettingsEvent.Theme -> update { it.copy(themeMode = event.mode) }
             is SettingsEvent.Destination -> update { it.copy(saveLocation = event.location) }
             SettingsEvent.RefreshCache -> {
@@ -95,7 +108,30 @@ internal class SettingsViewModel @Inject constructor(
                 cacheRefresh = viewModelScope.launch { readCacheSize() }
             }
             SettingsEvent.ClearCache -> clearCache()
+            SettingsEvent.PrepareVault -> handleVault(prepare = true)
             SettingsEvent.Dismiss -> setState { copy(panel = null, error = null) }
+        }
+    }
+
+    /** Authenticates existing storage or prepares empty storage when [prepare] is true. */
+    private fun handleVault(prepare: Boolean) {
+        setState { copy(busy = true, error = null, vaultStatus = null) }
+        viewModelScope.launch {
+            val result = if (prepare) {
+                when (val initialized = vault.prepare()) {
+                    is AppResult.Success -> AppResult.Success(VaultStorageStatus.Ready)
+                    is AppResult.Failure -> initialized
+                }
+            } else {
+                vault.status()
+            }
+            when (result) {
+                is AppResult.Success -> setState { copy(busy = false, vaultStatus = result.value) }
+                is AppResult.Failure -> setState {
+                    val message = result.error.toUiMessage().copy(primaryAction = null, secondaryAction = null)
+                    copy(busy = false, error = message)
+                }
+            }
         }
     }
 

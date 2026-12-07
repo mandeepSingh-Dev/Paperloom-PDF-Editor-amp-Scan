@@ -63,6 +63,15 @@ internal fun SettingsDialogs(state: SettingsState, onEvent: (SettingsEvent) -> U
             modifier = modifier
         )
 
+        SettingsPanel.Vault -> VaultIntro(
+            status = state.vaultStatus,
+            inProgress = state.busy,
+            error = state.error,
+            onPrepare = { onEvent(SettingsEvent.PrepareVault) },
+            onDismiss = dismiss,
+            modifier = modifier
+        )
+
         null -> state.error?.let {
             AppDialog(message = it, onAction = { dismiss() }, onDismissRequest = dismiss, modifier = modifier)
         }
@@ -105,7 +114,6 @@ private fun SettingsInfo(panel: SettingsPanel, onDismiss: () -> Unit, modifier: 
     val (title, body) = when (panel) {
         SettingsPanel.Language -> R.string.settings_language to R.string.settings_language_body
         SettingsPanel.AppLock -> R.string.settings_app_lock to R.string.settings_app_lock_body
-        SettingsPanel.Vault -> R.string.settings_vault to R.string.settings_vault_body
         SettingsPanel.Help -> R.string.settings_faq to R.string.settings_help_body
         else -> R.string.settings_pro to R.string.settings_pro_pending
     }

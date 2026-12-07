@@ -59,3 +59,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 16 (P16.5, 2026-12-07, not build-verified):** Metadata and Bookmarks load private PDF snapshots; the private draft handoff uses an opaque handle.
 
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** Conversion Result uses a main-safe contract for reading text and publishing generated images.
+
+- **Phase 17 (P17.1, 2026-12-07, not build-verified):** Vault storage supports preparation and streaming copy operations behind the caller's unlocked session.

@@ -4,9 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 17A, Codex):** **P17.1 Encrypted storage written, not build-verified, not committed**
+  (no Gradle sync needed). Run the 17A storage setup phone checks. Next: **P17.2 PIN, biometrics and recovery code**
+  in a fresh session after sign-off. Phase 16 acceptance and the open Phase 15 checks remain pending.
 - **Latest (2026-12-07, session 16F, Codex):** **P16.6 PDF to images and PDF to text written, not build-verified,
   not committed** (no Gradle sync needed). Run the 16F phone checks and Phase 16 acceptance. Next: **P17.1 Encrypted
   storage** in a fresh session after sign-off. Phase 15 acceptance and P15.1 OCR verification remain open.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `9b49749`. P16.6 done.
+  Phase 16 printing, Adobe outline and 50-page export acceptance remain open.
 - **Latest (2026-12-07, session 16E, Codex):** **P16.5 Header & footer, Metadata and Bookmarks editor written,
   not build-verified, not committed** (no Gradle sync needed). Build and run the 16E phone checks.
   Next: **P16.6 PDF to images and PDF to text** in a fresh session after owner verification.
@@ -335,6 +340,17 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 16F (Codex): P16.6 PDF to images and PDF to text — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 17A (Codex): P17.1 Encrypted storage — written 2026-12-07, not build-verified.
+
+## Phase 17 checklist
+- [ ] P17.1 Encrypted storage
+  (Codex, 17A) — written 2026-12-07, not build-verified; setup and reopening after reboot owed.
+- [ ] P17.2 PIN, biometrics, growing cooldown and recovery code
+- [ ] P17.3 Vault screen and document access
+- [ ] P17.4 App lock
+- [ ] Phase 17 "Done when" (file isolation, recovery, screenshot protection, restart and fingerprint changes)
 
 ## Phase 16 checklist
 - [x] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
@@ -352,8 +368,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P16.5 Header & footer, Metadata, Bookmarks editor
   (Codex, 16E) — written 2026-12-07, not build-verified; verify stamped pages, metadata removal and saved outline.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P16.6 PDF to images and PDF to text
+- [x] P16.6 PDF to images and PDF to text
   (Codex, 16F) — written 2026-12-07, not build-verified; verify all save destinations and both text variants.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] Phase 16 "Done when" (printing, Adobe outline, 50-page 300 DPI export)
 
 ## Phase 15 checklist
@@ -557,8 +574,40 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P17.1 Encrypted storage (session 17A, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.6 at `9b49749`.
+- **Canvas:** Used `VaultIntro.dc.html` in Settings → Private vault. The button prepares and verifies storage.
+  Intro copy explains device-bound storage and that unlock setup is still required. Existing file actions
+  remain gated until PIN and the vault screen are implemented.
+- **Decisions:** Store encrypted state, keyset and records under `noBackupFilesDir/vault`, away from FileProvider
+  roots. Wrap the Tink AES256-GCM-HKDF streaming keyset with a dedicated Android Keystore key and use only the
+  encrypted keyset reader/writer. Bind each ciphertext to its UUID with associated data. Write metadata and PDF
+  bytes in one authenticated envelope, sync before atomic rename, and clear abandoned encrypted staging on
+  preparation or import. DataStore holds an authenticated readiness marker. A missing or unusable existing key
+  produces a catalogue error instead of recreating keys or discarding data. The storage repo never creates
+  plaintext files; any future reader must stage privately and publish only after full authentication.
+- **What was built:**
+  - **Model:** `VaultStorage.kt` and `README.md` describe readiness and decrypted metadata.
+  - **Domain:** `VaultRepository.kt` and `README.md` define the storage contract and unlocked-session caller boundary.
+  - **Data:** `VaultKeysets.kt` wraps the keyset and atomically writes ciphertext; `VaultStateStore.kt` authenticates
+    the DataStore marker; `VaultEnvelope.kt` streams encrypted records; `TinkVaultRepository.kt` coordinates
+    setup and record operations; `DataModule.kt` and `README.md` bind and document the repository.
+  - **App:** `VaultIntro.kt`, `SettingsDialogs.kt`, `SettingsViewModel.kt`, `strings.xml` and `README.md` wire
+    Settings to storage preparation and readiness. No new module or dependency.
+- **Follow-ups:** P17.2 supplies PIN, biometric and recovery setup. P17.3 wires import and viewer sessions so
+  end-to-end document encryption can be checked through the app. Phase 16 printing, Adobe outline and
+  50-page 300 DPI acceptance and Phase 15 acceptance remain open.
+- **Phone test:** This step exposes a setup screen only.
+  1. Open Settings → Private vault. On an unprepared install, tap Not now, reopen, and verify it still offers setup.
+  2. Tap Prepare encrypted storage. Confirm Encrypted storage is ready. Dismiss and reopen Settings → Private vault.
+  3. Force-stop or reboot, relaunch Paperloom and reopen Private vault. Confirm the same readiness persists.
+     Check that ordinary Files and Viewer still open existing PDFs.
+- **Commit message:** `P17.1: Encrypted storage (session 17A, Codex)`
+
+
 ### 2026-12-07 — P16.6 PDF to images and PDF to text (session 16F, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.5 at `f7e4909`.
+- **Update 2026-12-07:** Owner confirms build passed and works on the phone. P16.6 done at `9b49749`.
 - **Canvas:** `PdfToImages.dc.html` supplies format, lossy quality, resolution, preferred destination and estimate.
   `PdfToTxt.dc.html` supplies a bounded monospace preview, page-break choice and Copy, Share and Save actions.
   The configured destination becomes the primary Save action on Result after conversion completes.

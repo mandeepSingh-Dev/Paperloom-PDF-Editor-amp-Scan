@@ -31,6 +31,7 @@ import com.paperloom.pdf.core.data.library.RoomSignatureIndexRepository
 import com.paperloom.pdf.core.data.library.RoomToolHistoryRepository
 import com.paperloom.pdf.core.data.security.InMemoryToolSecretStore
 import com.paperloom.pdf.core.data.security.TinkRememberedPasswordRepository
+import com.paperloom.pdf.core.data.vault.TinkVaultRepository
 import com.paperloom.pdf.core.data.settings.DataStoreSettingsRepository
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.file.PdfConversionFiles
@@ -42,6 +43,7 @@ import com.paperloom.pdf.core.domain.library.ToolHistoryRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.PageBookmarkRepository
+import com.paperloom.pdf.core.domain.vault.VaultRepository
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
 import dagger.Binds
 import dagger.Module
@@ -59,6 +61,10 @@ internal abstract class DataModule {
     /** Conversion result IO, including Gallery and folder publication. */
     @Binds
     abstract fun bindPdfConversionFiles(impl: ContentPdfConversionFiles): PdfConversionFiles
+
+    /** Device-bound vault storage and its single DataStore owner. */
+    @Binds
+    abstract fun bindVaultRepository(impl: TinkVaultRepository): VaultRepository
 
     /** Shared-storage file layer (ADR-002). */
     @Binds

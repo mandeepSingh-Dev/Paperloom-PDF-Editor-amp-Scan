@@ -38,3 +38,6 @@ Repository implementations for files and persistence: MediaStore / All files acc
 - **Phase 16 (P16.2, 2026-12-07, not build-verified):** Typed signatures use the existing private index and cropped transparent PNG writer.
 
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** Conversion Result reads a bounded text preview and streams image ZIP entries to MediaStore or SAF.
+
+- **Phase 17 (P17.1, 2026-12-07, not build-verified):** The vault uses device-wrapped Tink streaming ciphertext for records and an authenticated DataStore
+  readiness marker. Keyset, records and state live outside backups and FileProvider.
