@@ -52,11 +52,16 @@ internal suspend fun readVaultEntry(
     authorize: () -> Unit = {}
 ): VaultEntry = file.inputStream().buffered().use { input ->
     DataInputStream(cipher.newDecryptingStream(input, id.associatedData())).use { decrypted ->
-        if (decrypted.readInt() != RECORD_VERSION) throw IOException("Unsupported vault record")
-        val entry = VaultEntry(id, decrypted.readUTF(), decrypted.readLong(), decrypted.readLong())
+        val entry = decrypted.readVaultHeader(id)
         if (destination != null) copyVaultStream(decrypted, destination, authorize)
         entry
     }
+}
+
+/** Reads the version and authenticated metadata prefix for [id]. */
+internal fun DataInputStream.readVaultHeader(id: UUID): VaultEntry {
+    if (readInt() != RECORD_VERSION) throw IOException("Unsupported vault record")
+    return VaultEntry(id, readUTF(), readLong(), readLong())
 }
 
 /** Checks the permitted leading PDF-header region without consuming it for encryption. */
@@ -87,7 +92,7 @@ private suspend fun copyVaultStream(input: InputStream, output: OutputStream, au
 }
 
 /** Binds a ciphertext to its record identity, so swapping files cannot swap their contents. */
-private fun UUID.associatedData(): ByteArray = "paperloom:vault:entry:v1:$this".toByteArray(Charsets.UTF_8)
+internal fun UUID.associatedData(): ByteArray = "paperloom:vault:entry:v1:$this".toByteArray(Charsets.UTF_8)
 
 private const val HEADER_LIMIT = 1024
 private const val RECORD_VERSION = 1

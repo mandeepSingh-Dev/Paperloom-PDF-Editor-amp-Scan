@@ -7,6 +7,7 @@
 - **Latest (2026-12-07, session 17B, Codex):** **P17.2 PIN, biometrics, cooldowns and recovery code written,
   not build-verified, not committed** (no Gradle sync needed). Run the 17B phone checks. Next: **P17.3 Vault screen
   and document access** in a fresh session after owner verification. Phase 16 and Phase 15 acceptance remain open.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `9b0378d`. P17.2 done.
 - **Latest (2026-12-07, session 17A, Codex):** **P17.1 Encrypted storage written, not build-verified, not committed**
   (no Gradle sync needed). Run the 17A storage setup phone checks. Next: **P17.2 PIN, biometrics and recovery code**
   in a fresh session after sign-off. Phase 16 acceptance and the open Phase 15 checks remain pending.
@@ -350,13 +351,15 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 17B (Codex): P17.2 PIN, biometrics, cooldowns and recovery code — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
   (Codex, 17A) — written 2026-12-07, not build-verified; setup and reopening after reboot owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] P17.2 PIN, biometrics, growing cooldown and recovery code
+- [x] P17.2 PIN, biometrics, growing cooldown and recovery code
   (Codex, 17B) — written 2026-12-07, not build-verified; PIN, biometric, retry and recovery checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P17.3 Vault screen and document access
 - [ ] P17.4 App lock
 - [ ] Phase 17 "Done when" (file isolation, recovery, screenshot protection, restart and fingerprint changes)
@@ -585,6 +588,7 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ### 2026-12-07 — P17.2 PIN, biometrics, cooldowns and recovery code (session 17B, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P17.1 sign-off at `3cf132f`.
+- **Update 2026-12-07:** Owner confirms build passed and works on the phone. P17.2 done at `9b0378d`.
 - **Canvas:** Used `SetPin.dc.html` for the masked keypad, confirmation, digit-length choice and optional biometric
   step. The route in Settings also displays the one-time code, explicit lock, PIN recovery and remaining wait.
 - **Decisions:** The PIN uses an independent random salt and PBKDF2-HMAC-SHA256 at 600,000 iterations.

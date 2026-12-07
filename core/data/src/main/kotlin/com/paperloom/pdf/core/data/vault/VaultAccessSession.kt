@@ -23,6 +23,9 @@ internal class VaultAccessSession @Inject constructor() : VaultSession {
     /** Snapshot for a pending authentication or streaming read. */
     fun ticket(): Long = synchronized(monitor) { generation }
 
+    /** True when the unlocked generation associated with [ticket] is still active. */
+    fun permits(ticket: Long): Boolean = synchronized(monitor) { generation == ticket && method != null }
+
     /** True if a credential change may still be committed for [ticket]. */
     fun canChange(ticket: Long): Boolean = synchronized(monitor) {
         generation == ticket && method == UnlockMethod.Credential

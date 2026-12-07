@@ -31,6 +31,7 @@ import com.paperloom.pdf.core.data.library.RoomSignatureIndexRepository
 import com.paperloom.pdf.core.data.library.RoomToolHistoryRepository
 import com.paperloom.pdf.core.data.security.InMemoryToolSecretStore
 import com.paperloom.pdf.core.data.security.TinkRememberedPasswordRepository
+import com.paperloom.pdf.core.data.vault.ContentVaultExports
 import com.paperloom.pdf.core.data.vault.DeviceVaultAuthRepository
 import com.paperloom.pdf.core.data.vault.TinkVaultRepository
 import com.paperloom.pdf.core.data.vault.VaultAccessSession
@@ -46,6 +47,7 @@ import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.domain.tool.ToolSecretStore
 import com.paperloom.pdf.core.domain.viewer.PageBookmarkRepository
 import com.paperloom.pdf.core.domain.vault.VaultAuthRepository
+import com.paperloom.pdf.core.domain.vault.VaultExports
 import com.paperloom.pdf.core.domain.vault.VaultRepository
 import com.paperloom.pdf.core.domain.vault.VaultSession
 import com.paperloom.pdf.core.domain.viewer.RememberedPasswordRepository
@@ -69,6 +71,10 @@ internal abstract class DataModule {
     /** Device-bound vault storage and its single DataStore owner. */
     @Binds
     abstract fun bindVaultRepository(impl: TinkVaultRepository): VaultRepository
+
+    /** Binds the authenticated document export implementation. */
+    @Binds
+    abstract fun bindVaultExports(impl: ContentVaultExports): VaultExports
 
     /** PIN, recovery and biometric credentials are owned by one authenticator. */
     @Binds

@@ -16,6 +16,7 @@ import com.paperloom.pdf.core.common.result.runCatchingApp
 import com.paperloom.pdf.core.common.time.TimeSource
 import com.paperloom.pdf.core.data.file.WriteThrowableMapper
 import com.paperloom.pdf.core.domain.file.FileRepository
+import com.paperloom.pdf.core.domain.vault.VaultDocument
 import com.paperloom.pdf.core.domain.vault.VaultRepository
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.vault.VaultEntry
@@ -111,6 +112,15 @@ internal class TinkVaultRepository @Inject constructor(
         readVaultEntry(requireCipher(ticket), record(id), id, destination = staging) { requireSession(ticket) }
         requireSession(ticket)
         Unit
+    }
+
+    /** Opens the encrypted record at [id] for on-demand page rendering without writing plaintext. */
+    override suspend fun openDocument(id: UUID): AppResult<VaultDocument> = operation {
+        val ticket = session.ticket()
+        val cipher = requireCipher(ticket)
+        openSeekableVaultDocument(record(id), id, cipher) {
+            if (!session.isUnlocked || session.ticket() != ticket) throw IOException("Vault reader locked")
+        }
     }
 
     /** Removes the committed encrypted file with [id]. */

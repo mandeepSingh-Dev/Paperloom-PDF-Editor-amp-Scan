@@ -36,6 +36,9 @@ interface VaultRepository {
      */
     suspend fun copyTo(id: UUID, staging: OutputStream): AppResult<Unit>
 
+    /** Opens an authenticated, session-bound random-access view of the PDF at [id]. */
+    suspend fun openDocument(id: UUID): AppResult<VaultDocument>
+
     /** Removes the encrypted entry [id]. The original document is unaffected. */
     suspend fun remove(id: UUID): AppResult<Unit>
 }
