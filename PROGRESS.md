@@ -6,6 +6,11 @@
 ## Current status
 - **Latest (2026-12-07, session 18E, Codex):** Phase 18 Batch E written, awaiting owner build and phone verification.
   Sync Gradle for Google Play In-App Review. Phase 18 acceptance follows Batch E sign-off.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `863d284`. Batch E done.
+
+### Next session
+- Resume at Phase 18 acceptance. Review Canvas coverage and Hindi on-device, confirm the Adobe signature panel,
+  verify native review with a Play test install, and check the crash-free sessions target above 99% in telemetry.
 
 - **Latest (2026-12-07, session 18D, Codex):** Phase 18 Batch D written, not build-verified, not committed.
   No Gradle sync needed. Run language, Trash, FAQ and feedback phone checks. Next is Phase 18 Batch E.
@@ -393,6 +398,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 18E (Codex): Phase 18 Batch E, onboarding, release notes, notifications, Play review and Tool info — written
   2026-12-07, awaiting owner verification.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner).
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
@@ -407,8 +413,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] Batch D Language, Trash, Help and Feedback
   (Codex, 18D) — written 2026-12-07, not build-verified. Phone checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner).
-- [ ] Batch E Onboarding 2 and 3, What's new, Notification education, Play review and Tool info
+- [x] Batch E Onboarding 2 and 3, What's new, Notification education, Play review and Tool info
   (Codex, 18E) — Gradle sync, build, phone and Play review checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -655,6 +662,7 @@ Resume at P14.1 when the owner returns to release hardening.
 - Long-press a tile in Tools or in Home's pinned section for details and pinning controls.
 - Added English and Hindi strings for Batch E. Release notes use the installed app version.
 - **Verification owed** Gradle sync, owner build and phone check, and native review via a Play test install.
+- **Owner sign-off** Build and phone passed on 2026-12-07. Native Play review was not separately confirmed.
 - **Phase acceptance owed** Phase-wide Canvas and Hindi coverage, the Adobe signature-panel check and
   crash-free reporting above 99%.
 
