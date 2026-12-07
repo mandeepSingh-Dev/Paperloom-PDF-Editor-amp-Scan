@@ -20,7 +20,13 @@ import kotlinx.coroutines.ensureActive
 internal class VaultNotAPdf : IOException()
 
 /** Writes the metadata and all bytes from [source] into [pending] using [cipher]. */
-internal suspend fun encryptVaultEntry(cipher: StreamingAead, entry: VaultEntry, source: InputStream, pending: File) {
+internal suspend fun encryptVaultEntry(
+    cipher: StreamingAead,
+    entry: VaultEntry,
+    source: InputStream,
+    pending: File,
+    authorize: () -> Unit
+) {
     val input = BufferedInputStream(source)
     if (!input.hasPdfHeader()) throw VaultNotAPdf()
     pending.outputStream().buffered().use { output ->
@@ -29,7 +35,7 @@ internal suspend fun encryptVaultEntry(cipher: StreamingAead, entry: VaultEntry,
             encrypted.writeUTF(entry.displayName)
             encrypted.writeLong(entry.sizeBytes)
             encrypted.writeLong(entry.addedAtMillis)
-            copyVaultStream(input, encrypted)
+            copyVaultStream(input, encrypted, authorize)
         }
     }
 }
@@ -42,12 +48,13 @@ internal suspend fun readVaultEntry(
     cipher: StreamingAead,
     file: File,
     id: UUID,
-    destination: OutputStream? = null
+    destination: OutputStream? = null,
+    authorize: () -> Unit = {}
 ): VaultEntry = file.inputStream().buffered().use { input ->
     DataInputStream(cipher.newDecryptingStream(input, id.associatedData())).use { decrypted ->
         if (decrypted.readInt() != RECORD_VERSION) throw IOException("Unsupported vault record")
         val entry = VaultEntry(id, decrypted.readUTF(), decrypted.readLong(), decrypted.readLong())
-        if (destination != null) copyVaultStream(decrypted, destination)
+        if (destination != null) copyVaultStream(decrypted, destination, authorize)
         entry
     }
 }
@@ -67,11 +74,12 @@ private fun BufferedInputStream.hasPdfHeader(): Boolean {
 }
 
 /** Copies in bounded chunks, giving cancellation a chance to stop a large operation. */
-private suspend fun copyVaultStream(input: InputStream, output: OutputStream) {
+private suspend fun copyVaultStream(input: InputStream, output: OutputStream, authorize: () -> Unit) {
     val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
     val context = currentCoroutineContext()
     while (true) {
         context.ensureActive()
+        authorize()
         val size = input.read(buffer)
         if (size < 0) break
         output.write(buffer, 0, size)

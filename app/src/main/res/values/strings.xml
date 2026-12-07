@@ -118,4 +118,42 @@
     <!-- Consent and ad attribution (P13.6). -->
     <string name="ad_attribution">Ad</string>
     <string name="ad_privacy_options">Ad privacy options</string>
+    <!-- P17.2 vault credential access -->
+    <string name="vault_access_continue">Continue</string>
+    <string name="vault_access_loading">Checking vault security</string>
+    <string name="vault_access_unavailable">Vault security unavailable</string>
+    <string name="vault_access_retry">Try again</string>
+    <string name="vault_pin_choose">Choose a vault PIN</string>
+    <string name="vault_pin_confirm">Confirm your PIN</string>
+    <string name="vault_pin_help">Enter a %1$d-digit PIN for your private vault.</string>
+    <string name="vault_pin_use_six">Use 6 digits instead</string>
+    <string name="vault_pin_use_four">Use 4 digits instead</string>
+    <string name="vault_pin_dots">%1$d of %2$d PIN digits entered</string>
+    <string name="vault_pin_delete">Delete digit</string>
+    <string name="vault_pin_mismatch">The PINs differ. Enter your PIN again.</string>
+    <string name="vault_access_unlock">Enter your vault PIN</string>
+    <string name="vault_access_unlock_button">Unlock</string>
+    <string name="vault_access_unlocked">Vault unlocked</string>
+    <string name="vault_access_lock">Lock vault</string>
+    <string name="vault_access_files_later">Vault file access will be available in the vault screen.</string>
+    <string name="vault_access_recover">Use recovery code</string>
+    <string name="vault_recovery_help">Enter your current recovery code to choose a new PIN.</string>
+    <string name="vault_code_title">Recovery code</string>
+    <string name="vault_code_store">Write this code down and store it separately. It is shown only now.</string>
+    <string name="vault_code_loss">If you lose both your PIN and recovery code, you cannot recover these files. Biometrics cannot reset your PIN.</string>
+    <string name="vault_code_saved">I saved the code</string>
+    <string name="vault_code_replace">Replace recovery code</string>
+    <string name="vault_bio_title">Biometric unlock</string>
+    <string name="vault_bio_enable">Turn on biometrics</string>
+    <string name="vault_bio_enable_again">Set up biometrics again</string>
+    <string name="vault_bio_pin_only">Use PIN only</string>
+    <string name="vault_bio_unlock">Unlock with biometrics</string>
+    <string name="vault_bio_prompt">Authenticate for Private vault</string>
+    <string name="vault_bio_cancel">Use PIN</string>
+    <string name="vault_bio_explanation">Optionally use your fingerprint or another strong biometric supported by your phone.</string>
+    <string name="vault_bio_unavailable">Biometric authentication is unavailable. You can still use your PIN.</string>
+    <plurals name="vault_wait_seconds">
+        <item quantity="one">Try again in %d second.</item>
+        <item quantity="other">Try again in %d seconds.</item>
+    </plurals>
 </resources>

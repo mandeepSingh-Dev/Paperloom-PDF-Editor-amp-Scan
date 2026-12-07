@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
     <!-- android:name registers the Hilt application class (PaperloomApplication).
          requestLegacyExternalStorage: Android 10 only, lets option A (ADR-002) list other apps' PDFs
          with READ_EXTERNAL_STORAGE; ignored on 11+, which uses All files access instead. -->

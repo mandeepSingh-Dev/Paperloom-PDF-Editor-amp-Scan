@@ -135,6 +135,8 @@ import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
 import com.paperloom.pdf.premium.FeatureLockedSheet
 import com.paperloom.pdf.settings.SettingsScreen
+import com.paperloom.pdf.vault.VaultAccessRoute
+import com.paperloom.pdf.vault.VaultAccessScreen
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -253,9 +255,11 @@ fun PaperloomNavHost(
             onOpenTool = openTool
         )
         composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
+        composable<VaultAccessRoute> { VaultAccessScreen(onBack = { navController.popBackStack() }) }
         composable<SettingsRoute> {
             SettingsScreen(
                 onAbout = { navController.navigate(SettingsAboutRoute) },
+                onOpenVault = { navController.navigate(VaultAccessRoute) },
                 onOpenPro = { navController.openProPaywall() },
                 isPro = ownership.isPro,
                 modifier = padded,

@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 17B, Codex):** **P17.2 PIN, biometrics, cooldowns and recovery code written,
+  not build-verified, not committed** (no Gradle sync needed). Run the 17B phone checks. Next: **P17.3 Vault screen
+  and document access** in a fresh session after owner verification. Phase 16 and Phase 15 acceptance remain open.
 - **Latest (2026-12-07, session 17A, Codex):** **P17.1 Encrypted storage written, not build-verified, not committed**
   (no Gradle sync needed). Run the 17A storage setup phone checks. Next: **P17.2 PIN, biometrics and recovery code**
   in a fresh session after sign-off. Phase 16 acceptance and the open Phase 15 checks remain pending.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `3cf132f`. P17.1 done.
 - **Latest (2026-12-07, session 16F, Codex):** **P16.6 PDF to images and PDF to text written, not build-verified,
   not committed** (no Gradle sync needed). Run the 16F phone checks and Phase 16 acceptance. Next: **P17.1 Encrypted
   storage** in a fresh session after sign-off. Phase 15 acceptance and P15.1 OCR verification remain open.
@@ -343,11 +347,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 
 - 17A (Codex): P17.1 Encrypted storage — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 17B (Codex): P17.2 PIN, biometrics, cooldowns and recovery code — written 2026-12-07, not build-verified.
 
 ## Phase 17 checklist
-- [ ] P17.1 Encrypted storage
+- [x] P17.1 Encrypted storage
   (Codex, 17A) — written 2026-12-07, not build-verified; setup and reopening after reboot owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P17.2 PIN, biometrics, growing cooldown and recovery code
+  (Codex, 17B) — written 2026-12-07, not build-verified; PIN, biometric, retry and recovery checks owed.
 - [ ] P17.3 Vault screen and document access
 - [ ] P17.4 App lock
 - [ ] Phase 17 "Done when" (file isolation, recovery, screenshot protection, restart and fingerprint changes)
@@ -574,8 +583,45 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P17.2 PIN, biometrics, cooldowns and recovery code (session 17B, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P17.1 sign-off at `3cf132f`.
+- **Canvas:** Used `SetPin.dc.html` for the masked keypad, confirmation, digit-length choice and optional biometric
+  step. The route in Settings also displays the one-time code, explicit lock, PIN recovery and remaining wait.
+- **Decisions:** The PIN uses an independent random salt and PBKDF2-HMAC-SHA256 at 600,000 iterations.
+  The 128-bit recovery code is shown only on generation; successful recovery invalidates the previous code and
+  biometric enrollment. The verifier, code digest and independent retry counts are encrypted and committed together.
+  Five failures start a 30-second cooldown; later failures increase it up to 15 minutes. A monotonic timer handles
+  normal clock changes and re-arms an outstanding wait after a detected reboot. Biometric proof uses Android's
+  auth-per-use Keystore key, so invalidation leaves PIN/recovery available. The screen uses `FLAG_SECURE`, clears
+  entered values on exit and locks on backgrounding. File storage now requires an authenticated in-process session.
+- **What was built:**
+  - **Common/UI:** `AppError.kt`, `ErrorCode.kt`, `ErrorMessageMapper.kt`, `ErrorSamples.kt`, `strings_errors.xml`,
+    both module READMEs and the existing error coverage sample list in `ErrorMessageMapperTest.kt` cover E83/E84.
+  - **Domain:** `VaultAuthRepository.kt`, `VaultRepository.kt` and `README.md` define authentication and storage gating.
+  - **Data:** `VaultAccessSession.kt`, `VaultThrottle.kt`, `VaultCredentialSecrets.kt`, `VaultCredentialFile.kt`,
+    `VaultBiometricKey.kt`, `DeviceVaultAuthRepository.kt`, `VaultEnvelope.kt`, `TinkVaultRepository.kt`,
+    `VaultKeysets.kt`, `DataModule.kt` and `README.md` implement and bind the authenticated storage boundary.
+  - **App:** `AndroidManifest.xml`, `PaperloomNavHost.kt`, `SettingsScreen.kt`, `SettingsDialogs.kt`, `VaultIntro.kt`,
+    `VaultAccessEvents.kt`, `VaultAccessState.kt`, `VaultAccessViewModel.kt`, `VaultPinDraft.kt`,
+    `VaultPinScreen.kt`, `VaultBiometricPrompt.kt`, `VaultAccessScreen.kt`, `strings.xml` and `README.md`
+    expose setup, secure unlock and recovery. No new module or dependency.
+- **Follow-ups:** P17.3 connects the authenticated session to the vault file list, import and viewer. Phase 16
+  printing, Adobe outline and 50-page export acceptance remain open.
+- **Phone test:**
+  1. Open Settings → Private vault → Continue. Try a mismatched confirmation, then set a 4- or 6-digit PIN.
+     Privately note the code. Continue and use PIN only or enroll Android biometrics.
+  2. Lock and make five wrong attempts. Check the countdown, force-stop and reopen to confirm it persists,
+     then wait and fail once more to check that the next cooldown is longer. Verify the correct PIN unlocks after it.
+  3. On a compatible device, enroll biometrics after PIN unlock. Lock, unlock via the prompt, then cancel a fresh
+     prompt and check it remains locked. Verify backgrounding requires unlock again. Check screenshots are blocked.
+  4. From Unlock, use the saved recovery code to set a new PIN. Confirm a replacement code appears once,
+     then check the old code no longer works, the new PIN works, and biometrics can be set up again.
+- **Commit message:** `P17.2: Vault PIN, biometrics and recovery (session 17B, Codex)`
+
+
 ### 2026-12-07 — P17.1 Encrypted storage (session 17A, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded P16.6 at `9b49749`.
+- **Update 2026-12-07:** Owner confirms build passed and works on the phone. P17.1 done at `3cf132f`.
 - **Canvas:** Used `VaultIntro.dc.html` in Settings → Private vault. The button prepares and verifies storage.
   Intro copy explains device-bound storage and that unlock setup is still required. Existing file actions
   remain gated until PIN and the vault screen are implemented.

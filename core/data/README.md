@@ -41,3 +41,6 @@ Repository implementations for files and persistence: MediaStore / All files acc
 
 - **Phase 17 (P17.1, 2026-12-07, not build-verified):** The vault uses device-wrapped Tink streaming ciphertext for records and an authenticated DataStore
   readiness marker. Keyset, records and state live outside backups and FileProvider.
+
+- **Phase 17 (P17.2, 2026-12-07, not build-verified):** Vault credentials are encrypted and committed atomically. PIN and recovery retries persist across
+  restarts; biometrics prove access with an Android Keystore auth-per-use key.

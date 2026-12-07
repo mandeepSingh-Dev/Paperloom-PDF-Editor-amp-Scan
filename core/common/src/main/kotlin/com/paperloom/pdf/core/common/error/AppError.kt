@@ -79,6 +79,16 @@ sealed class AppError(val code: ErrorCode) {
 
     data class KeyInvalidated(override val cause: Throwable? = null) : AppError(ErrorCode.KEY_INVALIDATED)
 
+    /** The supplied high-entropy recovery code did not match. */
+    data object InvalidRecoveryCode : AppError(ErrorCode.INVALID_RECOVERY_CODE) {
+        override val cause: Throwable? = null
+    }
+
+    /** A private operation requires an active vault session. */
+    data object VaultLocked : AppError(ErrorCode.VAULT_LOCKED) {
+        override val cause: Throwable? = null
+    }
+
     // --- E90–E99 Internal ---
     data class Network(override val cause: Throwable? = null) : AppError(ErrorCode.NETWORK)
     data class Unknown(override val cause: Throwable? = null) : AppError(ErrorCode.UNKNOWN)

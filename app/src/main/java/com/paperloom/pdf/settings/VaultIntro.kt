@@ -35,6 +35,7 @@ import com.paperloom.pdf.core.ui.R as UiR
  * @param inProgress whether the storage operation is active.
  * @param error catalogue message if storage is unavailable.
  * @param onPrepare explicitly initializes an empty vault.
+ * @param onContinue opens credential setup or unlock.
  * @param onDismiss closes the introduction.
  * @param modifier controls the bottom sheet placement.
  */
@@ -44,6 +45,7 @@ internal fun VaultIntro(
     inProgress: Boolean,
     error: UiMessage?,
     onPrepare: () -> Unit,
+    onContinue: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
@@ -52,7 +54,7 @@ internal fun VaultIntro(
         title = stringResource(R.string.vault_intro_title),
         modifier = modifier
     ) {
-        VaultIntroContent(status, inProgress, error, onPrepare, onDismiss)
+        VaultIntroContent(status, inProgress, error, onPrepare, onContinue, onDismiss)
     }
 }
 
@@ -63,6 +65,7 @@ private fun VaultIntroContent(
     inProgress: Boolean,
     error: UiMessage?,
     onPrepare: () -> Unit,
+    onContinue: () -> Unit,
     onDismiss: () -> Unit
 ) {
     val typography = PaperloomTheme.typography
@@ -85,8 +88,8 @@ private fun VaultIntroContent(
     if (status == VaultStorageStatus.Ready) {
         Text(stringResource(R.string.vault_intro_ready), style = typography.titleSmall)
         PrimaryButton(
-            text = stringResource(R.string.vault_intro_done),
-            onClick = onDismiss,
+            text = stringResource(R.string.vault_access_continue),
+            onClick = onContinue,
             modifier = Modifier.fillMaxWidth()
         )
     } else {
@@ -126,5 +129,5 @@ private fun VaultFeature(title: Int, body: Int, icon: Int) {
 @PreviewLightDark
 @Composable
 private fun VaultIntroPreview() {
-    PaperloomTheme { VaultIntroContent(VaultStorageStatus.NotPrepared, false, null, {}, {}) }
+    PaperloomTheme { VaultIntroContent(VaultStorageStatus.NotPrepared, false, null, {}, {}, {}) }
 }

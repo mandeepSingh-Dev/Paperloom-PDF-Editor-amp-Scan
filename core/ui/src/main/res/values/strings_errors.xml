@@ -96,6 +96,10 @@
         <item quantity="one">Try again in %1$d second.</item>
         <item quantity="other">Try again in %1$d seconds.</item>
     </plurals>
+    <string name="error_e83_title">Recovery code incorrect</string>
+    <string name="error_e83_body">Check your current recovery code and try again.</string>
+    <string name="error_e84_title">Vault locked</string>
+    <string name="error_e84_body">Unlock the private vault to continue.</string>
     <string name="error_e82_title">Security changed</string>
     <string name="error_e82_body">Your phone\'s lock changed. Enter your PIN or recovery code to unlock.</string>
 

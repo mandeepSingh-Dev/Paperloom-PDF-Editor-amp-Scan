@@ -49,6 +49,8 @@ object ErrorSamples {
         AppError.WrongPin(attemptsLeft = SAMPLE_ATTEMPTS_LEFT),
         AppError.LockedOut(retryAfterSeconds = SAMPLE_LOCKOUT_SECONDS),
         AppError.KeyInvalidated(),
+        AppError.InvalidRecoveryCode,
+        AppError.VaultLocked,
         AppError.Network(),
         AppError.Unknown()
     )

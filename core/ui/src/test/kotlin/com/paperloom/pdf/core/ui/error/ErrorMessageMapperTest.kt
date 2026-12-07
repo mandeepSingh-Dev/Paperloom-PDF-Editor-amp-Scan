@@ -25,7 +25,8 @@ class ErrorMessageMapperTest {
         AppError.TimedOut(), AppError.Cancelled(), AppError.ScannerUnavailable(), AppError.ModelDownloadFailed(),
         AppError.OcrFailed(), AppError.BillingUnavailable(), AppError.PurchasePending(), AppError.PurchaseFailed(),
         AppError.NothingToRestore(), AppError.WrongPin(attemptsLeft = 2), AppError.LockedOut(retryAfterSeconds = 30),
-        AppError.KeyInvalidated(), AppError.Network(), AppError.Unknown()
+        AppError.KeyInvalidated(), AppError.InvalidRecoveryCode, AppError.VaultLocked,
+        AppError.Network(), AppError.Unknown()
     )
 
     @Test

@@ -43,13 +43,15 @@ import kotlinx.coroutines.withContext
  * @param files obtains source display metadata.
  * @param dispatchers runs Keystore and file operations away from the main thread.
  * @param time records the time a PDF is added.
+ * @param session checks in-process document authorization.
  */
 @Singleton
 internal class TinkVaultRepository @Inject constructor(
     @ApplicationContext private val context: Context,
     private val files: FileRepository,
     private val dispatchers: DispatcherProvider,
-    private val time: TimeSource
+    private val time: TimeSource,
+    private val session: VaultAccessSession
 ) : VaultRepository {
     private val root = File(context.noBackupFilesDir, "vault")
     private val keys = VaultKeysets(root)
@@ -70,26 +72,34 @@ internal class TinkVaultRepository @Inject constructor(
 
     /** Lists metadata, leaving the bulk PDF bytes encrypted. */
     override suspend fun entries(): AppResult<List<VaultEntry>> = operation {
-        val cipher = openCipher(provision = false) ?: return@operation emptyList()
-        children().mapNotNull { file ->
+        val ticket = session.ticket()
+        val cipher = requireCipher(ticket)
+        val entries = children().mapNotNull { file ->
             currentCoroutineContext().ensureActive()
+            requireSession(ticket)
             val id = file.recordId() ?: return@mapNotNull null
             readVaultEntry(cipher, file, id)
         }.sortedByDescending { it.addedAtMillis }
+        requireSession(ticket)
+        entries
     }
 
     /** Adds a PDF copy without touching the original [source]. */
     override suspend fun addCopy(source: PdfDocumentRef): AppResult<VaultEntry> =
         files.describe(source).flatMap { info ->
             operation(write = true) {
-                val cipher = requireCipher()
+                val ticket = session.ticket()
+                val cipher = requireCipher(ticket)
                 cleanPending()
                 val id = UUID.randomUUID()
                 val entry = VaultEntry(id, info.displayName.take(MAX_NAME), info.sizeBytes, time.nowMillis())
                 val original = context.contentResolver.openInputStream(source.uri.toUri())
                     ?: throw FileNotFoundException("PDF input unavailable")
                 original.use { input ->
-                    atomicVaultWrite(root, record(id)) { pending -> encryptVaultEntry(cipher, entry, input, pending) }
+                    atomicVaultWrite(root, record(id)) { pending ->
+                        encryptVaultEntry(cipher, entry, input, pending) { requireSession(ticket) }
+                        requireSession(ticket)
+                    }
                 }
                 entry
             }
@@ -97,13 +107,15 @@ internal class TinkVaultRepository @Inject constructor(
 
     /** Reads the full authenticated PDF for [id] into private [staging]. */
     override suspend fun copyTo(id: UUID, staging: OutputStream): AppResult<Unit> = operation {
-        readVaultEntry(requireCipher(), record(id), id, destination = staging)
+        val ticket = session.ticket()
+        readVaultEntry(requireCipher(ticket), record(id), id, destination = staging) { requireSession(ticket) }
+        requireSession(ticket)
         Unit
     }
 
     /** Removes the committed encrypted file with [id]. */
     override suspend fun remove(id: UUID): AppResult<Unit> = operation(write = true) {
-        requireCipher()
+        requireCipher(session.ticket())
         if (!Files.deleteIfExists(record(id).toPath())) throw FileNotFoundException("Vault entry missing")
         Unit
     }
@@ -135,7 +147,17 @@ internal class TinkVaultRepository @Inject constructor(
     }
 
     /** Returns the current streaming key, or fails without implicitly provisioning storage. */
-    private suspend fun requireCipher(): StreamingAead = openCipher(provision = false) ?: throw VaultNotPrepared()
+    private suspend fun requireCipher(ticket: Long): StreamingAead {
+        requireSession(ticket)
+        val cipher = openCipher(provision = false) ?: throw VaultNotPrepared()
+        requireSession(ticket)
+        return cipher
+    }
+
+    /** Rejects locked access and streams started by earlier sessions. */
+    private fun requireSession(ticket: Long) {
+        if (!session.isUnlocked || session.ticket() != ticket) throw VaultAccessLocked()
+    }
 
     /** Reads the private directory; an unreadable directory is never treated as empty. */
     private fun children(): Array<File> =
@@ -169,9 +191,11 @@ private class VaultErrorMapper(private val write: Boolean) : ThrowableMapper {
         is VaultKeyUnavailable -> AppError.KeyInvalidated(throwable)
         is VaultNotAPdf -> AppError.NotAPdf(throwable)
         is VaultNotPrepared -> AppError.ToolFailed(throwable)
+        is VaultAccessLocked -> AppError.VaultLocked
         is GeneralSecurityException -> AppError.ReadFailed(throwable)
         else -> if (write) WriteThrowableMapper.map(throwable) else DefaultThrowableMapper.map(throwable)
     }
 }
 
 private class VaultNotPrepared : IllegalStateException()
+private class VaultAccessLocked : IllegalStateException()

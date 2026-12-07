@@ -61,3 +61,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** Conversion Result uses a main-safe contract for reading text and publishing generated images.
 
 - **Phase 17 (P17.1, 2026-12-07, not build-verified):** Vault storage supports preparation and streaming copy operations behind the caller's unlocked session.
+
+- **Phase 17 (P17.2, 2026-12-07, not build-verified):** Vault settings expose a credential repository and share a process-local session gate with file storage.

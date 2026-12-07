@@ -29,7 +29,12 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
  * @param modifier applied to the active panel.
  */
 @Composable
-internal fun SettingsDialogs(state: SettingsState, onEvent: (SettingsEvent) -> Unit, modifier: Modifier = Modifier) {
+internal fun SettingsDialogs(
+    state: SettingsState,
+    onEvent: (SettingsEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    onOpenVault: () -> Unit
+) {
     val dismiss = { onEvent(SettingsEvent.Dismiss) }
     val settings = state.settings ?: AppSettings()
     when (val panel = state.panel) {
@@ -68,6 +73,7 @@ internal fun SettingsDialogs(state: SettingsState, onEvent: (SettingsEvent) -> U
             inProgress = state.busy,
             error = state.error,
             onPrepare = { onEvent(SettingsEvent.PrepareVault) },
+            onContinue = onOpenVault,
             onDismiss = dismiss,
             modifier = modifier
         )

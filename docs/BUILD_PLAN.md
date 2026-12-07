@@ -784,6 +784,7 @@ Done when: cropped/resized pages print correctly; bookmarks show in Adobe's outl
 - P17.1 Encrypted storage (app-private, Keystore-held key via Tink) — *Canvas:* `VaultIntro`
   *As built (17A, 2026-12-07, not build-verified):* Device-wrapped Tink streaming storage and Settings setup intro.
 - P17.2 Set PIN + biometrics, growing cooldown, recovery code shown once — *Canvas:* `SetPin`
+  *As built (17B, 2026-12-07, not build-verified):* Vault credentials, strong biometrics and persistent retry waits.
 - P17.3 Vault screen (add/move/copy, open, move out, share with warning, `FLAG_SECURE`, auto-lock) — *Canvas:* `Vault`
 - P17.4 App lock (timeouts, hide content in Recents, lock screen from Splash) — *Canvas:* `Lock`, `AppLockSettings`
 

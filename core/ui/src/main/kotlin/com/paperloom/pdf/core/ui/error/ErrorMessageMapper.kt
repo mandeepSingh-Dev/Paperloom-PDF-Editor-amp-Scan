@@ -107,6 +107,8 @@ fun AppError.toUiMessage(): UiMessage = when (this) {
     }
 
     is AppError.KeyInvalidated -> msg(R.string.error_e82_title, R.string.error_e82_body, UiAction.EnterPin)
+    AppError.InvalidRecoveryCode -> msg(R.string.error_e83_title, R.string.error_e83_body)
+    AppError.VaultLocked -> msg(R.string.error_e84_title, R.string.error_e84_body, UiAction.EnterPin)
 
     is AppError.Network -> msg(R.string.error_e90_title, R.string.error_e90_body, UiAction.Retry)
 

@@ -95,7 +95,10 @@ internal suspend fun atomicVaultWrite(directory: File, target: File, write: susp
         write(pending)
         FileOutputStream(pending, true).use { it.fd.sync() }
         currentCoroutineContext().ensureActive()
-        Files.move(pending.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
+        Files.move(
+            pending.toPath(), target.toPath(),
+            StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING
+        )
     } finally {
         pending.delete()
     }

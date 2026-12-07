@@ -55,6 +55,7 @@ import com.paperloom.pdf.core.ui.R as UiR
 internal fun SettingsScreen(
     onAbout: () -> Unit,
     onOpenPro: () -> Unit,
+    onOpenVault: () -> Unit,
     isPro: Boolean,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -80,7 +81,14 @@ internal fun SettingsScreen(
             onOpenPro = onOpenPro, isPro = isPro, onAdPrivacy = onAdPrivacy, extra = extra
         )
     }
-    SettingsDialogs(state, viewModel::onEvent)
+    SettingsDialogs(
+        state = state,
+        onEvent = viewModel::onEvent,
+        onOpenVault = {
+            viewModel.onEvent(SettingsEvent.Dismiss)
+            onOpenVault()
+        }
+    )
 }
 
 @Composable

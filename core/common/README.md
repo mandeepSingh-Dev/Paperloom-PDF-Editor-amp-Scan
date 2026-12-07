@@ -9,3 +9,5 @@ Pure-Kotlin building blocks shared by every layer: `AppResult`, `AppError`, `Err
 
 - **Status update (2026-12-04):** everything above built, build-verified and run on the owner's phone 2026-12-04
   (Phases 0–10).
+
+- **Phase 17 (P17.2, 2026-12-07, not build-verified):** The catalogue covers invalid vault recovery codes and locked vault operations.

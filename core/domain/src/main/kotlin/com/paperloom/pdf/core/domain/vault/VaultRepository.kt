@@ -13,7 +13,7 @@ import java.util.UUID
 /**
  * Vault storage primitives. All calls are main-safe and expose catalogue errors.
  *
- * The feature owns authorization and must gate document actions behind an unlocked session.
+ * Document operations require an unlocked session. Preparation and status can run while locked.
  */
 interface VaultRepository {
     /** Checks storage and its Keystore key without provisioning anything. */

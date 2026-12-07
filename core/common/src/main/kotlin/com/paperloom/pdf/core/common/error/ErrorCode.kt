@@ -61,6 +61,8 @@ enum class ErrorCode(val id: String, val userVisible: Boolean = true) {
     WRONG_PIN("E80"),
     LOCKED_OUT("E81"),
     KEY_INVALIDATED("E82"),
+    INVALID_RECOVERY_CODE("E83"),
+    VAULT_LOCKED("E84"),
 
     // E90–E99 Internal
     NETWORK("E90"),
