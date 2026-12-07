@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_e_notify_title">Get notified when it’s ready?</string>
+    <string name="batch_e_notify_body">Long jobs like OCR can take a while. Allow notifications to get a message when your file is ready.</string>
+    <string name="batch_e_notify_allow">Allow notifications</string>
+    <string name="batch_e_notify_later">No thanks</string>
+</resources>

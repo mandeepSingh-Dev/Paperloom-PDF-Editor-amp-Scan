@@ -120,3 +120,7 @@ setup when exercising a published consent message.
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Adds Pro configuration for certificate signing, permissions, Bates, N-up and drag-to-place PDF links.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds language selection, Trash, FAQ and consented feedback drafts.
+
+## Phase 18 Batch E
+
+First run includes Scan and Tools pages. Existing installs see versioned What's new notes on Home, with a replay entry in Settings. Tool info opens from a long press. A successful result can request Google Play's native review sheet when the successful job count reaches three.

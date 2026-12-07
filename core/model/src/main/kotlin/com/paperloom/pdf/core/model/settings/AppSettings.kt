@@ -18,6 +18,9 @@ package com.paperloom.pdf.core.model.settings
  *   so the app doesn't nag on every start.
  * @property reader Viewer colour, scroll and brightness preferences.
  * @property annotationPresets custom stamps and recent annotation colours.
+ * @property pinnedToolKeys ordered, stable tool identities selected for Home.
+ * @property whatsNewSeenVersion last app version code already acknowledged.
+ * @property playReviewAttempted whether the native review launch was already claimed.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -27,7 +30,10 @@ data class AppSettings(
     val onboardingCompleted: Boolean = false,
     val filesAccessPromptShown: Boolean = false,
     val reader: ReaderPreferences = ReaderPreferences(),
-    val annotationPresets: AnnotationPresets = AnnotationPresets()
+    val annotationPresets: AnnotationPresets = AnnotationPresets(),
+    val pinnedToolKeys: List<String> = emptyList(),
+    val whatsNewSeenVersion: Int = 0,
+    val playReviewAttempted: Boolean = false
 )
 
 /** App colour scheme choice. */

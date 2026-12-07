@@ -48,3 +48,7 @@ Repository implementations for files and persistence: MediaStore / All files acc
 - P17.3 adds seekable ciphertext reading and authenticated staging for explicit exports.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Stores complete private recovery copies and restores them into Downloads/Paperloom.
+
+## Phase 18 Batch E
+
+DataStore persists Home pins, the acknowledged release version and the Play review attempt flag. Room counts successful tool runs using the existing schema.

@@ -23,6 +23,7 @@ import com.paperloom.pdf.core.common.time.TimeSource
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.library.ReadingPositionRepository
 import com.paperloom.pdf.core.domain.library.RecentFilesRepository
+import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.file.FileEntry
 import com.paperloom.pdf.core.model.library.RecentFile
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
@@ -39,6 +40,8 @@ import java.time.Instant
 import java.time.ZoneId
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /** Loads and formats what Home shows, and answers its taps. */
@@ -47,7 +50,8 @@ class HomeViewModel @Inject constructor(
     private val files: FileRepository,
     private val recents: RecentFilesRepository,
     private val positions: ReadingPositionRepository,
-    private val time: TimeSource
+    private val time: TimeSource,
+    private val settings: SettingsRepository
 ) : BaseViewModel<HomeUiState, HomeEvent, HomeEffect>(HomeUiState()) {
 
     /** Latest recents from Room, newest first. */
@@ -69,6 +73,13 @@ class HomeViewModel @Inject constructor(
                 recentFiles = list
                 publishRecent()
                 loadContinueReading()
+            }
+        }
+        viewModelScope.launch {
+            settings.settings.map { it.pinnedToolKeys }.distinctUntilChanged().collect { pinned ->
+                val ids = pinned.mapNotNull { key -> ToolId.entries.firstOrNull { it.key == key } }
+                    .filter { ToolRegistry[it].isAvailable }
+                setState { copy(pinnedTools = ids) }
             }
         }
         loadLibrary()
@@ -107,6 +118,7 @@ class HomeViewModel @Inject constructor(
             is HomeEvent.QuickActionSelected -> openTool(event.action.toolId)
 
             is HomeEvent.ToolSelected -> openTool(event.tool.toolId)
+            is HomeEvent.OpenPinnedTool -> openTool(event.tool)
 
             HomeEvent.Upgrade -> sendEffect(HomeEffect.OpenPaywall)
             HomeEvent.Search -> sendEffect(HomeEffect.OpenSearch)

@@ -42,7 +42,10 @@ ktlint = "1.8.0"
 composeRules = "0.6.10"
 detekt = "2.0.0-alpha.7"
 
+playReview = "2.0.2"
+
 [libraries]
+play-review = { group = "com.google.android.play", name = "review", version.ref = "playReview" }
 # --- AndroidX core & Compose (template) ---
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
 androidx-lifecycle-runtime-ktx = { group = "androidx.lifecycle", name = "lifecycle-runtime-ktx", version.ref = "lifecycleRuntimeKtx" }

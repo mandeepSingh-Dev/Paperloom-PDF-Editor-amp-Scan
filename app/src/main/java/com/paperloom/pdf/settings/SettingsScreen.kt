@@ -48,7 +48,8 @@ internal class SettingsDestinations(
     val language: () -> Unit,
     val trash: () -> Unit,
     val help: () -> Unit,
-    val feedback: () -> Unit
+    val feedback: () -> Unit,
+    val whatsNew: () -> Unit
 )
 
 /**
@@ -260,6 +261,13 @@ private fun HelpSettings(
             showDivider = true
         )
         if (destinations != null) {
+            SettingsRow(
+                title = stringResource(R.string.batch_e_whats_new),
+                icon = painterResource(UiR.drawable.ic_tool_info),
+                iconGradient = gradients.neutral,
+                onClick = if (busy) null else destinations.whatsNew,
+                showDivider = true
+            )
             SettingsRow(
                 title = stringResource(R.string.batch_d_feedback),
                 icon = painterResource(UiR.drawable.ic_description),

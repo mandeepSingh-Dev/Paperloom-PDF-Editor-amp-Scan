@@ -9,6 +9,7 @@ package com.paperloom.pdf.feature.home
 import com.paperloom.pdf.core.common.text.UiText
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.pdf.PdfThumbnailRequest
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.error.UiMessage
 
 /**
@@ -21,6 +22,7 @@ import com.paperloom.pdf.core.ui.error.UiMessage
  * @property isLoading nothing to show in the Recent card yet → skeleton rows.
  * @property error why the Recent card is empty because listing failed, or null.
  * @property showCreateSheet the Create sheet (FAB) is open.
+ * @property pinnedTools tools explicitly pinned to Home.
  */
 data class HomeUiState(
     val greeting: Greeting = Greeting.Morning,
@@ -28,7 +30,8 @@ data class HomeUiState(
     val recent: List<RecentItem> = emptyList(),
     val isLoading: Boolean = true,
     val error: UiMessage? = null,
-    val showCreateSheet: Boolean = false
+    val showCreateSheet: Boolean = false,
+    val pinnedTools: List<ToolId> = emptyList()
 ) {
     /** What the Recent card shows. */
     val recentBody: RecentBody

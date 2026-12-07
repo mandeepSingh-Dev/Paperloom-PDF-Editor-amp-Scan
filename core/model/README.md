@@ -84,3 +84,7 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 - **Phase 18 (Batch B, 2026-12-07, not build-verified):** Registers all four tools and adds grayscale and embedded-image worker settings.
 
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Registers the five Pro tools with typed options and in-memory handles for private settings.
+
+## Phase 18 Batch E
+
+AppSettings carries ordered pinned tool keys, the acknowledged release version and the review attempt flag, with defaults for older installs.

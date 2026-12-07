@@ -58,4 +58,8 @@ internal interface ToolHistoryDao {
         "SELECT tool_id FROM tool_history GROUP BY tool_id ORDER BY MAX(finished_millis) DESC LIMIT :limit"
     )
     fun observeRecentToolIds(limit: Int): Flow<List<String>>
+
+    /** Counts finished runs whose worker produced a successful result. */
+    @Query("SELECT COUNT(*) FROM tool_history WHERE succeeded = 1")
+    fun observeSuccessfulRuns(): Flow<Int>
 }

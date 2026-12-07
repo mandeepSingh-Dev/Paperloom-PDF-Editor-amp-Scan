@@ -19,6 +19,9 @@ interface ToolHistoryRepository {
     /** Distinct tool ids, most recently used first, at most [limit]. */
     fun observeRecentlyUsedTools(limit: Int = DEFAULT_LIMIT): Flow<List<String>>
 
+    /** Number of successful completed tool jobs. */
+    fun observeSuccessfulRuns(): Flow<Int>
+
     /** Defaults. */
     companion object {
         /** The Tools hub shows this many. */

@@ -120,7 +120,8 @@ fun PaperloomApp(
             onPurchase = onPurchase,
             adConsent = adConsent,
             resultInterstitial = resultInterstitial,
-            onBack = onBack
+            onBack = onBack,
+            allowWhatsNew = externalRef == null && !isExternalOrigin
         )
     }
 }

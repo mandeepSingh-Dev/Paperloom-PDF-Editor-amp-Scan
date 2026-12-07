@@ -51,7 +51,7 @@ private const val BODY_ALPHA = 0.82f
 private const val CHIP_FILL = 0.16f
 private const val CHIP_OUTLINE = 0.30f
 private const val DOT_ALPHA = 0.40f
-private const val INACTIVE_DOTS = 2
+private const val ONBOARDING_PAGES = 3
 
 /**
  * Welcome page with skip and next actions.
@@ -71,10 +71,16 @@ internal fun WelcomeScreen(state: FirstRunState, onEvent: (FirstRunEvent) -> Uni
                 verticalArrangement = Arrangement.spacedBy(spacing.md)
             ) {
                 WelcomeHeader(state.busy, onSkip = { onEvent(FirstRunEvent.Skip) })
-                WelcomeArtwork(Modifier.fillMaxWidth().height(PaperloomTheme.sizes.welcomeArtwork))
+                val artwork = Modifier.fillMaxWidth().height(PaperloomTheme.sizes.welcomeArtwork)
+                if (state.page == FirstRunPage.Scan || state.page == FirstRunPage.Tools) {
+                    OnboardingArtwork(state.page, artwork)
+                } else {
+                    WelcomeArtwork(artwork)
+                }
                 Spacer(Modifier.weight(1f))
-                WelcomeCopy()
-                WelcomeNext(state.busy, onNext = { onEvent(FirstRunEvent.Next) })
+                WelcomeCopy(state.page)
+                val next = if (state.page == FirstRunPage.Tools) R.string.batch_e_get_started else R.string.first_run_next
+                WelcomeNext(state.busy, next, onNext = { onEvent(FirstRunEvent.Next) })
             }
         }
     }
@@ -139,28 +145,71 @@ private fun ArtworkChip(label: Int, glyph: Int, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun WelcomeCopy(modifier: Modifier = Modifier) {
+private fun OnboardingArtwork(page: FirstRunPage, modifier: Modifier = Modifier) {
+    val spacing = PaperloomTheme.spacing
+    val bright = PaperloomTheme.colors.onGradient
+    val scan = page == FirstRunPage.Scan
+    val center = if (scan) UiR.drawable.ic_tool_scan else UiR.drawable.ic_tool_merge
+    Box(modifier) {
+        Box(
+            modifier = Modifier.align(Alignment.Center)
+                .size(PaperloomTheme.sizes.welcomeArtwork / 2)
+                .background(bright.copy(alpha = CHIP_FILL), RoundedCornerShape(PaperloomTheme.radii.card))
+                .border(PaperloomTheme.sizes.border, bright.copy(alpha = CHIP_OUTLINE)),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(painterResource(center), null, Modifier.size(PaperloomTheme.sizes.welcomeArtwork / 4), tint = bright)
+        }
+        ArtworkChip(
+            if (scan) R.string.batch_e_edge_adjust else UiR.string.tool_split,
+            if (scan) UiR.drawable.ic_tool_crop else UiR.drawable.ic_tool_split,
+            Modifier.align(Alignment.CenterStart)
+        )
+        ArtworkChip(
+            if (scan) R.string.batch_e_ocr_chip else UiR.string.tool_protect,
+            if (scan) UiR.drawable.ic_tool_ocr else UiR.drawable.ic_tool_protect,
+            Modifier.align(Alignment.TopEnd).padding(top = spacing.xl)
+        )
+    }
+}
+
+@Composable
+private fun WelcomeCopy(page: FirstRunPage, modifier: Modifier = Modifier) {
     val spacing = PaperloomTheme.spacing
     val ink = PaperloomTheme.colors.onGradient
     val bodyInk = ink.copy(alpha = BODY_ALPHA)
     Column(modifier, verticalArrangement = Arrangement.spacedBy(spacing.md)) {
+        val index = when (page) {
+            FirstRunPage.Scan -> 1
+            FirstRunPage.Tools -> 2
+            else -> 0
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.xxs)) {
-            Box(
-                Modifier.width(PaperloomTheme.sizes.welcomeIndicator)
-                    .height(spacing.xxs).background(ink, CircleShape)
-            )
-            repeat(INACTIVE_DOTS) {
-                Box(Modifier.size(spacing.xxs).background(ink.copy(alpha = DOT_ALPHA), CircleShape))
+            repeat(ONBOARDING_PAGES) { dot ->
+                val active = dot == index
+                val width = if (active) PaperloomTheme.sizes.welcomeIndicator else spacing.xxs
+                val color = if (active) ink else ink.copy(alpha = DOT_ALPHA)
+                Box(Modifier.width(width).height(spacing.xxs).background(color, CircleShape))
             }
         }
+        val title = when (page) {
+            FirstRunPage.Scan -> R.string.batch_e_onboard_scan_title
+            FirstRunPage.Tools -> R.string.batch_e_onboard_tools_title
+            else -> R.string.first_run_welcome_title
+        }
         Text(
-            stringResource(R.string.first_run_welcome_title),
+            stringResource(title),
             modifier = Modifier.semantics { heading() },
             color = ink,
             style = PaperloomTheme.typography.displaySmall
         )
+        val body = when (page) {
+            FirstRunPage.Scan -> R.string.batch_e_onboard_scan_body
+            FirstRunPage.Tools -> R.string.batch_e_onboard_tools_body
+            else -> R.string.first_run_welcome_body
+        }
         Text(
-            stringResource(R.string.first_run_welcome_body),
+            stringResource(body),
             color = bodyInk,
             style = PaperloomTheme.typography.bodyLarge
         )
@@ -182,7 +231,7 @@ private fun WelcomeCopy(modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun WelcomeNext(busy: Boolean, onNext: () -> Unit, modifier: Modifier = Modifier) {
+private fun WelcomeNext(busy: Boolean, label: Int, onNext: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
     val colors = PaperloomTheme.colors
     Button(
@@ -193,7 +242,7 @@ private fun WelcomeNext(busy: Boolean, onNext: () -> Unit, modifier: Modifier = 
         colors = ButtonDefaults.buttonColors(containerColor = colors.onGradient, contentColor = colors.heroBase),
         interactionSource = interaction
     ) {
-        Text(stringResource(R.string.first_run_next), style = PaperloomTheme.typography.titleMedium)
+        Text(stringResource(label), style = PaperloomTheme.typography.titleMedium)
         Icon(painterResource(UiR.drawable.ic_chevron_right), null, Modifier.size(PaperloomTheme.sizes.iconSm))
     }
 }

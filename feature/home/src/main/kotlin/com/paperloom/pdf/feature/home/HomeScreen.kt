@@ -81,6 +81,7 @@ fun HomeScreen(
     viewModel: HomeViewModel = hiltViewModel(),
     onUpgrade: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
+    onToolInfo: ((ToolId) -> Unit)? = null,
     nativeAd: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -122,7 +123,7 @@ fun HomeScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        HomeContent(state = state, onEvent = viewModel::onEvent, nativeAd = nativeAd)
+        HomeContent(state = state, onEvent = viewModel::onEvent, onToolInfo = onToolInfo, nativeAd = nativeAd)
         AppSnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -140,6 +141,7 @@ fun HomeContent(
     state: HomeUiState,
     onEvent: (HomeEvent) -> Unit,
     modifier: Modifier = Modifier,
+    onToolInfo: ((ToolId) -> Unit)? = null,
     nativeAd: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
@@ -167,6 +169,7 @@ fun HomeContent(
                 HomeContinueCard(item = item, onContinue = { onEvent(HomeEvent.ContinueReading) })
             }
             HomeQuickActions(onSelect = { onEvent(HomeEvent.QuickActionSelected(it)) })
+            PinnedHomeTools(state.pinnedTools, { onEvent(HomeEvent.OpenPinnedTool(it)) }, onToolInfo)
             HomeRecentSection(state = state, onEvent = onEvent)
             nativeAd()
             HomeToolChips(onSelect = { onEvent(HomeEvent.ToolSelected(it)) })

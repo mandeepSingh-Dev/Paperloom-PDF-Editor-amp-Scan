@@ -14,6 +14,7 @@ import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.floatPreferencesKey
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.paperloom.pdf.core.common.coroutines.DispatcherProvider
 import com.paperloom.pdf.core.common.logging.Logger
@@ -76,7 +77,10 @@ internal class DataStoreSettingsRepository @Inject constructor(
             annotationPresets = AnnotationPresets(
                 stamps = this[Keys.ANNOTATION_STAMPS].orEmpty().lineSequence().filter(String::isNotBlank).toList(),
                 recentColors = this[Keys.ANNOTATION_COLORS].orEmpty().split(',').mapNotNull(String::toIntOrNull)
-            )
+            ),
+            pinnedToolKeys = this[Keys.PINNED_TOOLS].orEmpty().split(',').filter(String::isNotBlank).distinct(),
+            whatsNewSeenVersion = this[Keys.WHATS_NEW_SEEN] ?: defaults.whatsNewSeenVersion,
+            playReviewAttempted = this[Keys.PLAY_REVIEW_ATTEMPTED] ?: defaults.playReviewAttempted
         )
     }
 
@@ -91,6 +95,9 @@ internal class DataStoreSettingsRepository @Inject constructor(
         this[Keys.READER_LAYOUT] = settings.reader.layout.name
         this[Keys.ANNOTATION_STAMPS] = settings.annotationPresets.stamps.joinToString("\n")
         this[Keys.ANNOTATION_COLORS] = settings.annotationPresets.recentColors.joinToString(",")
+        this[Keys.PINNED_TOOLS] = settings.pinnedToolKeys.distinct().joinToString(",")
+        this[Keys.WHATS_NEW_SEEN] = settings.whatsNewSeenVersion
+        this[Keys.PLAY_REVIEW_ATTEMPTED] = settings.playReviewAttempted
         val brightness = settings.reader.brightness
         if (brightness == null) remove(Keys.READER_BRIGHTNESS) else this[Keys.READER_BRIGHTNESS] = brightness
     }
@@ -111,6 +118,9 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val READER_BRIGHTNESS = floatPreferencesKey("reader_brightness")
         val ANNOTATION_STAMPS = stringPreferencesKey("annotation_stamps")
         val ANNOTATION_COLORS = stringPreferencesKey("annotation_recent_colors")
+        val PINNED_TOOLS = stringPreferencesKey("home_pinned_tools")
+        val WHATS_NEW_SEEN = intPreferencesKey("whats_new_seen_version")
+        val PLAY_REVIEW_ATTEMPTED = booleanPreferencesKey("play_review_attempted")
     }
 
     private companion object {

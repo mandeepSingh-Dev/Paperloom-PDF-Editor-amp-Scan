@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="batch_e_notify_title">फ़ाइल तैयार होने पर सूचना चाहिए?</string>
+    <string name="batch_e_notify_body">OCR जैसे कामों में समय लग सकता है। फ़ाइल तैयार होने की सूचना पाने के लिए अनुमति दें।</string>
+    <string name="batch_e_notify_allow">सूचनाओं की अनुमति दें</string>
+    <string name="batch_e_notify_later">अभी नहीं</string>
+</resources>

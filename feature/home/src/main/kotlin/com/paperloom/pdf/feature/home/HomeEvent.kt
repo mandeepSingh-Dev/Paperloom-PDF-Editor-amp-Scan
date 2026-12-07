@@ -32,6 +32,9 @@ sealed interface HomeEvent {
     /** A popular-tool chip was tapped. */
     data class ToolSelected(val tool: HomeTool) : HomeEvent
 
+    /** A pinned tool was opened from Home. */
+    data class OpenPinnedTool(val tool: ToolId) : HomeEvent
+
     /** The PRO button in the header. */
     data object Upgrade : HomeEvent
 

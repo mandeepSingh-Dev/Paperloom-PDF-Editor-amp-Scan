@@ -69,7 +69,8 @@ internal fun FirstRunHost(
         }
     }
     FilesAccessEffects(viewModel)
-    BackHandler(enabled = target == FirstRunPage.FilesAccess) { viewModel.onEvent(FirstRunEvent.Back) }
+    val canGoBack = target == FirstRunPage.Scan || target == FirstRunPage.Tools || target == FirstRunPage.FilesAccess
+    BackHandler(enabled = canGoBack) { viewModel.onEvent(FirstRunEvent.Back) }
 
     val motion = PaperloomTheme.motion
     Box(modifier.fillMaxSize().background(backdrop)) {
@@ -83,7 +84,8 @@ internal fun FirstRunHost(
             val busy = state.busy || page != target
             when (page) {
                 FirstRunPage.Splash -> StartupSplash()
-                FirstRunPage.Welcome -> WelcomeScreen(state.copy(busy = busy), viewModel::onEvent)
+                FirstRunPage.Welcome, FirstRunPage.Scan, FirstRunPage.Tools ->
+                    WelcomeScreen(state.copy(page = page, busy = busy), viewModel::onEvent)
                 FirstRunPage.FilesAccess -> FilesAccessScreen(state.copy(busy = busy), viewModel::onEvent)
                 FirstRunPage.Main -> content()
             }

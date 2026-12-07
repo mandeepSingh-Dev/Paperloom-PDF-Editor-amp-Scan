@@ -109,6 +109,7 @@ import com.paperloom.pdf.feature.tools.create.blankPdfScreen
 import com.paperloom.pdf.feature.tools.create.common.rememberDocumentScanner
 import com.paperloom.pdf.feature.tools.create.imagesToPdfScreen
 import com.paperloom.pdf.feature.tools.create.navigateToCreateTool
+import com.paperloom.pdf.feature.tools.create.PdfConversionResultRoute
 import com.paperloom.pdf.feature.tools.create.navigateToPdfConversionResult
 import com.paperloom.pdf.feature.tools.create.navigateToPdfImages
 import com.paperloom.pdf.feature.tools.create.navigateToOcr
@@ -148,6 +149,11 @@ import com.paperloom.pdf.feature.tools.toolResultScreen
 import com.paperloom.pdf.feature.viewer.navigateToViewer
 import com.paperloom.pdf.feature.viewer.viewerScreen
 import com.paperloom.pdf.premium.FeatureLockedSheet
+import com.paperloom.pdf.engagement.PlayReviewOnResult
+import com.paperloom.pdf.engagement.ToolInfoSheet
+import com.paperloom.pdf.engagement.WhatsNewNotice
+import com.paperloom.pdf.engagement.WhatsNewRoute
+import com.paperloom.pdf.engagement.WhatsNewScreen
 import com.paperloom.pdf.help.FeedbackRoute
 import com.paperloom.pdf.help.FeedbackScreen
 import com.paperloom.pdf.help.HelpRoute
@@ -186,7 +192,8 @@ fun PaperloomNavHost(
     adConsent: AdConsent,
     resultInterstitial: ResultInterstitial,
     modifier: Modifier = Modifier,
-    onBack: () -> Unit = { navController.popBackStack() }
+    onBack: () -> Unit = { navController.popBackStack() },
+    allowWhatsNew: Boolean = true
 ) {
     val motion = PaperloomTheme.motion
     val padded = Modifier.padding(contentPadding)
@@ -195,6 +202,11 @@ fun PaperloomNavHost(
     val adStatus by adConsent.status.collectAsStateWithLifecycle()
     val activeEntry by navController.currentBackStackEntryAsState()
     val onResult = activeEntry?.destination?.hasRoute(ToolResultRoute::class) == true
+    val reviewResult = activeEntry?.takeIf {
+        it.destination.hasRoute(ToolResultRoute::class) || it.destination.hasRoute(PdfConversionResultRoute::class)
+    }?.id
+    var toolInfoKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val onToolInfo: (ToolId) -> Unit = { toolInfoKey = it.key }
     val activity = LocalActivity.current
     var privacyError by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(onResult, adStatus.ready, ownership.isPro) {
@@ -247,6 +259,7 @@ fun PaperloomNavHost(
                 onOpenPdf = openPdf,
                 modifier = padded,
                 onOpenTool = openTool,
+                onToolInfo = onToolInfo,
                 onUpgrade = { navController.openProPaywall() },
                 onOpenSearch = { navController.navigateToGlobalSearch() },
                 nativeAd = {
@@ -259,6 +272,10 @@ fun PaperloomNavHost(
                         )
                     }
                 }
+            )
+            WhatsNewNotice(
+                visibleOnHome = allowWhatsNew && activeEntry?.destination?.hasRoute(HomeRoute::class) == true,
+                onTryTranslate = { openTool(ToolId.Translate) }
             )
         }
         composable<FilesRoute> {
@@ -282,7 +299,9 @@ fun PaperloomNavHost(
             onOpenPdf = { ref, page -> navController.navigateToViewer(ref, page) },
             onOpenTool = openTool
         )
-        composable<ToolsRoute> { ToolsHubRoute(onOpenTool = openTool, modifier = padded) }
+        composable<ToolsRoute> {
+            ToolsHubRoute(onOpenTool = openTool, modifier = padded, onToolInfo = onToolInfo)
+        }
         composable<VaultAccessRoute> { entry ->
             VaultAccessScreen(
                 sourceUri = entry.toRoute<VaultAccessRoute>().sourceUri,
@@ -301,6 +320,12 @@ fun PaperloomNavHost(
             )
         }
         composable<FeedbackRoute> { FeedbackScreen(onBack = { navController.popBackStack() }) }
+        composable<WhatsNewRoute> {
+            WhatsNewScreen(
+                onBack = { navController.popBackStack() },
+                onTryTranslate = { openTool(ToolId.Translate) }
+            )
+        }
         composable<SettingsRoute> {
             SettingsScreen(
                 onAbout = { navController.navigate(SettingsAboutRoute) },
@@ -310,7 +335,8 @@ fun PaperloomNavHost(
                     language = { navController.navigate(LanguageRoute) },
                     trash = { navController.navigate(TrashRoute) },
                     help = { navController.navigate(HelpRoute) },
-                    feedback = { navController.navigate(FeedbackRoute) }
+                    feedback = { navController.navigate(FeedbackRoute) },
+                    whatsNew = { navController.navigate(WhatsNewRoute) }
                 ),
                 onOpenPro = { navController.openProPaywall() },
                 isPro = ownership.isPro,
@@ -365,6 +391,17 @@ fun PaperloomNavHost(
         proDestinations(navController, onPurchase, access)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
+    }
+    if (reviewResult != null) PlayReviewOnResult(reviewResult)
+    toolInfoKey?.let { ToolId.fromKey(it) }?.let { tool ->
+        ToolInfoSheet(
+            tool,
+            onDismiss = { toolInfoKey = null },
+            onOpen = {
+                toolInfoKey = null
+                openTool(tool)
+            }
+        )
     }
     if (privacyError) {
         val dismiss = { privacyError = false }

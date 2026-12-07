@@ -28,3 +28,7 @@ chips and the Create button, which opens a placeholder Create sheet.
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Opens global search from the Home header.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds Hindi resources for Home.
+
+## Phase 18 Batch E
+
+Home shows available pinned tools in saved order and routes taps and long presses to the app navigation host.

@@ -60,7 +60,8 @@ import kotlinx.coroutines.launch
 fun ToolsHubRoute(
     onOpenTool: (ToolId) -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ToolsHubViewModel = hiltViewModel()
+    viewModel: ToolsHubViewModel = hiltViewModel(),
+    onToolInfo: ((ToolId) -> Unit)? = null
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -79,7 +80,7 @@ fun ToolsHubRoute(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        ToolsHubScreen(state = state, onEvent = viewModel::onEvent)
+        ToolsHubScreen(state = state, onEvent = viewModel::onEvent, onToolInfo = onToolInfo)
         AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier.align(Alignment.BottomCenter)
@@ -98,7 +99,8 @@ fun ToolsHubRoute(
 fun ToolsHubScreen(
     state: ToolsHubUiState,
     onEvent: (ToolsHubEvent) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onToolInfo: ((ToolId) -> Unit)? = null
 ) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
@@ -132,10 +134,10 @@ fun ToolsHubScreen(
                 onSelect = { onEvent(ToolsHubEvent.ChipSelected(it)) }
             )
             state.recentlyUsedSection?.let { section ->
-                ToolGridSectionCard(section = section, onEvent = onEvent)
+                ToolGridSectionCard(section = section, onEvent = onEvent, onToolInfo = onToolInfo)
             }
             state.sections.forEach { section ->
-                ToolGridSectionCard(section = section, onEvent = onEvent)
+                ToolGridSectionCard(section = section, onEvent = onEvent, onToolInfo = onToolInfo)
             }
             if (state.noResults) {
                 Text(
@@ -156,6 +158,7 @@ fun ToolsHubScreen(
 private fun ToolGridSectionCard(
     section: ToolsHubSection,
     onEvent: (ToolsHubEvent) -> Unit,
+    onToolInfo: ((ToolId) -> Unit)?,
     modifier: Modifier = Modifier
 ) {
     val items = section.tools.map { item ->
@@ -164,6 +167,7 @@ private fun ToolGridSectionCard(
             icon = painterResource(item.iconRes),
             pro = item.isPro,
             category = item.category,
+            onInfo = onToolInfo?.let { open -> { open(item.id) } },
             onClick = { onEvent(ToolsHubEvent.ToolClicked(item.id)) }
         )
     }

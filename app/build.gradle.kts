@@ -168,6 +168,7 @@ dependencies {
     // P7.5: the Application supplies WorkManager's configuration with Hilt's worker factory.
     implementation(libs.androidx.work.runtime.ktx)
     implementation(libs.androidx.hilt.work)
+    implementation(libs.play.review)
 
     // Navigation host, Hilt-aware ViewModels and lifecycle-aware state collection.
     implementation(libs.androidx.navigation.compose)

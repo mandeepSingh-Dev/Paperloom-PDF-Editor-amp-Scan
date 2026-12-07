@@ -77,3 +77,7 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** Processing hands its original options back to the NavHost so Result can use the chosen destination.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds Hindi resources for tool browsing, picking, processing and results.
+
+## Phase 18 Batch E
+
+The Tools grid forwards long presses to Tool info. On Android 13+, the processing screen can present notification education before optionally opening the native permission dialog.

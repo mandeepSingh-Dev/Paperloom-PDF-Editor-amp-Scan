@@ -808,6 +808,7 @@ Done when: vault files unreadable via file manager/USB; recovery code restores a
   *As built (18D, 2026-12-07, not build-verified):* Per-app English/Hindi, Hindi listing copy, private 30-day Trash,
   expandable FAQ and an opt-in feedback email draft.
 - Batch E: Onboarding 2 & 3, What's new, Notification pre-prompt, Rate prompt (In-App Review after 3rd success), Tool info — *Canvas:* `Onboarding2`, `Onboarding3`, `WhatsNew`, `NotifPrompt`, `RatePrompt`, `ToolInfo`
+  *As built (18E, 2026-12-07, awaiting build verification):* Three-page onboarding, versioned release notes, Android 13+ notification education, native Google Play review after three successful tool runs in place of the Canvas RatePrompt, and tool details with persistent Home pins.
 
 Done when: every canvas screen is built or deliberately dropped; Hindi ships; crash-free sessions stay above 99 %.
 

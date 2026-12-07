@@ -4,8 +4,12 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 18E, Codex):** Phase 18 Batch E written, awaiting owner build and phone verification.
+  Sync Gradle for Google Play In-App Review. Phase 18 acceptance follows Batch E sign-off.
+
 - **Latest (2026-12-07, session 18D, Codex):** Phase 18 Batch D written, not build-verified, not committed.
   No Gradle sync needed. Run language, Trash, FAQ and feedback phone checks. Next is Phase 18 Batch E.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `306ead8`. Batch D done.
 
 - **Latest (2026-12-07, session 18C, Codex):** Phase 18 Batch C written, not build-verified, not committed.
   No Gradle sync needed. Run the build, phone checks, and Adobe signature-panel check. Next is Phase 18 Batch D.
@@ -385,6 +389,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 18C (Codex): Phase 18 Batch C, five Pro tools — written 2026-12-07, not build-verified.
   → ✅ build passed and works on the phone 2026-12-07 (owner).
 - 18D (Codex): Phase 18 Batch D, Language, Trash, Help and Feedback — written 2026-12-07, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 18E (Codex): Phase 18 Batch E, onboarding, release notes, notifications, Play review and Tool info — written
+  2026-12-07, awaiting owner verification.
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
@@ -396,8 +404,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] Batch C Digital signature, Permissions, Bates numbering, N-up and Add link
   (Codex, 18C) — written 2026-12-07, not build-verified. Phone and Adobe signature-panel checks owed.
   ✅ Build passed and works on the phone 2026-12-07 (owner). Adobe verification was not separately reported.
-- [ ] Batch D Language, Trash, Help and Feedback
+- [x] Batch D Language, Trash, Help and Feedback
   (Codex, 18D) — written 2026-12-07, not build-verified. Phone checks owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
+- [ ] Batch E Onboarding 2 and 3, What's new, Notification education, Play review and Tool info
+  (Codex, 18E) — Gradle sync, build, phone and Play review checks owed.
 
 ## Phase 17 checklist
 - [x] P17.1 Encrypted storage
@@ -636,9 +647,21 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — Phase 18 Batch E (session 18E, Codex)
+- Added Scan and Tools pages to first run and versioned What's new notes on Home and in Settings.
+- Added notification education on Android 13+ during processing. Only Allow opens the system permission prompt.
+- Added the approved Google Play In-App Review integration after three successful jobs. Play supplies the rating
+  interface in place of the Canvas RatePrompt.
+- Long-press a tile in Tools or in Home's pinned section for details and pinning controls.
+- Added English and Hindi strings for Batch E. Release notes use the installed app version.
+- **Verification owed** Gradle sync, owner build and phone check, and native review via a Play test install.
+- **Phase acceptance owed** Phase-wide Canvas and Hindi coverage, the Adobe signature-panel check and
+  crash-free reporting above 99%.
+
 ### 2026-12-07 — Phase 18 Batch D (session 18D, Codex)
 
 - **Status** Written. Android Studio build and physical phone verification pending. No new dependencies.
+- **Update 2026-12-07** Owner confirmed build and phone checks. Batch D done.
 - **Canvas** Language, Trash, FAQ and Feedback. Language offers System, English and Hindi. Hindi covers the main
   navigation, Files, Home, viewer, tool labels and shared errors. Other existing tool copy uses the English fallback.
 - **What was built** Android 13+ uses system per-app locales and Android 9–12 uses a localized activity context.

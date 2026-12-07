@@ -8,7 +8,9 @@
  */
 package com.paperloom.pdf.core.ui.component
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.border
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -38,6 +41,7 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.paperloom.pdf.core.ui.R
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
+import com.paperloom.pdf.core.ui.motion.rememberDebouncedOnClick
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 
@@ -75,20 +79,29 @@ fun ToolGridCard(title: String, category: ToolCategory, tools: List<ToolGridItem
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun ToolGridTile(tool: ToolGridItem, category: ToolCategory, modifier: Modifier = Modifier) {
     val tint = PaperloomTheme.gradients.tintFor(tool.category ?: category)
     val spacing = PaperloomTheme.spacing
     val interaction = remember { MutableInteractionSource() }
+    val onInfo = tool.onInfo
+    val click = if (onInfo == null) {
+        Modifier.debouncedClickable(
+            role = Role.Button, interactionSource = interaction, indication = null, onClick = tool.onClick
+        )
+    } else {
+        Modifier.combinedClickable(
+            interactionSource = interaction,
+            indication = null,
+            role = Role.Button,
+            onLongClickLabel = stringResource(R.string.tool_info_action),
+            onLongClick = onInfo,
+            onClick = rememberDebouncedOnClick(onClick = tool.onClick)
+        )
+    }
     Column(
-        modifier = modifier
-            .pressScale(interaction)
-            .debouncedClickable(
-                role = Role.Button,
-                interactionSource = interaction,
-                indication = null,
-                onClick = tool.onClick
-            ),
+        modifier = modifier.pressScale(interaction).then(click),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(spacing.xs - spacing.xxs / 2)
     ) {

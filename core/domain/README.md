@@ -73,3 +73,7 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Defines on-device signing certificate inspection.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Defines the recoverable deletion, restore and retention contract.
+
+## Phase 18 Batch E
+
+ToolHistoryRepository exposes the count of successful runs as a Flow for the post-result review request.

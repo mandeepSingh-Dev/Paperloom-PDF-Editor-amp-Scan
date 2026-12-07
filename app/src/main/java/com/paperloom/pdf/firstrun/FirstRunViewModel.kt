@@ -6,6 +6,7 @@ package com.paperloom.pdf.firstrun
 import androidx.compose.runtime.Immutable
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
+import com.paperloom.pdf.BuildConfig
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.file.FileRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 /** Startup surfaces before the main navigation shell. */
-internal enum class FirstRunPage { Splash, Welcome, FilesAccess, Main }
+internal enum class FirstRunPage { Splash, Welcome, Scan, Tools, FilesAccess, Main }
 
 /**
  * Startup presentation state.
@@ -60,7 +61,9 @@ internal class FirstRunViewModel @Inject constructor(
             val page = when {
                 settings.settings.first().onboardingCompleted -> FirstRunPage.Main
                 savedState.get<Boolean>(SHOW_FILES_ACCESS) == true -> FirstRunPage.FilesAccess
-                else -> FirstRunPage.Welcome
+                else -> FirstRunPage.entries.firstOrNull {
+                    it.name == savedState.get<String>(ONBOARDING_PAGE) && it in ONBOARDING_STEPS
+                } ?: FirstRunPage.Welcome
             }
             setState { copy(page = page) }
             if (page == FirstRunPage.FilesAccess && savedState.get<Boolean>(PERMISSION_RETURNED) == true) {
@@ -72,13 +75,13 @@ internal class FirstRunViewModel @Inject constructor(
     /** Responds to [event] only when its originating surface is still active. */
     override fun onEvent(event: FirstRunEvent) {
         when (event) {
-            FirstRunEvent.Next -> if (isIdle(FirstRunPage.Welcome)) showFilesAccess()
-            FirstRunEvent.Skip -> if (isIdle(FirstRunPage.Welcome)) complete()
+            FirstRunEvent.Next -> nextOnboarding()
+            FirstRunEvent.Skip -> if (!currentState.busy && currentState.page in ONBOARDING_STEPS) complete()
             FirstRunEvent.Allow -> if (isIdle(FirstRunPage.FilesAccess)) requestAccess()
             FirstRunEvent.ContinueWithout -> if (isIdle(FirstRunPage.FilesAccess)) complete()
 
             FirstRunEvent.PermissionReturned -> onPermissionReturned()
-            FirstRunEvent.Back -> if (isIdle(FirstRunPage.FilesAccess)) showWelcome()
+            FirstRunEvent.Back -> previousOnboarding()
         }
     }
 
@@ -94,9 +97,30 @@ internal class FirstRunViewModel @Inject constructor(
         }
     }
 
-    private fun showWelcome() {
+    private fun nextOnboarding() {
+        if (currentState.busy) return
+        when (currentState.page) {
+            FirstRunPage.Welcome -> showOnboarding(FirstRunPage.Scan)
+            FirstRunPage.Scan -> showOnboarding(FirstRunPage.Tools)
+            FirstRunPage.Tools -> showFilesAccess()
+            else -> Unit
+        }
+    }
+
+    private fun previousOnboarding() {
+        if (currentState.busy) return
+        when (currentState.page) {
+            FirstRunPage.Scan -> showOnboarding(FirstRunPage.Welcome)
+            FirstRunPage.Tools -> showOnboarding(FirstRunPage.Scan)
+            FirstRunPage.FilesAccess -> showOnboarding(FirstRunPage.Tools)
+            else -> Unit
+        }
+    }
+
+    private fun showOnboarding(page: FirstRunPage) {
         savedState[SHOW_FILES_ACCESS] = false
-        setState { copy(page = FirstRunPage.Welcome, error = null) }
+        savedState[ONBOARDING_PAGE] = page.name
+        setState { copy(page = page, error = null) }
     }
 
     private fun requestAccess() {
@@ -121,6 +145,7 @@ internal class FirstRunViewModel @Inject constructor(
             when (val result = settings.update {
                 it.copy(
                     onboardingCompleted = true,
+                    whatsNewSeenVersion = maxOf(it.whatsNewSeenVersion, BuildConfig.VERSION_CODE),
                     filesAccessPromptShown = it.filesAccessPromptShown || sawRationale
                 )
             }) {
@@ -131,6 +156,8 @@ internal class FirstRunViewModel @Inject constructor(
     }
 
     private companion object {
+        val ONBOARDING_STEPS = setOf(FirstRunPage.Welcome, FirstRunPage.Scan, FirstRunPage.Tools)
+        const val ONBOARDING_PAGE = "firstRun.onboardingPage"
         const val SHOW_FILES_ACCESS = "firstRun.showFilesAccess"
         const val PERMISSION_RETURNED = "firstRun.permissionReturned"
         const val SAW_FILES_ACCESS = "firstRun.sawFilesAccess"

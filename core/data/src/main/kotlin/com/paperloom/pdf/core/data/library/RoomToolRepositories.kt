@@ -69,4 +69,7 @@ internal class RoomToolHistoryRepository @Inject constructor(
 
     override fun observeRecentlyUsedTools(limit: Int): Flow<List<String>> =
         dao.observeRecentToolIds(limit).orFallback(logger, "observeRecentTools", emptyList())
+
+    override fun observeSuccessfulRuns(): Flow<Int> =
+        dao.observeSuccessfulRuns().orFallback(logger, "successfulToolRuns", 0)
 }
