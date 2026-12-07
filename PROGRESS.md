@@ -4,9 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-07, session 16B, Codex):** **P16.2 Type signature written, not build-verified, not committed**
+  (no Gradle sync needed). Build and run the 16B phone checks. Next: **P16.3 Insert pages** in a fresh session
+  after owner verification. P15.1 and Phase 15 acceptance remain open.
 - **Latest (2026-12-06, session 16A, Codex):** **P16.1 Annotation list, Stamp picker, Colour picker, Note editor
   written, not build-verified, not committed** (no Gradle sync needed). Build and run the 16A phone checks.
   Next: **P16.2 Type signature** in a fresh session. P15.1 and Phase 15 acceptance remain open.
+  → ✅ Build passed and works on the phone 2026-12-07 (owner); committed as `4ce16ec`. P16.1 done; next is P16.2.
 - **Latest (2026-12-06, session 15I, Codex):** **P15.9 Global search written, not build-verified,
   not committed** (no Gradle sync needed). Phase 15 implementation is written. Run the 15I phone tests and
   Phase 15 acceptance, including the outstanding P15.1 OCR check. Next planned step: **P16.1 Annotation list,
@@ -300,11 +304,16 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 16A (Codex): P16.1 Annotation list, Stamp picker, Colour picker, Note editor
   — written 2026-12-06, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-07 (owner).
+
+- 16B (Codex): P16.2 Type signature — written 2026-12-07, not build-verified.
 
 ## Phase 16 checklist
-- [ ] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
+- [x] P16.1 Annotation list, Stamp picker, Colour picker, Note editor
   (Codex, 16A) — written 2026-12-06, not build-verified; list navigation, stamp and ink persistence, and note edits owed.
+  ✅ Build passed and works on the phone 2026-12-07 (owner).
 - [ ] P16.2 Type signature
+  (Codex, 16B) — written 2026-12-07, not build-verified; library reload, placement and PDF export phone checks owed.
 - [ ] P16.3 Insert pages
 - [ ] P16.4 Crop and Resize
 - [ ] P16.5 Header & footer, Metadata, Bookmarks editor
@@ -512,9 +521,39 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-07 — P16.2 Type signature (session 16B, Codex)
+- **Status:** written, not build-verified, not committed. No Gradle sync needed. Recorded the owner's P16.1 sign-off
+  for `4ce16ec`.
+- **Canvas:** `TypeSignature.dc.html` supplies the leading close action, name field, four style rows, three ink
+  swatches and Save signature. The app uses Android system fonts to approximate the Canvas browser fonts and reuses
+  its existing ink swatches. The editor scrolls on small screens and when the keyboard is visible.
+- **Decisions:** Typed and drawn signatures share the private index and PNG placement flow. The optional typed
+  payload preserves existing stroke-only records. Saving returns to the library with the new signature selected.
+- **What was built:**
+  - **Model:** `TypedSignature.kt`, `SignatureDrawing.kt`, and `README.md` describe the private typed payload.
+  - **Domain:** `SignatureRepository.kt` and `README.md` document the shared signature save contract.
+  - **Data:** `SignaturePng.kt` and `README.md` document and render saved text into transparent cropped PNGs.
+  - **Sign:** `TypedSignatureDraft.kt` and `TypedSignatureScreen.kt` add editor state, events and live previews.
+    `SignScreen.kt`, `SignUiState.kt`, `SignViewModel.kt` and `SignatureLibrarySave.kt` wire editor and library actions.
+    `SignatureSheet.kt`, `SignaturePad.kt`, `SignatureTiles.kt`, `strings.xml` and `README.md` add the
+    library entry point, reuse the ink swatches and display typed signatures in the saved row.
+- **Follow-ups:** P16.3 Insert pages is next after owner verification. P15.1 OCR and Phase 15 acceptance are still
+  open. Phase 14 remains deferred at P14.1.
+- **Phone test:**
+  1. From Tools → Sign, tap Type signature. Confirm whitespace cannot be saved. Type a long name and try all four
+     styles and three inks. Check that previews fit and Save is reachable with the keyboard open.
+  2. Close the editor without saving. Reopen it, type a name and save a blue signature. Confirm its tile is selected
+     and the existing hand-drawn tiles still display. Close and reopen Fill & Sign to confirm it persists.
+  3. In Manage, make the typed signature the default. Open a PDF in Fill & Sign, place the typed signature, then move
+     and resize it. Save a copy and reopen it to check ink colour, legibility and the transparent background.
+  4. Delete the typed signature from Manage. Confirm it disappears from the library and the signed PDF still shows it.
+- **Commit message:** `P16.2: Type signature (session 16B, Codex)`
+
+
 ### 2026-12-06 — P16.1 Annotation list, Stamp picker, Colour picker, Note editor (session 16A, Codex)
 - **Status:** written, not build-verified, not committed. No Gradle sync needed. Reviewed `4b825e2` and
   recorded the owner's P15.9 build and phone verification.
+- **Update 2026-12-07:** Owner confirms build passed and it works on the phone. P16.1 done at `4ce16ec`; next is P16.2.
 - **Canvas:** Used `AnnotationList.dc.html`, `StampPicker.dc.html`, `ColorPicker.dc.html` and
   `NoteEditor.dc.html`. The list uses the shared rows and filters with actual embedded metadata when available.
   The note sheet shows its page number. New session notes have no author or date metadata. The stamp picker

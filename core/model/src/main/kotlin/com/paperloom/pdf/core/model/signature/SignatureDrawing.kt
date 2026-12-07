@@ -59,21 +59,23 @@ data class SignatureBounds(val left: Float, val top: Float, val right: Float, va
  * @property padHeight height of the pad it was drawn on, in pixels.
  * @property colorArgb ink colour (ARGB), one of the pad's ink swatches.
  * @property strokes the lines in drawing order.
+ * @property typed text and style for a typed signature (null for older signatures and pen strokes).
  */
 @Serializable
 data class SignatureDrawing(
     @SerialName("pw") val padWidth: Float,
     @SerialName("ph") val padHeight: Float,
     @SerialName("c") val colorArgb: Int,
-    @SerialName("s") val strokes: List<SignatureStroke>
+    @SerialName("s") val strokes: List<SignatureStroke>,
+    @SerialName("t") val typed: TypedSignature? = null
 ) {
     /** True when nothing has been drawn. */
-    val isEmpty: Boolean get() = strokes.none { it.points.isNotEmpty() }
+    val isEmpty: Boolean get() = typed?.text.isNullOrBlank() && strokes.none { it.points.isNotEmpty() }
 
     /**
      * The ink's extent, each point grown by half its pen width so round ends aren't cut off.
      *
-     * @return the box, or null when [isEmpty].
+     * @return the stroke box, or null when there are no pen strokes.
      */
     fun bounds(): SignatureBounds? {
         val points = strokes.flatMap { it.points }

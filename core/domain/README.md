@@ -51,3 +51,5 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 - **Phase 15 (P15.9, 2026-12-06, not build-verified):** Adds a cancellable uncached snippet contract for explicit library text searches.
 
 - **Phase 16 (P16.1, 2026-12-06, not build-verified):** Defines the read-only embedded annotation inventory contract.
+
+- **Phase 16 (P16.2, 2026-12-07, not build-verified):** The signature repository accepts typed and pen signatures in the same library.

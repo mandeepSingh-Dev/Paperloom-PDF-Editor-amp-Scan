@@ -64,6 +64,14 @@ internal fun SignatureSheetBody(state: SignUiState, onEvent: (SignEvent) -> Unit
             onEvent = onEvent,
             modifier = Modifier.fillMaxWidth()
         )
+        if (!state.isManaging) {
+            SecondaryButton(
+                text = stringResource(R.string.sign_type_title),
+                onClick = { onEvent(TypedSignatureEvent.Open) },
+                enabled = !state.isSaving,
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
         SignaturePad(strokes = state.strokes, inkIndex = state.inkIndex, onEvent = onEvent)
         Row(horizontalArrangement = Arrangement.spacedBy(spacing.sm), verticalAlignment = Alignment.CenterVertically) {
             SecondaryButton(

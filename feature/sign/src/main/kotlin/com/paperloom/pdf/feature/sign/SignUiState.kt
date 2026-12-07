@@ -32,6 +32,7 @@ import com.paperloom.pdf.core.ui.error.UiAction
  * @property pendingDeleteId the signature the delete dialog asks about, or null when it is closed.
  * @property doc the document being signed and its placed signatures (P12.2), or null in the
  *   signatures-only mode.
+ * @property typedDraft the typed editor state, or null when it is closed.
  */
 data class SignUiState(
     val signatures: List<StoredSignature> = emptyList(),
@@ -45,7 +46,8 @@ data class SignUiState(
     val padHeight: Float = 0f,
     val isSaving: Boolean = false,
     val pendingDeleteId: Long? = null,
-    val doc: SignDocumentState? = null
+    val doc: SignDocumentState? = null,
+    internal val typedDraft: TypedSignatureDraft? = null
 ) {
     /** True when the pad holds ink that can be cleared or saved. */
     val hasInk: Boolean get() = strokes.isNotEmpty()

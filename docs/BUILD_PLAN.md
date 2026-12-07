@@ -767,6 +767,7 @@ Done when: a scanned receipt becomes searchable and selectable in Chrome; dark m
 - P16.1 Annotation list, Stamp picker, Colour picker, Note editor — *Canvas:* `AnnotationList`, `StampPicker`, `ColorPicker`, `NoteEditor`
   *As built (16A, 2026-12-06, not build-verified):* Annotate adds a page-grouped list, reusable stamps, HSV and hex ink choices, and a page-aware note sheet.
 - P16.2 Type signature (same signature library) — *Canvas:* `TypeSignature`
+  *As built (16B, 2026-12-07, not build-verified):* Live name previews, four styles and three inks save to the existing signature library.
 - P16.3 Insert pages (blank, from PDF, from images, scan) — uses `PageOps` — *Canvas:* `InsertPages`
 - P16.4 Crop (CropBox, auto-detect margins) and Resize (A4/Letter/Legal/custom) — *Canvas:* `Crop`, `Resize`
 - P16.5 Header & footer, Metadata ("remove all details"), Bookmarks editor — *Canvas:* `HeaderFooter`, `Metadata`, `Bookmarks`

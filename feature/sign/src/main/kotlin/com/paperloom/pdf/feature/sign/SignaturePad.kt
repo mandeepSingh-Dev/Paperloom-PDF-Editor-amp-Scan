@@ -153,9 +153,15 @@ private fun PadCanvas(
     }
 }
 
-/** The three ink dots, in canvas order (black, blue, red). */
+/**
+ * The three signature ink dots, in canvas order (black, blue, red).
+ *
+ * @param selectedIndex index of the current ink.
+ * @param onSelect receives the new ink index.
+ * @param modifier overall row placement.
+ */
 @Composable
-private fun InkDots(selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
+internal fun InkDots(selectedIndex: Int, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val names = listOf(
         stringResource(R.string.sign_ink_black),
         stringResource(R.string.sign_ink_blue),

@@ -85,6 +85,7 @@ fun SignScreen(onClose: () -> Unit, modifier: Modifier = Modifier, viewModel: Si
     BackHandler(enabled = state.doc?.let { it.hasUnsaved && !it.showDiscard } == true) {
         viewModel.onEvent(SignEvent.Close)
     }
+    BackHandler(enabled = state.typedDraft != null) { viewModel.onEvent(TypedSignatureEvent.Close) }
     SignContent(state = state, onEvent = viewModel::onEvent, modifier = modifier, snackbarHostState = snackbarHostState)
 }
 
@@ -109,13 +110,16 @@ fun SignContent(
             .fillMaxSize()
             .background(PaperloomTheme.colors.background)
     ) {
-        if (doc != null) {
+        val typedDraft = state.typedDraft
+        if (typedDraft != null) {
+            TypedSignatureScreen(draft = typedDraft, saving = state.isSaving, onEvent = onEvent)
+        } else if (doc != null) {
             // P12.2: the placement layout; its snackbar floats above the dock.
             SignPlacementContent(state = state, doc = doc, onEvent = onEvent, snackbarHostState = snackbarHostState)
         } else {
             SignaturesOnly(onEvent = onEvent)
         }
-        snackbarHostState?.takeIf { doc == null }?.let {
+        snackbarHostState?.takeIf { doc == null || typedDraft != null }?.let {
             AppSnackbarHost(
                 hostState = it,
                 modifier = Modifier
@@ -123,7 +127,7 @@ fun SignContent(
                     .navigationBarsPadding()
             )
         }
-        if (state.showSheet) {
+        if (state.showSheet && typedDraft == null) {
             AppBottomSheet(onDismissRequest = { onEvent(SignEvent.DismissSheet) }) {
                 SignatureSheetBody(state = state, onEvent = onEvent)
             }

@@ -23,7 +23,7 @@ interface SignatureRepository {
     fun observeSignatures(): Flow<List<StoredSignature>>
 
     /**
-     * Writes [drawing] as a PNG cropped to its ink plus its strokes, and registers it. The first
+     * Writes [drawing] as a PNG cropped to its ink plus its stroke or type data, and registers it. The first
      * signature ever saved becomes the default.
      *
      * @param drawing a non-empty drawing.

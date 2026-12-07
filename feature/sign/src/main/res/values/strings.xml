@@ -26,6 +26,16 @@
     <string name="sign_ink_red">Red ink</string>
     <string name="sign_clear">Clear</string>
     <string name="sign_save">Save signature</string>
+    <string name="sign_type_title">Type signature</string>
+    <string name="sign_type_name">Your name</string>
+    <string name="sign_type_close">Close typed signature editor</string>
+    <string name="sign_type_example">Aarav Mehta</string>
+    <string name="sign_type_choose_style">Choose a style</string>
+    <string name="sign_type_ink">Ink</string>
+    <string name="sign_type_script">Script</string>
+    <string name="sign_type_bold_script">Bold script</string>
+    <string name="sign_type_handwritten">Handwritten</string>
+    <string name="sign_type_serif">Italic serif</string>
 
     <!-- Messages -->
     <string name="sign_saved">Signature saved</string>

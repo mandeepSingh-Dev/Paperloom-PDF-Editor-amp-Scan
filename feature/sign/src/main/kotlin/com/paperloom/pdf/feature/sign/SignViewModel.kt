@@ -67,6 +67,9 @@ class SignViewModel @Inject constructor(
     /** Drops, moves and resizes placed signatures. */
     private val placements = SignPlacementFlow(documents.content, host)
 
+    /** Writes either kind of signature through the shared library. */
+    private val librarySave = SignatureLibrarySave(signatures, host, placements::place)
+
     /** The save options sheet and the discard dialog; null in the signatures-only mode. */
     private val saveFlow: SignSaveFlow? = currentState.doc?.let { doc ->
         loader?.let { opened ->
@@ -86,6 +89,8 @@ class SignViewModel @Inject constructor(
     override fun onEvent(event: SignEvent) {
         // Split so no single `when` grows past the complexity limit (P12.2 added two families).
         when (event) {
+            TypedSignatureEvent.Save -> currentState.typedDraft?.toDrawing()?.let { librarySave.save(it) }
+            is TypedSignatureEvent -> setState { reduceTypedEvent(event) }
             is SignPlaceEvent -> placements.onEvent(event)
             is SignSaveEvent -> saveFlow?.onEvent(event)
             is SignEvent.PadMeasured, is SignEvent.StrokeFinished, is SignEvent.InkSelected,
@@ -154,22 +159,9 @@ class SignViewModel @Inject constructor(
     private fun save() {
         val state = currentState
         if (!state.hasInk || state.isSaving) return
-        setState { copy(isSaving = true) }
         val ink = PaperloomInks.signatureSwatches[state.inkIndex].toArgb()
         val drawing = SignatureDrawing(state.padWidth, state.padHeight, ink, state.strokes)
-        viewModelScope.launch {
-            when (val result = signatures.save(drawing)) {
-                is AppResult.Success -> {
-                    setState { copy(isSaving = false, strokes = emptyList(), selectedId = result.value.id) }
-                    showMessage(R.string.sign_saved)
-                    placements.place(result.value)
-                }
-                is AppResult.Failure -> {
-                    setState { copy(isSaving = false) }
-                    showError(result.error)
-                }
-            }
-        }
+        librarySave.save(drawing, placeOnSave = true)
     }
 
     /** In Manage mode a tap makes [id] the default; otherwise it selects [id]. */

@@ -41,6 +41,7 @@ import androidx.compose.ui.semantics.stateDescription
 import com.paperloom.pdf.core.model.signature.StoredSignature
 import com.paperloom.pdf.core.ui.component.AppIconButton
 import com.paperloom.pdf.core.ui.component.IconButtonStyle
+import com.paperloom.pdf.core.ui.component.PhotoView
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
@@ -119,7 +120,15 @@ private fun SignatureTile(
                 if (selected) stateDescription = selectedText
             }
     ) {
-        Canvas(modifier = Modifier.fillMaxSize()) { drawSignatureFitted(signature.drawing, padding.toPx()) }
+        if (signature.drawing.typed != null) {
+            PhotoView(
+                model = signature.imageUri,
+                contentDescription = null,
+                modifier = Modifier.align(Alignment.Center).padding(padding)
+            )
+        } else {
+            Canvas(modifier = Modifier.fillMaxSize()) { drawSignatureFitted(signature.drawing, padding.toPx()) }
+        }
         if (isManaging) {
             AppIconButton(
                 icon = painterResource(UiR.drawable.ic_close),

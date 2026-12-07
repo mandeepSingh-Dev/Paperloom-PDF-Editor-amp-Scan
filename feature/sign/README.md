@@ -55,3 +55,6 @@ a page is P12.2 (`SignPlacement`); form fill is P12.3.
   `FormFillLoader` (viewer + `FormRepository.readFields`, E23 for XFA), `FormSaveFlow` + `FormSaver` (fill → saveCopy →
   viewer refresh). Reads / writes also `FormRepository` (`core:domain`). Drawables `ic_form_*`. No new module or
   library; no tests (owner rule).
+
+- **Phase 16 (P16.2, 2026-12-07, not build-verified):** The Type signature editor previews four styles and three inks. Saved text signatures
+  use the existing library, management and PDF placement flow.
