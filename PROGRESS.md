@@ -4,6 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, icon refresh, Codex):** Replaced the splash and adaptive launcher mark with the new SVG.
+  The splash plays the SVG's five-second intro once. Build and phone checks are pending. Phase 14 remains paused.
+
 - **Latest (2026-12-08, splash follow-up, Codex):** Added the owner-supplied SVG mark and one-shot Lottie intro.
   Gradle sync and cold-start phone verification are pending. Phase 14 is paused at the owner's request.
   P14.5 remains pending verification. Resume release work when the owner requests it.
@@ -702,6 +705,18 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-08 — Paperloom icon refresh (Codex)
+- **Status** Assets updated. Build and device verification pending. No Gradle sync needed.
+- **Design** Converted the owner-supplied SVG to the static vector and Lottie animation. Preserved the timed
+  sheet entrances, viewfinder fade, P draw-on, scan sweep, signature draw-on, and closing reflection.
+  The intro ends at five seconds. Decorative loops after that point are omitted from the splash.
+- **What changed** The splash vector and Lottie JSON were refreshed. The adaptive and round launcher entries
+  use the new mark with a dark background and a monochrome P and signature layer. Kotlin startup logic is unchanged.
+- **Phone test** Check the launcher icon, cold-launch through the closing reflection, then cold-launch with
+  Remove animations enabled and confirm the static mark.
+- **Commit message** Refresh the Paperloom launcher and animated splash icon
+
 
 ### 2026-12-08 — Animated Paperloom splash (Codex)
 - **Status** Written. Gradle sync, build, and phone checks pending.

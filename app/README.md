@@ -132,3 +132,5 @@ First run includes Scan and Tools pages. Existing installs see versioned What's 
 - **Phase 14 (P14.5, 2026-12-08, not build-verified):** Adds store build validation, explicit release versioning and opt-in Crashlytics. See docs/play-store/release-build.md.
 
 - **Splash follow-up (2026-12-08, not build-verified):** Plays the bundled Lottie mark once at activity startup and waits for its completion.
+
+- **Icon refresh (2026-12-08, not build-verified):** Uses the new SVG mark for the launcher and its five-second Lottie intro for the splash.

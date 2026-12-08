@@ -708,6 +708,8 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
   *As built (13A, 2026-12-06, not build-verified):* native Android 12+ and Compose splash, one welcome page, DataStore first-run completion and an opt-in Files rationale with scoped picking fallback.
   *Splash follow-up (2026-12-08, not build-verified):* Added the SVG-derived mark and one-shot Lottie intro with
   a completion gate and static reduced-motion fallback.
+  *Icon refresh (2026-12-08, not build-verified):* Replaced the launcher and splash artwork with the supplied
+  SVG and converted its five-second intro to Lottie.
 - **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About. *Canvas:* `Settings` *Kit:* `ScreenTitleBar`, `SettingsGroup` + `SettingsRow`
   *As built (13B, 2026-12-06, not build-verified):* canvas Settings groups, persisted appearance and new-copy destination, preview cache clearing, Help tips and About entry.
 - **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence). *Canvas:* `Licenses`
