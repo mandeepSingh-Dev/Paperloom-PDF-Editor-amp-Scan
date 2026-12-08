@@ -41,7 +41,7 @@ import kotlinx.coroutines.sync.withLock
 internal data class ReleaseConfig(
     val homeNative: Boolean = true,
     val homeBanner: Boolean = BuildConfig.DEBUG,
-    val resultBanner: Boolean = false,
+    val resultBanner: Boolean = BuildConfig.DEBUG,
     val resultInterstitial: Boolean = true,
     val requiredVersion: Int = 0,
     val recommendedVersion: Int = 0,
@@ -118,12 +118,13 @@ internal class PaperloomRemoteConfig @Inject constructor(
     private fun applyValues(config: FirebaseRemoteConfig) {
         val required = config.version(MINIMUM_VERSION)
         val recommended = config.version(LATEST_VERSION)
-        val interval = config.getValue(OPTIONAL_UPDATE_INTERVAL).asString().trim().toIntOrNull()
+        val intervalRaw = config.getValue(OPTIONAL_UPDATE_INTERVAL).asString().trim()
+        val interval = intervalRaw.toIntOrNull() ?: intervalRaw.toDoubleOrNull()?.toInt()
             ?: ReleaseConfig().optionalOpenInterval
         current.value = ReleaseConfig(
             homeNative = config.flag(HOME_NATIVE, fallback = true),
             homeBanner = config.flag(HOME_BANNER, fallback = BuildConfig.DEBUG),
-            resultBanner = config.flag(RESULT_BANNER),
+            resultBanner = config.flag(RESULT_BANNER, fallback = BuildConfig.DEBUG),
             resultInterstitial = config.flag(RESULT_INTERSTITIAL, fallback = true),
             requiredVersion = required.takeIf { it > BuildConfig.VERSION_CODE } ?: 0,
             recommendedVersion = recommended.takeIf { it > BuildConfig.VERSION_CODE } ?: 0,
@@ -137,8 +138,21 @@ internal class PaperloomRemoteConfig @Inject constructor(
     private fun FirebaseRemoteConfig.flag(key: String, fallback: Boolean = false): Boolean =
         getValue(key).asString().trim().lowercase().toBooleanStrictOrNull() ?: fallback
 
-    private fun FirebaseRemoteConfig.version(key: String): Int =
-        getValue(key).asString().trim().toIntOrNull()?.takeIf { it in 1..MAX_PLAY_VERSION } ?: 0
+    private fun FirebaseRemoteConfig.version(key: String): Int {
+        val raw = getValue(key).asString().trim()
+        val intVal = raw.toIntOrNull()
+        if (intVal != null && intVal in 1..MAX_PLAY_VERSION) {
+            return intVal
+        }
+        val dbl = raw.toDoubleOrNull()
+        if (dbl != null) {
+            val converted = dbl.toInt()
+            if (converted in 1..MAX_PLAY_VERSION) {
+                return converted
+            }
+        }
+        return 0
+    }
 
     private companion object {
         const val FETCH_INTERVAL_SECONDS = 3_600L

@@ -19,7 +19,7 @@ dependency remains separate at `-PpaperloomCrashlytics=true`; this change adds n
 | `home_native_enabled` | Boolean | `true` | Existing Home native ad placement. |
 | `result_interstitial_enabled` | Boolean | `true` | Existing Result-exit interstitial. |
 | `home_banner_enabled` | Boolean | `false` | Enables the fixed Home banner. With a configured banner ID, the Home native card is suppressed for that session once the banner is dismissed. |
-| `result_banner_enabled` | Boolean | `false` | Reserved for the Phase 20 Result banner consumer. |
+| `result_banner_enabled` | Boolean | `false` | Shows the Result banner on successful tool and conversion results when its ad unit is configured. |
 
 Use integer version codes. To test with installed code 2 and an available test-track build at code 3,
 set `latest_version_code` to 3, leave `min_required_version_code` at 2 and set the optional interval to 1.

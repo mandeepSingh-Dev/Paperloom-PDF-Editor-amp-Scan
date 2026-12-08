@@ -848,6 +848,7 @@ Done when: every canvas screen is built or deliberately dropped; Hindi ships; cr
   *As built (20A, 2026-12-08, not build-verified):* Added independent production banner IDs and Google sample banner IDs.
 - **P20.2 Dismissible banners.** Use a standard banner wrapped by an accessible Compose close control placed outside the ad creative and away from tappable ad contents. Place the Home banner above bottom navigation or in the feed, and the Result banner above the Open / Share / Done action area on successful results. Closing a placement hides it for the rest of that app process session, including when navigating away and back. Dispose the banner view when hidden.
   *As built (20A, 2026-12-08, not build-verified):* Added the Home placement. Result placement remains open.
+  *As built (20B, 2026-12-08, not build-verified):* Added the shared Result banner above standard and conversion output actions.
 - **P20.3 Interstitial and placement verification.** Keep any enabled interstitial tied to explicit Result exit and verify its frequency cap. Verify that Viewer and Editor have no ads, Pro immediately hides all placements, close does not register an ad click, denial or no fill leaves a usable layout, and disabling each Remote Config flag prevents that placement.
   *Existing implementation (13F):* UMP-gated Home native placement and one Result exit interstitial per process, with Pro suppression, debug test units and configurable production IDs. Phase 20 changes the Home and Result placement behavior.
 

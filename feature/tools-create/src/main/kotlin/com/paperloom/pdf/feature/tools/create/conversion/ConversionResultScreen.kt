@@ -56,9 +56,14 @@ import kotlinx.coroutines.launch
  *
  * @param onBack leaves the result.
  * @param viewModel manages the selected text variant and file actions.
+ * @param resultAd app-owned placement shown when an export is ready.
  */
 @Composable
-internal fun ConversionResultScreen(onBack: () -> Unit, viewModel: ConversionResultViewModel = hiltViewModel()) {
+internal fun ConversionResultScreen(
+    onBack: () -> Unit,
+    viewModel: ConversionResultViewModel = hiltViewModel(),
+    resultAd: @Composable () -> Unit = {}
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val snackbar = remember { SnackbarHostState() }
@@ -95,6 +100,7 @@ internal fun ConversionResultScreen(onBack: () -> Unit, viewModel: ConversionRes
         onShare = viewModel::share,
         onBreaks = viewModel::keepPageBreaks,
         snackbar = snackbar,
+        resultAd = resultAd,
         onSave = {
             when {
                 state.textMode || state.destination == ImageExportTarget.Zip -> state.name?.let { create.launch(it) }
@@ -118,6 +124,7 @@ private fun ConversionResultContent(
     onBreaks: (Boolean) -> Unit,
     onSave: () -> Unit,
     snackbar: SnackbarHostState,
+    resultAd: @Composable () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     val ready = state.name != null && state.error == null && !state.busy
@@ -149,6 +156,7 @@ private fun ConversionResultContent(
             Text(pluralStringResource(R.plurals.pdf_convert_images_saved, it, it))
         }
         if (state.name != null) {
+            if (state.error == null) resultAd()
             Row(horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.sm)) {
                 if (state.textMode) {
                     SecondaryButton(

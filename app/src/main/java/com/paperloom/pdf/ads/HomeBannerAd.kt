@@ -31,18 +31,55 @@ internal fun HomeBannerAd(
     isHomeActive: () -> Boolean,
     modifier: Modifier = Modifier
 ) {
+    ConsentBannerAd(
+        activity = activity,
+        consent = consent,
+        placement = BannerPlacement.Home,
+        unitId = BuildConfig.HOME_BANNER_AD_ID,
+        freeLoaded = freeLoaded,
+        isPlacementActive = isHomeActive,
+        modifier = modifier
+    )
+}
+
+/**
+ * Applies [consent] and verified Free ownership before loading [unitId].
+ *
+ * @param activity host for UMP and the ad.
+ * @param placement session dismissal identity for this slot.
+ * @param freeLoaded whether Free ownership has loaded.
+ * @param isPlacementActive guards asynchronous consent callbacks.
+ * @param modifier position away from app actions.
+ */
+@Composable
+internal fun ConsentBannerAd(
+    activity: Activity,
+    consent: AdConsent,
+    placement: BannerPlacement,
+    unitId: String,
+    freeLoaded: Boolean,
+    isPlacementActive: () -> Boolean,
+    modifier: Modifier = Modifier
+) {
+    val dismissed by consent.dismissedBanners.collectAsStateWithLifecycle()
+    if (placement in dismissed || unitId.isBlank() || !BuildConfig.ADS_ENABLED) return
+
     val status by consent.status.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
-    val currentHomeCheck by rememberUpdatedState(isHomeActive)
+    val currentPlacementCheck by rememberUpdatedState(isPlacementActive)
     LifecycleResumeEffect(activity, freeLoaded) {
-        val request = if (freeLoaded) scope.launch { consent.prepare(activity) { currentHomeCheck() } } else null
+        val request = if (freeLoaded && !consent.canServeAds) {
+            scope.launch { consent.prepare(activity) { currentPlacementCheck() } }
+        } else {
+            null
+        }
         onPauseOrDispose { request?.cancel() }
     }
     if (freeLoaded && status.ready && consent.canServeAds) {
         DismissibleBannerAd(
             activity = activity,
-            unitId = BuildConfig.HOME_BANNER_AD_ID,
-            onDismiss = { consent.dismissBanner(BannerPlacement.Home) },
+            unitId = unitId,
+            onDismiss = { consent.dismissBanner(placement) },
             modifier = modifier
         )
     }

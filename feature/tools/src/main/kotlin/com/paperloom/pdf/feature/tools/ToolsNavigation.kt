@@ -19,6 +19,7 @@
  */
 package com.paperloom.pdf.feature.tools
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -235,13 +236,15 @@ fun NavGraphBuilder.toolProcessingScreen(
  * @param onOpen "Open": `:app` pushes the viewer.
  * @param onContinueWith a "Continue with" chip: `:app` opens that tool with these files (its
  *   configure step for one file, its picker with them preselected for multi-select tools).
+ * @param resultAd app-owned placement after a successful tool run.
  */
 fun NavGraphBuilder.toolResultScreen(
     motion: PaperloomMotion,
     onClose: () -> Unit,
     onBackToHome: () -> Unit,
     onOpen: (PdfDocumentRef) -> Unit,
-    onContinueWith: (ToolId, List<PdfDocumentRef>) -> Unit
+    onContinueWith: (ToolId, List<PdfDocumentRef>) -> Unit,
+    resultAd: @Composable () -> Unit = {}
 ) {
     composable<ToolResultRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -249,6 +252,12 @@ fun NavGraphBuilder.toolResultScreen(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ResultScreen(onClose = onClose, onBackToHome = onBackToHome, onOpen = onOpen, onContinueWith = onContinueWith)
+        ResultScreen(
+            onClose = onClose,
+            onBackToHome = onBackToHome,
+            onOpen = onOpen,
+            onContinueWith = onContinueWith,
+            resultAd = resultAd
+        )
     }
 }

@@ -76,6 +76,7 @@ import com.paperloom.pdf.core.ui.R as UiR
  * @param onOpen "Open": the viewer.
  * @param onContinueWith a "Continue with" chip: the next tool with these files.
  * @param viewModel injected by Hilt; reads the run from the route.
+ * @param resultAd app-owned placement above the successful output actions.
  */
 @Composable
 fun ResultScreen(
@@ -83,7 +84,8 @@ fun ResultScreen(
     onBackToHome: () -> Unit,
     onOpen: (PdfDocumentRef) -> Unit,
     onContinueWith: (ToolId, List<PdfDocumentRef>) -> Unit,
-    viewModel: ResultViewModel = hiltViewModel()
+    viewModel: ResultViewModel = hiltViewModel(),
+    resultAd: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -103,7 +105,7 @@ fun ResultScreen(
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        ResultContent(state = state, onEvent = viewModel::onEvent)
+        ResultContent(state = state, onEvent = viewModel::onEvent, resultAd = resultAd)
         AppSnackbarHost(
             hostState = snackbarHostState,
             modifier = Modifier
@@ -128,9 +130,15 @@ fun ResultScreen(
  * @param state what to show.
  * @param onEvent every tap.
  * @param modifier position; fills the screen.
+ * @param resultAd optional placement shown once before ready file actions.
  */
 @Composable
-fun ResultContent(state: ResultUiState, onEvent: (ResultEvent) -> Unit, modifier: Modifier = Modifier) {
+fun ResultContent(
+    state: ResultUiState,
+    onEvent: (ResultEvent) -> Unit,
+    modifier: Modifier = Modifier,
+    resultAd: @Composable () -> Unit = {}
+) {
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
     Box(
@@ -159,11 +167,14 @@ fun ResultContent(state: ResultUiState, onEvent: (ResultEvent) -> Unit, modifier
             ) {
                 item(key = "hero") { SuccessHero(state = state) }
                 itemsIndexed(state.files, key = { _, file -> file.ref.uri }) { index, file ->
-                    ResultFileCard(
-                        file = file,
-                        enabled = !state.isBusy,
-                        onAction = { action -> onEvent(ResultEvent.OnFile(index, action)) }
-                    )
+                    Column {
+                        if (index == 0 && file.name.isNotEmpty()) resultAd()
+                        ResultFileCard(
+                            file = file,
+                            enabled = !state.isBusy,
+                            onAction = { action -> onEvent(ResultEvent.OnFile(index, action)) }
+                        )
+                    }
                 }
                 if (state.continueWith.isNotEmpty()) {
                     item(key = "continue") {

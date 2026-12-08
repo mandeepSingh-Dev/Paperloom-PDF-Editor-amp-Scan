@@ -3,6 +3,7 @@
  */
 package com.paperloom.pdf.feature.tools.create
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
@@ -63,11 +64,13 @@ fun NavController.navigateToPdfConversionResult(
  * @param motion navigation transitions.
  * @param onBack leaves either configure or result.
  * @param onStart queues image Processing.
+ * @param resultAd app-owned placement above successful conversion actions.
  */
 fun NavGraphBuilder.pdfConversionScreens(
     motion: PaperloomMotion,
     onBack: () -> Unit,
-    onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit
+    onStart: (ToolId, List<PdfDocumentRef>, ToolOptions) -> Unit,
+    resultAd: @Composable () -> Unit = {}
 ) {
     composable<PdfImagesRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -83,6 +86,6 @@ fun NavGraphBuilder.pdfConversionScreens(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        ConversionResultScreen(onBack = onBack)
+        ConversionResultScreen(onBack = onBack, resultAd = resultAd)
     }
 }

@@ -79,7 +79,7 @@ The debug Home banner uses Google's banner sample by default; release uses its o
 | `paperloomAdMobAppId` | AdMob application ID. Set it on debug too when testing a UMP message published for this app. |
 | `paperloomAdMobNativeId` | Production native ad unit on Home. |
 | `paperloomAdMobHomeBannerId` | Production adaptive banner on Home. |
-| `paperloomAdMobResultBannerId` | Production banner ID reserved for the Result placement. |
+| `paperloomAdMobResultBannerId` | Production adaptive banner on successful standard and conversion results. |
 | `paperloomAdMobResultId` | Production interstitial ad unit for Result exits. |
 
 Release keeps ads disabled until all three production IDs are configured and Play confirms the account is Free.
@@ -143,3 +143,5 @@ First run includes Scan and Tools pages. Existing installs see versioned What's 
 - **P19.1 (2026-12-08, not build-verified):** Use -PpaperloomFirebaseAnalytics=true with the release Firebase client, then enable Share usage data in Settings for DebugView. Standard builds leave usage collection disabled.
 
 - **Phase 19B (2026-12-08, not build-verified):** See docs/firebase-setup.md for the configured release flags, Remote Config keys and FCM topic.
+
+- **P20.2 (20B, 2026-12-08, not build-verified):** Shares the banner control across Home and successful Results, with independent process-session dismissal.

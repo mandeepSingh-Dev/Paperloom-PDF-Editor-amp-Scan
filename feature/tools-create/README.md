@@ -47,3 +47,5 @@ temporary: after process death a queued run can fail with E02, and the user pick
 - **Phase 16 (P16.3, 2026-12-07, not build-verified):** The app reuses the existing document scanner for one-page insertion in Organizer.
 
 - **Phase 16 (P16.6, 2026-12-07, not build-verified):** Added PDF to images configuration and a specialized Result for image export and text preview.
+
+- **P20.2 (20B, 2026-12-08, not build-verified):** Exposes a conversion Result banner slot before the output actions, after the output is ready.

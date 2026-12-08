@@ -55,6 +55,7 @@ import kotlinx.coroutines.flow.StateFlow
  * @param homeNativeAdEnabled Remote Config's Home native-placement switch.
  * @param homeBannerEnabled Remote Config's Home banner switch.
  * @param resultInterstitialEnabled Remote Config's Result interstitial switch.
+ * @param resultBannerEnabled Remote Config's Result banner switch.
  * @param modifier applied to the shell.
  * @param externalOpenViewModel resolves incoming PDFs.
  * @param onFinishActivity closes an externally opened viewer.
@@ -69,6 +70,7 @@ fun PaperloomApp(
     homeNativeAdEnabled: Boolean = true,
     homeBannerEnabled: Boolean = BuildConfig.DEBUG,
     resultInterstitialEnabled: Boolean = true,
+    resultBannerEnabled: Boolean = BuildConfig.DEBUG,
     modifier: Modifier = Modifier,
     externalOpenViewModel: ExternalOpenViewModel = hiltViewModel(),
     onFinishActivity: () -> Unit = {}
@@ -153,6 +155,7 @@ fun PaperloomApp(
             usageAnalytics = usageAnalytics,
             homeNativeAdEnabled = homeNativeAdEnabled && !homeBannerAvailable && !homeAdDismissed,
             resultInterstitialEnabled = resultInterstitialEnabled,
+            resultBannerEnabled = resultBannerEnabled,
             onBack = onBack,
             allowWhatsNew = externalRef == null && !isExternalOrigin
         )

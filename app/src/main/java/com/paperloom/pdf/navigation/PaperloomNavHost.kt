@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -63,6 +64,8 @@ import com.paperloom.pdf.BuildConfig
 import com.paperloom.pdf.R
 import com.paperloom.pdf.about.AboutScreen
 import com.paperloom.pdf.ads.AdConsent
+import com.paperloom.pdf.ads.BannerPlacement
+import com.paperloom.pdf.ads.ConsentBannerAd
 import com.paperloom.pdf.ads.HomeNativeAd
 import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.core.analytics.OpenSource
@@ -187,6 +190,7 @@ import kotlinx.coroutines.flow.StateFlow
  * @param usageAnalytics records tool entry points and PDF-open requests.
  * @param homeNativeAdEnabled Remote Config's Home native-placement switch.
  * @param resultInterstitialEnabled Remote Config's Result interstitial switch.
+ * @param resultBannerEnabled Remote Config's Result banner switch.
  * @param contentPadding the Scaffold's insets + bottom-bar padding, for the tab screens.
  * @param modifier applied to the NavHost.
  */
@@ -201,6 +205,7 @@ fun PaperloomNavHost(
     usageAnalytics: UsageAnalytics,
     homeNativeAdEnabled: Boolean = true,
     resultInterstitialEnabled: Boolean = true,
+    resultBannerEnabled: Boolean = BuildConfig.DEBUG,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { navController.popBackStack() },
     allowWhatsNew: Boolean = true
@@ -214,6 +219,27 @@ fun PaperloomNavHost(
     val ownership by entitlement.collectAsStateWithLifecycle()
     val adStatus by adConsent.status.collectAsStateWithLifecycle()
     val activeEntry by navController.currentBackStackEntryAsState()
+    val currentResultBannerEnabled by rememberUpdatedState(resultBannerEnabled)
+    val resultAd: @Composable () -> Unit = {
+        val host = LocalActivity.current
+        val destination = activeEntry?.destination
+        val inSuccessfulResult = destination?.hasRoute(ToolResultRoute::class) == true ||
+            destination?.hasRoute(PdfConversionResultRoute::class) == true
+        if (currentResultBannerEnabled && host != null && inSuccessfulResult) {
+            ConsentBannerAd(
+                activity = host,
+                consent = adConsent,
+                placement = BannerPlacement.Result,
+                unitId = BuildConfig.RESULT_BANNER_AD_ID,
+                freeLoaded = ownership.hasLoaded && !ownership.isPro,
+                isPlacementActive = {
+                    val current = navController.currentDestination
+                    current?.hasRoute(ToolResultRoute::class) == true ||
+                        current?.hasRoute(PdfConversionResultRoute::class) == true
+                }
+            )
+        }
+    }
     val onResult = activeEntry?.destination?.hasRoute(ToolResultRoute::class) == true
     val reviewResult = activeEntry?.takeIf {
         it.destination.hasRoute(ToolResultRoute::class) || it.destination.hasRoute(PdfConversionResultRoute::class)
@@ -410,7 +436,7 @@ fun PaperloomNavHost(
         // Form fill (P12.3, feature:sign): pushed, edge to edge, no bottom bar.
         formFillScreen(motion = motion, onClose = { navController.popBackStack() })
         // Tool framework (P7.3â€“P7.7): pushed, edge to edge, no bottom bar.
-        toolDestinations(navController, motion, access, start, exitResult, entitlement)
+        toolDestinations(navController, motion, access, start, exitResult, entitlement, resultAd)
         ocrScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
         proDestinations(navController, onPurchase, access)
         // Debug-only routes (component gallery); a no-op in release builds.
@@ -474,7 +500,8 @@ private fun NavGraphBuilder.toolDestinations(
     access: (ProToolRequest) -> Unit,
     start: ToolStart,
     exitResult: (() -> Unit) -> Unit,
-    entitlement: StateFlow<ProEntitlement>
+    entitlement: StateFlow<ProEntitlement>,
+    resultAd: @Composable () -> Unit
 ) {
     toolPickerScreen(
         motion = motion,
@@ -487,7 +514,7 @@ private fun NavGraphBuilder.toolDestinations(
     batchDestinations(navController, start)
     batchBDestinations(navController, start, entitlement)
     batchCDestinations(navController, start)
-    pdfConversionScreens(motion, onBack = { navController.popBackStack() }, onStart = start)
+    pdfConversionScreens(motion, onBack = { navController.popBackStack() }, onStart = start, resultAd = resultAd)
     toolConfigureScreen(
         motion = motion,
         onBack = { navController.popBackStack() },
@@ -530,7 +557,8 @@ private fun NavGraphBuilder.toolDestinations(
             }
         },
         onOpen = { ref -> navController.navigateToViewer(ref) },
-        onContinueWith = { tool, files -> access(ProToolRequest(tool, files, ProToolEntry.Continue)) }
+        onContinueWith = { tool, files -> access(ProToolRequest(tool, files, ProToolEntry.Continue)) },
+        resultAd = resultAd
     )
 }
 
