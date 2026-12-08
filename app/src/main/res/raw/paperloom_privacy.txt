@@ -1,5 +1,5 @@
 Paperloom Privacy Policy
-December 6, 2026
+December 8, 2026
 
 Paperloom uses the documents and folders you choose to provide its PDF features. Reading and editing documents, creating PDFs, and preparing exports take place on your device. Paperloom does not upload your document contents to its own servers.
 
@@ -7,18 +7,24 @@ File access
 You can open individual documents through Android’s file picker. If you grant broader file access, Paperloom can find PDFs on shared storage and display them in Files. You can change file access in Android Settings. Choosing a document from a cloud provider may involve that provider retrieving the file.
 
 Data stored on your device
-Paperloom can retain your preferences, recent documents, preview cache, drafts, saved signatures, and outputs so you can use them again. Clear cache in Settings removes rebuildable previews. Manage saved PDFs from Files or the storage location you chose. Android or your storage provider may also back up or sync eligible data according to your settings.
+Paperloom can retain your preferences, recent documents, preview cache, drafts, saved signatures, and outputs so you can use them again. Clear cache in Settings removes rebuildable previews. Manage saved PDFs from Files or the storage location you chose. Paperloom excludes its private app data from Android backup and device transfer. PDFs saved to shared storage or to a cloud provider may be backed up or synced by that service according to your settings.
 
 Google ML Kit and external apps
-Paperloom uses Google ML Kit for scanning and on-device text recognition. ML Kit processes inputs on the device. Google may receive SDK usage or performance metrics and provide models or updates. For more information, open ML Kit from the About screen.
+Paperloom uses Google ML Kit for scanning, on-device text recognition, and translation. ML Kit processes inputs on the device. Translation may download language models. Google may receive SDK usage or performance metrics and provide models or updates. For more information, open ML Kit from the About screen.
 
 If you share or print a document, or open a link outside Paperloom, Android passes that request to the app or provider you select. How that app or provider handles the request is governed by its own privacy practices.
+
+Feedback and diagnostics
+You can open a feedback draft in your email app. Device information is optional, and a screenshot is attached only if you select one. A shared error report contains the error code, app version, device model, and Android version. Review drafts and reports before sending them.
 
 Google Play billing
 When Play billing is configured, Paperloom checks whether Google Play reports that you own Pro. Google Play handles payments and provides a purchase receipt to the app to check and acknowledge the purchase. Paperloom keeps the last confirmed Pro status on this device for offline use. The app does not store purchase receipts in that cache.
 
 Advertising
-When advertising is enabled for Free accounts, Google AdMob may use device identifiers, including the advertising ID when available, and advertising interaction data to serve and measure ads. Paperloom uses Google’s User Messaging Platform to collect advertising choices when required before requesting ads. When Google provides a privacy options form, you can reopen it under Settings, Privacy, Ad privacy options. Pro accounts do not receive ads.
+When advertising is enabled for Free accounts, the Google Mobile Ads SDK may collect and share IP addresses, approximate location inferred from IP addresses, app and ad interactions, diagnostic information, and device or account identifiers such as the advertising ID when available. Google uses this information for advertising, analytics, and fraud prevention. Paperloom uses Google’s User Messaging Platform to collect advertising choices when required before requesting ads. When Google provides a privacy options form, you can reopen it under Settings, Privacy, Ad privacy options. Pro accounts do not receive ads.
+
+Crash reporting
+When enabled in a release build, Firebase Crashlytics receives crash stack traces, diagnostic and device information, app version, and an installation identifier to help us diagnose faults. Paperloom does not add PDFs, document metadata, passwords, or PINs to these reports.
 
 Updates
 If this policy changes, the updated text and date will appear in About.

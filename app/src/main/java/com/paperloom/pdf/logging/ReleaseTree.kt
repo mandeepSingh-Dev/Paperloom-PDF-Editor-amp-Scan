@@ -1,10 +1,8 @@
 /**
  * Timber tree used in release builds (`:app`, logging infrastructure, P1.7, ADR-007).
  *
- * Keeps only WARN and ERROR, and runs the message (which already includes the stack trace)
- * through [LogRedactor] so file paths, URIs, file names and e-mail addresses never reach logcat.
- * When crash reporting is added (needs the Firebase project), errors will also be forwarded from
- * here as non-fatals.
+ * Keeps only WARN and ERROR and redacts matched paths, URIs, file names, and email addresses.
+ * The application logger passes an exception type with its message and omits the exception text.
  *
  * Extends `Timber.DebugTree` only to reuse its logcat writer (line splitting for long messages),
  * so this file never imports `android.util.Log`, which Detekt/Lint ban everywhere.
@@ -20,8 +18,8 @@ class ReleaseTree : Timber.DebugTree() {
     override fun isLoggable(tag: String?, priority: Int): Boolean = priority >= MIN_PRIORITY
 
     /**
-     * Writes a redacted entry. Timber has already appended the throwable's stack trace to
-     * [message], so the throwable is not passed on again (it would be printed unredacted).
+     * Writes the redacted [message]. Timber already formats any throwable supplied by direct callers,
+     * so only the redacted string is forwarded to the log writer.
      */
     override fun log(priority: Int, tag: String?, message: String, t: Throwable?) {
         super.log(priority, tag ?: DEFAULT_TAG, LogRedactor.redact(message), null)

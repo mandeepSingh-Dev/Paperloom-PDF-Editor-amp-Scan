@@ -2,6 +2,10 @@
 # Modules and build-logic refer to these by alias (e.g. libs.hilt.android). See ADR-003.
 
 [versions]
+lottie = "6.7.1"
+googleServicesPlugin = "4.6.0"
+crashlyticsPlugin = "3.0.8"
+firebaseCrashlytics = "20.0.6"
 agp = "9.5.3"
 androidxBenchmark = "1.5.0"
 androidxProfileInstaller = "1.4.1"
@@ -48,6 +52,8 @@ detekt = "2.0.0-alpha.7"
 playReview = "2.0.2"
 
 [libraries]
+lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie" }
+firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics", version.ref = "firebaseCrashlytics" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidxBenchmark" }
 androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidxProfileInstaller" }
 androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidxUiAutomator" }
@@ -137,6 +143,8 @@ detekt-gradlePlugin = { group = "dev.detekt", name = "detekt-gradle-plugin", ver
 compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
 
 [plugins]
+google-services = { id = "com.google.gms.google-services", version.ref = "googleServicesPlugin" }
+firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsPlugin" }
 android-test = { id = "com.android.test", version.ref = "agp" }
 androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidxBenchmark" }
 android-application = { id = "com.android.application", version.ref = "agp" }

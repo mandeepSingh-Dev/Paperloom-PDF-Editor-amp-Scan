@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android's launch splash masks the outer part of its icon. Keep the whole plate inside the mask. -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/ic_paperloom_splash"
+    android:inset="45dp" />

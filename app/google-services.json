@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "110748029528",
+    "project_id": "paperloom-pdf-editing",
+    "storage_bucket": "paperloom-pdf-editing.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:110748029528:android:4af0cee4f671d8c518f02d",
+        "android_client_info": {
+          "package_name": "com.paperloom.pdf"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDqsTCU2jlEZGd7eSaLvDiaaV_jR1fI91I"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

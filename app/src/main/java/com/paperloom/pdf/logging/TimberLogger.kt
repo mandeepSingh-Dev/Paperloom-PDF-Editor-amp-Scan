@@ -3,12 +3,13 @@
  *
  * Bound as the app-wide `Logger` by `LoggingModule`. It only forwards to Timber; which entries
  * survive is decided by the tree planted in `PaperloomApplication`: `Timber.DebugTree` in debug,
- * [ReleaseTree] (warnings/errors only, redacted) in release.
+ * [ReleaseTree] (warnings/errors only, redacted) in release. Both builds omit raw exception text.
  */
 package com.paperloom.pdf.logging
 
 import com.paperloom.pdf.BuildConfig
 import com.paperloom.pdf.core.common.logging.LogLevel
+import com.paperloom.pdf.core.common.logging.LogRedactor
 import com.paperloom.pdf.core.common.logging.Logger
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -22,9 +23,11 @@ class TimberLogger @Inject constructor() : Logger {
         // Release keeps WARN/ERROR only; return early so the message lambda is never evaluated.
         if (!BuildConfig.DEBUG && level < LogLevel.WARN) return
 
-        // Generic log(priority, …) instead of d/i/w/e: this adapter always passes both a throwable
-        // (possibly null) and a message, which Timber's lint flags on the level-specific methods.
-        Timber.tag(tag).log(level.toPriority(), throwable, message())
+        // Exception text can contain document data that pattern-based redaction cannot recognize.
+        val text = message()
+        val diagnostic = if (throwable == null) text else "$text (${throwable.javaClass.simpleName})"
+        val safeMessage = if (BuildConfig.DEBUG) LogRedactor.redact(diagnostic) else diagnostic
+        Timber.tag(tag).log(level.toPriority(), safeMessage)
     }
 
     /** Maps [LogLevel] to `android.util.Log` priorities (constants avoid importing `Log`). */

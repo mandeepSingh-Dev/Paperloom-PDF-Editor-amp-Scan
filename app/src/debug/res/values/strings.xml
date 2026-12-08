@@ -4,7 +4,7 @@
     told apart from the Play Store build installed on the same device.
 -->
 <resources>
-    <string name="app_name">Paperloom Debug</string>
+    <string name="app_name">Paperloom: PDF Editor &amp; Scan</string>
     <!-- Component gallery (P3.5): Settings-tab entry and screen title. Debug builds only. -->
     <string name="debug_gallery_entry">Component gallery</string>
     <string name="debug_gallery_title">Component gallery</string>

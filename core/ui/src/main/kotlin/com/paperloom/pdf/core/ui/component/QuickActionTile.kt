@@ -29,7 +29,6 @@ import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import com.paperloom.pdf.core.ui.R
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
@@ -95,9 +94,7 @@ fun QuickActionTile(
             text = label,
             style = PaperloomTheme.typography.labelMedium,
             color = colors.content,
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
+            textAlign = TextAlign.Center
         )
     }
 }

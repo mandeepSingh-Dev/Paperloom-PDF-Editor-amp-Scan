@@ -19,7 +19,11 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.paperloom.pdf.ads.AdConsent
@@ -32,6 +36,7 @@ import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.settings.ThemeMode
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.firstrun.FirstRunHost
+import com.paperloom.pdf.firstrun.StartupSplash
 import com.paperloom.pdf.intent.ExternalOpenParser
 import com.paperloom.pdf.intent.ExternalOpenViewModel
 import com.paperloom.pdf.language.AppLanguages
@@ -101,17 +106,24 @@ class MainActivity : ComponentActivity() {
                 ThemeMode.DARK -> true
             }
             PaperloomTheme(darkTheme = darkTheme) {
-                AppLockHost(appLock, onExit = { finish() }, onGateComposed = { lockGateComposed = it }) {
-                    FirstRunHost(window = window, appearanceReady = preferences != null) {
-                        PaperloomApp(
-                            entitlement = entitlements.entitlement,
-                            onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
-                            adConsent = adConsent,
-                            resultInterstitial = resultInterstitial,
-                            externalOpenViewModel = externalOpenViewModel,
-                            onFinishActivity = { finish() }
-                        )
+                var introFinished by rememberSaveable { mutableStateOf(false) }
+                if (introFinished) {
+                    AppLockHost(appLock, onExit = { finish() }, onGateComposed = { lockGateComposed = it }) {
+                        FirstRunHost(window = window, appearanceReady = preferences != null) {
+                            PaperloomApp(
+                                entitlement = entitlements.entitlement,
+                                onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
+                                adConsent = adConsent,
+                                resultInterstitial = resultInterstitial,
+                                externalOpenViewModel = externalOpenViewModel,
+                                onFinishActivity = { finish() }
+                            )
+                        }
                     }
+                } else {
+                    // The pre-draw lock check can draw this surface because it contains only branding.
+                    SideEffect { lockGateComposed = true }
+                    StartupSplash(onIntroFinished = { introFinished = true })
                 }
             }
         }

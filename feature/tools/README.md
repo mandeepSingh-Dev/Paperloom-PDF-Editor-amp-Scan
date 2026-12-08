@@ -81,3 +81,5 @@ The four-step tool framework (Phase 7): pick → configure → process → resul
 ## Phase 18 Batch E
 
 The Tools grid forwards long presses to Tool info. On Android 13+, the processing screen can present notification education before optionally opening the native permission dialog.
+
+- **Phase 14 (P14.3, 2026-12-08, not build-verified):** Result actions grow with the font size and the success gradient uses a dark foreground.

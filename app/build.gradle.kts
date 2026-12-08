@@ -28,6 +28,24 @@ plugins {
     alias(libs.plugins.androidx.baselineprofile)
 }
 
+/** Enables Crashlytics and R8 mapping upload for a dedicated release build. */
+val crashlyticsEnabled = providers.gradleProperty("paperloomCrashlytics").orElse("false").get().toBooleanStrict()
+if (crashlyticsEnabled) {
+    pluginManager.apply(libs.plugins.google.services.get().pluginId)
+    pluginManager.apply(libs.plugins.firebase.crashlytics.get().pluginId)
+}
+
+/** Store build mode requires real signing and an explicit version code. */
+val storeBuild = providers.gradleProperty("paperloomStoreBuild").orElse("false").get().toBooleanStrict()
+val versionCodeOverride = providers.gradleProperty("paperloomVersionCode").orNull
+val releaseVersionCode = versionCodeOverride?.toIntOrNull() ?: 1
+require(versionCodeOverride == null || versionCodeOverride.toIntOrNull() != null) {
+    "paperloomVersionCode must be a whole number."
+}
+require(releaseVersionCode in 1..2_100_000_000) { "paperloomVersionCode is outside the Play Store range." }
+val releaseVersionName = providers.gradleProperty("paperloomVersionName").orElse("1.0").get().trim()
+require(releaseVersionName.isNotEmpty()) { "paperloomVersionName must not be blank." }
+
 /**
  * Release signing values, read at configuration time from `keystore.properties` in the project
  * root, falling back to environment variables (for CI, P1.5). Every value is null when not set.
@@ -52,6 +70,11 @@ val releaseSigning: Map<String, String?> = run {
 /** True when all four signing values are present and the keystore file exists. */
 val hasReleaseSigning: Boolean =
     releaseSigning.values.all { it != null } && rootProject.file(releaseSigning.getValue("storeFile")!!).isFile
+
+if (storeBuild) {
+    require(hasReleaseSigning) { "A Paperloom store build requires the upload keystore and signing credentials." }
+    require(versionCodeOverride != null) { "A Paperloom store build requires an explicit paperloomVersionCode." }
+}
 
 /** Public Play identifiers and licensing key. See app/README.md for the Gradle property names. */
 val playCatalog = mapOf(
@@ -84,8 +107,9 @@ android {
     defaultConfig {
         // Never change after the first Play upload (ADR-001).
         applicationId = "com.paperloom.pdf"
-        versionCode = 1
-        versionName = "1.0"
+        versionCode = releaseVersionCode
+        versionName = releaseVersionName
+        manifestPlaceholders["crashlyticsCollectionEnabled"] = "false"
         manifestPlaceholders["adMobAppId"] = adMobAppId.ifEmpty { sampleAdMobAppId }
         playCatalog.forEach { (field, configuration) ->
             val (propertyName, defaultValue) = configuration
@@ -122,6 +146,7 @@ android {
             buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
         }
         release {
+            manifestPlaceholders["crashlyticsCollectionEnabled"] = crashlyticsEnabled.toString()
             buildConfigField("boolean", "ADS_ENABLED", productionAdsEnabled.toString())
             buildConfigField("String", "HOME_NATIVE_AD_ID", "\"$nativeAdId\"")
             buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"$resultAdId\"")
@@ -146,6 +171,9 @@ android {
 dependencies {
     baselineProfile(projects.benchmark)
     implementation(libs.androidx.profileinstaller)
+    if (crashlyticsEnabled) {
+        releaseImplementation(libs.firebase.crashlytics)
+    }
     // The app module is the composition root: it may depend on every core module.
     // (Features are added in their own phases.)
     implementation(projects.core.common)
@@ -194,6 +222,7 @@ dependencies {
 
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
+    implementation(libs.lottie.compose)
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.ui)
     implementation(libs.androidx.compose.ui.graphics)

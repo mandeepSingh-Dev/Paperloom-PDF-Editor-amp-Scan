@@ -126,3 +126,9 @@ setup when exercising a published consent message.
 First run includes Scan and Tools pages. Existing installs see versioned What's new notes on Home, with a replay entry in Settings. Tool info opens from a long press. A successful result can request Google Play's native review sheet when the successful job count reaches three.
 
 - **Phase 14 (P14.1, 2026-12-08, not build-verified):** Baseline Profile consumer and ProfileInstaller; see benchmark/README.md for the procedure.
+
+- **Phase 14 (P14.4, 2026-12-08, not build-verified):** Hardens private backup, PDF intents and diagnostics. See docs/play-store/data-safety.md for release checks.
+
+- **Phase 14 (P14.5, 2026-12-08, not build-verified):** Adds store build validation, explicit release versioning and opt-in Crashlytics. See docs/play-store/release-build.md.
+
+- **Splash follow-up (2026-12-08, not build-verified):** Plays the bundled Lottie mark once at activity startup and waits for its completion.

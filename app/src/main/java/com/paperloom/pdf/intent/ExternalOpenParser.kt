@@ -6,6 +6,7 @@
  */
 package com.paperloom.pdf.intent
 
+import android.content.ContentResolver
 import android.content.Intent
 import android.net.Uri
 import androidx.core.content.IntentCompat
@@ -21,13 +22,10 @@ object ExternalOpenParser {
      * @return the document reference, or null if unparseable or not a PDF intent.
      */
     fun parse(intent: Intent?): PdfDocumentRef? {
-        val uri = intent?.let { extractUri(it) }
-        val uriString = uri?.toString()
-        return if (uriString.isNullOrBlank()) {
-            null
-        } else {
-            PdfDocumentRef(uri = uriString)
-        }
+        val uri = intent?.let(::extractUri) ?: return null
+        // An explicit intent can reach the exported activity without matching its manifest filter.
+        if (uri.scheme != ContentResolver.SCHEME_CONTENT || uri.authority.isNullOrBlank()) return null
+        return PdfDocumentRef(uri = uri.toString())
     }
 
     /** Extracts URI based on action type (VIEW vs SEND). */

@@ -11,7 +11,7 @@
          with READ_EXTERNAL_STORAGE; ignored on 11+, which uses All files access instead. -->
     <application
         android:name=".PaperloomApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules"
         android:localeConfig="@xml/locales_config"
@@ -32,13 +32,11 @@
 
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- P6.2: Open PDF via VIEW intent (content:// or file://) -->
+            <!-- Open PDFs supplied by Android content providers. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
-                <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="content" />
-                <data android:scheme="file" />
                 <data android:mimeType="application/pdf" />
             </intent-filter>
             <!-- P6.2: Open PDF via SEND intent (EXTRA_STREAM) -->
@@ -52,6 +50,11 @@
         <!-- P13.6: Explicit initialization runs after UMP consent. -->
         <meta-data android:name="com.google.android.gms.ads.APPLICATION_ID"
           android:value="${adMobAppId}" />
+
+        <!-- Enabled only by a configured Crashlytics release build. -->
+        <meta-data
+            android:name="firebase_crashlytics_collection_enabled"
+            android:value="${crashlyticsCollectionEnabled}" />
 
         <!-- P7.5: WorkManager is initialised on demand with PaperloomApplication's configuration
              (Configuration.Provider + HiltWorkerFactory), so its default start-up initializer is

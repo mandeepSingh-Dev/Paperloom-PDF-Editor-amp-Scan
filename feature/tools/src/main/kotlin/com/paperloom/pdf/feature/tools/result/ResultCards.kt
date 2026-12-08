@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -206,7 +207,7 @@ private fun ResultFile.details(): String {
 internal fun SaveLocation?.deletesSavedCopy(): Boolean =
     this == SaveLocation.Downloads || this == SaveLocation.ChosenPlace
 
-/** Open / Share: a 52 dp button with icon and label on a filled background (canvas). */
+/** Open / Share: a filled button that grows when its label wraps at larger font scales. */
 @Composable
 private fun CardButton(
     text: String,
@@ -222,7 +223,7 @@ private fun CardButton(
     Row(
         modifier = modifier
             .pressScale(interaction)
-            .height(PaperloomTheme.sizes.buttonHeight)
+            .heightIn(min = PaperloomTheme.sizes.buttonHeight)
             .clip(shape)
             .background(background)
             .debouncedClickable(
@@ -231,7 +232,8 @@ private fun CardButton(
                 interactionSource = interaction,
                 indication = ripple(),
                 onClick = onClick
-            ),
+            )
+            .padding(horizontal = PaperloomTheme.spacing.sm, vertical = PaperloomTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.xs, Alignment.CenterHorizontally)
     ) {

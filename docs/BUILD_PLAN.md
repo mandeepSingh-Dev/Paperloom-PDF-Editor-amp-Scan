@@ -706,6 +706,8 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
 
 - **P13.1 Splash & first run.** SplashScreen API, onboarding page 1, Files-access rationale **before** any system prompt, fallback path when refused (P0.2). *Canvas:* `Splash`, `Onboarding`, `FilesAccess`
   *As built (13A, 2026-12-06, not build-verified):* native Android 12+ and Compose splash, one welcome page, DataStore first-run completion and an opt-in Files rationale with scoped picking fallback.
+  *Splash follow-up (2026-12-08, not build-verified):* Added the SVG-derived mark and one-shot Lottie intro with
+  a completion gate and static reduced-motion fallback.
 - **P13.2 Settings (main).** Appearance, language placeholder, save location, clear cache, App lock row (Phase 17), Help, About. *Canvas:* `Settings` *Kit:* `ScreenTitleBar`, `SettingsGroup` + `SettingsRow`
   *As built (13B, 2026-12-06, not build-verified):* canvas Settings groups, persisted appearance and new-copy destination, preview cache clearing, Help tips and About entry.
 - **P13.3 About & licenses.** Version, privacy policy, terms, open-source licences (oss-licenses; required for PdfBox's Apache licence). *Canvas:* `Licenses`
@@ -726,8 +728,11 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
 - **P14.2 Memory & low-end.** Test on a 2–3 GB RAM phone: 300-page file, 10-file merge, 40-image PDF. No OOM; OOM paths show E-codes, not crashes.
   *As built (14B, 2026-12-08, not build-verified):* Fallback photo decoding samples against full source dimensions. Phone checks are pending.
 - **P14.3 Accessibility audit.** TalkBack through Home → open → tool → result; font scale 200 %; contrast check on gradients.
+  *As built (14C, 2026-12-08, not build-verified):* Added heading semantics, flexible action labels, and a higher-contrast Result foreground. Phone audit pending.
 - **P14.4 Privacy & security review.** No file data in logs/crash reports; FileProvider paths minimal; exported components reviewed; Data safety form matches reality.
+  *As built (14D, 2026-12-08, not build-verified):* Hardened backup, incoming PDF intents, and diagnostic logging. Updated privacy copy and prepared a Play Data safety worksheet.
 - **P14.5 Release config.** R8 rules verified on every tool, crash-reporting mapping upload, version code scheme, in-app update prompt (optional).
+  *As built (14E, 2026-12-08, not build-verified):* Added release version inputs, signed store build checks, and opt-in Crashlytics mapping upload. R8 verification pending; update prompt deferred.
 - **P14.6 Store & Play Console.** Name, icon, listing (title ≤ 30, short ≤ 80, full description, 6–8 screenshots, feature graphic), privacy policy URL, content rating, target audience, products with licence testers.
 - **P14.7 Closed testing.** Required for new personal developer accounts before production; check current tester count and duration in Play Console. Fix everything from the pre-launch report.
 

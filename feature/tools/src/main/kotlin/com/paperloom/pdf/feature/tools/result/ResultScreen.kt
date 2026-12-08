@@ -272,7 +272,7 @@ private fun SuccessBadge(modifier: Modifier = Modifier) {
             Icon(
                 painter = painterResource(R.drawable.ic_result_check),
                 contentDescription = null,
-                tint = PaperloomTheme.colors.onGradient,
+                tint = PaperloomTheme.colors.onSuccessGradient,
                 modifier = Modifier.size(sizes.resultSuccessIcon)
             )
         }
@@ -316,7 +316,7 @@ private fun SmallerPill(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = PaperloomTheme.typography.labelMedium,
-        color = PaperloomTheme.colors.onGradient,
+        color = PaperloomTheme.colors.onSuccessGradient,
         modifier = modifier
             .background(Brush.horizontalGradient(listOf(success.start, success.end)), PaperloomTheme.radii.pill)
             .padding(horizontal = PaperloomTheme.spacing.sm, vertical = PaperloomTheme.spacing.xxs)

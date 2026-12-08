@@ -49,6 +49,7 @@ import androidx.compose.ui.graphics.Color
  * @property onGradient text/icons drawn on brand gradients and the mesh gradient; white in both
  *   themes because the gradients stay saturated in dark mode.
  * @property success, warning, error status colours (e.g. "saved", "large file", errors).
+ * @property onSuccessGradient text and icons on the bright emerald Result gradient.
  * @property scrim dim layer behind sheets and dialogs.
  * @property inverseSurface background of snackbars (dark in light theme, light in dark theme).
  * @property onInverseSurface text on [inverseSurface].
@@ -81,6 +82,7 @@ data class PaperloomColors(
     val pageTints: List<Color>,
     val onPrimary: Color,
     val onGradient: Color,
+    val onSuccessGradient: Color,
     val success: Color,
     val warning: Color,
     val error: Color,
@@ -213,6 +215,7 @@ val LightPaperloomColors = PaperloomColors(
     pageTints = PageTints,
     onPrimary = BrandPalette.White,
     onGradient = BrandPalette.White,
+    onSuccessGradient = BrandPalette.Ink,
     success = Color(0xFF15803D),
     warning = Color(0xFFB45309),
     error = Color(0xFFDC2626),
@@ -253,6 +256,7 @@ val DarkPaperloomColors = PaperloomColors(
     pageTints = PageTints,
     onPrimary = BrandPalette.Ink,
     onGradient = BrandPalette.White,
+    onSuccessGradient = BrandPalette.Ink,
     success = Color(0xFF4ADE80),
     warning = Color(0xFFFBBF24),
     error = Color(0xFFF87171),

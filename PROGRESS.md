@@ -4,9 +4,29 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, splash follow-up, Codex):** Added the owner-supplied SVG mark and one-shot Lottie intro.
+  Gradle sync and cold-start phone verification are pending. Phase 14 is paused at the owner's request.
+  P14.5 remains pending verification. Resume release work when the owner requests it.
+
+- **Latest (2026-12-08, session 14E, Codex):** **P14.5 Release config written, awaiting Gradle sync and release verification.**
+  Verify the R8 release variant and the opt-in Crashlytics mapping upload. Next: **P14.6 Store & Play Console**.
+
+- **Latest (2026-12-08, session 14D, Codex):** **P14.4 Privacy & security written, awaiting build and phone checks.**
+  No Gradle sync needed. Verify PDF import and sharing, privacy copy, and the merged release manifest.
+  Next: **P14.5 Release config** after verification. Final Play Data safety answers depend on the shipping build.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner). Release manifest and Data safety checks remain open.
+
+- **Latest (2026-12-08, session 14C, Codex):** **P14.3 Accessibility written, awaiting build and phone audit.**
+  No Gradle sync needed. Run the Home → viewer → tool → result audit with TalkBack and 200% font size.
+  Next: **P14.4 Privacy & security review** after verification.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner).
+  The dedicated TalkBack, font-size and visual audit was not separately reported.
+
 - **Latest (2026-12-08, session 14B, Codex):** **P14.2 Memory & low-end written, not build-verified, not committed.**
   No Gradle sync needed. Run the viewer, merge and image conversion checks on a 2–3 GB phone.
   Next: **P14.3 Accessibility audit** after verification.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner); committed as `e5d1fed`.
+  The specific 2–3 GB test cases were not separately reported.
 
 - **Latest (2026-12-08, session 14A, Codex):** **P14.1 Performance written, not build-verified, not committed.**
   Gradle sync needed. Generate a Baseline Profile and measure app startup, PDF open and scrolling on the test
@@ -412,7 +432,13 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 14A (Codex): P14.1 Performance — written 2026-12-08, not build-verified. → ✅ build passed and works on the phone
   2026-12-08 (owner).
-- 14B (Codex): P14.2 Memory & low-end — written 2026-12-08, not build-verified.
+- 14B (Codex): P14.2 Memory & low-end — written 2026-12-08, not build-verified. → ✅ build passed and works on
+  the phone 2026-12-08 (owner).
+- 14C (Codex): P14.3 Accessibility audit — written 2026-12-08, not build-verified. → ✅ build passed and works
+  on the phone 2026-12-08 (owner).
+- 14D (Codex): P14.4 Privacy & security — written 2026-12-08, not build-verified. → ✅ build passed and works
+  on the phone 2026-12-08 (owner).
+- 14E (Codex): P14.5 Release config — written 2026-12-08, not build-verified.
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
@@ -501,11 +527,17 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P14.1 Performance
   (Codex, 14A) — written 2026-12-08, not build-verified. Profile generation and phone measurements owed.
   ✅ Build passed and works on the phone 2026-12-08 (owner). Profile generation and measurements still owed.
-- [ ] P14.2 Memory & low-end
+- [x] P14.2 Memory & low-end
   (Codex, 14B) — written 2026-12-08, not build-verified. The 2–3 GB device checks are pending.
-- [ ] P14.3 Accessibility audit
-- [ ] P14.4 Privacy & security review
+  ✅ Build passed and works on the phone 2026-12-08 (owner). Dedicated low-memory results were not reported.
+- [x] P14.3 Accessibility audit
+  (Codex, 14C) — written 2026-12-08, not build-verified. TalkBack and 200% font checks are pending.
+  ✅ Build passed and works on the phone 2026-12-08 (owner). Dedicated accessibility results still owed.
+- [x] P14.4 Privacy & security review
+  (Codex, 14D) — written 2026-12-08, not build-verified. Release manifest and phone checks are pending.
+  ✅ Build passed and works on the phone 2026-12-08 (owner). Release manifest and Data safety remain open.
 - [ ] P14.5 Release config
+  (Codex, 14E) — written 2026-12-08, not build-verified. R8 smoke tests and mapping upload proof are pending.
 - [ ] P14.6 Store & Play Console
 - [ ] P14.7 Closed testing
 - [ ] Phase 14 release acceptance
@@ -671,8 +703,76 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-08 — Animated Paperloom splash (Codex)
+- **Status** Written. Gradle sync, build, and phone checks pending.
+- **Design** The owner supplied the SVG. The scanner sweeps down the page and the pen follows the signature
+  stroke. The original SVG colors and shapes are preserved in the static VectorDrawable and Lottie keyframes.
+- **Implementation** Reuses the Android 12+ launch theme, shared Compose splash, and existing app lock.
+  The Compose intro plays roughly 1.4 seconds and waits for Lottie completion before allowing startup to proceed.
+  Reduced motion and asset parse failures use the static mark. The intro is not replayed on a warm resume.
+- **Phone test** Cold-launch with normal and reduced motion. Verify the icon and handoff to Home or onboarding.
+  Repeat with app lock and an external PDF launch. Verify protected content remains behind the lock.
+- **Release work** Phase 14 is paused at the owner's request. P14.5 verification remains pending.
+- **Commit message** Animate the Paperloom splash icon with Lottie
+
+
+### 2026-12-08 — P14.5 Release config (session 14E, Codex)
+- **Status** Written. Gradle sync, release phone checks and mapping upload proof are pending.
+- **Canvas** No new screens. The plan's optional update prompt is deferred.
+- **What was built** App and root Gradle scripts plus the version catalog add release version inputs and opt-in
+  Firebase Crashlytics mapping upload. Store build mode requires signing and an explicit version code. The app
+  manifest and privacy disclosures describe conditional crash reporting. The release runbook lists the R8 tool checks.
+- **Phone test**
+  1. Install a release APK on a test phone and verify its displayed version.
+  2. Run the R8 smoke matrix in docs/play-store/release-build.md and reopen the outputs.
+  3. Build the Crashlytics release separately and verify the R8 mapping upload and a deobfuscated test crash.
+- **Follow-ups** P14.6 after verification. Final Data safety answers must use the shipping build configuration.
+- **Commit message** P14.5: Configure release versioning and Crashlytics mapping (session 14E, Codex)
+
+
+### 2026-12-08 — P14.4 Privacy & security (session 14D, Codex)
+- **Status** Written. Build, phone checks, and release configuration review pending. No Gradle sync needed.
+- **Update 2026-12-08** Owner confirmed build and phone operation. Dedicated release manifest and Data safety
+  checks remain open.
+- **Canvas** No new screens.
+- **What was built** App manifest and backup rules exclude private files from Android backup and device transfer.
+  ExternalOpenParser accepts Android content URIs at the public activity. TimberLogger records exception types
+  without raw messages; ReleaseTree still redacts output. The About privacy text covers backup, translation,
+  feedback, and AdMob data. The Play Store Data safety worksheet documents the static component and URI review.
+- **Phone test**
+  1. Open a PDF from the Android Files app and share a PDF to Paperloom. Open a local PDF inside Paperloom.
+  2. Share a tool result to an installed reader. Share a disposable Vault PDF after the confirmation prompt and
+     check that the reader opens it while the share is active.
+  3. Open Settings → About → Privacy policy. Verify the current text. Inspect an error report preview and a
+     feedback draft with diagnostics disabled, then enabled.
+- **Follow-ups** Inspect the merged release manifest with the final SDK configuration. Verify backup and transfer
+  on a test install where those facilities are available. Complete the Play form against the shipping build.
+- **Commit message** P14.4: Harden Android privacy boundaries (session 14D, Codex)
+
+
+### 2026-12-08 — P14.3 Accessibility audit (session 14C, Codex)
+- **Status** Written. Build and phone audit pending. No Gradle sync needed.
+- **Update 2026-12-08** Owner confirmed the build passed and the app works on the phone. Dedicated accessibility
+  results were not provided.
+- **Canvas** Preserved the Result success gradient, changed its foreground, and allowed labels to wrap.
+- **What was built** AppTopBar titles expose heading semantics. Home quick-action labels wrap. Result Open and
+  Share buttons grow with their labels. The Result success mark and savings label use a dark foreground.
+  The opaque foreground has at least 5.1:1 contrast at the emerald gradient stops in both themes.
+- **Phone test**
+  1. Turn on TalkBack. On Home, swipe through quick actions and Recents. Open a test PDF. Check that viewer
+     actions and page controls have understandable names and a usable focus order.
+  2. Use Home's Compress quick action with a test PDF. Walk through file selection, settings, processing,
+     and Result with TalkBack. Check that the Result heading and actions are reachable and announced.
+  3. Set font size to 200%. Repeat in light and dark modes. Check Home action labels, Result Open and Share,
+     and the savings pill when it appears. Confirm text stays legible and buttons remain tappable.
+- **Follow-ups** P14.4 after owner verification. P14.1 measurements and P14.2 low-memory cases remain open.
+- **Commit message** P14.3: Improve Home and PDF result accessibility (session 14C, Codex)
+
+
 ### 2026-12-08 — P14.2 Memory & low-end (session 14B, Codex)
 - **Status** Written. Build and low-memory device checks are pending. No Gradle sync needed.
+- **Update 2026-12-08** Owner confirmed the build passed and the app works on the phone (e5d1fed).
+  Dedicated low-memory test outcomes were not reported.
 - **Canvas** No new screens.
 - **What was built** PictureLoader in core:pdf bounds fallback bitmap sampling using full photo dimensions
   and releases the fallback bitmap after cropping, including on allocation failure.
