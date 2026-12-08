@@ -736,6 +736,7 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
 - **P14.5 Release config.** R8 rules verified on every tool, crash-reporting mapping upload, version code scheme, in-app update prompt (optional).
   *As built (14E, 2026-12-08, not build-verified):* Added release version inputs, signed store build checks, and opt-in Crashlytics mapping upload. R8 verification pending; update prompt deferred.
 - **P14.6 Store & Play Console.** Name, icon, listing (title ≤ 30, short ≤ 80, full description, 6–8 screenshots, feature graphic), privacy policy URL, content rating, target audience, products with licence testers.
+  *As prepared (14F, 2026-12-08):* Drafted English listing, feature graphic, policy HTML and Console handoff. Publication and release verification pending.
 - **P14.7 Closed testing.** Required for new personal developer accounts before production; check current tester count and duration in Play Console. Fix everything from the pre-launch report.
 
 **Done when:** a full day of closed testing has no crash; pre-launch report is clean; crash-free sessions ≥ 99.5 % in beta; **v1.0 live on production**.

@@ -26,5 +26,11 @@ When advertising is enabled for Free accounts, the Google Mobile Ads SDK may col
 Crash reporting
 When enabled in a release build, Firebase Crashlytics receives crash stack traces, diagnostic and device information, app version, and an installation identifier to help us diagnose faults. Paperloom does not add PDFs, document metadata, passwords, or PINs to these reports.
 
+Retention and deletion
+You can remove drafts, signatures and Vault content using the app, or clear private app data in Android settings. Trash copies expire after 30 days. Documents saved to shared or cloud storage stay under that storage provider's controls.
+
+Privacy contact
+Bramwell Tech operates Paperloom. For privacy questions or requests about information you have sent to support, email mandeepsinghsaggu2@gmail.com.
+
 Updates
 If this policy changes, the updated text and date will appear in About.

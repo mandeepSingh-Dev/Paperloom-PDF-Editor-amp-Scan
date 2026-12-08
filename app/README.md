@@ -134,3 +134,5 @@ First run includes Scan and Tools pages. Existing installs see versioned What's 
 - **Splash follow-up (2026-12-08, not build-verified):** Plays the bundled Lottie mark once at activity startup and waits for its completion.
 
 - **Icon refresh (2026-12-08, not build-verified):** Uses the new SVG mark for the launcher and its five-second Lottie intro for the splash.
+
+- **Phase 14 (P14.6, 2026-12-08):** The in-app privacy policy includes the Bramwell Tech contact and local retention information.

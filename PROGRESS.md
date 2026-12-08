@@ -4,8 +4,13 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, session 14F, Codex):** Resumed Phase 14 at P14.6. Prepared Play listing copy,
+  graphics, six phone screenshots and the policy HTML. Console setup and policy publication remain open.
+  P14.5 release-specific R8 and mapping verification remain pending.
+
 - **Latest (2026-12-08, icon refresh, Codex):** Replaced the splash and adaptive launcher mark with the new SVG.
   The splash plays the SVG's five-second intro once. Build and phone checks are pending. Phase 14 remains paused.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner); committed as `2cfbb85`. Phase 14 resumed.
 
 - **Latest (2026-12-08, splash follow-up, Codex):** Added the owner-supplied SVG mark and one-shot Lottie intro.
   Gradle sync and cold-start phone verification are pending. Phase 14 is paused at the owner's request.
@@ -542,6 +547,8 @@ Resume at P14.1 when the owner returns to release hardening.
 - [ ] P14.5 Release config
   (Codex, 14E) — written 2026-12-08, not build-verified. R8 smoke tests and mapping upload proof are pending.
 - [ ] P14.6 Store & Play Console
+  (Codex, 14F) — listing, graphic, screenshot preview set, policy and Console handoff prepared.
+  Shipping-build and Play Console verification remain open.
 - [ ] P14.7 Closed testing
 - [ ] Phase 14 release acceptance
 
@@ -705,6 +712,18 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-08 — P14.6 Store & Play Console (session 14F, Codex)
+- **Status** Play listing drafts, feature graphic and privacy policy HTML prepared. No Kotlin changes.
+- **What was built** English listing, 1024 × 500 feature graphic, public policy HTML and Console handoff.
+  Reused the existing 512 × 512 Play icon and Hindi listing.
+- **Screenshot verification** Six synthetic-document screens captured on an isolated emulator from the owner's
+  installed debug APK. Checked the Merge flow completed with 10 pages. Verify against the shipping build
+  before publication.
+- **Follow-ups** The owner will supply the hosted policy URL later. Review support retention disclosures, complete App
+  content, license-test configuration and Data safety against the final release configuration.
+- **Commit message** P14.6: Prepare Paperloom Play Store listing and review materials (session 14F, Codex)
+
 
 ### 2026-12-08 — Paperloom icon refresh (Codex)
 - **Status** Assets updated. Build and device verification pending. No Gradle sync needed.
