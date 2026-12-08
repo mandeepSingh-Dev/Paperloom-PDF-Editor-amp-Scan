@@ -204,12 +204,12 @@ fun PaperloomNavHost(
     adConsent: AdConsent,
     resultInterstitial: ResultInterstitial,
     usageAnalytics: UsageAnalytics,
+    modifier: Modifier = Modifier,
     homeNativeAdEnabled: Boolean = true,
     resultInterstitialEnabled: Boolean = true,
-    resultBannerEnabled: Boolean = BuildConfig.DEBUG,
-    modifier: Modifier = Modifier,
+    resultBannerEnabled: Boolean = true,
     onBack: () -> Unit = { navController.popBackStack() },
-    allowWhatsNew: Boolean = true
+    allowWhatsNew: Boolean = true,
 ) {
     val motion = PaperloomTheme.motion
     val padded = Modifier.padding(contentPadding)

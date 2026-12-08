@@ -12,7 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -46,7 +47,8 @@ import com.paperloom.pdf.core.ui.R as UiR
 internal enum class BannerPlacement { Home, Result }
 
 /**
- * Renders an eligible banner. Callers remove the slot when consent, ownership or its route changes.
+ * Renders an eligible banner spanning full width with a height around 100dp or less.
+ * Callers remove the slot when consent, ownership or its route changes.
  *
  * @param activity the activity for the Google Mobile Ads view.
  * @param unitId ad unit for this placement.
@@ -60,9 +62,8 @@ internal fun DismissibleBannerAd(
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val spacing = PaperloomTheme.spacing
     BoxWithConstraints(
-        modifier = modifier.fillMaxWidth().padding(horizontal = spacing.screenHorizontal)
+        modifier = modifier.fillMaxWidth()
     ) {
         val width = maxWidth.value.toInt()
         if (width > 0) {
@@ -113,9 +114,12 @@ private fun BannerContent(activity: Activity, unitId: String, size: AdSize, onDi
 
     val spacing = PaperloomTheme.spacing
     Surface(
-        modifier = Modifier.padding(vertical = if (loaded) spacing.sm else 0.dp),
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = 100.dp)
+            .padding(vertical = if (loaded) spacing.xs else 0.dp),
         color = PaperloomTheme.colors.surface,
-        shape = RoundedCornerShape(PaperloomTheme.radii.md)
+        shape = RectangleShape
     ) {
         Column {
             if (loaded) {
@@ -129,7 +133,7 @@ private fun BannerContent(activity: Activity, unitId: String, size: AdSize, onDi
                     .clipToBounds()
             )
             if (loaded) {
-                Spacer(Modifier.height(spacing.lg))
+                Spacer(Modifier.height(spacing.xs))
             }
         }
     }

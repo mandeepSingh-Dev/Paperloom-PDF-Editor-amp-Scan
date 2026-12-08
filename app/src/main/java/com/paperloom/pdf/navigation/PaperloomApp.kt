@@ -67,11 +67,11 @@ fun PaperloomApp(
     adConsent: AdConsent,
     resultInterstitial: ResultInterstitial,
     usageAnalytics: UsageAnalytics,
-    homeNativeAdEnabled: Boolean = true,
-    homeBannerEnabled: Boolean = BuildConfig.DEBUG,
-    resultInterstitialEnabled: Boolean = true,
-    resultBannerEnabled: Boolean = BuildConfig.DEBUG,
     modifier: Modifier = Modifier,
+    homeNativeAdEnabled: Boolean = true,
+    homeBannerEnabled: Boolean = true,
+    resultInterstitialEnabled: Boolean = true,
+    resultBannerEnabled: Boolean = true,
     externalOpenViewModel: ExternalOpenViewModel = hiltViewModel(),
     onFinishActivity: () -> Unit = {}
 ) {

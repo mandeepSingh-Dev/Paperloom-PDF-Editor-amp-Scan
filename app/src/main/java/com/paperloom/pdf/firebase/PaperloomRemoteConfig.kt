@@ -40,8 +40,8 @@ import kotlinx.coroutines.sync.withLock
  */
 internal data class ReleaseConfig(
     val homeNative: Boolean = true,
-    val homeBanner: Boolean = BuildConfig.DEBUG,
-    val resultBanner: Boolean = BuildConfig.DEBUG,
+    val homeBanner: Boolean = true,
+    val resultBanner: Boolean = true,
     val resultInterstitial: Boolean = true,
     val requiredVersion: Int = 0,
     val recommendedVersion: Int = 0,
@@ -123,8 +123,8 @@ internal class PaperloomRemoteConfig @Inject constructor(
             ?: ReleaseConfig().optionalOpenInterval
         current.value = ReleaseConfig(
             homeNative = config.flag(HOME_NATIVE, fallback = true),
-            homeBanner = config.flag(HOME_BANNER, fallback = BuildConfig.DEBUG),
-            resultBanner = config.flag(RESULT_BANNER, fallback = BuildConfig.DEBUG),
+            homeBanner = config.flag(HOME_BANNER, fallback = true),
+            resultBanner = config.flag(RESULT_BANNER, fallback = true),
             resultInterstitial = config.flag(RESULT_INTERSTITIAL, fallback = true),
             requiredVersion = required.takeIf { it > BuildConfig.VERSION_CODE } ?: 0,
             recommendedVersion = recommended.takeIf { it > BuildConfig.VERSION_CODE } ?: 0,
