@@ -113,3 +113,5 @@ PDF engine: PdfBox-Android operations, page rendering with `PdfRenderer`, `Coord
 - **Phase 18 (Batch B, 2026-12-07, not build-verified):** Implements embedded-image PNG output, grayscale PDF conversion, OCR reuse and PDF reports.
 
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Adds detached CMS signing using bundled Bouncy Castle and the four other Batch C PDF operations.
+
+- **Phase 14 (P14.2, 2026-12-08, not build-verified):** Bounds fallback photo decoding before cropping.

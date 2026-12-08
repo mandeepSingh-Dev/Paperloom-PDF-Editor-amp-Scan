@@ -73,7 +73,8 @@ internal class PictureLoader @Inject constructor(private val sources: DocumentSo
         val regionLong = max(region.width(), region.height())
         val sample = sampleSize(regionLong, maxLongSide)
 
-        val decoded = decodeRegion(ref, region, sample) ?: return null
+        val fullSample = sampleSize(max(srcWidth, srcHeight), maxLongSide)
+        val decoded = decodeRegion(ref, region, sample, fullSample) ?: return null
         val upright = transform(decoded, orient, maxLongSide)
         return finish(upright, page.filter.colorMatrix())
     }
@@ -170,10 +171,10 @@ internal class PictureLoader @Inject constructor(private val sources: DocumentSo
     }
 
     /**
-     * Decodes [region] at 1/[sample] size; a sampled full decode + crop if the region decoder can't
-     * read the format.
+     * Decodes [region] at 1/[sample] size. If the format needs a full decode, [fullSample]
+     * bounds memory using the full image dimensions before the in-memory crop.
      */
-    private fun decodeRegion(ref: PdfDocumentRef, region: Rect, sample: Int): Bitmap? {
+    private fun decodeRegion(ref: PdfDocumentRef, region: Rect, sample: Int, fullSample: Int): Bitmap? {
         val options = BitmapFactory.Options().apply {
             inSampleSize = sample
             inPreferredConfig = Bitmap.Config.ARGB_8888
@@ -186,7 +187,7 @@ internal class PictureLoader @Inject constructor(private val sources: DocumentSo
             // BitmapRegionDecoder only reads JPEG, PNG, WebP and HEIF; the fallback below covers the rest.
             null
         }
-        return viaRegion ?: decodeFullAndCrop(ref, region, options)
+        return viaRegion ?: decodeFullAndCrop(ref, region, options.apply { inSampleSize = fullSample })
     }
 
     private fun decodeAndRecycle(
@@ -216,9 +217,11 @@ internal class PictureLoader @Inject constructor(private val sources: DocumentSo
         val width = (region.width() / sample).coerceIn(1, full.width - left)
         val height = (region.height() / sample).coerceIn(1, full.height - top)
         if (left == 0 && top == 0 && width == full.width && height == full.height) return full
-        val cropped = Bitmap.createBitmap(full, left, top, width, height)
-        if (cropped !== full) full.recycle()
-        return cropped
+        return try {
+            Bitmap.createBitmap(full, left, top, width, height)
+        } finally {
+            full.recycle()
+        }
     }
 
     /** Turns [decoded] upright and scales it to at most [maxLongSide]; recycles [decoded] if a new bitmap was made. */

@@ -4,9 +4,15 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, session 14B, Codex):** **P14.2 Memory & low-end written, not build-verified, not committed.**
+  No Gradle sync needed. Run the viewer, merge and image conversion checks on a 2–3 GB phone.
+  Next: **P14.3 Accessibility audit** after verification.
+
 - **Latest (2026-12-08, session 14A, Codex):** **P14.1 Performance written, not build-verified, not committed.**
   Gradle sync needed. Generate a Baseline Profile and measure app startup, PDF open and scrolling on the test
   phone. Next: **P14.2 Memory & low-end** after verification. Phase 18 acceptance remains open.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner); committed as `d28f0e4`.
+  Profile generation and benchmark results still need confirmation. P14.2 started at the owner's direction.
 
 - **Latest (2026-12-07, session 18E, Codex):** Phase 18 Batch E written, awaiting owner build and phone verification.
   Sync Gradle for Google Play In-App Review. Phase 18 acceptance follows Batch E sign-off.
@@ -404,7 +410,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   2026-12-07, awaiting owner verification.
   → ✅ Build passed and works on the phone 2026-12-07 (owner).
 
-- 14A (Codex): P14.1 Performance — written 2026-12-08, not build-verified.
+- 14A (Codex): P14.1 Performance — written 2026-12-08, not build-verified. → ✅ build passed and works on the phone
+  2026-12-08 (owner).
+- 14B (Codex): P14.2 Memory & low-end — written 2026-12-08, not build-verified.
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
@@ -490,9 +498,11 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
-- [ ] P14.1 Performance
+- [x] P14.1 Performance
   (Codex, 14A) — written 2026-12-08, not build-verified. Profile generation and phone measurements owed.
+  ✅ Build passed and works on the phone 2026-12-08 (owner). Profile generation and measurements still owed.
 - [ ] P14.2 Memory & low-end
+  (Codex, 14B) — written 2026-12-08, not build-verified. The 2–3 GB device checks are pending.
 - [ ] P14.3 Accessibility audit
 - [ ] P14.4 Privacy & security review
 - [ ] P14.5 Release config
@@ -661,8 +671,27 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-08 — P14.2 Memory & low-end (session 14B, Codex)
+- **Status** Written. Build and low-memory device checks are pending. No Gradle sync needed.
+- **Canvas** No new screens.
+- **What was built** PictureLoader in core:pdf bounds fallback bitmap sampling using full photo dimensions
+  and releases the fallback bitmap after cropping, including on allocation failure.
+  Merge uses disk-backed scratch storage. Images to PDF embeds and recycles one image at a time.
+  Tool out-of-memory exceptions map to E40. Fallback formats can retain less detail for tight crops.
+- **Phone test**
+  1. On a 2–3 GB phone, open the 300-page corpus PDF. Scroll, jump near the end, pinch zoom, and return to page 1.
+  2. Merge 10 PDFs in a known order, aiming for at least 300 pages total. Verify count and order in the output.
+  3. Convert 40 images to PDF. Include a tightly cropped large image that needs the full decoder if available.
+     Reopen the output and verify page count, order, and crop.
+  4. If a job runs out of memory, confirm E40 and verify that no incomplete result is offered for saving.
+- **Follow-ups** P14.3 after owner verification. P14.1 profile generation and benchmark results remain open.
+- **Commit message** P14.2: Bound fallback photo decoding for low-memory devices (session 14B, Codex)
+
+
 ### 2026-12-08 — P14.1 Performance (session 14A, Codex)
 - **Status** Written. Gradle sync, build, profile generation and physical phone measurements are pending.
+- **Update 2026-12-08** Owner confirmed the build passed and the app works on the phone. Commit d28f0e4.
+  Profile generation and performance results remain pending.
 - **Canvas** No new screens.
 - **Decisions** The owner approved AndroidX performance dependencies and benchmark instrumentation for this step.
 - **What was built** The version catalog, root plug-in declarations, project settings and app Gradle setup wire
