@@ -12,3 +12,5 @@ Google Play Billing wrapper and `EntitlementRepository` (P13.4).
   signed receipt verification, completed-purchase acknowledgement and foreground reconciliation. An atomic no-backup
   file stores the verified Pro bit; no receipt, order ID, purchase token, or price is persisted there. The repository
   exposes restore and the Android launcher can open Play checkout from a priced offer. See `:app` for configuration.
+
+- **Phase 19 (P19.1, 19D, 2026-12-08, not build-verified):** Correlates a verified Play purchase callback with a local checkout before reporting its plan.

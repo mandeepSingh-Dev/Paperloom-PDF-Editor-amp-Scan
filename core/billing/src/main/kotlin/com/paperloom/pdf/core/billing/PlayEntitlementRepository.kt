@@ -39,6 +39,7 @@ import kotlinx.coroutines.sync.withLock
  * @param cache stores the last verified ownership bit.
  * @param processor validates and acknowledges Play receipts.
  * @param catalog loads the eligible purchase choices.
+ * @param checkoutAnalytics correlates successful Play callbacks with the active checkout.
  * @param dispatchers provides the dispatcher for the process-lifetime callback collector.
  */
 @Singleton
@@ -47,7 +48,8 @@ internal class PlayEntitlementRepository @Inject constructor(
     private val cache: EntitlementCache,
     private val processor: PlayPurchaseProcessor,
     private val catalog: PlayOfferCatalog,
-    dispatchers: DispatcherProvider
+    dispatchers: DispatcherProvider,
+    private val checkoutAnalytics: CheckoutAnalytics
 ) : EntitlementRepository {
 
     private val scope = CoroutineScope(SupervisorJob() + dispatchers.default)
@@ -96,15 +98,30 @@ internal class PlayEntitlementRepository @Inject constructor(
                 // Never silently substitute a paid offer if trial eligibility or price changed.
                 val choice = result.value.firstOrNull { it.offer == offer }
                 if (choice == null) AppResult.Failure(AppError.PurchaseFailed())
-                else client.launch(activity, choice.params).flatMap { launchResult(it) }
+                else launchCheckout(activity, choice)
             }
         }
     }
 
+    private suspend fun launchCheckout(activity: Activity, choice: PlayOffer): AppResult<Unit> {
+        val attempt = checkoutAnalytics.begin(choice.offer.plan)
+        var accepted = false
+        try {
+            return client.launch(activity, choice.params).flatMap { code ->
+                accepted = code == BillingResponseCode.OK
+                launchResult(code)
+            }
+        } finally {
+            if (!accepted) checkoutAnalytics.clear(attempt)
+        }
+    }
+
     private suspend fun handleUpdate(update: PlayPurchaseUpdate) {
+        if (update.code != BillingResponseCode.OK) checkoutAnalytics.cancel()
         val error = when (update.code) {
-            BillingResponseCode.OK, BillingResponseCode.ITEM_ALREADY_OWNED ->
-                reconcileCallback(update.purchases).errorOrNull()
+            BillingResponseCode.OK -> reconcileCallback(update.purchases, reportCheckout = true).errorOrNull()
+            BillingResponseCode.ITEM_ALREADY_OWNED ->
+                reconcileCallback(update.purchases, reportCheckout = false).errorOrNull()
 
             BillingResponseCode.USER_CANCELED -> null
             else -> AppError.PurchaseFailed()
@@ -112,8 +129,11 @@ internal class PlayEntitlementRepository @Inject constructor(
         error?.let { errors.tryEmit(it) }
     }
 
-    private suspend fun reconcileCallback(observed: List<Purchase>): AppResult<ProEntitlement> {
-        val result = reconciliation.withLock { reconcile(observed) }
+    private suspend fun reconcileCallback(
+        observed: List<Purchase>,
+        reportCheckout: Boolean
+    ): AppResult<ProEntitlement> {
+        val result = reconciliation.withLock { reconcile(observed, reportCheckout) }
         val finished = observed.any { it.purchaseState == Purchase.PurchaseState.PURCHASED }
         // The UI callback can precede ownership appearing in Play's query response.
         return if (finished && result.getOrNull()?.isPro == false) {
@@ -124,7 +144,10 @@ internal class PlayEntitlementRepository @Inject constructor(
         }
     }
 
-    private suspend fun reconcile(observed: List<Purchase> = emptyList()): AppResult<ProEntitlement> {
+    private suspend fun reconcile(
+        observed: List<Purchase> = emptyList(),
+        reportCheckout: Boolean = false
+    ): AppResult<ProEntitlement> {
         if (!state.value.hasLoaded) {
             // Never expose cached Pro if the licensing configuration is missing.
             cachedPro = processor.isConfigured && cache.read()
@@ -139,6 +162,7 @@ internal class PlayEntitlementRepository @Inject constructor(
         }
         val verified = processor.inspect(subscriptions.getOrNull().orEmpty() + products.getOrNull().orEmpty())
         val callback = processor.inspect(observed)
+        if (reportCheckout) checkoutAnalytics.complete(callback.verified)
         val fetchError = subscriptions.errorOrNull() ?: products.errorOrNull()
         if (fetchError == null) {
             publish(verified, callback.hasPending)

@@ -11,6 +11,7 @@ package com.paperloom.pdf.feature.viewer
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import com.paperloom.pdf.core.common.error.ErrorCode
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
@@ -39,6 +40,7 @@ fun NavController.navigateToViewer(document: PdfDocumentRef, pageIndex: Int? = n
  * Adds the viewer destination. It slides in and out like every stack screen.
  *
  * @param motion the theme's motion values (read in the NavHost's composition).
+ * @param onErrorShown receives a displayed document error code.
  * @param onBack leaves the viewer (pops it).
  * @param onAnnotate opens the document in Annotate (P11.3; `:app` pushes `feature:annotate`'s
  *   route, since features can't navigate to each other); the second argument is a
@@ -56,7 +58,8 @@ fun NavGraphBuilder.viewerScreen(
     onOcr: (PdfDocumentRef) -> Unit = {},
     onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> },
     onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> },
-    onTranslateSelection: (String) -> Unit = {}
+    onTranslateSelection: (String) -> Unit = {},
+    onErrorShown: (ErrorCode) -> Unit = {}
 ) {
     composable<ViewerRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -71,7 +74,8 @@ fun NavGraphBuilder.viewerScreen(
             onOcr = onOcr,
             onHighlightSelection = onHighlightSelection,
             onMoreTool = onMoreTool,
-            onTranslateSelection = onTranslateSelection
+            onTranslateSelection = onTranslateSelection,
+            onErrorShown = onErrorShown
         )
     }
 }

@@ -3,12 +3,16 @@
  */
 package com.paperloom.pdf.navigation
 
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.ui.Modifier
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
+import com.paperloom.pdf.core.analytics.UsageAnalytics
+import com.paperloom.pdf.core.analytics.UsageEvent
+import com.paperloom.pdf.core.analytics.UsageScreen
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProOffer
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
@@ -97,16 +101,21 @@ internal fun NavHostController.openProPaywall(request: ProToolRequest? = null) {
  * @param navController handles navigation back to the origin.
  * @param onPurchase launches Play checkout.
  * @param onResumeTool re-applies the tool gate before resuming a paid tool.
+ * @param analytics records entry and displayed error codes from the paywall.
  * @param modifier applied to these destinations.
  */
 internal fun NavGraphBuilder.proDestinations(
     navController: NavHostController,
     onPurchase: suspend (ProOffer) -> AppResult<Unit>,
     onResumeTool: (ProToolRequest) -> Unit,
+    analytics: UsageAnalytics,
     modifier: Modifier = Modifier
 ) {
     composable<ProPaywallRoute> { entry ->
         val route = entry.toRoute<ProPaywallRoute>()
+        LaunchedEffect(entry.id) {
+            analytics.record(UsageEvent.PaywallShown(route.toolKey?.let { ToolId.fromKey(it) }))
+        }
         PaywallScreen(
             onClose = { navController.popBackStack() },
             onWelcome = {
@@ -116,6 +125,7 @@ internal fun NavGraphBuilder.proDestinations(
                 }
             },
             onPurchase = onPurchase,
+            onErrorShown = { analytics.record(UsageEvent.ErrorShown(it, UsageScreen.Paywall)) },
             modifier = modifier
         )
     }

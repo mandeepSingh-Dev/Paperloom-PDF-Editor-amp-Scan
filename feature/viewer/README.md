@@ -66,3 +66,5 @@ remembered per document, and only the visible pages ± 2 rendered.
 - **Phase 18 (Batch C, 2026-12-07, not build-verified):** Opens confirmed single-recipient email links in Android.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds Hindi resources for the PDF viewer.
+
+- **Phase 19 (P19.1, 19D, 2026-12-08, not build-verified):** Exposes displayed document error codes to the app for opt-in reporting.

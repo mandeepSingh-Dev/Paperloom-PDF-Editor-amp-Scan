@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.core.common.error.ErrorCode
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.settings.ReaderLayout
 import com.paperloom.pdf.core.model.settings.ReaderTheme
@@ -88,6 +89,7 @@ import kotlinx.coroutines.launch
 /**
  * Viewer destination.
  *
+ * @param onErrorShown receives a displayed document error code.
  * @param onBack leaves the viewer (pops it off the stack).
  * @param modifier applied to the screen root.
  * @param onAnnotate opens the document in Annotate (P11.3, dock button); the second argument is a
@@ -107,9 +109,12 @@ fun ViewerScreen(
     onOcr: (PdfDocumentRef) -> Unit = {},
     onHighlightSelection: (PdfDocumentRef, ViewerEffect.HighlightSelection) -> Unit = { _, _ -> },
     onMoreTool: (ToolId, PdfDocumentRef) -> Unit = { _, _ -> },
-    onTranslateSelection: (String) -> Unit = {}
+    onTranslateSelection: (String) -> Unit = {},
+    onErrorShown: (ErrorCode) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val errorCode = if (state.body == ViewerBody.Error) state.error?.code else null
+    LaunchedEffect(errorCode) { errorCode?.let(onErrorShown) }
     val context = LocalContext.current
     val snackbarHostState = remember { SnackbarHostState() }
     // Snackbars are shown from this scope so they never block the effect collector.

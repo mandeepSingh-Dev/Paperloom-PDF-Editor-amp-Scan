@@ -16,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -29,6 +30,7 @@ import com.paperloom.pdf.about.AboutEvent
 import com.paperloom.pdf.about.AboutReader
 import com.paperloom.pdf.about.AboutViewModel
 import com.paperloom.pdf.core.common.error.AppError
+import com.paperloom.pdf.core.common.error.ErrorCode
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.domain.billing.ProEntitlement
 import com.paperloom.pdf.core.domain.billing.ProOffer
@@ -46,6 +48,7 @@ import kotlinx.coroutines.launch
  * @param onClose returns to the previous destination.
  * @param onWelcome opens the welcome screen after verified Pro.
  * @param onPurchase launches Play checkout for the displayed offer.
+ * @param onErrorShown receives the catalogue code of a displayed paywall error.
  * @param modifier applied to the screen.
  * @param viewModel Paywall state holder.
  * @param legalViewModel reads bundled terms and privacy policy.
@@ -57,10 +60,16 @@ internal fun PaywallScreen(
     onPurchase: suspend (ProOffer) -> AppResult<Unit>,
     modifier: Modifier = Modifier,
     viewModel: PaywallViewModel = hiltViewModel(),
-    legalViewModel: AboutViewModel = hiltViewModel()
+    legalViewModel: AboutViewModel = hiltViewModel(),
+    onErrorShown: (ErrorCode) -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val legalState by legalViewModel.state.collectAsStateWithLifecycle()
+    val visibleCatalogError = state.catalogError.takeUnless {
+        state.entitlement.isPro || state.work == PaywallWork.Loading
+    }
+    LaunchedEffect(visibleCatalogError) { visibleCatalogError?.code?.let(onErrorShown) }
+    LaunchedEffect(state.actionError) { state.actionError?.code?.let(onErrorShown) }
     val checkoutScope = rememberCoroutineScope()
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
