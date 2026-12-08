@@ -71,7 +71,8 @@ import com.paperloom.pdf.core.ui.R as UiR
 /**
  * Result destination.
  *
- * @param onClose ✕ / back, or the last output deleted: leaves the result.
+ * @param onClose explicit close action.
+ * @param onNoOutputs leaves automatically when there are no accessible outputs.
  * @param onBackToHome "Back to home".
  * @param onOpen "Open": the viewer.
  * @param onContinueWith a "Continue with" chip: the next tool with these files.
@@ -85,7 +86,8 @@ fun ResultScreen(
     onOpen: (PdfDocumentRef) -> Unit,
     onContinueWith: (ToolId, List<PdfDocumentRef>) -> Unit,
     viewModel: ResultViewModel = hiltViewModel(),
-    resultAd: @Composable () -> Unit = {}
+    resultAd: @Composable () -> Unit = {},
+    onNoOutputs: () -> Unit = onClose
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -96,6 +98,7 @@ fun ResultScreen(
     CollectEffects(viewModel.effects) { effect ->
         when (effect) {
             ResultEffect.Close -> onClose()
+            ResultEffect.NoOutputs -> onNoOutputs()
             ResultEffect.BackToHome -> onBackToHome()
             is ResultEffect.Open -> onOpen(effect.ref)
             is ResultEffect.Share -> sharePdf(context, effect.uri, showMessage, effect.mimeType)

@@ -18,6 +18,7 @@ package com.paperloom.pdf.feature.annotate
 
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.result.getOrNull
+import com.paperloom.pdf.core.domain.analytics.EditorSaveReporter
 import com.paperloom.pdf.core.domain.annotation.AnnotationContentRepository
 import com.paperloom.pdf.core.domain.annotation.AnnotationDraftRepository
 import com.paperloom.pdf.core.domain.annotation.AnnotationWriteRequest
@@ -46,13 +47,15 @@ import kotlinx.coroutines.withContext
  * @property files saves the written PDF over the original or into Downloads.
  * @property tempFiles scratch folder for the written PDF.
  * @property drafts the auto-saved draft (P11.6).
+ * @property saveReporter reports completed annotation writes.
  */
 class AnnotateRepositories @Inject constructor(
     val content: AnnotationContentRepository,
     val writer: AnnotationWriterRepository,
     val files: FileRepository,
     val tempFiles: TempFileManager,
-    val drafts: AnnotationDraftRepository
+    val drafts: AnnotationDraftRepository,
+    val saveReporter: EditorSaveReporter
 )
 
 /**

@@ -21,8 +21,10 @@ import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.file.FileNameValidator
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.domain.analytics.EditorSaveReporter
 import com.paperloom.pdf.core.model.annotation.StampKind
 import com.paperloom.pdf.core.model.file.SaveTarget
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -55,12 +57,14 @@ interface AnnotateHost {
  *
  * @param saver writes the annotations.
  * @param drafts the draft keeper (restore events, clearing after a save, leaving).
+ * @param saveReporter reports completed writes using the tool ID and catalogue error code.
  * @param host the ViewModel's state and effects.
  */
 class AnnotateSaveFlow(
     private val saver: AnnotateSaver,
     private val drafts: AnnotateDrafts,
-    private val host: AnnotateHost
+    private val host: AnnotateHost,
+    private val saveReporter: EditorSaveReporter
 ) {
     /**
      * A copy waiting for Android 9's storage permission.
@@ -159,7 +163,10 @@ class AnnotateSaveFlow(
         host.update { copy(isSaving = true) }
         host.scope.launch {
             when (val saved = saver.save(job)) {
-                is AppResult.Failure -> fail(saved.error)
+                is AppResult.Failure -> {
+                    saveReporter.recordSave(ToolId.Annotate, saved.error.code)
+                    fail(saved.error)
+                }
                 is AppResult.Success -> onSaved(job, sheet, saved.value)
             }
         }
@@ -167,6 +174,7 @@ class AnnotateSaveFlow(
 
     /** Marks the annotations saved, clears the draft, says where the file went; maybe leaves. */
     private fun onSaved(job: SaveJob, sheet: SaveSheet, outcome: SaveOutcome) {
+        saveReporter.recordSave(ToolId.Annotate, error = null)
         host.update { copy(editor = editor.markSaved(), saveSheet = null, isSaving = false) }
         drafts.onSaved()
         host.effect(AnnotateEffect.ShowMessage(savedMessage(job, sheet, outcome)))

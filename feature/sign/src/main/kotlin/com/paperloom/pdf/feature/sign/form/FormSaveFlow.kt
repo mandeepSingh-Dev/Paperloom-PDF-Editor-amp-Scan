@@ -17,7 +17,9 @@ import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.file.FileNameValidator
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.domain.analytics.EditorSaveReporter
 import com.paperloom.pdf.core.model.file.SaveTarget
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import com.paperloom.pdf.feature.sign.R
 import com.paperloom.pdf.feature.sign.SignSaveMode
@@ -28,9 +30,14 @@ import kotlinx.coroutines.launch
  * Save events → required check, sheet state, writes and messages.
  *
  * @param saver writes the filled PDF.
+ * @param saveReporter reports completed writes using the tool ID and catalogue error code.
  * @param host the ViewModel's state, effects and scope.
  */
-class FormSaveFlow(private val saver: FormSaver, private val host: FormFillHost) {
+class FormSaveFlow(
+    private val saver: FormSaver,
+    private val host: FormFillHost,
+    private val saveReporter: EditorSaveReporter
+) {
 
     /** A copy waiting for Android 9's storage permission: its checked file name. */
     private var pendingCopyName: String? = null
@@ -131,7 +138,10 @@ class FormSaveFlow(private val saver: FormSaver, private val host: FormFillHost)
         host.update { copy(isWriting = true) }
         host.scope.launch {
             when (val saved = saver.save(values, sheet.flatten, target)) {
-                is AppResult.Failure -> fail(saved.error)
+                is AppResult.Failure -> {
+                    saveReporter.recordSave(ToolId.FormFill, saved.error.code)
+                    fail(saved.error)
+                }
                 is AppResult.Success -> onSaved(target, sheet, saved.value)
             }
         }
@@ -139,6 +149,7 @@ class FormSaveFlow(private val saver: FormSaver, private val host: FormFillHost)
 
     /** The saved values become the file's, the sheet closes, the snackbar says where; an overwrite leaves. */
     private fun onSaved(target: SaveTarget, sheet: SignSaveSheet, outcome: FormSaveOutcome) {
+        saveReporter.recordSave(ToolId.FormFill, error = null)
         host.update { markSaved().copy(saveSheet = null, isWriting = false) }
         host.effect(FormFillEffect.ShowMessage(savedMessage(target, sheet, outcome)))
         if (target is SaveTarget.Document) host.effect(FormFillEffect.Close)

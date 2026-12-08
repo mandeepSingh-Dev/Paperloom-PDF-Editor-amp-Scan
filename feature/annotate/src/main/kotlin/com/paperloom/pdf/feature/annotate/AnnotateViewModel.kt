@@ -95,7 +95,7 @@ class AnnotateViewModel @Inject constructor(
     private val drafts = AnnotateDrafts(saver, host)
 
     /** The Save pill, the save options sheet and the restore dialog (P11.6). */
-    private val saveFlow = AnnotateSaveFlow(saver, drafts, host)
+    private val saveFlow = AnnotateSaveFlow(saver, drafts, host, repositories.saveReporter)
 
     private val panelController = AnnotationPanelController(
         panelDependencies.annotationList, panelDependencies.settings, host, document,

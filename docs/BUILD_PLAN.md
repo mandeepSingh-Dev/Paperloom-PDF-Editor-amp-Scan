@@ -830,6 +830,8 @@ Done when: every canvas screen is built or deliberately dropped; Hindi ships; cr
 
 - **P19.1 Analytics.** Use a typed event catalog and a Settings opt-in. Track opens by launcher, external VIEW and SEND, viewer requests, feature taps and tool execution results, including OCR and PDF transformations. Extend coverage to editor save outcomes, purchases, paywall and screen errors at their actual completion boundaries. Use fixed feature IDs, bounded buckets and catalogue error codes. Collect no document attributes, filenames, paths, URIs, text, credentials or free-form user values.
   *As built (19A, 2026-12-08, not build-verified):* Added opt-in collection and wired launch, VIEW/SEND, viewer requests, feature selection and background tool outcomes. Direct editor save and commerce event coverage remains open.
+  *As built (19C, 2026-12-08, not build-verified):* Reports completed writes from Annotate, Fill & Sign and Form Fill with a fixed tool ID and catalogue error code on failure. Paywall, purchase and screen-error coverage remain open.
+  *As built (19D, 2026-12-08, not build-verified):* Adds paywall entry, verified same-process checkout and displayed Viewer/Paywall error events. Configured DebugView and Play verification remain open.
 - **P19.2 Remote Config.** Define independent Home banner, Result banner and Result interstitial flags. Ship local defaults, validate fetched settings and retain last-known valid values offline. Add optional update prompts with distinct minimum/recommended version codes and a store route. Keep the force-update gate off unless explicitly enabled with valid minimum version and allow ordinary access when no enforceable configuration is available.
   *As built (19B, 2026-12-08, not build-verified):* Validated release flags, an animated required/optional dialog and active-placement switches.
   *Update parameter follow-up:* Matched the six owner-provided update keys and added persisted optional-prompt cadence.
@@ -850,6 +852,7 @@ Done when: every canvas screen is built or deliberately dropped; Hindi ships; cr
   *As built (20A, 2026-12-08, not build-verified):* Added the Home placement. Result placement remains open.
   *As built (20B, 2026-12-08, not build-verified):* Added the shared Result banner above standard and conversion output actions.
 - **P20.3 Interstitial and placement verification.** Keep any enabled interstitial tied to explicit Result exit and verify its frequency cap. Verify that Viewer and Editor have no ads, Pro immediately hides all placements, close does not register an ad click, denial or no fill leaves a usable layout, and disabling each Remote Config flag prevents that placement.
+  *As built (20C, 2026-12-08, not build-verified):* Standard Result interstitials use current ad gates, a process cap and explicit exit actions. Automatic empty-result exits bypass ads. Configured placement verification remains open.
   *Existing implementation (13F):* UMP-gated Home native placement and one Result exit interstitial per process, with Pro suppression, debug test units and configurable production IDs. Phase 20 changes the Home and Result placement behavior.
 
 ## 8. Quality bars (checked at every phase gate)

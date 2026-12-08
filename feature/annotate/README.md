@@ -60,3 +60,5 @@ sheet / discard dialog / auto-saved draft P11.6.
 - **Phase 15 (P15.2, 2026-12-06, not build-verified):** Opens at the Viewer selection and applies an undoable text highlight after draft handling.
 
 - **Phase 16 (P16.1, 2026-12-06, not build-verified):** Adds the annotation list, reusable stamp picker, custom colour picker and page-aware note editor.
+
+- **Phase 19 (P19.1, 19C, 2026-12-08, not build-verified):** Reports the completed annotation write result.

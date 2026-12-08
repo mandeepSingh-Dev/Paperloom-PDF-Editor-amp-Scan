@@ -11,6 +11,7 @@ package com.paperloom.pdf.feature.sign.form
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.navigation.toRoute
+import com.paperloom.pdf.core.domain.analytics.EditorSaveReporter
 import com.paperloom.pdf.core.model.form.FormDateFormat
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.state.BaseViewModel
@@ -25,12 +26,14 @@ import kotlinx.coroutines.CoroutineScope
  * @param savedStateHandle holds the route (document URI and password handle).
  * @param reads opens the document and reads its fields.
  * @param writes writes the filled PDF.
+ * @param saveReporter reports completed form writes.
  */
 @HiltViewModel
 class FormFillViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     reads: FormReadRepositories,
-    writes: FormWriteRepositories
+    writes: FormWriteRepositories,
+    saveReporter: EditorSaveReporter
 ) : BaseViewModel<FormFillUiState, FormFillEvent, FormFillEffect>(initialState(savedStateHandle)) {
 
     /** This ViewModel as the helpers see it. */
@@ -52,7 +55,8 @@ class FormFillViewModel @Inject constructor(
     /** The required-field check, the save sheet and the discard dialog. */
     private val saveFlow = FormSaveFlow(
         FormSaver(writes, reads.viewer, currentState.document) { loader.password },
-        host
+        host,
+        saveReporter
     )
 
     init {

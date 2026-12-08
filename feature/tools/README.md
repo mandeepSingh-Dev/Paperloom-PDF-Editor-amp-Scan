@@ -85,3 +85,5 @@ The Tools grid forwards long presses to Tool info. On Android 13+, the processin
 - **Phase 14 (P14.3, 2026-12-08, not build-verified):** Result actions grow with the font size and the success gradient uses a dark foreground.
 
 - **P20.2 (20B, 2026-12-08, not build-verified):** Exposes a single Result banner slot once file details are ready.
+
+- **Phase 20 (P20.3, 2026-12-08, not build-verified):** Separates an explicit Result close from automatic navigation after the last accessible output disappears.

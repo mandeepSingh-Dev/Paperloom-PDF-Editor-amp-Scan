@@ -20,6 +20,12 @@ enum class OpenSource(val value: String) {
     Library("library")
 }
 
+/** Allowed surfaces for displayed catalogue errors. */
+enum class UsageScreen(val value: String) { Viewer("viewer"), Paywall("paywall") }
+
+/** Plan labels sent instead of billing identifiers. */
+enum class PurchaseProduct(val value: String) { Monthly("monthly"), Yearly("yearly"), Lifetime("lifetime") }
+
 /** Fixed event catalog. Only known enum values may cross this boundary. */
 sealed interface UsageEvent {
     /** An activity launch from [source]. */
@@ -36,6 +42,18 @@ sealed interface UsageEvent {
 
     /** A job configured to run OCR started from [tool]. */
     data class OcrStarted(val tool: ToolId) : UsageEvent
+
+    /** A direct editor [tool] finished writing. [error] is null on success. */
+    data class EditorSaveFinished(val tool: ToolId, val error: ErrorCode?) : UsageEvent
+
+    /** Paywall shown from a known [tool], or directly when the tool is null. */
+    data class PaywallShown(val tool: ToolId?) : UsageEvent
+
+    /** Verified Play checkout for [product]. */
+    data class PurchaseCompleted(val product: PurchaseProduct) : UsageEvent
+
+    /** A catalogue [error] displayed on [screen]. */
+    data class ErrorShown(val error: ErrorCode, val screen: UsageScreen) : UsageEvent
 
     /** A worker finished [tool]. [error] is null when output was produced. */
     data class ToolFinished(val tool: ToolId, val error: ErrorCode?) : UsageEvent

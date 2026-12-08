@@ -145,3 +145,9 @@ First run includes Scan and Tools pages. Existing installs see versioned What's 
 - **Phase 19B (2026-12-08, not build-verified):** See docs/firebase-setup.md for the configured release flags, Remote Config keys and FCM topic.
 
 - **P20.2 (20B, 2026-12-08, not build-verified):** Shares the banner control across Home and successful Results, with independent process-session dismissal.
+
+- **Phase 20 (P20.3, 2026-12-08, not build-verified):** Gates standard Result interstitials at load and explicit exit, with one show per process and navigation fallback.
+
+- **Phase 19 (P19.1, 19C, 2026-12-08, not build-verified):** Maps typed editor outcomes to the existing opt-in Firebase collection path.
+
+- **Phase 19 (P19.1, 19D, 2026-12-08, not build-verified):** Reports paywall presentation and displayed error codes, and maps verified purchase plans through the usage opt-in.

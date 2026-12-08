@@ -4,6 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, session 19D, Codex):** P19.1 paywall, purchase and displayed errors written, not
+  build-verified, not committed. No Gradle sync needed. Next: configured Firebase DebugView and Play tester checks.
+- **Latest (2026-12-08, session 19C, Codex):** P19.1 direct editor save analytics written, not build-verified,
+  not committed. No Gradle sync needed. Next P19.1 follow-up: paywall, purchase and screen-error event coverage.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner). DebugView evidence remains open.
+- **Latest (2026-12-08, session 20C, Codex):** P20.3 Result exit and ad placement safeguards written, not
+  build-verified, not committed. No Gradle sync needed. Run configured AdMob checks before closing Phase 20.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner). Configured AdMob acceptance remains open.
 - **Latest (2026-12-08, session 20B, Codex):** P20.2 Result banner added to standard and conversion results.
   Build and live ad checks pending. Next: P20.3 placement verification.
   → ✅ Build passed and works on the phone 2026-12-08 (owner); committed as 3e105a7. Next: P20.3.
@@ -476,9 +484,20 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 
 - 19A (Codex): P19.1 Analytics foundation — written 2026-12-08, not build-verified.
 
+- 20C (Codex): P20.3 Interstitial and placement verification — written 2026-12-08, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-08 (owner).
+
+- 19C (Codex): P19.1 direct editor save analytics — written 2026-12-08, not build-verified.
+  → ✅ build passed and works on the phone 2026-12-08 (owner).
+- 19D (Codex): P19.1 paywall, purchase and displayed errors — written 2026-12-08, not build-verified.
+
 ## Phase 19 checklist
 - [ ] P19.1 Analytics foundation and event coverage
   (Codex, 19A) — app and tool instrumentation written. DebugView and direct editor save coverage remain open.
+  (Codex, 19C) — direct Annotate, Fill & Sign and Form Fill save events written. DebugView, commerce and
+  screen-error coverage remain open.
+  ✅ Direct editor saves passed the owner build and phone check on 2026-12-08. DebugView remains open.
+  (Codex, 19D) — paywall entry, verified checkout and displayed Viewer/Paywall errors written. Play/DebugView owed.
 - [ ] P19.2 Remote Config
   (Codex, 19B) — animated dialog and remote flags written. Configured device checks pending.
 - [ ] P19.3 Cloud Messaging
@@ -498,7 +517,9 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   (Codex, 20A) — Home banner written. Result banner and device checks remain open.
   (Codex, 20B) — Result banner written. Build and ad device checks pending.
   ✅ Build passed and works on the phone 2026-12-08 (owner). Full placement verification remains open under P20.3.
-- [ ] P20.3 Interstitial and placement verification
+- [x] P20.3 Interstitial and placement verification
+  (Codex, 20C) — written 2026-12-08, not build-verified. UMP, Pro, Remote Config, no-fill and cap checks owed.
+  ✅ Build passed and works on the phone 2026-12-08 (owner). Full configured AdMob acceptance is still open.
 
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
@@ -765,6 +786,83 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-08 — P19.1 paywall, purchase and displayed errors (session 19D, Codex)
+- **Status:** Written, not build-verified or committed. No Gradle sync needed. Recorded 19C owner verification.
+- **Design:** No new screen. The existing Share usage data setting also controls these events.
+- **Decisions:** Purchase completion requires a verified Play PURCHASED callback that matches the product of a
+  checkout tracked in the current app process. The local attempt is consumed once. Monthly and yearly use the
+  same Play product, so analytics uses the selected plan. Restore, pending and cancellation do not count.
+  A callback received without the original in-memory checkout is not attributed.
+- **Files:** `CheckoutAnalytics.kt` and `PlayEntitlementRepository.kt` correlate verified Play callbacks.
+  `PurchaseReporter.kt`, `UsageAnalytics.kt`, and `FirebaseUsageAnalytics.kt` carry the safe payload.
+  `ProNavigation.kt`, `PaywallScreen.kt`, `PaperloomNavHost.kt`, `ViewerNavigation.kt` and `ViewerScreen.kt`
+  record paywall presentation and displayed errors. Module READMEs, ADR-008 and the build plan record the scope.
+- **Phone test:**
+  1. Opt in on a configured release with DebugView. Open Pro directly and from a locked tool. Verify
+     paywall_shown uses direct and the fixed tool ID respectively.
+  2. With a Play licence tester, purchase an eligible plan. Verify one purchase_completed with only its plan label.
+     Cancel another checkout, attempt Restore and use a pending test payment. Verify none counts as completed.
+     If a pending payment completes while its checkout process remains active, verify it counts once.
+  3. Open a disposable unreadable PDF and trigger a visible Paywall pricing or Restore error. Verify error_shown
+     contains only the matching screen and catalogue code. Repeat with usage sharing off and check no event arrives.
+- **Follow-ups:** Configured Firebase DebugView and Play tester evidence are pending. Error instrumentation covers
+  the Viewer and Paywall surfaces in this session. Phase 20 configured acceptance remains open.
+- **Commit message:** `P19.1: Track paywall, verified purchases and displayed errors (session 19D, Codex)`
+
+### 2026-12-08 — P19.1 direct editor save analytics (session 19C, Codex)
+- **Status:** Written, not build-verified, not committed. No Gradle sync needed. Reviewed the P20.3 diff and
+  recorded its owner verification while keeping configured AdMob acceptance open.
+- **Update 2026-12-08:** Owner confirms build passed and works on the phone. DebugView evidence remains open.
+- **Design:** No new screen. Uses the existing Share usage data preference.
+- **What was built:**
+  - Core Domain: `EditorSaveReporter.kt` and `README.md` define a write-completion reporting contract.
+  - Core Analytics: `UsageAnalytics.kt` and `README.md` add the typed editor outcome.
+  - App: `FirebaseUsageAnalytics.kt` maps the event to Firebase using the existing opt-in. `README.md` records it.
+  - Annotate: `AnnotateSaver.kt`, `AnnotateViewModel.kt`, `AnnotateSaveFlow.kt` and `README.md` wire save outcomes.
+  - Sign: `SignViewModel.kt`, `SignSaveFlow.kt`, `FormFillViewModel.kt`, `FormSaveFlow.kt` and `README.md`
+    wire Fill & Sign and Form Fill save outcomes.
+  - Docs: `docs/BUILD_PLAN.md` and ADR-008 record the event names, parameters and boundaries.
+- **Phone test:**
+  1. On an Analytics-configured release with DebugView enabled, turn Share usage data off. Save a disposable
+     Annotate PDF. Verify the file is saved and DebugView receives no editor save event.
+  2. Enable Share usage data. Save a disposable PDF from Annotate, Fill & Sign and Form Fill. Verify one
+     editor_save_succeeded per write with the matching tool ID.
+  3. Cancel a save and verify there is no completion event. If a disposable provider can reject a write after
+     the save starts, verify editor_save_failed carries only the tool ID and catalogue error code.
+- **Follow-ups:** Paywall, purchase and screen-error events remain open in P19.1. Configured Firebase evidence and
+  Phase 20 acceptance remain open.
+- **Commit message:** `P19.1: Track direct editor save outcomes (session 19C, Codex)`
+
+### 2026-12-08 — P20.3 Interstitial and placement verification (session 20C, Codex)
+- **Status:** Written, not build-verified, not committed. Reviewed `91ab8ad` and the preceding placement work.
+  No Gradle sync needed. Configured device checks remain open.
+- **Update 2026-12-08:** Owner confirms build passed and it works on the phone. Configured AdMob acceptance
+  remains open. Continue the outstanding P19.1 instrumentation.
+- **Design:** Reuses the existing Result actions, shared banner view and app-owned close control. Conversion
+  results keep their existing banner-only placement. The legacy Home native fallback retains its own flag.
+- **What was built:**
+  - App: `PaperloomNavHost.kt` gates preload and exit with the current placement and entitlement. Interstitial-only
+    setups can begin the UMP flow on standard Result. `ResultInterstitial.kt` enforces the process cap at show time
+    and completes navigation once after dismissal or SDK show failure. `app/README.md` documents the behavior.
+  - Tools: `ResultUiState.kt`, `ResultViewModel.kt`, `ResultScreen.kt` and `ToolsNavigation.kt` route automatic
+    empty-result exits directly to navigation. `feature/tools/README.md` records the new exit distinction.
+- **Phone and Phase 20 acceptance checks:**
+  1. With a Free test install and ads allowed by UMP, check Home and both standard and conversion Results.
+     Close each banner using its app close button. Verify it creates no ad click, stays hidden through
+     navigation in that process, and does not dismiss the other placement.
+  2. Start a fresh process and finish Merge with the test interstitial enabled. Confirm Open, Share, system
+     Back and deleting the last disposable output do not show it. On a fresh successful standard Result,
+     wait for the ad to load, then tap Close or Back to home. Dismiss the ad and verify navigation runs once.
+     Close a second result and verify there is no second interstitial in that process.
+  3. Toggle the three Remote Config placement flags individually on a configured build. Verify each switch
+     controls its own placement. Also test with only Result interstitial enabled. Disable the separate
+     Home native fallback flag when testing a fully ad-free Home.
+  4. Verify Pro hides all placements. Check Viewer and Editor for ads. Verify denied or unavailable consent
+     and offline/no-fill conditions leave the screens and exit actions usable.
+- **Follow-ups:** Live AdMob fill and production IDs require a configured build. Phase 19 Firebase evidence and
+  Phase 14 release acceptance remain open. No further Phase 20 implementation step is defined.
+- **Commit message:** `P20.3: Harden ad gating and Result exits (session 20C, Codex)`
 
 ### 2026-12-08 — P20.2 Result banners (session 20B, Codex)
 - **Update 2026-12-08** Owner confirmed the build passed and Results work on the phone (3e105a7). P20.3 is next.

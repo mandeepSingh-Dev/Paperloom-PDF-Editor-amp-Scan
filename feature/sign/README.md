@@ -58,3 +58,5 @@ a page is P12.2 (`SignPlacement`); form fill is P12.3.
 
 - **Phase 16 (P16.2, 2026-12-07, not build-verified):** The Type signature editor previews four styles and three inks. Saved text signatures
   use the existing library, management and PDF placement flow.
+
+- **Phase 19 (P19.1, 19C, 2026-12-08, not build-verified):** Reports completed Fill & Sign and Form Fill write results.

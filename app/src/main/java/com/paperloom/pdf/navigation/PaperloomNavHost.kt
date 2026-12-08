@@ -71,6 +71,7 @@ import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.core.analytics.OpenSource
 import com.paperloom.pdf.core.analytics.UsageAnalytics
 import com.paperloom.pdf.core.analytics.UsageEvent
+import com.paperloom.pdf.core.analytics.UsageScreen
 import com.paperloom.pdf.applock.AppLockSettingsRoute
 import com.paperloom.pdf.applock.AppLockSettingsScreen
 import com.paperloom.pdf.batch.CleanPdfRoute
@@ -220,6 +221,7 @@ fun PaperloomNavHost(
     val adStatus by adConsent.status.collectAsStateWithLifecycle()
     val activeEntry by navController.currentBackStackEntryAsState()
     val currentResultBannerEnabled by rememberUpdatedState(resultBannerEnabled)
+    val currentInterstitialEnabled by rememberUpdatedState(resultInterstitialEnabled)
     val resultAd: @Composable () -> Unit = {
         val host = LocalActivity.current
         val destination = activeEntry?.destination
@@ -234,8 +236,9 @@ fun PaperloomNavHost(
                 freeLoaded = ownership.hasLoaded && !ownership.isPro,
                 isPlacementActive = {
                     val current = navController.currentDestination
-                    current?.hasRoute(ToolResultRoute::class) == true ||
+                    val isResult = current?.hasRoute(ToolResultRoute::class) == true ||
                         current?.hasRoute(PdfConversionResultRoute::class) == true
+                    currentResultBannerEnabled && isResult
                 }
             )
         }
@@ -248,17 +251,31 @@ fun PaperloomNavHost(
     val onToolInfo: (ToolId) -> Unit = { toolInfoKey = it.key }
     val activity = LocalActivity.current
     var privacyError by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(onResult, adStatus.ready, ownership.isPro, resultInterstitialEnabled) {
-        when {
-            !adStatus.ready || ownership.isPro || !resultInterstitialEnabled -> resultInterstitial.invalidate()
-            onResult -> resultInterstitial.prepare()
+    val freeLoaded = ownership.hasLoaded && !ownership.isPro
+    val interstitialAvailable = resultInterstitialEnabled && BuildConfig.ADS_ENABLED &&
+        BuildConfig.RESULT_INTERSTITIAL_AD_ID.isNotBlank()
+    LaunchedEffect(onResult, freeLoaded, interstitialAvailable, activity) {
+        val canPrepare = onResult && freeLoaded && interstitialAvailable
+        if (canPrepare && activity != null && !adConsent.canServeAds) {
+            // The interstitial can be the only enabled placement in a configured build.
+            adConsent.prepare(activity) {
+                currentInterstitialEnabled && navController.currentDestination?.hasRoute(ToolResultRoute::class) == true
+            }
+        }
+    }
+    LaunchedEffect(onResult, adStatus.ready, freeLoaded, interstitialAvailable) {
+        if (onResult && freeLoaded && interstitialAvailable && adStatus.ready) {
+            resultInterstitial.prepare()
+        } else {
+            resultInterstitial.invalidate()
         }
     }
     val exitResult: (() -> Unit) -> Unit = { exit ->
         val entry = navController.currentBackStackEntry
-        if (resultInterstitialEnabled && activity != null &&
-            entry?.destination?.hasRoute(ToolResultRoute::class) == true
-        ) {
+        val plan = entitlement.value
+        val onStandardResult = entry?.destination?.hasRoute(ToolResultRoute::class) == true
+        val allowed = currentInterstitialEnabled && plan.hasLoaded && !plan.isPro
+        if (allowed && onStandardResult && activity != null) {
             resultInterstitial.exit(activity) {
                 if (navController.currentBackStackEntry == entry) exit()
             }
@@ -427,7 +444,8 @@ fun PaperloomNavHost(
                     effect.selection.lines
                 )
             },
-            onMoreTool = { tool, ref -> access(ProToolRequest(tool, listOf(ref), ProToolEntry.Configure)) }
+            onMoreTool = { tool, ref -> access(ProToolRequest(tool, listOf(ref), ProToolEntry.Configure)) },
+            onErrorShown = { usageAnalytics.record(UsageEvent.ErrorShown(it, UsageScreen.Viewer)) }
         )
         // Annotate (P11.3, feature:annotate): pushed, edge to edge, no bottom bar.
         annotateScreen(motion = motion, onClose = { navController.popBackStack() })
@@ -438,7 +456,7 @@ fun PaperloomNavHost(
         // Tool framework (P7.3â€“P7.7): pushed, edge to edge, no bottom bar.
         toolDestinations(navController, motion, access, start, exitResult, entitlement, resultAd)
         ocrScreen(motion = motion, onBack = { navController.popBackStack() }, onStart = start)
-        proDestinations(navController, onPurchase, access)
+        proDestinations(navController, onPurchase, access, usageAnalytics)
         // Debug-only routes (component gallery); a no-op in release builds.
         debugDestinations(navController, motion, contentPadding)
     }
@@ -554,6 +572,11 @@ private fun NavGraphBuilder.toolDestinations(
             exitResult {
                 navController.popBackStack()
                 navController.navigateToTopLevel(TopLevelDestination.Home)
+            }
+        },
+        onNoOutputs = {
+            if (navController.currentDestination?.hasRoute(ToolResultRoute::class) == true) {
+                navController.popBackStack()
             }
         },
         onOpen = { ref -> navController.navigateToViewer(ref) },

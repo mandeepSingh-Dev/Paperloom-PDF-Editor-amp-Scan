@@ -178,8 +178,11 @@ sealed interface ResultEvent {
 
 /** One-off effects of the Result screen. */
 sealed interface ResultEffect {
-    /** Leave the result (✕, back, or the last output deleted). */
+    /** Leave the result through its explicit close action. */
     data object Close : ResultEffect
+
+    /** Leave automatically when there are no accessible outputs left. */
+    data object NoOutputs : ResultEffect
 
     /** Go to the Home tab. */
     data object BackToHome : ResultEffect

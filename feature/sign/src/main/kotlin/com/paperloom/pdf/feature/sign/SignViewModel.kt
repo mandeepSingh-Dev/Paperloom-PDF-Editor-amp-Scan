@@ -21,6 +21,7 @@ import androidx.navigation.toRoute
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.domain.analytics.EditorSaveReporter
 import com.paperloom.pdf.core.domain.signature.SignatureRepository
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.signature.SignatureDrawing
@@ -42,13 +43,15 @@ import kotlinx.coroutines.launch
  * @param signatures saved signatures (PNG + strokes in app-private storage, P12.1).
  * @param documents opens and shows the document (P12.2).
  * @param writers writes the signed PDF (P12.2).
+ * @param saveReporter reports completed signed PDF writes.
  */
 @HiltViewModel
 class SignViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val signatures: SignatureRepository,
     documents: SignDocumentRepositories,
-    writers: SignWriteRepositories
+    writers: SignWriteRepositories,
+    saveReporter: EditorSaveReporter
 ) : BaseViewModel<SignUiState, SignEvent, SignEffect>(SignUiState(doc = documentState(savedStateHandle))) {
 
     /** This ViewModel as the P12.2 helpers see it. */
@@ -73,7 +76,7 @@ class SignViewModel @Inject constructor(
     /** The save options sheet and the discard dialog; null in the signatures-only mode. */
     private val saveFlow: SignSaveFlow? = currentState.doc?.let { doc ->
         loader?.let { opened ->
-            SignSaveFlow(SignSaver(writers, documents.viewer, doc.document) { opened.password }, host)
+            SignSaveFlow(SignSaver(writers, documents.viewer, doc.document) { opened.password }, host, saveReporter)
         }
     }
 

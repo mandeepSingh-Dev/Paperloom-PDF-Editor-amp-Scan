@@ -16,7 +16,9 @@ import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.file.FileNameValidator
 import com.paperloom.pdf.core.common.result.AppResult
 import com.paperloom.pdf.core.common.text.UiText
+import com.paperloom.pdf.core.domain.analytics.EditorSaveReporter
 import com.paperloom.pdf.core.model.file.SaveTarget
+import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.error.toUiMessage
 import kotlinx.coroutines.launch
 
@@ -24,9 +26,14 @@ import kotlinx.coroutines.launch
  * Save events → sheet state, writes and messages.
  *
  * @param saver writes the signed PDF.
+ * @param saveReporter reports completed writes using the tool ID and catalogue error code.
  * @param host the ViewModel's state, effects and scope.
  */
-class SignSaveFlow(private val saver: SignSaver, private val host: SignHost) {
+class SignSaveFlow(
+    private val saver: SignSaver,
+    private val host: SignHost,
+    private val saveReporter: EditorSaveReporter
+) {
 
     /** A copy waiting for Android 9's storage permission: its checked file name. */
     private var pendingCopyName: String? = null
@@ -119,7 +126,10 @@ class SignSaveFlow(private val saver: SignSaver, private val host: SignHost) {
         host.updateDoc { copy(isWriting = true) }
         host.scope.launch {
             when (val saved = saver.save(pictures, sheet.flatten, target)) {
-                is AppResult.Failure -> fail(saved.error)
+                is AppResult.Failure -> {
+                    saveReporter.recordSave(ToolId.FillSign, saved.error.code)
+                    fail(saved.error)
+                }
                 is AppResult.Success -> onSaved(target, sheet, saved.value)
             }
         }
@@ -127,6 +137,7 @@ class SignSaveFlow(private val saver: SignSaver, private val host: SignHost) {
 
     /** Clears the placed signatures, says where the file went, and leaves after an overwrite. */
     private fun onSaved(target: SaveTarget, sheet: SignSaveSheet, outcome: SignSaveOutcome) {
+        saveReporter.recordSave(ToolId.FillSign, error = null)
         host.updateDoc { copy(placed = emptyList(), selectedId = null, saveSheet = null, isWriting = false) }
         host.effect(SignEffect.ShowMessage(savedMessage(target, sheet, outcome)))
         if (target is SaveTarget.Document) host.effect(SignEffect.Close)

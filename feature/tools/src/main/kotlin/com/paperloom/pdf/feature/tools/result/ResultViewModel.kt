@@ -93,7 +93,7 @@ class ResultViewModel @Inject constructor(
                 )
             }
             if (loaded.isEmpty()) {
-                sendEffect(ResultEffect.Close)
+                sendEffect(ResultEffect.NoOutputs)
                 return@launch
             }
             val inputBytes = state.inputs.singleOrNull()?.let { fileRepository.describe(it).getOrNull()?.sizeBytes }
@@ -208,7 +208,7 @@ class ResultViewModel @Inject constructor(
                     sendEffect(ResultEffect.ShowMessage(error.toUiMessage().title))
                 }
 
-                remaining.isEmpty() -> sendEffect(ResultEffect.Close)
+                remaining.isEmpty() -> sendEffect(ResultEffect.NoOutputs)
                 else -> setState { copy(files = remaining, isBusy = false, sizeChange = null) }
             }
         }

@@ -231,7 +231,8 @@ fun NavGraphBuilder.toolProcessingScreen(
  * screen, edge to edge.
  *
  * @param motion the theme's motion values.
- * @param onClose ✕ / system back, or the last output deleted: leaves the result.
+ * @param onClose explicit close action.
+ * @param onNoOutputs leaves automatically when there are no accessible outputs.
  * @param onBackToHome "Back to home": `:app` switches to the Home tab.
  * @param onOpen "Open": `:app` pushes the viewer.
  * @param onContinueWith a "Continue with" chip: `:app` opens that tool with these files (its
@@ -244,7 +245,8 @@ fun NavGraphBuilder.toolResultScreen(
     onBackToHome: () -> Unit,
     onOpen: (PdfDocumentRef) -> Unit,
     onContinueWith: (ToolId, List<PdfDocumentRef>) -> Unit,
-    resultAd: @Composable () -> Unit = {}
+    resultAd: @Composable () -> Unit = {},
+    onNoOutputs: () -> Unit = onClose
 ) {
     composable<ToolResultRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -257,7 +259,8 @@ fun NavGraphBuilder.toolResultScreen(
             onBackToHome = onBackToHome,
             onOpen = onOpen,
             onContinueWith = onContinueWith,
-            resultAd = resultAd
+            resultAd = resultAd,
+            onNoOutputs = onNoOutputs
         )
     }
 }

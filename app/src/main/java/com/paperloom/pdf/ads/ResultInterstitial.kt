@@ -80,29 +80,37 @@ class ResultInterstitial @Inject constructor(
         if (showing) return
         val ad = cached
         val fresh = SystemClock.elapsedRealtime() - loadedAt < MAX_AGE_MILLIS
-        val eligible = fresh && consent.canServeAds
+        val eligible = !shown && fresh && consent.canServeAds
         val active = !activity.isFinishing && !activity.isDestroyed
         if (ad == null || !eligible || !active) {
             onExit()
         } else {
             cached = null
             showing = true
+            var completed = false
+            val completeExit = {
+                if (!completed) {
+                    completed = true
+                    showing = false
+                    onExit()
+                }
+            }
             ad.fullScreenContentCallback = object : FullScreenContentCallback() {
                 override fun onAdShowedFullScreenContent() {
                     shown = true
                 }
 
                 override fun onAdDismissedFullScreenContent() {
-                    showing = false
-                    onExit()
+                    completeExit()
                 }
 
                 override fun onAdFailedToShowFullScreenContent(error: AdError) {
-                    showing = false
-                    onExit()
+                    completeExit()
                 }
             }
-            ad.show(activity)
+            // A synchronous SDK failure must not strand the user on Result.
+            val failed = runCatching { ad.show(activity) }.isFailure
+            if (failed && !completed) completeExit()
         }
     }
 

@@ -77,3 +77,7 @@ Repository interfaces and shared use cases. Pure Kotlin so business rules are un
 ## Phase 18 Batch E
 
 ToolHistoryRepository exposes the count of successful runs as a Flow for the post-result review request.
+
+- **Phase 19 (P19.1, 19C, 2026-12-08, not build-verified):** Defines the file-write completion reporter for direct editors.
+
+- **Phase 19 (P19.1, 19D, 2026-12-08, not build-verified):** Defines the verified purchase reporting contract.
