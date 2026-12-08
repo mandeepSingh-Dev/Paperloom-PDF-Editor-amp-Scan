@@ -25,6 +25,7 @@ plugins {
     alias(libs.plugins.kotlin.serialization)
     // Generates the open-source licence list shown in About & licenses (P13.3; required for PdfBox).
     alias(libs.plugins.oss.licenses)
+    alias(libs.plugins.androidx.baselineprofile)
 }
 
 /**
@@ -143,6 +144,8 @@ android {
 }
 
 dependencies {
+    baselineProfile(projects.benchmark)
+    implementation(libs.androidx.profileinstaller)
     // The app module is the composition root: it may depend on every core module.
     // (Features are added in their own phases.)
     implementation(projects.core.common)

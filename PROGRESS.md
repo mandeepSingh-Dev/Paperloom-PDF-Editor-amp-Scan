@@ -4,6 +4,10 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, session 14A, Codex):** **P14.1 Performance written, not build-verified, not committed.**
+  Gradle sync needed. Generate a Baseline Profile and measure app startup, PDF open and scrolling on the test
+  phone. Next: **P14.2 Memory & low-end** after verification. Phase 18 acceptance remains open.
+
 - **Latest (2026-12-07, session 18E, Codex):** Phase 18 Batch E written, awaiting owner build and phone verification.
   Sync Gradle for Google Play In-App Review. Phase 18 acceptance follows Batch E sign-off.
   → ✅ Build passed and works on the phone 2026-12-07 (owner). Committed as `863d284`. Batch E done.
@@ -400,6 +404,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   2026-12-07, awaiting owner verification.
   → ✅ Build passed and works on the phone 2026-12-07 (owner).
 
+- 14A (Codex): P14.1 Performance — written 2026-12-08, not build-verified.
+
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
   (Codex, 18A) — written 2026-12-07, not build-verified. Gradle sync and phone checks owed.
@@ -485,6 +491,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 ## Phase 14 checklist — deferred by owner on 2026-12-06
 Resume at P14.1 when the owner returns to release hardening.
 - [ ] P14.1 Performance
+  (Codex, 14A) — written 2026-12-08, not build-verified. Profile generation and phone measurements owed.
 - [ ] P14.2 Memory & low-end
 - [ ] P14.3 Accessibility audit
 - [ ] P14.4 Privacy & security review
@@ -653,6 +660,21 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-08 — P14.1 Performance (session 14A, Codex)
+- **Status** Written. Gradle sync, build, profile generation and physical phone measurements are pending.
+- **Canvas** No new screens.
+- **Decisions** The owner approved AndroidX performance dependencies and benchmark instrumentation for this step.
+- **What was built** The version catalog, root plug-in declarations, project settings and app Gradle setup wire
+  the benchmark module and ProfileInstaller. The benchmark module defines the profile capture, measurements,
+  shared viewer interactions and device runbook. The core UI page image exposes a loaded-page semantics marker.
+- **Phone test**
+  1. Install the release-like test variant and seed the synthetic 300-page corpus file as described in the runbook.
+  2. Open the PDF from Home, scroll both ways, and go back. Generate a profile and confirm the APK includes it.
+  3. Run the benchmarks on the physical device and compare with the P14.1 budgets.
+- **Follow-ups** P14.2 after verification. Phase 18 acceptance remains open.
+- **Commit message** P14.1: Add Baseline Profile generation and performance benchmarks (session 14A, Codex)
+
 
 ### 2026-12-07 — Phase 18 Batch E (session 18E, Codex)
 - Added Scan and Tools pages to first run and versioned What's new notes on Home and in Settings.

@@ -3,6 +3,9 @@
 
 [versions]
 agp = "9.5.3"
+androidxBenchmark = "1.5.0"
+androidxProfileInstaller = "1.4.1"
+androidxUiAutomator = "2.3.0"
 kotlin = "2.4.21"
 ksp = "2.3.14"
 coreKtx = "1.19.1"
@@ -45,6 +48,9 @@ detekt = "2.0.0-alpha.7"
 playReview = "2.0.2"
 
 [libraries]
+androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidxBenchmark" }
+androidx-profileinstaller = { module = "androidx.profileinstaller:profileinstaller", version.ref = "androidxProfileInstaller" }
+androidx-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version.ref = "androidxUiAutomator" }
 play-review = { group = "com.google.android.play", name = "review", version.ref = "playReview" }
 # --- AndroidX core & Compose (template) ---
 androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = "coreKtx" }
@@ -131,6 +137,8 @@ detekt-gradlePlugin = { group = "dev.detekt", name = "detekt-gradle-plugin", ver
 compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", version.ref = "composeRules" }
 
 [plugins]
+android-test = { id = "com.android.test", version.ref = "agp" }
+androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidxBenchmark" }
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-library = { id = "com.android.library", version.ref = "agp" }
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }

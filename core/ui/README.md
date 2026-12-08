@@ -80,3 +80,5 @@ Design system: theme tokens, motion system (debounced clicks, press scale, anima
 ## Phase 18 Batch E
 
 Tool grid tiles accept an optional long-press action with an accessibility label for Tool info.
+
+- **Phase 14 (P14.1, 2026-12-08, not build-verified):** PdfPageImage exposes a semantics marker after the base image loads.

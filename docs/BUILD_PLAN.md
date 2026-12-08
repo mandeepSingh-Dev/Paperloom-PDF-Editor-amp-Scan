@@ -722,6 +722,7 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
 ### Phase 14 — Release hardening, beta & launch (v1.0)
 
 - **P14.1 Performance.** Baseline Profile + Macrobenchmark for cold start, open PDF and viewer scroll. Budgets: cold start < 1.5 s, first page < 1 s, viewer jank < 5 % frames on a mid-range phone.
+  *As built (14A, 2026-12-08, not build-verified):* AndroidX profile generation and release-like device benchmarks are configured. Profile generation and measurements are pending.
 - **P14.2 Memory & low-end.** Test on a 2–3 GB RAM phone: 300-page file, 10-file merge, 40-image PDF. No OOM; OOM paths show E-codes, not crashes.
 - **P14.3 Accessibility audit.** TalkBack through Home → open → tool → result; font scale 200 %; contrast check on gradients.
 - **P14.4 Privacy & security review.** No file data in logs/crash reports; FileProvider paths minimal; exported components reviewed; Data safety form matches reality.

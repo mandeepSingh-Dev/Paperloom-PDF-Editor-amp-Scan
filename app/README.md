@@ -124,3 +124,5 @@ setup when exercising a published consent message.
 ## Phase 18 Batch E
 
 First run includes Scan and Tools pages. Existing installs see versioned What's new notes on Home, with a replay entry in Settings. Tool info opens from a long press. A successful result can request Google Play's native review sheet when the successful job count reaches three.
+
+- **Phase 14 (P14.1, 2026-12-08, not build-verified):** Baseline Profile consumer and ProfileInstaller; see benchmark/README.md for the procedure.

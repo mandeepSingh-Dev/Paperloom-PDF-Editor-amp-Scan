@@ -45,11 +45,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.testTagsAsResourceId
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.PreviewLightDark
 import coil3.SingletonImageLoader
@@ -99,6 +101,13 @@ fun PdfPageImage(
             .background(paperColor ?: colors.pagePaper)
             .shimmer(visible = !loaded && !failed)
             .semantics { this.contentDescription = contentDescription }
+            .then(
+                if (loaded && !failed) {
+                    Modifier.semantics { testTagsAsResourceId = true }.testTag(PageImage.RENDERED_TAG)
+                } else {
+                    Modifier
+                }
+            )
     ) {
         if (model != null) {
             key(attempt) {
@@ -202,6 +211,9 @@ private fun PdfPageImagePreview() {
 
 /** Proportions used by [PdfPageImage]. */
 private object PageImage {
+    /** UI Automator marker for a successfully loaded page image. */
+    const val RENDERED_TAG = "paperloom_rendered_pdf_page"
+
     /** Page shapes outside this range (slivers, receipts) are clamped so the list stays usable. */
     const val MIN_ASPECT = 0.125f
     const val MAX_ASPECT = 8f

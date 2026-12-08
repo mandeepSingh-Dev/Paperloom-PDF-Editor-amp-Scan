@@ -38,6 +38,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 // Must match [a-zA-Z][A-Za-z0-9_-]* for typesafe project accessors (no spaces or "&").
 rootProject.name = "Paperloom"
 include(":app")
+include(":benchmark")
 
 // Core modules (ADR-005). Pure Kotlin: common, model, domain. Android: the rest.
 include(":core:common")
