@@ -6,6 +6,7 @@
 ## Current status
 - **Latest (2026-12-08, session 20B, Codex):** P20.2 Result banner added to standard and conversion results.
   Build and live ad checks pending. Next: P20.3 placement verification.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner); committed as 3e105a7. Next: P20.3.
 
 - **Latest (2026-12-08, session 20A, Codex):** Added Phase 20 banner-unit configuration and the dismissible
   Home banner. Build and AdMob checks are pending. Next: Result banner using the shared component.
@@ -493,9 +494,10 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - [x] P20.1 AdMob configuration
   (Codex, 20A) — independent placement IDs and sample banner IDs written. AdMob device verification pending.
   ✅ Owner confirmed build and phone operation on 2026-12-08. Production unit verification remains open.
-- [ ] P20.2 Dismissible Home and Result banners
+- [x] P20.2 Dismissible Home and Result banners
   (Codex, 20A) — Home banner written. Result banner and device checks remain open.
   (Codex, 20B) — Result banner written. Build and ad device checks pending.
+  ✅ Build passed and works on the phone 2026-12-08 (owner). Full placement verification remains open under P20.3.
 - [ ] P20.3 Interstitial and placement verification
 
 ## Phase 18 checklist
@@ -765,6 +767,7 @@ Resume at P14.1 when the owner returns to release hardening.
 ## Log
 
 ### 2026-12-08 — P20.2 Result banners (session 20B, Codex)
+- **Update 2026-12-08** Owner confirmed the build passed and Results work on the phone (3e105a7). P20.3 is next.
 - **Status** Written. Owner build and Ads device checks pending.
 - **What changed** Added one app-owned slot before standard and conversion output actions. It shares the
   Home banner's rendering and is gated on active Result, consent, verified Free status, flag and unit ID.
