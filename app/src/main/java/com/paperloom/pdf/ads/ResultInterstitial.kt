@@ -44,6 +44,7 @@ class ResultInterstitial @Inject constructor(
 
     /** Preloads on Result if a fresh ad may be shown during this process. */
     fun prepare() {
+        if (BuildConfig.RESULT_INTERSTITIAL_AD_ID.isBlank()) return
         if (shown || loading || !consent.canServeAds) return
         if (cached != null && SystemClock.elapsedRealtime() - loadedAt < MAX_AGE_MILLIS) return
         val request = ++requestId

@@ -80,7 +80,9 @@ internal class DataStoreSettingsRepository @Inject constructor(
             ),
             pinnedToolKeys = this[Keys.PINNED_TOOLS].orEmpty().split(',').filter(String::isNotBlank).distinct(),
             whatsNewSeenVersion = this[Keys.WHATS_NEW_SEEN] ?: defaults.whatsNewSeenVersion,
-            playReviewAttempted = this[Keys.PLAY_REVIEW_ATTEMPTED] ?: defaults.playReviewAttempted
+            playReviewAttempted = this[Keys.PLAY_REVIEW_ATTEMPTED] ?: defaults.playReviewAttempted,
+            shareUsageData = this[Keys.SHARE_USAGE_DATA] ?: defaults.shareUsageData,
+            receivePaperloomUpdates = this[Keys.RECEIVE_UPDATES] ?: defaults.receivePaperloomUpdates
         )
     }
 
@@ -98,6 +100,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
         this[Keys.PINNED_TOOLS] = settings.pinnedToolKeys.distinct().joinToString(",")
         this[Keys.WHATS_NEW_SEEN] = settings.whatsNewSeenVersion
         this[Keys.PLAY_REVIEW_ATTEMPTED] = settings.playReviewAttempted
+        this[Keys.SHARE_USAGE_DATA] = settings.shareUsageData
+        this[Keys.RECEIVE_UPDATES] = settings.receivePaperloomUpdates
         val brightness = settings.reader.brightness
         if (brightness == null) remove(Keys.READER_BRIGHTNESS) else this[Keys.READER_BRIGHTNESS] = brightness
     }
@@ -121,6 +125,8 @@ internal class DataStoreSettingsRepository @Inject constructor(
         val PINNED_TOOLS = stringPreferencesKey("home_pinned_tools")
         val WHATS_NEW_SEEN = intPreferencesKey("whats_new_seen_version")
         val PLAY_REVIEW_ATTEMPTED = booleanPreferencesKey("play_review_attempted")
+        val SHARE_USAGE_DATA = booleanPreferencesKey("share_usage_data")
+        val RECEIVE_UPDATES = booleanPreferencesKey("receive_paperloom_updates")
     }
 
     private companion object {

@@ -55,6 +55,12 @@ internal sealed interface SettingsEvent {
     /** Saves the selected [location]. */
     data class Destination(val location: SaveLocation) : SettingsEvent
 
+    /** Updates optional usage sharing to [enabled]. */
+    data class ShareUsage(val enabled: Boolean) : SettingsEvent
+
+    /** Updates the optional product notifications preference to [enabled]. */
+    data class ReceiveUpdates(val enabled: Boolean) : SettingsEvent
+
     /** Refreshes the displayed size when Settings returns to the foreground. */
     data object RefreshCache : SettingsEvent
 
@@ -103,6 +109,8 @@ internal class SettingsViewModel @Inject constructor(
             }
             is SettingsEvent.Theme -> update { it.copy(themeMode = event.mode) }
             is SettingsEvent.Destination -> update { it.copy(saveLocation = event.location) }
+            is SettingsEvent.ShareUsage -> update { it.copy(shareUsageData = event.enabled) }
+            is SettingsEvent.ReceiveUpdates -> update { it.copy(receivePaperloomUpdates = event.enabled) }
             SettingsEvent.RefreshCache -> {
                 cacheRefresh?.cancel()
                 cacheRefresh = viewModelScope.launch { readCacheSize() }

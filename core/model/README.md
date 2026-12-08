@@ -88,3 +88,7 @@ Pure-Kotlin domain models with no behaviour beyond validation: `PdfDocumentRef`,
 ## Phase 18 Batch E
 
 AppSettings carries ordered pinned tool keys, the acknowledged release version and the review attempt flag, with defaults for older installs.
+
+- **P19.1 (2026-12-08, not build-verified):** AppSettings has the opt-in usage sharing flag.
+
+- **Phase 19B (2026-12-08, not build-verified):** AppSettings now includes opt-in Paperloom updates.

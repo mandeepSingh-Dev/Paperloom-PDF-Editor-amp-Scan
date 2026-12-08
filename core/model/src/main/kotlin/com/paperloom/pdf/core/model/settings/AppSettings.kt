@@ -21,6 +21,8 @@ package com.paperloom.pdf.core.model.settings
  * @property pinnedToolKeys ordered, stable tool identities selected for Home.
  * @property whatsNewSeenVersion last app version code already acknowledged.
  * @property playReviewAttempted whether the native review launch was already claimed.
+ * @property shareUsageData allows optional Firebase Analytics collection.
+ * @property receivePaperloomUpdates opts in to the public announcements topic.
  */
 data class AppSettings(
     val themeMode: ThemeMode = ThemeMode.SYSTEM,
@@ -33,7 +35,9 @@ data class AppSettings(
     val annotationPresets: AnnotationPresets = AnnotationPresets(),
     val pinnedToolKeys: List<String> = emptyList(),
     val whatsNewSeenVersion: Int = 0,
-    val playReviewAttempted: Boolean = false
+    val playReviewAttempted: Boolean = false,
+    val shareUsageData: Boolean = false,
+    val receivePaperloomUpdates: Boolean = false
 )
 
 /** App colour scheme choice. */

@@ -25,11 +25,14 @@ import androidx.compose.ui.tooling.preview.PreviewLightDark
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.paperloom.pdf.BuildConfig
 import com.paperloom.pdf.R
 import com.paperloom.pdf.applock.LocalAppLock
+import com.paperloom.pdf.firebase.UpdateNotificationsSwitch
 import com.paperloom.pdf.language.AppLanguages
 import com.paperloom.pdf.language.label
 import com.paperloom.pdf.core.model.settings.AppSettings
+import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.model.settings.SaveLocation
 import com.paperloom.pdf.core.model.settings.ThemeMode
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
@@ -141,7 +144,9 @@ private fun SettingsContent(
                     GeneralSettings(state.settings ?: AppSettings(), state.busy, open, destinations?.language)
                     PrivacySettings(
                         state, open, onAdPrivacy = onAdPrivacy,
-                        onOpenAppLock = onOpenAppLock, onOpenTrash = destinations?.trash
+                        onOpenAppLock = onOpenAppLock, onOpenTrash = destinations?.trash,
+                        onShareUsage = { onEvent(SettingsEvent.ShareUsage(it)) },
+                        onReceiveUpdates = { onEvent(SettingsEvent.ReceiveUpdates(it)) }
                     )
                     HelpSettings(state.busy, open, onAbout, destinations)
                     extra()
@@ -194,12 +199,30 @@ private fun PrivacySettings(
     modifier: Modifier = Modifier,
     onAdPrivacy: (() -> Unit)? = null,
     onOpenAppLock: (() -> Unit)? = null,
-    onOpenTrash: (() -> Unit)? = null
+    onOpenTrash: (() -> Unit)? = null,
+    onShareUsage: (Boolean) -> Unit,
+    onReceiveUpdates: (Boolean) -> Unit
 ) {
     val gradients = PaperloomTheme.gradients
     val context = LocalContext.current
     val locked = LocalAppLock.current?.state?.policy?.enabled == true
     SettingsGroup(modifier, title = stringResource(R.string.settings_privacy)) {
+        if (BuildConfig.FIREBASE_SERVICES_ENABLED) {
+            UpdateNotificationsSwitch(
+                checked = state.settings?.receivePaperloomUpdates == true,
+                enabled = !state.busy,
+                onCheckedChange = onReceiveUpdates
+            )
+        }
+        if (BuildConfig.ANALYTICS_ENABLED) {
+            AppSwitch(
+                checked = state.settings?.shareUsageData == true,
+                onCheckedChange = onShareUsage,
+                label = stringResource(R.string.settings_share_usage),
+                description = stringResource(R.string.settings_share_usage_description),
+                enabled = !state.busy
+            )
+        }
         SettingsRow(
             title = stringResource(R.string.settings_app_lock),
             icon = painterResource(UiR.drawable.ic_tool_protect),

@@ -2,6 +2,9 @@
 # Modules and build-logic refer to these by alias (e.g. libs.hilt.android). See ADR-003.
 
 [versions]
+firebaseAnalytics = "23.2.0"
+firebaseBom = "34.11.0"
+firebasePerformancePlugin = "2.0.2"
 lottie = "6.7.1"
 googleServicesPlugin = "4.6.0"
 crashlyticsPlugin = "3.0.8"
@@ -52,6 +55,13 @@ detekt = "2.0.0-alpha.7"
 playReview = "2.0.2"
 
 [libraries]
+firebase-analytics = { module = "com.google.firebase:firebase-analytics", version.ref = "firebaseAnalytics" }
+firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "firebaseBom" }
+firebase-config = { module = "com.google.firebase:firebase-config" }
+firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+firebase-appcheck-playintegrity = { module = "com.google.firebase:firebase-appcheck-playintegrity" }
+firebase-performance = { module = "com.google.firebase:firebase-perf" }
+kotlinx-coroutines-play-services = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-play-services", version.ref = "coroutines" }
 lottie-compose = { module = "com.airbnb.android:lottie-compose", version.ref = "lottie" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics", version.ref = "firebaseCrashlytics" }
 androidx-benchmark-macro-junit4 = { module = "androidx.benchmark:benchmark-macro-junit4", version.ref = "androidxBenchmark" }
@@ -145,6 +155,7 @@ compose-rules-ktlint = { group = "io.nlopez.compose.rules", name = "ktlint", ver
 [plugins]
 google-services = { id = "com.google.gms.google-services", version.ref = "googleServicesPlugin" }
 firebase-crashlytics = { id = "com.google.firebase.crashlytics", version.ref = "crashlyticsPlugin" }
+firebase-performance = { id = "com.google.firebase.firebase-perf", version.ref = "firebasePerformancePlugin" }
 android-test = { id = "com.android.test", version.ref = "agp" }
 androidx-baselineprofile = { id = "androidx.baselineprofile", version.ref = "androidxBenchmark" }
 android-application = { id = "com.android.application", version.ref = "agp" }

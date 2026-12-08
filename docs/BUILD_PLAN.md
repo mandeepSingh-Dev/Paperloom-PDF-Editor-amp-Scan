@@ -19,7 +19,7 @@
 | 2 | **File access strategy moved from Phase 5 to Phase 0** | Rev 1 Phase 1 lists *all PDFs on the phone* through MediaStore. On Android 11+ MediaStore **does not return PDFs created by other apps** (WhatsApp, Gmail, Downloads) unless the app has *All files access* (`MANAGE_EXTERNAL_STORAGE`). That decides how the Files screen, Rename, Delete and Trash work, so it must be settled before Phase 1, not at launch. |
 | 3 | Rev 1 Phase 0 split into **4 phases** (skeleton+CI, architecture contracts, design system, data & PDF core) | Each one is reusable by everything after it, and each one is big enough to deserve its own "Done when" gate. |
 | 4 | **Error-handling framework** is its own step, built before any feature | Rev 1 mentions error codes E01–E10 in Phase 1 but has no shared mechanism. Without one, every screen invents its own `try/catch` and messages. |
-| 5 | **CI, R8 release build, crash reporting, LeakCanary, StrictMode from day one** (rev 1 had them at the end of Phase 5) | PdfBox + R8 breaks in ways you only see in a release build. Finding it in week 10 is expensive; finding it in week 1 is free. |
+| 5 | **CI, R8 release build, LeakCanary and StrictMode from day one** (rev 1 had them at the end of Phase 5) | PdfBox + R8 breaks in ways you only see in a release build. Finding it in week 10 is expensive; finding it in week 1 is free. |
 | 6 | **Golden PDF test corpus** in Phase 2 | WhatsApp-forwarded, government-form, scanned, encrypted, rotated, cropped, corrupt and 300-page PDFs, used by every tool's tests. |
 | 7 | Reader phase split into **Library** and **Viewer** | Rev 1 Phase 1 had 10 screens and 10 steps; too much for one gate. |
 | 8 | Top tools split into **3 smaller phases** (page structure, size & security, create & scan) | Smaller gates, and each group shares code (page structure tools all use the page-operation engine). |
@@ -56,6 +56,8 @@
 | 16 | Page, annotation & convert tools | 13 | 2–3 weeks | v1.2 |
 | 17 | Security & vault | 5 | 1–1.5 weeks | v1.3 |
 | 18 | Extra tools, settings pages & polish | 22 | 3–4 weeks | v1.4 (batches) |
+| 19 | Firebase services | Settings and optional update gate | — | After Phase 18 |
+| 20 | AdMob placements and controls | Home and Result | — | After Phase 19 |
 
 *As built (2026-12-04):* Phases 0–10 (with 4K) are built, build-verified in Android Studio and tested on the owner's
 phone (owner, 2026-12-04: every phase so far, including each "Done when" list). Phase 11 is next. Current step and
@@ -201,7 +203,7 @@ sealed interface AppError {
 4. Messages are plain language and say what the user can do next. Example (E05, storage full): *"Not enough space to save. Free up about 40 MB and try again."* — never *"IOException: ENOSPC"*.
 5. **Where errors appear:** whole-screen failures → `ErrorView`; failed actions on a working screen → snackbar with action; destructive or blocking choices → `AppDialog`. One component each, from `core:ui`.
 6. **Report** prepares app version, device model, Android version, error code and a sanitized stack trace. **Never the file, file name or password.**
-7. Every `AppError` is sent to crash reporting as a **non-fatal with its code only**, so you can see which errors users actually hit.
+7. Usage events may include catalogue error codes when analytics is enabled. Crashlytics setup is tracked in P19.4.
 8. The rev 1 catalogue **E01–E10 is kept** and extended in ranges: E01–E19 file & storage, E20–E39 PDF content, E40–E59 tools, E60–E69 scanner/OCR/ML, E70–E79 billing, E80–E89 security/vault, E90–E99 unknown/internal.
 
 ---
@@ -229,7 +231,7 @@ Write the answers into `docs/decisions/` as short ADRs (Architecture Decision Re
 ### Phase 1 — Project skeleton, build & CI
 
 - **P1.1 Project & modules.** Compose project, all `core:*` modules from 3.1 (empty), `build-logic` convention plugins, version catalog.
-- **P1.2 Dependencies.** Compose BOM + Material 3, Navigation Compose (type-safe routes), Hilt, Coroutines/Flow, Room, DataStore, Coil, WorkManager, PdfBox-Android, ML Kit (document scanner, text recognition), oss-licenses plugin, Timber, LeakCanary (debug), crash reporting.
+- **P1.2 Dependencies.** Compose BOM + Material 3, Navigation Compose (type-safe routes), Hilt, Coroutines/Flow, Room, DataStore, Coil, WorkManager, PdfBox-Android, ML Kit (document scanner, text recognition), oss-licenses plugin, Timber and LeakCanary (debug).
 - **P1.3 Build variants.** `debug` (applicationIdSuffix `.debug`, so it installs next to the store app), `release` (R8 on, PdfBox keep rules). Signing config read from local properties, never committed.
 - **P1.4 Code quality.** ktlint/Spotless + Detekt + Android Lint with a baseline; fail CI on new issues.
 - **P1.5 CI (GitHub Actions).** On every push: lint, unit tests, assemble debug **and release**. Cache Gradle.
@@ -718,8 +720,7 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
   *As built (13D, 2026-12-06, not build-verified):* configurable Play catalog, signed receipt verification, pending state, acknowledgement retry, no-backup Pro cache, foreground reconciliation and restore contract.
 - **P13.5 Paywall, Feature locked, Welcome to Pro.** Gating through the registry's `isPro`; Feature locked sheet → Paywall. *Canvas:* `Paywall`, `FeatureLocked`, `ProWelcome`
   *As built (13E, 2026-12-06, not build-verified):* Home and Settings paywall entries, registry gate, Play pricing and restore, offline legal links and verified Pro welcome.
-- **P13.6 Ads (optional).** AdMob native on Home, interstitial only on Result; **UMP consent form** first; never in viewer or editor; no ads for Pro. *Canvas:* —
-  *As built (13F, 2026-12-06, not build-verified):* UMP-gated Home native placement and one Result exit interstitial per process, with Pro suppression, debug test units and configurable production IDs.
+- Advertising work is tracked in Phase 20.
 
 **Done when:** a licence-tester purchase unlocks Pro, survives reinstall via Restore, and a refund removes it.
 
@@ -733,17 +734,18 @@ Screens (8): Splash, Onboarding page 1, Files access, Settings, About & licenses
   *As built (14C, 2026-12-08, not build-verified):* Added heading semantics, flexible action labels, and a higher-contrast Result foreground. Phone audit pending.
 - **P14.4 Privacy & security review.** No file data in logs/crash reports; FileProvider paths minimal; exported components reviewed; Data safety form matches reality.
   *As built (14D, 2026-12-08, not build-verified):* Hardened backup, incoming PDF intents, and diagnostic logging. Updated privacy copy and prepared a Play Data safety worksheet.
-- **P14.5 Release config.** R8 rules verified on every tool, crash-reporting mapping upload, version code scheme, in-app update prompt (optional).
-  *As built (14E, 2026-12-08, not build-verified):* Added release version inputs, signed store build checks, and opt-in Crashlytics mapping upload. R8 verification pending; update prompt deferred.
-- **P14.6 Store & Play Console.** Name, icon, listing (title ≤ 30, short ≤ 80, full description, 6–8 screenshots, feature graphic), privacy policy URL, content rating, target audience, products with licence testers.
+- **P14.5 Release configuration.** Verify R8 on every tool, maintain the version-code scheme and verify release signing. Check that signing credentials and other secrets stay out of source control and logs. Firebase and advertising integration are tracked in Phases 19 and 20.
+  *As built (14E, 2026-12-08, not build-verified):* Added release version inputs and signed store build checks. R8 verification pending.
+- **P14.6 Store Assets, Legal & Gallery Testing.** **Store Assets:** App Icon, 6-8 store screenshots, Feature Graphic, and tailored store promotional video (inspired by top PDF app trailers). **Legal:** Hosted Privacy Policy URL and Terms & Conditions. **System Validation:** Thorough testing verifying that edited/exported PDFs appear correctly in the system gallery and external file managers (not just inside the app), and validating runtime permissions across legacy Android versions (API 28+).
   *As prepared (14F, 2026-12-08):* Drafted English listing, feature graphic, policy HTML and Console handoff. Publication and release verification pending.
 - **P14.7 Closed testing.** Required for new personal developer accounts before production; check current tester count and duration in Play Console. Fix everything from the pre-launch report.
+  *As prepared (14G, 2026-12-08):* Added the closed-test runbook. Candidate upload, tester opt-ins, and release evidence are pending.
 
 **Done when:** a full day of closed testing has no crash; pre-launch report is clean; crash-free sessions ≥ 99.5 % in beta; **v1.0 live on production**.
 
 ---
 
-## 7. Post-launch updates (15–18)
+## 7. Post-launch updates (15–20)
 
 These keep rev 1's content, now built on the Phase 2–4 foundations. Each step still follows the Step DoD.
 
@@ -775,7 +777,7 @@ Done when: a scanned receipt becomes searchable and selectable in Chrome; dark m
 ### Phase 16 (v1.2) — Page, annotation & convert tools · 13 screens
 
 - P16.1 Annotation list, Stamp picker, Colour picker, Note editor — *Canvas:* `AnnotationList`, `StampPicker`, `ColorPicker`, `NoteEditor`
-  *As built (16A, 2026-12-06, not build-verified):* Annotate adds a page-grouped list, reusable stamps, HSV and hex ink choices, and a page-aware note sheet.
+  *As built (16A, biidisyezy2026-12-06, not build-verified):* Annotate adds a page-grouped list, reusable stamps, HSV and hex ink choices, and a page-aware note sheet.
 - P16.2 Type signature (same signature library) — *Canvas:* `TypeSignature`
   *As built (16B, 2026-12-07, not build-verified):* Live name previews, four styles and three inks save to the existing signature library.
 - P16.3 Insert pages (blank, from PDF, from images, scan) — uses `PageOps` — *Canvas:* `InsertPages`
@@ -824,10 +826,35 @@ Done when: every canvas screen is built or deliberately dropped; Hindi ships; cr
 
 ---
 
+### Phase 19 — Firebase
+
+- **P19.1 Analytics.** Use a typed event catalog and a Settings opt-in. Track opens by launcher, external VIEW and SEND, viewer requests, feature taps and tool execution results, including OCR and PDF transformations. Extend coverage to editor save outcomes, purchases, paywall and screen errors at their actual completion boundaries. Use fixed feature IDs, bounded buckets and catalogue error codes. Collect no document attributes, filenames, paths, URIs, text, credentials or free-form user values.
+  *As built (19A, 2026-12-08, not build-verified):* Added opt-in collection and wired launch, VIEW/SEND, viewer requests, feature selection and background tool outcomes. Direct editor save and commerce event coverage remains open.
+- **P19.2 Remote Config.** Define independent Home banner, Result banner and Result interstitial flags. Ship local defaults, validate fetched settings and retain last-known valid values offline. Add optional update prompts with distinct minimum/recommended version codes and a store route. Keep the force-update gate off unless explicitly enabled with valid minimum version and allow ordinary access when no enforceable configuration is available.
+  *As built (19B, 2026-12-08, not build-verified):* Validated release flags, an animated required/optional dialog and active-placement switches.
+  *Update parameter follow-up:* Matched the six owner-provided update keys and added persisted optional-prompt cadence.
+- **P19.3 Cloud Messaging.** Implement a FirebaseMessagingService, a dedicated channel, notification permission and topic subscription. Use topic messages with a notification payload so Android can display them in the background, and post the corresponding notification from the service when foregrounded. Verify foreground, background and a normally closed app with notification permission enabled. Explain the OS restrictions on force-stopped apps and permission denial. Use fixed public topics and no private document data.
+  *As built (19B, 2026-12-08, not build-verified):* Added opt-in topic subscription, the updates channel and foreground notification delivery.
+- **P19.4 Crashlytics.** Add or verify the dependency only. Existing opt-in release wiring and R8 mapping upload were added in 14E. Keep crash reporting separate from usage analytics. Add no custom crash reporting or user data.
+  *19B review:* Existing opt-in dependency and mapping configuration satisfy the requested code scope. No new hooks.
+- **P19.5 App Check.** Set up Play Integrity in the Firebase console, install the release provider and use debug providers only for dedicated development builds if needed. Verify a Play-installed build before enabling enforcement on supported services. Keep debug tokens out of the repo and logs.
+  *As built (19B, 2026-12-08, not build-verified):* Installs Play Integrity on configured release builds.
+- **P19.6 Performance Monitoring.** Add the SDK and Gradle instrumentation. Verify startup and bounded custom traces only where useful, without document data. Review the shipped SDK behavior in Play Data safety.
+  *As built (19B, 2026-12-08, not build-verified):* Added the Performance SDK and plugin for configured releases.
+
+### Phase 20 — AdMob
+
+- **P20.1 Configuration.** Register and verify Home and Result banner ad units and the Result interstitial, with Google sample units in test builds and production IDs supplied through build configuration. Use Phase 19 Remote Config toggles, UMP consent and entitlement as gates; no ad request or placeholder when Pro or consent disallows ads.
+  *As built (20A, 2026-12-08, not build-verified):* Added independent production banner IDs and Google sample banner IDs.
+- **P20.2 Dismissible banners.** Use a standard banner wrapped by an accessible Compose close control placed outside the ad creative and away from tappable ad contents. Place the Home banner above bottom navigation or in the feed, and the Result banner above the Open / Share / Done action area on successful results. Closing a placement hides it for the rest of that app process session, including when navigating away and back. Dispose the banner view when hidden.
+  *As built (20A, 2026-12-08, not build-verified):* Added the Home placement. Result placement remains open.
+- **P20.3 Interstitial and placement verification.** Keep any enabled interstitial tied to explicit Result exit and verify its frequency cap. Verify that Viewer and Editor have no ads, Pro immediately hides all placements, close does not register an ad click, denial or no fill leaves a usable layout, and disabling each Remote Config flag prevents that placement.
+  *Existing implementation (13F):* UMP-gated Home native placement and one Result exit interstitial per process, with Pro suppression, debug test units and configurable production IDs. Phase 20 changes the Home and Result placement behavior.
+
 ## 8. Quality bars (checked at every phase gate)
 
 | Area | Bar |
-|------|-----|
+|------|-----|yhi
 | Crashes | 0 known crashes on the golden corpus; ≥ 99.5 % crash-free in beta |
 | Errors | Every failure shows a catalogue message with a next action; no raw exception text |
 | Performance | Cold start < 1.5 s; first page < 1 s; smooth scroll on a mid-range phone |

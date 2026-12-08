@@ -4,9 +4,29 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-08, session 20A, Codex):** Added Phase 20 banner-unit configuration and the dismissible
+  Home banner. Build and AdMob checks are pending. Next: Result banner using the shared component.
+
+- **Latest (2026-12-08, P19.2 follow-up, Codex):** Matched the owner-provided Remote Config update keys.
+  The required threshold, optional launch cadence, message, latest version label and Play URL are wired.
+  Resource and configured-release verification are pending.
+  → ✅ Build passed and works on the phone 2026-12-08 (owner). Firebase delivery and telemetry evidence remains open.
+
+- **Latest (2026-12-08, session 19B, Codex):** P19.2–P19.6 implementation written. Gradle sync and
+  configured Firebase/Play device checks are pending. Existing Crashlytics dependency wiring reviewed.
+
+- **Latest (2026-12-08, session 19A, Codex):** Phase 19 started with P19.1 Analytics. Gradle sync and
+  a configured release DebugView check are pending. Phases 19 and 20 are now in the build plan.
+
+- **Latest (2026-12-08, session 14G, Codex):** P14.7 closed-test preparation recorded in
+  `docs/play-store/closed-testing.md`. Awaiting the signed candidate, public policy URL and Play track evidence.
+  Review the expanded P14.5/P14.6 scope before finalizing the candidate.
+
 - **Latest (2026-12-08, session 14F, Codex):** Resumed Phase 14 at P14.6. Prepared Play listing copy,
   graphics, six phone screenshots and the policy HTML. Console setup and policy publication remain open.
   P14.5 release-specific R8 and mapping verification remain pending.
+  → ✅ P14.6 build passed and works on the phone 2026-12-08 (owner); committed as `b868aa6`.
+  Play Console, hosted legal content, and expanded P14.6 requirements still need verification.
 
 - **Latest (2026-12-08, icon refresh, Codex):** Replaced the splash and adaptive launcher mark with the new SVG.
   The splash plays the SVG's five-second intro once. Build and phone checks are pending. Phase 14 remains paused.
@@ -448,6 +468,29 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   on the phone 2026-12-08 (owner).
 - 14E (Codex): P14.5 Release config — written 2026-12-08, not build-verified.
 
+- 19A (Codex): P19.1 Analytics foundation — written 2026-12-08, not build-verified.
+
+## Phase 19 checklist
+- [ ] P19.1 Analytics foundation and event coverage
+  (Codex, 19A) — app and tool instrumentation written. DebugView and direct editor save coverage remain open.
+- [ ] P19.2 Remote Config
+  (Codex, 19B) — animated dialog and remote flags written. Configured device checks pending.
+- [ ] P19.3 Cloud Messaging
+  (Codex, 19B) — topic, permission, subscription and service written. Device delivery pending.
+- [ ] P19.4 Crashlytics dependency
+  (Codex, 19B) — existing dependency and opt-in configuration reviewed.
+- [ ] P19.5 App Check
+  (Codex, 19B) — Play Integrity provider written. Console registration and Play install verification pending.
+- [ ] P19.6 Performance Monitoring
+  (Codex, 19B) — SDK and plugin wired. Release build and telemetry verification pending.
+
+## Phase 20 checklist
+- [ ] P20.1 AdMob configuration
+  (Codex, 20A) — independent placement IDs and sample banner IDs written. AdMob device verification pending.
+- [ ] P20.2 Dismissible Home and Result banners
+  (Codex, 20A) — Home banner written. Result banner and device checks remain open.
+- [ ] P20.3 Interstitial and placement verification
+
 ## Phase 18 checklist
 - [x] Batch A Translate, Text to PDF and Clean up
   (Codex, 18A) — written 2026-12-07, not build-verified. Gradle sync and phone checks owed.
@@ -550,6 +593,7 @@ Resume at P14.1 when the owner returns to release hardening.
   (Codex, 14F) — listing, graphic, screenshot preview set, policy and Console handoff prepared.
   Shipping-build and Play Console verification remain open.
 - [ ] P14.7 Closed testing
+  (Codex, 14G) — setup, tester matrix, and acceptance criteria documented. Closed track status remains unverified.
 - [ ] Phase 14 release acceptance
 
 ## Phase 13 checklist
@@ -713,8 +757,63 @@ Resume at P14.1 when the owner returns to release hardening.
 
 ## Log
 
+### 2026-12-08 — P20.1 and Home banner (session 20A, Codex)
+- **Status** Written. Owner build and AdMob test-device checks pending.
+- **What changed** Added separate Home and Result banner IDs and per-unit release eligibility. Home's fixed
+  adaptive banner sits above navigation with a separate close control. UMP and verified Free ownership
+  gate requests. It hides without a placeholder on no fill, and dismissal lasts for the app process.
+  Existing Home native support remains available when its banner is off.
+- **Next** Use the shared banner component on a successful Result. Then verify every placement.
+- **Commit message** P20.1: Configure banner IDs and add dismissible Home ads (session 20A, Codex)
+
+
+### 2026-12-08 — P19.2 Remote Config parameter follow-up (Codex)
+- **Status** Written. Configured release and phone checks pending. No Gradle sync needed.
+- **What changed** Switched the update dialog to the six supplied keys while preserving its animation,
+  required and optional flows, and advertising flags. Optional prompts count fresh launches without
+  counting rotation or warm resumes. The Play link validates the Paperloom package.
+- **Phone test** Test an optional update every five fresh launches, then test a required update on an eligible
+  Play track. Verify the custom message, latest version label, and Paperloom store link.
+- **Commit message** P19.2: Match Paperloom update Remote Config parameters
+
+
+### 2026-12-08 — P19.2–P19.6 Firebase services (session 19B, Codex)
+- **Status** Written. Gradle sync, configured release build and Firebase console checks are pending.
+- **What changed** Remote Config validates update and ads switches and drives an animated update dialog.
+  Added an optional Paperloom updates subscription and foreground notification service. Firebase handles
+  notification payloads in the background. Play Integrity App Check and Performance are wired for
+  configured releases. Existing Crashlytics dependency and mapping integration are unchanged.
+- **Phone test** Check optional and required update cases, Home native/Result interstitial flags, FCM
+  notification payloads to paperloom_updates with the app open and backgrounded, opt-out, App Check
+  metrics on a Play install, and Performance traces. See docs/firebase-setup.md.
+- **Follow-ups** Firebase Console provisioning and runtime verification. Phase 20 still implements banner placements.
+- **Commit message** Phase 19: Add release updates and Firebase services (session 19B, Codex)
+
+
+### 2026-12-08 — P19.1 Analytics foundation (session 19A, Codex)
+- **Status** Written, awaiting Gradle sync, build and configured-device verification.
+- **What changed** Moved Firebase and AdMob roadmap work to Phases 19 and 20. Added a typed Analytics contract,
+  Firebase adapter and opt-in Settings preference. Wired launcher, incoming VIEW/SEND, local PDF opening, tool
+  selection and worker outcomes including OCR. Events carry only fixed IDs and error codes.
+- **Follow-ups** Verify DebugView with an Analytics-configured release. Direct editor-save events, paywall,
+  purchase, and broader event coverage remain open. Then continue P19.2 Remote Config.
+- **Commit message** P19.1: Start Firebase Analytics with opt-in usage events (session 19A, Codex)
+
+
+### 2026-12-08 — P14.7 Closed testing preparation (session 14G, Codex)
+- **Status** Test handoff prepared. No app code changes. No closed-test result or release AAB verified.
+- **What changed** Added the closed-test runbook with the Play requirements, tester scenarios, release evidence
+  and the project's 99.5% crash-free beta target. The working copy contains owner edits expanding P14.5 and P14.6;
+  the runbook calls for confirming this scope against the signed candidate.
+- **Follow-ups** Verify final release configuration and public policy URL, upload the signed candidate,
+  enroll authorized testers, and review the pre-launch report.
+- **Commit message** P14.7: Prepare Paperloom closed testing (session 14G, Codex)
+
+
 ### 2026-12-08 — P14.6 Store & Play Console (session 14F, Codex)
 - **Status** Play listing drafts, feature graphic and privacy policy HTML prepared. No Kotlin changes.
+- **Update 2026-12-08** Owner confirmed the build passed and the app works on the phone (b868aa6).
+  Console setup, the public policy URL and the expanded P14.6 scope remain open.
 - **What was built** English listing, 1024 × 500 feature graphic, public policy HTML and Console handoff.
   Reused the existing 512 × 512 Play icon and Hindi listing.
 - **Screenshot verification** Six synthetic-document screens captured on an isolated emulator from the owner's

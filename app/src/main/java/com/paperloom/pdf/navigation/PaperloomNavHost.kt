@@ -59,11 +59,15 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.toRoute
+import com.paperloom.pdf.BuildConfig
 import com.paperloom.pdf.R
 import com.paperloom.pdf.about.AboutScreen
 import com.paperloom.pdf.ads.AdConsent
 import com.paperloom.pdf.ads.HomeNativeAd
 import com.paperloom.pdf.ads.ResultInterstitial
+import com.paperloom.pdf.core.analytics.OpenSource
+import com.paperloom.pdf.core.analytics.UsageAnalytics
+import com.paperloom.pdf.core.analytics.UsageEvent
 import com.paperloom.pdf.applock.AppLockSettingsRoute
 import com.paperloom.pdf.applock.AppLockSettingsScreen
 import com.paperloom.pdf.batch.CleanPdfRoute
@@ -180,6 +184,9 @@ import kotlinx.coroutines.flow.StateFlow
  * @param onPurchase launches Play checkout from the paywall.
  * @param adConsent gates ads and exposes privacy options.
  * @param resultInterstitial shows an ad only during an explicit Result exit.
+ * @param usageAnalytics records tool entry points and PDF-open requests.
+ * @param homeNativeAdEnabled Remote Config's Home native-placement switch.
+ * @param resultInterstitialEnabled Remote Config's Result interstitial switch.
  * @param contentPadding the Scaffold's insets + bottom-bar padding, for the tab screens.
  * @param modifier applied to the NavHost.
  */
@@ -191,13 +198,19 @@ fun PaperloomNavHost(
     onPurchase: suspend (ProOffer) -> AppResult<Unit>,
     adConsent: AdConsent,
     resultInterstitial: ResultInterstitial,
+    usageAnalytics: UsageAnalytics,
+    homeNativeAdEnabled: Boolean = true,
+    resultInterstitialEnabled: Boolean = true,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = { navController.popBackStack() },
     allowWhatsNew: Boolean = true
 ) {
     val motion = PaperloomTheme.motion
     val padded = Modifier.padding(contentPadding)
-    val openPdf: (PdfDocumentRef) -> Unit = { ref -> navController.navigateToViewer(ref) }
+    val openPdf: (PdfDocumentRef) -> Unit = { ref ->
+        usageAnalytics.record(UsageEvent.PdfOpenRequested(OpenSource.Library))
+        navController.navigateToViewer(ref)
+    }
     val ownership by entitlement.collectAsStateWithLifecycle()
     val adStatus by adConsent.status.collectAsStateWithLifecycle()
     val activeEntry by navController.currentBackStackEntryAsState()
@@ -209,15 +222,17 @@ fun PaperloomNavHost(
     val onToolInfo: (ToolId) -> Unit = { toolInfoKey = it.key }
     val activity = LocalActivity.current
     var privacyError by rememberSaveable { mutableStateOf(false) }
-    LaunchedEffect(onResult, adStatus.ready, ownership.isPro) {
+    LaunchedEffect(onResult, adStatus.ready, ownership.isPro, resultInterstitialEnabled) {
         when {
-            !adStatus.ready || ownership.isPro -> resultInterstitial.invalidate()
+            !adStatus.ready || ownership.isPro || !resultInterstitialEnabled -> resultInterstitial.invalidate()
             onResult -> resultInterstitial.prepare()
         }
     }
     val exitResult: (() -> Unit) -> Unit = { exit ->
         val entry = navController.currentBackStackEntry
-        if (activity != null && entry?.destination?.hasRoute(ToolResultRoute::class) == true) {
+        if (resultInterstitialEnabled && activity != null &&
+            entry?.destination?.hasRoute(ToolResultRoute::class) == true
+        ) {
             resultInterstitial.exit(activity) {
                 if (navController.currentBackStackEntry == entry) exit()
             }
@@ -233,6 +248,7 @@ fun PaperloomNavHost(
         !needsSheet
     }
     val access: (ProToolRequest) -> Unit = { request ->
+        usageAnalytics.record(UsageEvent.ToolTapped(request.tool))
         if (canOpen(request)) navController.resumeTool(request)
     }
     val start: ToolStart = { tool, files, options ->
@@ -263,7 +279,9 @@ fun PaperloomNavHost(
                 onUpgrade = { navController.openProPaywall() },
                 onOpenSearch = { navController.navigateToGlobalSearch() },
                 nativeAd = {
-                    if (activity != null && activeEntry?.destination?.hasRoute(HomeRoute::class) == true) {
+                    if (homeNativeAdEnabled && BuildConfig.HOME_NATIVE_AD_ID.isNotBlank() && activity != null &&
+                        activeEntry?.destination?.hasRoute(HomeRoute::class) == true
+                    ) {
                         HomeNativeAd(
                             activity = activity,
                             consent = adConsent,
@@ -365,8 +383,14 @@ fun PaperloomNavHost(
         viewerScreen(
             motion = motion,
             onBack = onBack,
-            onAnnotate = { ref, passwordId -> navController.navigateToAnnotate(ref, passwordId) },
-            onSign = { ref, passwordId -> navController.navigateToSign(ref, passwordId) },
+            onAnnotate = { ref, passwordId ->
+                usageAnalytics.record(UsageEvent.ToolTapped(ToolId.Annotate))
+                navController.navigateToAnnotate(ref, passwordId)
+            },
+            onSign = { ref, passwordId ->
+                usageAnalytics.record(UsageEvent.ToolTapped(ToolId.FillSign))
+                navController.navigateToSign(ref, passwordId)
+            },
             onOcr = { ref -> access(ProToolRequest(ToolId.Ocr, listOf(ref), ProToolEntry.Configure)) },
             onTranslateSelection = { id -> navController.navigate(TranslatePdfRoute(draftId = id)) },
             onHighlightSelection = { ref, effect ->

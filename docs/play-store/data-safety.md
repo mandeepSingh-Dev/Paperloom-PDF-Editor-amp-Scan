@@ -1,5 +1,13 @@
 # Paperloom Data safety worksheet
 
+**P19.2–P19.6 update.** Configured builds add Remote Config, optional Cloud Messaging, Play Integrity App Check,
+and Performance Monitoring. Verify SDK-specific diagnostics, installation identifiers, opt-in notification behavior,
+and network measurements in the shipping build before submitting declarations.
+
+**P19.1 update.** A configured release can collect opt-in Firebase Analytics app and tool interactions.
+Advertising ID collection and automatic screen reports are disabled. Review Firebase's disclosure for
+installation identifiers and any other SDK data before submitting the form.
+
 Use this worksheet with the actual release bundle before submitting the Play Console form. Check the shipped
 dependency graph, the merged release manifest, SDK settings and each build Track carrying this package.
 

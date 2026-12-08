@@ -52,3 +52,7 @@ Repository implementations for files and persistence: MediaStore / All files acc
 ## Phase 18 Batch E
 
 DataStore persists Home pins, the acknowledged release version and the Play review attempt flag. Room counts successful tool runs using the existing schema.
+
+- **P19.1 (2026-12-08, not build-verified):** Persists Share usage data in the existing settings DataStore.
+
+- **Phase 19B (2026-12-08, not build-verified):** The existing DataStore persists opt-in Paperloom updates.

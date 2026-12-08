@@ -30,12 +30,18 @@ import com.paperloom.pdf.ads.AdConsent
 import com.paperloom.pdf.ads.ResultInterstitial
 import com.paperloom.pdf.applock.AppLockHost
 import com.paperloom.pdf.applock.AppLockViewModel
+import com.paperloom.pdf.core.analytics.OpenSource
+import com.paperloom.pdf.core.analytics.UsageAnalytics
+import com.paperloom.pdf.core.analytics.UsageEvent
 import com.paperloom.pdf.core.billing.PlayPurchaseLauncher
 import com.paperloom.pdf.core.domain.billing.EntitlementRepository
 import com.paperloom.pdf.core.domain.settings.SettingsRepository
 import com.paperloom.pdf.core.model.settings.ThemeMode
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.firstrun.FirstRunHost
+import com.paperloom.pdf.firebase.AppUpdateDialog
+import com.paperloom.pdf.firebase.PaperloomRemoteConfig
+import com.paperloom.pdf.firebase.TopicUpdates
 import com.paperloom.pdf.firstrun.StartupSplash
 import com.paperloom.pdf.intent.ExternalOpenParser
 import com.paperloom.pdf.intent.ExternalOpenViewModel
@@ -51,6 +57,18 @@ class MainActivity : ComponentActivity() {
     /** Preferences driving the app-wide appearance. */
     @Inject
     lateinit var settings: SettingsRepository
+
+    /** Receives fixed app and tool events when usage sharing is enabled. */
+    @Inject
+    lateinit var usageAnalytics: UsageAnalytics
+
+    /** Activated Firebase release configuration. */
+    @Inject
+    internal lateinit var remoteConfig: PaperloomRemoteConfig
+
+    /** Optional Paperloom updates topic. */
+    @Inject
+    internal lateinit var topicUpdates: TopicUpdates
 
     /** Rechecks Play ownership when the activity comes to the foreground. */
     @Inject
@@ -93,13 +111,14 @@ class MainActivity : ComponentActivity() {
         }
 
         if (savedInstanceState == null) {
-            ExternalOpenParser.parse(intent)?.let { ref ->
-                externalOpenViewModel.handleExternalOpen(ref)
-            }
+            remoteConfig.recordAppOpen()
+            handleOpenIntent(intent, isLaunch = true)
         }
 
         setContent {
             val preferences by settings.settings.collectAsStateWithLifecycle(initialValue = null)
+            val releaseConfig by remoteConfig.state.collectAsStateWithLifecycle()
+            val appOpenCount by remoteConfig.appOpenCount.collectAsStateWithLifecycle()
             val darkTheme = when (preferences?.themeMode) {
                 null, ThemeMode.SYSTEM -> isSystemInDarkTheme()
                 ThemeMode.LIGHT -> false
@@ -115,11 +134,16 @@ class MainActivity : ComponentActivity() {
                                 onPurchase = { offer -> purchaseLauncher.launch(this, offer) },
                                 adConsent = adConsent,
                                 resultInterstitial = resultInterstitial,
+                                usageAnalytics = usageAnalytics,
+                                homeNativeAdEnabled = releaseConfig.homeNative,
+                                homeBannerEnabled = releaseConfig.homeBanner,
+                                resultInterstitialEnabled = releaseConfig.resultInterstitial,
                                 externalOpenViewModel = externalOpenViewModel,
                                 onFinishActivity = { finish() }
                             )
                         }
                     }
+                    AppUpdateDialog(config = releaseConfig, openCount = appOpenCount, onExit = { finish() })
                 } else {
                     // The pre-draw lock check can draw this surface because it contains only branding.
                     SideEffect { lockGateComposed = true }
@@ -154,12 +178,26 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         lifecycleScope.launch { entitlements.refresh() }
+        remoteConfig.refresh()
+        topicUpdates.refresh()
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        ExternalOpenParser.parse(intent)?.let { ref ->
+        handleOpenIntent(intent, isLaunch = false)
+    }
+
+    private fun handleOpenIntent(intent: Intent, isLaunch: Boolean) {
+        val ref = ExternalOpenParser.parse(intent)
+        val source = when {
+            ref == null -> OpenSource.Launcher
+            intent.action == Intent.ACTION_SEND -> OpenSource.ShareIntent
+            else -> OpenSource.ViewIntent
+        }
+        if (isLaunch) usageAnalytics.record(UsageEvent.AppOpened(source))
+        if (ref != null) {
+            usageAnalytics.record(UsageEvent.PdfOpenRequested(source))
             externalOpenViewModel.handleExternalOpen(ref)
         }
     }

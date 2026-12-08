@@ -30,9 +30,18 @@ plugins {
 
 /** Enables Crashlytics and R8 mapping upload for a dedicated release build. */
 val crashlyticsEnabled = providers.gradleProperty("paperloomCrashlytics").orElse("false").get().toBooleanStrict()
-if (crashlyticsEnabled) {
+/** Enables the Firebase config and the usage sharing switch on release builds. */
+val analyticsEnabled = providers.gradleProperty("paperloomFirebaseAnalytics").orElse("false").get().toBooleanStrict()
+/** Enables Remote Config, topic updates, Play Integrity and performance on the configured release. */
+val firebaseServicesEnabled = providers.gradleProperty("paperloomFirebaseServices").orElse("false").get().toBooleanStrict()
+if (crashlyticsEnabled || analyticsEnabled || firebaseServicesEnabled) {
     pluginManager.apply(libs.plugins.google.services.get().pluginId)
+}
+if (crashlyticsEnabled) {
     pluginManager.apply(libs.plugins.firebase.crashlytics.get().pluginId)
+}
+if (firebaseServicesEnabled) {
+    pluginManager.apply(libs.plugins.firebase.performance.get().pluginId)
 }
 
 /** Store build mode requires real signing and an explicit version code. */
@@ -93,13 +102,19 @@ val sampleAdMobAppId = "ca-app-pub-3940256099942544~3347511713"
 val adMobAppId = providers.gradleProperty("paperloomAdMobAppId").orElse("").get().trim()
 val nativeAdId = providers.gradleProperty("paperloomAdMobNativeId").orElse("").get().trim()
 val resultAdId = providers.gradleProperty("paperloomAdMobResultId").orElse("").get().trim()
+val homeBannerAdId = providers.gradleProperty("paperloomAdMobHomeBannerId").orElse("").get().trim()
+val resultBannerAdId = providers.gradleProperty("paperloomAdMobResultBannerId").orElse("").get().trim()
+val adUnitIds = listOf(nativeAdId, resultAdId, homeBannerAdId, resultBannerAdId)
+val sampleAdMobPublisher = "ca-app-pub-3940256099942544"
+fun String.productionId(): String = takeUnless { it.startsWith(sampleAdMobPublisher) }.orEmpty()
 val testAdsEnabled = providers.gradleProperty("paperloomAdMobTestAds").orElse("true").get().toBooleanStrict()
-val productionAdIds = listOf(adMobAppId, nativeAdId, resultAdId)
+val productionAdIds = listOf(adMobAppId) + adUnitIds
 val validAdId = Regex("ca-app-pub-[0-9]{16}[~/][0-9]{10}")
 require(productionAdIds.all { it.isEmpty() || validAdId.matches(it) }) { "Invalid Paperloom AdMob ID." }
 require(adMobAppId.isEmpty() || '~' in adMobAppId) { "AdMob application ID must contain ~." }
-require(listOf(nativeAdId, resultAdId).all { it.isEmpty() || '/' in it }) { "AdMob unit IDs must contain /." }
-val productionAdsEnabled = productionAdIds.all { it.isNotEmpty() && !it.startsWith("ca-app-pub-3940256099942544") }
+require(adUnitIds.all { it.isEmpty() || '/' in it }) { "AdMob unit IDs must contain /." }
+val productionAdsEnabled = adMobAppId.productionId().isNotEmpty() &&
+    adUnitIds.any { it.productionId().isNotEmpty() }
 
 android {
     namespace = "com.paperloom.pdf"
@@ -110,6 +125,10 @@ android {
         versionCode = releaseVersionCode
         versionName = releaseVersionName
         manifestPlaceholders["crashlyticsCollectionEnabled"] = "false"
+        buildConfigField("boolean", "ANALYTICS_ENABLED", "false")
+        manifestPlaceholders["analyticsCollectionDeactivated"] = "true"
+        buildConfigField("boolean", "FIREBASE_SERVICES_ENABLED", "false")
+        manifestPlaceholders["performanceCollectionDeactivated"] = "true"
         manifestPlaceholders["adMobAppId"] = adMobAppId.ifEmpty { sampleAdMobAppId }
         playCatalog.forEach { (field, configuration) ->
             val (propertyName, defaultValue) = configuration
@@ -144,12 +163,20 @@ android {
             buildConfigField("boolean", "ADS_ENABLED", testAdsEnabled.toString())
             buildConfigField("String", "HOME_NATIVE_AD_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
             buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
+            buildConfigField("String", "HOME_BANNER_AD_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "RESULT_BANNER_AD_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
         }
         release {
             manifestPlaceholders["crashlyticsCollectionEnabled"] = crashlyticsEnabled.toString()
+            buildConfigField("boolean", "ANALYTICS_ENABLED", analyticsEnabled.toString())
+            manifestPlaceholders["analyticsCollectionDeactivated"] = (!analyticsEnabled).toString()
+            buildConfigField("boolean", "FIREBASE_SERVICES_ENABLED", firebaseServicesEnabled.toString())
+            manifestPlaceholders["performanceCollectionDeactivated"] = (!firebaseServicesEnabled).toString()
             buildConfigField("boolean", "ADS_ENABLED", productionAdsEnabled.toString())
-            buildConfigField("String", "HOME_NATIVE_AD_ID", "\"$nativeAdId\"")
-            buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"$resultAdId\"")
+            buildConfigField("String", "HOME_NATIVE_AD_ID", "\"${nativeAdId.productionId()}\"")
+            buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"${resultAdId.productionId()}\"")
+            buildConfigField("String", "HOME_BANNER_AD_ID", "\"${homeBannerAdId.productionId()}\"")
+            buildConfigField("String", "RESULT_BANNER_AD_ID", "\"${resultBannerAdId.productionId()}\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")
@@ -185,6 +212,13 @@ dependencies {
     implementation(projects.core.work)
     implementation(projects.core.billing)
     implementation(projects.core.analytics)
+    implementation(libs.firebase.analytics)
+    implementation(platform(libs.firebase.bom))
+    implementation(libs.firebase.config)
+    implementation(libs.firebase.messaging)
+    implementation(libs.firebase.appcheck.playintegrity)
+    implementation(libs.firebase.performance)
+    implementation(libs.kotlinx.coroutines.play.services)
     // Feature modules (each a NavHost destination).
     implementation(projects.feature.files)
     implementation(projects.feature.home)

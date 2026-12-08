@@ -9,12 +9,15 @@ package com.paperloom.pdf.core.work
 
 import android.app.ActivityManager
 import androidx.work.ForegroundInfo
+import com.paperloom.pdf.core.analytics.UsageAnalytics
+import com.paperloom.pdf.core.analytics.UsageEvent
 import com.paperloom.pdf.core.common.error.AppError
 import com.paperloom.pdf.core.common.logging.Logger
 import com.paperloom.pdf.core.common.time.TimeSource
 import com.paperloom.pdf.core.domain.library.ToolHistoryRepository
 import com.paperloom.pdf.core.model.library.ToolUsage
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.model.tool.ToolOptions
 import com.paperloom.pdf.core.model.tool.ToolProgress
 import java.util.UUID
 import javax.inject.Inject
@@ -26,8 +29,24 @@ class ToolJobReporter @Inject constructor(
     private val notifications: ToolNotifications,
     private val history: ToolHistoryRepository,
     private val time: TimeSource,
-    private val logger: Logger
+    private val logger: Logger,
+    private val analytics: UsageAnalytics
 ) {
+
+    /**
+     * Records worker start. [options] identifies optional OCR for scan and grayscale jobs.
+     *
+     * @param tool the fixed tool ID used for the job.
+     */
+    fun started(tool: ToolId, options: ToolOptions) {
+        analytics.record(UsageEvent.ToolStarted(tool))
+        val usesOcr = when (options) {
+            is ToolOptions.Scan -> options.ocrScript != null
+            is ToolOptions.Grayscale -> options.script != null
+            else -> tool == ToolId.Ocr
+        }
+        if (usesOcr) analytics.record(UsageEvent.OcrStarted(tool))
+    }
 
     /** The foreground notification for job [workId] (see `ToolNotifications.progressInfo`). */
     fun foregroundInfo(workId: UUID, tool: ToolId, progress: ToolProgress?): ForegroundInfo =
@@ -45,6 +64,7 @@ class ToolJobReporter @Inject constructor(
      * @param error the failure, or null on success.
      */
     suspend fun finished(workId: UUID, tool: ToolId, error: AppError?) {
+        analytics.record(UsageEvent.ToolFinished(tool, error?.code))
         history.record(ToolUsage(tool.key, time.nowMillis(), succeeded = error == null, errorCode = error?.code?.id))
         if (!isAppOnScreen()) notifications.showFinished(workId, tool, succeeded = error == null)
         logger.i(TAG) { "${tool.key} finished: ${error?.code?.id ?: "ok"}" }

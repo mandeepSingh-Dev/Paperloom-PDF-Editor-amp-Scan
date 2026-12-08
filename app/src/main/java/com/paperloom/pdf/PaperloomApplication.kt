@@ -32,6 +32,7 @@ import com.paperloom.pdf.core.pdf.cache.BitmapMemoryCache
 import com.paperloom.pdf.core.pdf.render.PageRenderer
 import com.paperloom.pdf.core.pdf.render.RenderSessionCache
 import com.paperloom.pdf.di.ApplicationScope
+import com.paperloom.pdf.firebase.PaperloomFirebase
 import com.paperloom.pdf.logging.ReleaseTree
 import com.paperloom.pdf.thumbnail.PdfPageFetcher
 import com.paperloom.pdf.thumbnail.PdfPageKeyer
@@ -75,6 +76,10 @@ class PaperloomApplication :
     @ApplicationScope
     lateinit var applicationScope: CoroutineScope
 
+    /** Starts Firebase services when enabled for this release. */
+    @Inject
+    internal lateinit var paperloomFirebase: PaperloomFirebase
+
     override fun onCreate() {
         super.onCreate()
         // Logging first, so anything that fails later in startup can be logged.
@@ -82,6 +87,7 @@ class PaperloomApplication :
         if (BuildConfig.DEBUG) enableStrictMode()
         // Before any PdfBox use (ADR-004). Cheap: assets load lazily.
         PdfEngine.initialize(this)
+        paperloomFirebase.start()
         // Disk work off the main thread: delete temp folders left by a killed process, and purge
         // caches if storage is low. Nothing waits for it.
         applicationScope.launch {

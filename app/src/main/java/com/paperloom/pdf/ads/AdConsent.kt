@@ -47,6 +47,7 @@ class AdConsent @Inject constructor(
 ) {
     private val consent by lazy { UserMessagingPlatform.getConsentInformation(context) }
     private val state = MutableStateFlow(AdConsentState())
+    private val dismissed = MutableStateFlow<Set<BannerPlacement>>(emptySet())
     private var verifiedFree = false
     private var requesting = false
     private var consentChecked = false
@@ -55,6 +56,14 @@ class AdConsent @Inject constructor(
 
     /** Observable readiness and privacy options visibility. */
     val status = state.asStateFlow()
+
+    /** Banner placements dismissed for the current app process. */
+    internal val dismissedBanners = dismissed.asStateFlow()
+
+    /** Suppresses [placement] until the app process restarts. */
+    internal fun dismissBanner(placement: BannerPlacement) {
+        dismissed.value += placement
+    }
 
     /** Whether a slot can load or display an ad right now. */
     val canServeAds: Boolean

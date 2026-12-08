@@ -81,6 +81,7 @@ class ToolWorker @AssistedInject constructor(
             processor == null || options == null -> AppResult.Failure(AppError.ToolFailed())
             else -> {
                 goForeground(tool, null)
+                reporter.started(tool, options)
                 outputs.deleteExpired()
                 run(tool, processor, options)
             }

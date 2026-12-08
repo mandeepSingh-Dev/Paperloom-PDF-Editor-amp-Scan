@@ -17,6 +17,7 @@ plugins {
 
 dependencies {
     implementation(projects.core.domain)
+    implementation(projects.core.analytics)
     // Tool names (`ToolId.labelRes`) and step texts for notifications, shared with the screens.
     implementation(projects.core.ui)
     implementation(libs.androidx.core.ktx)

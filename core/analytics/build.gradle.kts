@@ -15,5 +15,6 @@ plugins {
 
 dependencies {
     implementation(projects.core.common)
+    api(projects.core.model)
     // Crash reporting SDK is added once the Firebase project exists (needs google-services.json).
 }

@@ -21,3 +21,11 @@ A small, fixed event list behind an `Analytics` interface in `core:analytics` (n
 - Adding an event means updating this table first.
 - Buckets instead of exact numbers to avoid fingerprinting.
 - Respect a "Share usage data" switch in Settings (default on for analytics, crash reporting governed separately).
+
+## Phase 19 update · 2026-12-08
+
+Usage sharing starts off on every install, including builds configured for Firebase. The implemented events use
+`app_open` and `pdf_open_requested` with a fixed source, and `tool_tapped`, `tool_started`, `tool_succeeded`
+and `tool_failed` with an enum-backed tool ID and an error code on failure. `ocr_started` includes the tool ID
+for standalone OCR and OCR requested as part of Scan or Grayscale. A PDF-open request is not a verified render.
+The remaining original events and direct editor-save outcomes require separate instrumentation.
