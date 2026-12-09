@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -83,6 +86,7 @@ private fun SearchContent(
     searchAd: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
+    val keyboardOpen = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     Column(
         modifier = modifier.fillMaxSize().background(PaperloomTheme.colors.background)
             .statusBarsPadding(),
@@ -97,8 +101,10 @@ private fun SearchContent(
             SearchTabs(state, onEvent, Modifier.padding(horizontal = spacing.screenHorizontal))
             SearchResults(state, onEvent, onOpenPdf, onOpenTool, Modifier.weight(1f))
         }
-        Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
-            searchAd()
+        if (!keyboardOpen) {
+            Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+                searchAd()
+            }
         }
     }
 }
