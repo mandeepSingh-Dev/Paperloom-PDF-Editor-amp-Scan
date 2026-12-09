@@ -4,6 +4,7 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-09, session 5D, Codex):** P5.4 Home refresh written, not build-verified. Owner build and phone test owed.
 - **Latest (2026-12-09, development Pro, Codex):** Added a debug-only Pro and ads master switch under Settings.
   The switch is process-only and does not write Play ownership. Build and debug/release phone checks pending.
 
@@ -501,6 +502,7 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
 - 19C (Codex): P19.1 direct editor save analytics — written 2026-12-08, not build-verified.
   → ✅ build passed and works on the phone 2026-12-08 (owner).
 - 19D (Codex): P19.1 paywall, purchase and displayed errors — written 2026-12-08, not build-verified.
+- 5D (Codex): P5.4 Home refresh — written 2026-12-09, not build-verified.
 
 ## Phase 19 checklist
 - [ ] P19.1 Analytics foundation and event coverage
@@ -745,6 +747,7 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P5.2 File actions sheet (built; share/print not yet checked on a phone) · **phone-tested by the owner 2026-12-04**
 - [x] P5.3 Rename & Delete (built; rename/delete/undo not yet checked on a phone) · **phone-tested by the owner 2026-12-04**
 - [x] P5.4 Home
+  (Codex, 5D) — Home refresh written 2026-12-09, not build-verified. Phone test owed.
 
 ## Phase 4K checklist (canvas UI kit)
 - [x] P4K.1 Token check & tool groups
@@ -797,6 +800,30 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-09 — P5.4 Home refresh (session 5D, Codex)
+- **Status:** written, not build-verified.
+- **Canvas:** owner-approved revised Home mockup. The existing Recent empty card and reading hero styling are reused.
+- **Decisions:** use the existing PDF import picker and tool navigation. Apply 5 dp blur to the Home layer when the
+  Create PDF sheet opens on Android 12 and later. Earlier versions retain the modal dim.
+- **What was built:**
+  - `core:ui`: `ContinueReadingCard.kt` shares the reading hero frame across saved and first-use states.
+    `PaperloomDimens.kt` defines the Home Create PDF blur radius. README records the update.
+  - `feature:home`: `HomeScreen.kt` renders the first-use hero and applies the sheet backdrop blur.
+    `HomeEvent.kt` and `HomeViewModel.kt` route Open PDF through the existing picker effect.
+    `HomeItems.kt` selects the tiles and chips. `HomeSections.kt` renders them. `strings.xml` adds Home labels.
+    README records the update.
+- **Follow-ups:** owner build and phone verification.
+- **Phone test:**
+  1. With no reading history, open Home. Check the left-aligned prompt and Open PDF button, then scroll to the
+     existing No PDFs yet card on a device with no listed PDFs.
+  2. Tap Open PDF and cancel to return to Home. Repeat, open a multipage PDF, turn a page, and return Home.
+     The hero should show the saved page and Continue should reopen it.
+  3. Tap Sign, Split and Organize and check their file pickers. Check Protect, OCR, Extract pages and Annotate
+     below Recent and verify Scan, Images, Merge and Compress still open as before.
+  4. On Android 12 or newer, tap +. Confirm the Home background blurs slightly and the sheet stays sharp.
+     Dismiss the sheet and check that Home is sharp again. Check light and dark themes.
+- **Commit message:** `P5.4: Refresh Home reading card and shortcuts (session 5D, Codex)`
 
 ### 2026-12-09 — Debug-only Pro and ads master switch
 - **Status** Written. Verify the development switch and a Free release build on the phone.

@@ -47,4 +47,7 @@
     <string name="home_create_import_subtitle">Open a PDF from storage</string>
 
     <string name="home_soon">This comes in a later update.</string>
+    <string name="home_continue_first_use">Open a PDF to start reading</string>
+    <string name="home_continue_open_pdf">Open PDF</string>
+    <string name="home_tool_extract_pages">Extract pages</string>
 </resources>

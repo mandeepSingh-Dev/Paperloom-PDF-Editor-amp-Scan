@@ -60,6 +60,7 @@ import com.paperloom.pdf.core.ui.motion.pressScale
 import com.paperloom.pdf.core.ui.text.asString
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.QuickAction
+import com.paperloom.pdf.core.ui.tool.iconRes
 import com.paperloom.pdf.core.ui.R as UiR
 
 /**
@@ -146,25 +147,47 @@ internal fun HomeContinueCard(item: ContinueItem, onContinue: () -> Unit, modifi
 }
 
 /**
- * The four gradient quick-action tiles (Scan, Images, Merge, Compress).
+ * The original quick actions and a second row for common editing tools.
  *
  * @param onSelect a tile was tapped (debounced by the tile).
- * @param modifier applied to the row.
+ * @param onSelectEditingTool an editing tile was tapped.
+ * @param modifier applied to both rows.
  */
 @Composable
-internal fun HomeQuickActions(onSelect: (QuickAction) -> Unit, modifier: Modifier = Modifier) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.xs)
-    ) {
-        QuickAction.entries.forEach { action ->
-            QuickActionTile(
-                label = stringResource(action.label),
-                icon = painterResource(action.icon),
-                gradient = PaperloomTheme.gradients.forQuickAction(action),
-                onClick = { onSelect(action) },
-                modifier = Modifier.weight(1f)
-            )
+internal fun HomeQuickActions(
+    onSelect: (QuickAction) -> Unit,
+    modifier: Modifier = Modifier,
+    onSelectEditingTool: (HomeTool) -> Unit
+) {
+    Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.sm)) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.xs)
+        ) {
+            QuickAction.entries.forEach { action ->
+                QuickActionTile(
+                    label = stringResource(action.label),
+                    icon = painterResource(action.icon),
+                    gradient = PaperloomTheme.gradients.forQuickAction(action),
+                    onClick = { onSelect(action) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.xs)
+        ) {
+            homeEditingTools.forEach { tool ->
+                QuickActionTile(
+                    label = stringResource(tool.label),
+                    icon = painterResource(tool.toolId.iconRes),
+                    gradient = PaperloomTheme.gradients.forCategory(tool.category),
+                    onClick = { onSelectEditingTool(tool) },
+                    modifier = Modifier.weight(1f)
+                )
+            }
+            Spacer(modifier = Modifier.weight(1f))
         }
     }
 }
@@ -242,7 +265,7 @@ internal fun HomeToolChips(onSelect: (HomeTool) -> Unit, modifier: Modifier = Mo
         horizontalArrangement = Arrangement.spacedBy(PaperloomTheme.spacing.xs),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        HomeTool.entries.forEach { tool -> HomeToolChip(tool = tool, onClick = { onSelect(tool) }) }
+        homeChipTools.forEach { tool -> HomeToolChip(tool = tool, onClick = { onSelect(tool) }) }
     }
 }
 

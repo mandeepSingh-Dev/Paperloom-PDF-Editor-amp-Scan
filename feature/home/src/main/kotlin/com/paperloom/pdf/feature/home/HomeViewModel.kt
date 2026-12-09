@@ -98,6 +98,8 @@ class HomeViewModel @Inject constructor(
             // The NavHost opens the viewer (P6.1), which starts at the remembered page.
             HomeEvent.ContinueReading -> currentState.continueReading?.let { sendEffect(HomeEffect.OpenViewer(it.ref)) }
 
+            HomeEvent.PickReadingPdf -> sendEffect(HomeEffect.PickPdf)
+
             is HomeEvent.OpenFile -> sendEffect(HomeEffect.OpenViewer(event.ref))
 
             HomeEvent.SeeAllFiles -> sendEffect(HomeEffect.OpenFiles)
@@ -186,7 +188,7 @@ class HomeViewModel @Inject constructor(
             return
         }
         continueJob = viewModelScope.launch {
-            // A failed read only hides the card: it's a shortcut, not something to report.
+            // A failed read falls back to the first-use card so the picker stays available.
             val position = when (val result = positions.get(top.ref)) {
                 is AppResult.Success -> result.value
                 is AppResult.Failure -> null

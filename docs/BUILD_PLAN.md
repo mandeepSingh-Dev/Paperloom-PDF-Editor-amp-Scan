@@ -352,6 +352,7 @@ Screens (5): Home, Files + file actions sheet, Rename dialog, Delete dialog, Emp
 - **P5.4 Home.** Continue-reading card (last page from Room), quick actions, recent files, popular tools grid (reads the tool registry once Phase 7 exists; static list until then), FAB opening a Create-sheet placeholder. *Canvas:* `Main` (dark: `HomeDark`) *Kit:* `ContinueReadingCard`, `QuickActionTile`, `SectionHeader`, `SettingsGroup(contentPadding = 0.dp)` + `FileRow`, `CreateFab`, `ProUpgradeButton`
   *As built:* module `feature:home`. Recent = last opened files (Room); until the viewer records any, the newest PDFs on
   the phone. Popular tools = the canvas chip row (Sign, Protect, Split, OCR, Rotate), static until P7.1.
+  *As built (5D, 2026-12-09, not build-verified):* First-use reading hero, more Home shortcuts, and 5 dp Create PDF backdrop blur.
 
 **Done when:** a WhatsApp PDF and a Downloads PDF both appear in Files (or, under strategy B, appear after being opened once); rename, delete and undo work; list scrolls smoothly with 500 files.
 

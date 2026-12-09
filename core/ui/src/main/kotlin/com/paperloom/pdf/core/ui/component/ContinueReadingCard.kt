@@ -67,16 +67,8 @@ fun ContinueReadingCard(
     modifier: Modifier = Modifier,
     animate: Boolean = true
 ) {
-    val shape = RoundedCornerShape(PaperloomTheme.radii.hero)
     val spacing = PaperloomTheme.spacing
-    AnimatedMeshGradient(
-        modifier = modifier
-            .fillMaxWidth()
-            .height(PaperloomTheme.sizes.heroCardHeight)
-            .clip(shape),
-        animate = animate
-    ) {
-        DecorativePages()
+    ReadingCardFrame(modifier, animate) {
         Column(
             modifier = Modifier
                 .fillMaxHeight()
@@ -95,8 +87,57 @@ fun ContinueReadingCard(
     }
 }
 
+/**
+ * First-use variant of the reading hero.
+ *
+ * @param overline small label above the reading prompt.
+ * @param title prompt to open a PDF.
+ * @param actionLabel text of the picker button.
+ * @param onOpenPdf opens the PDF picker.
+ * @param modifier applied to the card.
+ * @param animate whether the mesh can move.
+ */
 @Composable
-private fun HeroTexts(overline: String, title: String, progressText: String) {
+fun ContinueReadingCard(
+    overline: String,
+    title: String,
+    actionLabel: String,
+    onOpenPdf: () -> Unit,
+    modifier: Modifier = Modifier,
+    animate: Boolean = true
+) {
+    val spacing = PaperloomTheme.spacing
+    ReadingCardFrame(modifier, animate) {
+        Column(
+            modifier = Modifier
+                .fillMaxHeight()
+                .padding(spacing.md + spacing.xxs),
+            verticalArrangement = Arrangement.SpaceBetween,
+            horizontalAlignment = Alignment.Start
+        ) {
+            HeroTexts(overline = overline, title = title)
+            HeroPill(label = actionLabel, onClick = onOpenPdf)
+        }
+    }
+}
+
+@Composable
+private fun ReadingCardFrame(modifier: Modifier, animate: Boolean, content: @Composable () -> Unit) {
+    val shape = RoundedCornerShape(PaperloomTheme.radii.hero)
+    AnimatedMeshGradient(
+        modifier = modifier
+            .fillMaxWidth()
+            .height(PaperloomTheme.sizes.heroCardHeight)
+            .clip(shape),
+        animate = animate
+    ) {
+        DecorativePages()
+        content()
+    }
+}
+
+@Composable
+private fun HeroTexts(overline: String, title: String, progressText: String? = null) {
     val onGradient = PaperloomTheme.colors.onGradient
     Column(
         modifier = Modifier.widthIn(max = PaperloomTheme.sizes.heroPageWidth * Hero.TEXT_WIDTH_IN_PAGES),
@@ -114,11 +155,13 @@ private fun HeroTexts(overline: String, title: String, progressText: String) {
             maxLines = 2,
             overflow = TextOverflow.Ellipsis
         )
-        Text(
-            text = progressText,
-            style = PaperloomTheme.typography.bodySmall,
-            color = onGradient.copy(alpha = Hero.SOFT_TEXT_ALPHA)
-        )
+        if (progressText != null) {
+            Text(
+                text = progressText,
+                style = PaperloomTheme.typography.bodySmall,
+                color = onGradient.copy(alpha = Hero.SOFT_TEXT_ALPHA)
+            )
+        }
     }
 }
 

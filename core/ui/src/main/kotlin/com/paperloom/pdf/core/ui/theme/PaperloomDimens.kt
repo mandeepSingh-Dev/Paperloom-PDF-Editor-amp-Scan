@@ -124,6 +124,9 @@ object PaperloomSizes {
     /** Height of the "Continue reading" hero card on Home. */
     val heroCardHeight = 172.dp
 
+    /** Blur radius behind the Home Create PDF sheet on Android 12 and later. */
+    val homeCreateBlur = 5.dp
+
     /** Height of a settings row or a sheet action row. */
     val listRowHeight = 56.dp
 

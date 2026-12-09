@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import com.paperloom.pdf.core.model.tool.ToolId
@@ -54,6 +55,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.ui.component.AppBottomSheet
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost
+import com.paperloom.pdf.core.ui.component.ContinueReadingCard
 import com.paperloom.pdf.core.ui.component.CreateFab
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
@@ -155,9 +157,12 @@ fun HomeContent(
     notificationDisclaimer: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
+    // The modal sheet has its own window, so this layer blurs only Home.
+    val backdrop = if (state.showCreateSheet) Modifier.blur(PaperloomTheme.sizes.homeCreateBlur) else Modifier
     Box(
         modifier = modifier
             .fillMaxSize()
+            .then(backdrop)
             .background(PaperloomTheme.colors.background)
     ) {
         HomeGlow(modifier = Modifier.align(Alignment.TopEnd))
@@ -176,10 +181,21 @@ fun HomeContent(
                 onSearch = { onEvent(HomeEvent.Search) }
             )
             notificationDisclaimer()
-            state.continueReading?.let { item ->
+            val item = state.continueReading
+            if (item != null) {
                 HomeContinueCard(item = item, onContinue = { onEvent(HomeEvent.ContinueReading) })
+            } else {
+                ContinueReadingCard(
+                    overline = stringResource(R.string.home_continue_overline),
+                    title = stringResource(R.string.home_continue_first_use),
+                    actionLabel = stringResource(R.string.home_continue_open_pdf),
+                    onOpenPdf = { onEvent(HomeEvent.PickReadingPdf) }
+                )
             }
-            HomeQuickActions(onSelect = { onEvent(HomeEvent.QuickActionSelected(it)) })
+            HomeQuickActions(
+                onSelect = { onEvent(HomeEvent.QuickActionSelected(it)) },
+                onSelectEditingTool = { onEvent(HomeEvent.ToolSelected(it)) }
+            )
             PinnedHomeTools(state.pinnedTools, { onEvent(HomeEvent.OpenPinnedTool(it)) }, onToolInfo)
             HomeRecentSection(state = state, onEvent = onEvent)
             nativeAd()

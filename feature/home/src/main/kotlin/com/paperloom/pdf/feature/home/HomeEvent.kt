@@ -20,6 +20,9 @@ sealed interface HomeEvent {
     /** "Continue" on the continue-reading card. */
     data object ContinueReading : HomeEvent
 
+    /** Opens the PDF picker from the first-use reading card. */
+    data object PickReadingPdf : HomeEvent
+
     /** A quick-action tile was tapped. */
     data class QuickActionSelected(val action: QuickAction) : HomeEvent
 
