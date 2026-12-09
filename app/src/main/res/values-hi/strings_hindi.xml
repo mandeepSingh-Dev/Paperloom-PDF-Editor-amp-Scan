@@ -21,6 +21,10 @@
     <string name="first_run_save_error">%1$s (%2$s)। फिर कोशिश करें।</string>
     <string name="settings_general">सामान्य</string>
     <string name="settings_privacy">गोपनीयता</string>
+    <string name="notification_permission_title">सूचनाओं की अनुमति दें</string>
+    <string name="notification_permission_body">Paperloom से बाहर होने पर भी PDF तैयार होने की सूचना पाएं।</string>
+    <string name="notification_permission_settings_body">PDF तैयार होने की सूचना पाने के लिए Android सेटिंग में सूचनाएं चालू करें।</string>
+    <string name="notification_permission_settings_action">सूचना सेटिंग खोलें</string>
     <string name="ad_banner_label">विज्ञापन</string>
     <string name="ad_banner_dismiss">इस सत्र के लिए विज्ञापन बंद करें</string>
     <string name="paperloom_updates_channel_title">Paperloom अपडेट</string>

@@ -31,6 +31,7 @@ import com.paperloom.pdf.applock.LocalAppLock
 import com.paperloom.pdf.firebase.UpdateNotificationsSwitch
 import com.paperloom.pdf.language.AppLanguages
 import com.paperloom.pdf.language.label
+import com.paperloom.pdf.notifications.NotificationPermissionCard
 import com.paperloom.pdf.core.model.settings.AppSettings
 import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.model.settings.SaveLocation
@@ -141,6 +142,7 @@ private fun SettingsContent(
                         onClick = onOpenPro ?: { open(SettingsPanel.Pro) },
                         isPro = isPro
                     )
+                    NotificationPermissionCard(inSettings = true)
                     GeneralSettings(state.settings ?: AppSettings(), state.busy, open, destinations?.language)
                     PrivacySettings(
                         state, open, onAdPrivacy = onAdPrivacy,
@@ -207,22 +209,6 @@ private fun PrivacySettings(
     val context = LocalContext.current
     val locked = LocalAppLock.current?.state?.policy?.enabled == true
     SettingsGroup(modifier, title = stringResource(R.string.settings_privacy)) {
-        if (BuildConfig.FIREBASE_SERVICES_ENABLED) {
-            UpdateNotificationsSwitch(
-                checked = state.settings?.receivePaperloomUpdates == true,
-                enabled = !state.busy,
-                onCheckedChange = onReceiveUpdates
-            )
-        }
-        if (BuildConfig.ANALYTICS_ENABLED) {
-            AppSwitch(
-                checked = state.settings?.shareUsageData == true,
-                onCheckedChange = onShareUsage,
-                label = stringResource(R.string.settings_share_usage),
-                description = stringResource(R.string.settings_share_usage_description),
-                enabled = !state.busy
-            )
-        }
         SettingsRow(
             title = stringResource(R.string.settings_app_lock),
             icon = painterResource(UiR.drawable.ic_tool_protect),

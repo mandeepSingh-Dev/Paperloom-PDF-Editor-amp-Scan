@@ -168,6 +168,7 @@ import com.paperloom.pdf.help.HelpRoute
 import com.paperloom.pdf.help.HelpScreen
 import com.paperloom.pdf.language.LanguageRoute
 import com.paperloom.pdf.language.LanguageScreen
+import com.paperloom.pdf.notifications.NotificationPermissionCard
 import com.paperloom.pdf.settings.SettingsDestinations
 import com.paperloom.pdf.settings.SettingsScreen
 import com.paperloom.pdf.trash.TrashRoute
@@ -321,6 +322,7 @@ fun PaperloomNavHost(
                 onToolInfo = onToolInfo,
                 onUpgrade = { navController.openProPaywall() },
                 onOpenSearch = { navController.navigateToGlobalSearch() },
+                notificationDisclaimer = { NotificationPermissionCard(inSettings = false) },
                 nativeAd = {
                     if (homeNativeAdEnabled && BuildConfig.HOME_NATIVE_AD_ID.isNotBlank() && activity != null &&
                         activeEntry?.destination?.hasRoute(HomeRoute::class) == true

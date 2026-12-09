@@ -22,6 +22,8 @@ import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
+import timber.log.Timber
+import kotlin.Throwable
 
 /** Public FCM topic for optional Paperloom product announcements. */
 internal const val UPDATES_TOPIC = "paperloom_updates"
@@ -40,18 +42,31 @@ internal class PaperloomMessagingService : FirebaseMessagingService() {
     }
 
     override fun onMessageReceived(message: RemoteMessage) {
-        if (!firebaseServicesAvailable(this) || message.from != "/topics/$UPDATES_TOPIC") return
-        val notification = message.notification ?: return
-        val allowed = runBlocking { withTimeoutOrNull(PREFERENCE_WAIT_MILLIS) { topicUpdates.optedIn() } }
-        if (allowed != true) return
+        Timber.w("PaperloomMessagingService: Message received from: ${message.from}, hasNotification: ${message.notification != null}")
+        if (!firebaseServicesAvailable(this)) {
+            Timber.w("PaperloomMessagingService: Firebase services not available")
+            return
+        }
+        if (message.from != "/topics/$UPDATES_TOPIC") {
+            Timber.w("PaperloomMessagingService: Topic mismatch. Expected /topics/$UPDATES_TOPIC, got ${message.from}")
+            return
+        }
+        val notification = message.notification
+        if (notification == null) {
+            Timber.w("PaperloomMessagingService: RemoteMessage has no notification payload")
+            return
+        }
+        val systemEnabled = NotificationManagerCompat.from(this).areNotificationsEnabled()
+        Timber.w("PaperloomMessagingService: System notifications enabled: $systemEnabled")
+        if (!systemEnabled) return
         postUpdate(message, notification)
     }
 
     private fun postUpdate(message: RemoteMessage, notification: RemoteMessage.Notification) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
-            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) !=
-            PackageManager.PERMISSION_GRANTED
-        ) return
+        val permGranted = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
+        Timber.w("PaperloomMessagingService: Posting update notification. Permission granted: $permGranted")
+        if (!permGranted) return
 
         createPaperloomUpdatesChannel(this)
         val open = Intent(this, MainActivity::class.java)
@@ -69,8 +84,9 @@ internal class PaperloomMessagingService : FirebaseMessagingService() {
         val id = message.messageId?.hashCode() ?: message.sentTime.hashCode()
         try {
             NotificationManagerCompat.from(this).notify(id, alert)
-        } catch (_: SecurityException) {
-            // The system can revoke permission after the check above.
+            Timber.w("PaperloomMessagingService: Notification posted successfully with ID $id")
+        } catch (e: Throwable) {
+            Timber.e(e, "PaperloomMessagingService: Failed to post notification")
         }
     }
 

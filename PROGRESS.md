@@ -4,6 +4,14 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-09, notification permission follow-up):** Home Not now is persisted. Settings keeps the Allow notifications label and checks Android rationale on tap. Phone verification pending.
+
+- **Latest (2026-12-09, notification permission follow-up):** Settings requests Android notification permission
+  when a prompt can be shown and falls back to system notification settings when blocked. Phone verification pending.
+
+- **Latest (2026-12-09, notification permission follow-up, Codex):** Added an ongoing Home disclaimer when
+  Android notifications are unavailable and a Settings recovery card. Build and phone verification pending.
+
 - **Latest (2026-12-08, session 19D, Codex):** P19.1 paywall, purchase and displayed errors written, not
   build-verified, not committed. No Gradle sync needed. Next: configured Firebase DebugView and Play tester checks.
 - **Latest (2026-12-08, session 19C, Codex):** P19.1 direct editor save analytics written, not build-verified,
@@ -786,6 +794,16 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-09 — Home and Settings notification permission (Codex)
+- **Status** Written. No Gradle sync needed. Build and phone checks pending.
+- **What changed** Home shows a notification explanation until Android allows notifications. The system prompt
+  opens only on tap. Settings links to the app's Android notification controls while notifications are disabled.
+  Processing notifications and the separate opt-in for Firebase updates retain their existing behavior.
+- **Phone test** Deny from Home, return to Home, open the Settings card and grant access in Android Settings.
+  Return and verify both cards disappear. Revoke permission and verify they return.
+- **Commit message** Add Home notification disclaimer and Settings recovery card
+
 
 ### 2026-12-08 — P19.1 paywall, purchase and displayed errors (session 19D, Codex)
 - **Status:** Written, not build-verified or committed. No Gradle sync needed. Recorded 19C owner verification.

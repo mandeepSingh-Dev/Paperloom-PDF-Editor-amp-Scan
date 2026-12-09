@@ -836,6 +836,7 @@ Done when: every canvas screen is built or deliberately dropped; Hindi ships; cr
   *As built (19B, 2026-12-08, not build-verified):* Validated release flags, an animated required/optional dialog and active-placement switches.
   *Update parameter follow-up:* Matched the six owner-provided update keys and added persisted optional-prompt cadence.
 - **P19.3 Cloud Messaging.** Implement a FirebaseMessagingService, a dedicated channel, notification permission and topic subscription. Use topic messages with a notification payload so Android can display them in the background, and post the corresponding notification from the service when foregrounded. Verify foreground, background and a normally closed app with notification permission enabled. Explain the OS restrictions on force-stopped apps and permission denial. Use fixed public topics and no private document data.
+  *Notification permission follow-up (2026-12-09):* Persistent Home explanation while blocked and a Settings recovery card.
   *As built (19B, 2026-12-08, not build-verified):* Added opt-in topic subscription, the updates channel and foreground notification delivery.
 - **P19.4 Crashlytics.** Add or verify the dependency only. Existing opt-in release wiring and R8 mapping upload were added in 14E. Keep crash reporting separate from usage analytics. Add no custom crash reporting or user data.
   *19B review:* Existing opt-in dependency and mapping configuration satisfy the requested code scope. No new hooks.

@@ -36,8 +36,8 @@ data class AppSettings(
     val pinnedToolKeys: List<String> = emptyList(),
     val whatsNewSeenVersion: Int = 0,
     val playReviewAttempted: Boolean = false,
-    val shareUsageData: Boolean = false,
-    val receivePaperloomUpdates: Boolean = false
+    val shareUsageData: Boolean = true,
+    val receivePaperloomUpdates: Boolean = true
 )
 
 /** App colour scheme choice. */

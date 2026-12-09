@@ -32,3 +32,5 @@ chips and the Create button, which opens a placeholder Create sheet.
 ## Phase 18 Batch E
 
 Home shows available pinned tools in saved order and routes taps and long presses to the app navigation host.
+
+- **Notification permission (2026-12-09, not build-verified):** Home hosts the notification disclaimer and Settings offers Android notification permission recovery.

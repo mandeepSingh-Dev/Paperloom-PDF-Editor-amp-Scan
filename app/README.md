@@ -151,3 +151,5 @@ First run includes Scan and Tools pages. Existing installs see versioned What's 
 - **Phase 19 (P19.1, 19C, 2026-12-08, not build-verified):** Maps typed editor outcomes to the existing opt-in Firebase collection path.
 
 - **Phase 19 (P19.1, 19D, 2026-12-08, not build-verified):** Reports paywall presentation and displayed error codes, and maps verified purchase plans through the usage opt-in.
+
+- **Notification permission (2026-12-09, not build-verified):** Home hosts the notification disclaimer and Settings offers Android notification permission recovery.

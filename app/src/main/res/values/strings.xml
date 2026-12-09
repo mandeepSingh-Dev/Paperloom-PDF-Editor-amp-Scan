@@ -27,6 +27,10 @@
     <!-- Settings (P13.2). -->
     <string name="settings_general">General</string>
     <string name="settings_privacy">Privacy</string>
+    <string name="notification_permission_title">Allow notifications</string>
+    <string name="notification_permission_body">Get notified when your PDF is ready, even when you leave Paperloom.</string>
+    <string name="notification_permission_settings_body">Turn on notifications in Android Settings to see when your PDFs are ready.</string>
+    <string name="notification_permission_settings_action">Open notification settings</string>
     <string name="paperloom_updates_channel_id" translatable="false">paperloom_updates</string>
     <string name="paperloom_updates_channel_title">Paperloom updates</string>
     <string name="settings_update_notifications">Paperloom updates</string>

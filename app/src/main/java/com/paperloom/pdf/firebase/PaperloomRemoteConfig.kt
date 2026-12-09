@@ -22,6 +22,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import timber.log.Timber
 
 /**
  * Remote flags with local fallbacks. The existing native and interstitial placements keep their
@@ -94,25 +95,37 @@ internal class PaperloomRemoteConfig @Inject constructor(
         val config = FirebaseRemoteConfig.getInstance()
         client = config
         config.ensureInitialized().addOnSuccessListener {
+            Timber.w("PaperloomRemoteConfig: Initialized successfully")
             applyValues(config)
             val settings = FirebaseRemoteConfigSettings.Builder()
                 .setMinimumFetchIntervalInSeconds(FETCH_INTERVAL_SECONDS)
                 .build()
-            config.setConfigSettingsAsync(settings).addOnSuccessListener { refresh() }
+            config.setConfigSettingsAsync(settings).addOnSuccessListener {
+                Timber.w("PaperloomRemoteConfig: Settings applied, refreshing...")
+                refresh()
+            }
         }
         config.addOnConfigUpdateListener(object : ConfigUpdateListener {
             override fun onUpdate(configUpdate: ConfigUpdate) {
+                Timber.w("PaperloomRemoteConfig: Real-time config update received")
                 config.activate().addOnSuccessListener { applyValues(config) }
             }
 
-            override fun onError(error: FirebaseRemoteConfigException) = Unit
+            override fun onError(error: FirebaseRemoteConfigException) {
+                Timber.e(error, "PaperloomRemoteConfig: Config update error")
+            }
         })
     }
 
     /** Checks for newer values using Firebase's configured cache interval. */
     fun refresh() {
         val config = client ?: return
-        config.fetchAndActivate().addOnSuccessListener { applyValues(config) }
+        config.fetchAndActivate().addOnSuccessListener {
+            Timber.w("PaperloomRemoteConfig: Fetch and activate success")
+            applyValues(config)
+        }.addOnFailureListener { exception ->
+            Timber.e(exception, "PaperloomRemoteConfig: Fetch and activate failed")
+        }
     }
 
     private fun applyValues(config: FirebaseRemoteConfig) {
@@ -121,7 +134,7 @@ internal class PaperloomRemoteConfig @Inject constructor(
         val intervalRaw = config.getValue(OPTIONAL_UPDATE_INTERVAL).asString().trim()
         val interval = intervalRaw.toIntOrNull() ?: intervalRaw.toDoubleOrNull()?.toInt()
             ?: ReleaseConfig().optionalOpenInterval
-        current.value = ReleaseConfig(
+        val cfg = ReleaseConfig(
             homeNative = config.flag(HOME_NATIVE, fallback = true),
             homeBanner = config.flag(HOME_BANNER, fallback = true),
             resultBanner = config.flag(RESULT_BANNER, fallback = true),
@@ -133,6 +146,8 @@ internal class PaperloomRemoteConfig @Inject constructor(
             optionalOpenInterval = interval.coerceAtLeast(0),
             updateUrl = config.getValue(UPDATE_URL).asString().trim()
         )
+        Timber.w("PaperloomRemoteConfig: Applied config -> requiredVersion=${cfg.requiredVersion}, recommendedVersion=${cfg.recommendedVersion}, homeBanner=${cfg.homeBanner}, resultBanner=${cfg.resultBanner}")
+        current.value = cfg
     }
 
     private fun FirebaseRemoteConfig.flag(key: String, fallback: Boolean = false): Boolean =

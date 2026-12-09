@@ -71,6 +71,7 @@ import kotlinx.coroutines.launch
  * @param viewModel injected by Hilt; scoped to the tab's back-stack entry.
  * @param onUpgrade opens the paywall.
  * @param nativeAd optional app-owned placement between Recent and popular tools.
+ * @param notificationDisclaimer app-owned notification permission explanation.
  */
 @Composable
 fun HomeScreen(
@@ -82,7 +83,8 @@ fun HomeScreen(
     onUpgrade: () -> Unit = {},
     onOpenSearch: () -> Unit = {},
     onToolInfo: ((ToolId) -> Unit)? = null,
-    nativeAd: @Composable () -> Unit = {}
+    nativeAd: @Composable () -> Unit = {},
+    notificationDisclaimer: @Composable () -> Unit = {}
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
@@ -123,7 +125,13 @@ fun HomeScreen(
     }
 
     Box(modifier = modifier.fillMaxSize()) {
-        HomeContent(state = state, onEvent = viewModel::onEvent, onToolInfo = onToolInfo, nativeAd = nativeAd)
+        HomeContent(
+            state = state,
+            onEvent = viewModel::onEvent,
+            onToolInfo = onToolInfo,
+            nativeAd = nativeAd,
+            notificationDisclaimer = notificationDisclaimer
+        )
         AppSnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -135,6 +143,7 @@ fun HomeScreen(
  * @param onEvent receives every user action.
  * @param modifier applied to the root box.
  * @param nativeAd optional placement owned by the app.
+ * @param notificationDisclaimer inserted below the Home heading.
  */
 @Composable
 fun HomeContent(
@@ -142,7 +151,8 @@ fun HomeContent(
     onEvent: (HomeEvent) -> Unit,
     modifier: Modifier = Modifier,
     onToolInfo: ((ToolId) -> Unit)? = null,
-    nativeAd: @Composable () -> Unit = {}
+    nativeAd: @Composable () -> Unit = {},
+    notificationDisclaimer: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
     Box(
@@ -165,6 +175,7 @@ fun HomeContent(
                 onUpgrade = { onEvent(HomeEvent.Upgrade) },
                 onSearch = { onEvent(HomeEvent.Search) }
             )
+            notificationDisclaimer()
             state.continueReading?.let { item ->
                 HomeContinueCard(item = item, onContinue = { onEvent(HomeEvent.ContinueReading) })
             }

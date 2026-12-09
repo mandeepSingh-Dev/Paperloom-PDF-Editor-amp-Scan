@@ -34,7 +34,8 @@ val crashlyticsEnabled = providers.gradleProperty("paperloomCrashlytics").orElse
 val analyticsEnabled = providers.gradleProperty("paperloomFirebaseAnalytics").orElse("false").get().toBooleanStrict()
 /** Enables Remote Config, topic updates, Play Integrity and performance on the configured release. */
 val firebaseServicesEnabled = providers.gradleProperty("paperloomFirebaseServices").orElse("false").get().toBooleanStrict()
-if (crashlyticsEnabled || analyticsEnabled || firebaseServicesEnabled) {
+val hasGoogleServicesJson = rootProject.file("app/google-services.json").isFile
+if (hasGoogleServicesJson || crashlyticsEnabled || analyticsEnabled || firebaseServicesEnabled) {
     pluginManager.apply(libs.plugins.google.services.get().pluginId)
 }
 if (crashlyticsEnabled) {
@@ -124,11 +125,11 @@ android {
         applicationId = "com.paperloom.pdf"
         versionCode = releaseVersionCode
         versionName = releaseVersionName
-        manifestPlaceholders["crashlyticsCollectionEnabled"] = "false"
-        buildConfigField("boolean", "ANALYTICS_ENABLED", "false")
-        manifestPlaceholders["analyticsCollectionDeactivated"] = "true"
-        buildConfigField("boolean", "FIREBASE_SERVICES_ENABLED", "false")
-        manifestPlaceholders["performanceCollectionDeactivated"] = "true"
+        manifestPlaceholders["crashlyticsCollectionEnabled"] = crashlyticsEnabled.toString()
+        buildConfigField("boolean", "ANALYTICS_ENABLED", analyticsEnabled.toString())
+        manifestPlaceholders["analyticsCollectionDeactivated"] = (!analyticsEnabled).toString()
+        buildConfigField("boolean", "FIREBASE_SERVICES_ENABLED", firebaseServicesEnabled.toString())
+        manifestPlaceholders["performanceCollectionDeactivated"] = (!firebaseServicesEnabled).toString()
         manifestPlaceholders["adMobAppId"] = adMobAppId.ifEmpty { sampleAdMobAppId }
         playCatalog.forEach { (field, configuration) ->
             val (propertyName, defaultValue) = configuration
@@ -157,9 +158,11 @@ android {
 
     buildTypes {
         debug {
-            // Installs side by side with the store build; the label comes from src/debug/res.
-            applicationIdSuffix = ".debug"
-            versionNameSuffix = "-debug"
+            // Installs side by side with the store build; omitted when google-services.json is present.
+            if (!rootProject.file("app/google-services.json").isFile) {
+                applicationIdSuffix = ".debug"
+                versionNameSuffix = "-debug"
+            }
             buildConfigField("boolean", "ADS_ENABLED", testAdsEnabled.toString())
             buildConfigField("String", "HOME_NATIVE_AD_ID", "\"ca-app-pub-3940256099942544/2247696110\"")
             buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
