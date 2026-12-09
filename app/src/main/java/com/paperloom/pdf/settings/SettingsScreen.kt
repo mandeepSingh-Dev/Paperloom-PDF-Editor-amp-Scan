@@ -41,6 +41,7 @@ import com.paperloom.pdf.core.ui.component.SettingsRow
 import com.paperloom.pdf.core.ui.component.SkeletonLoader
 import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
 import com.paperloom.pdf.core.ui.state.CollectEffects
+import com.paperloom.pdf.core.ui.motion.scrollEdgeFade
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 import com.paperloom.pdf.core.ui.R as UiR
@@ -123,8 +124,10 @@ private fun SettingsContent(
     extra: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
+    val scrollState = rememberScrollState()
     Column(
-        modifier.fillMaxSize().background(PaperloomTheme.colors.background).verticalScroll(rememberScrollState())
+        modifier.fillMaxSize().background(PaperloomTheme.colors.background)
+            .scrollEdgeFade(scrollState).verticalScroll(scrollState)
             .padding(horizontal = spacing.screenHorizontal, vertical = spacing.md),
         verticalArrangement = Arrangement.spacedBy(spacing.md)
     ) {

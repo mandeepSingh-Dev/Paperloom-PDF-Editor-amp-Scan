@@ -87,3 +87,5 @@ The Tools grid forwards long presses to Tool info. On Android 13+, the processin
 - **P20.2 (20B, 2026-12-08, not build-verified):** Exposes a single Result banner slot once file details are ready.
 
 - **Phase 20 (P20.3, 2026-12-08, not build-verified):** Separates an explicit Result close from automatic navigation after the last accessible output disappears.
+
+- **Phase 3 (P3.1b, 2026-12-09, not build-verified):** Applies the shared scroll edge fade to the Tools hub.

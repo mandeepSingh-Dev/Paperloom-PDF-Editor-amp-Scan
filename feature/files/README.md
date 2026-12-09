@@ -30,3 +30,5 @@ offers Undo for 5 s and only then deletes it; scoped-storage confirmations are l
 - P17.3 routes the existing Vault action to the authenticated copy or move flow.
 
 - **Phase 18 (Batch D, 2026-12-07, not build-verified):** Adds the Trash entry point and recovery snapshots for single and bulk library deletion.
+
+- **Phase 3 (P3.1b, 2026-12-09, not build-verified):** Adds scroll edge fades to the Files list, grid and scrollable state container.

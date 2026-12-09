@@ -4,6 +4,8 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-09, session 3F, Codex):** Scroll edge animations written, not build-verified.
+- **Latest (2026-12-09, session 3E, Codex):** Shared navigation and Home motion written, not build-verified.
 - **Latest (2026-12-09, session 5D, Codex):** P5.4 Home refresh written, not build-verified. Owner build and phone test owed.
 - **Latest (2026-12-09, development Pro, Codex):** Added a debug-only Pro and ads master switch under Settings.
   The switch is process-only and does not write Play ownership. Build and debug/release phone checks pending.
@@ -503,6 +505,8 @@ None. (Every canvas screen is assigned to a step in BUILD_PLAN; record here any 
   → ✅ build passed and works on the phone 2026-12-08 (owner).
 - 19D (Codex): P19.1 paywall, purchase and displayed errors — written 2026-12-08, not build-verified.
 - 5D (Codex): P5.4 Home refresh — written 2026-12-09, not build-verified.
+- 3E (Codex): P3.1b navigation and Home motion follow-up — written 2026-12-09, not build-verified.
+- 3F (Codex): P3.1b scroll edge animations — written 2026-12-09, not build-verified.
 
 ## Phase 19 checklist
 - [ ] P19.1 Analytics foundation and event coverage
@@ -767,6 +771,8 @@ Resume at P14.1 when the owner returns to release hardening.
 ## Phase 3 checklist
 - [x] P3.1 Tokens (fonts still system fallback — see log)
 - [x] P3.1b Motion & interaction system
+  (Codex, 3E) — navigation and Home motion follow-up written 2026-12-09, not build-verified. Phone test owed.
+  (Codex, 3F) — scroll edge animations written 2026-12-09, not build-verified. Phone test owed.
 - [x] P3.2 Basic components
 - [x] P3.3 Containers & feedback
 - [x] P3.4 Content components
@@ -800,6 +806,38 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-09 — P3.1b Scroll edge animations (session 3F, Codex)
+- **Status:** written, not build-verified.
+- **Canvas:** uses the existing Home, Files, Tools and Settings layouts.
+- **Decisions:** one shared edge fade grows stronger during scrolling and settles after it stops. The active edge
+  indicates more content in that direction. Remove animations disables the effect.
+- **What was built:** `core:ui` adds `ScrollEdgeFade.kt`. `HomeScreen.kt`, `FilesScreen.kt`,
+  `ToolsHubScreen.kt` and `SettingsScreen.kt` apply it to their existing vertical viewports.
+  Module READMEs and BUILD_PLAN record the change.
+- **Follow-ups:** owner build and phone verification.
+- **Phone test:**
+  1. Scroll Home, Tools and Settings to the middle, then to both ends. Check that the fades subtly strengthen
+     during motion and clear on an edge when there is nothing more to scroll toward.
+  2. Repeat in Files list and grid with enough PDFs to scroll. Confirm taps, selection and pull-to-refresh work.
+  3. Try a short list, dark mode and Remove animations. A short list and reduced motion should show no fade.
+- **Commit message:** `P3.1b: Animate scroll edges on main screens (session 3F, Codex)`
+
+### 2026-12-09 — P3.1b Navigation and Home motion (session 3E, Codex)
+- **Status:** written, not build-verified.
+- **Canvas:** existing screen layouts and navigation routes are reused.
+- **Decisions:** use shared motion timings and a small depth cue for stack navigation. Sibling tabs use a short rise
+  on entry. System reduced motion makes those transitions instant.
+- **What was built:** `core:ui` `PaperloomTransitions.kt` updates directional pushes, pops and tab switches.
+  `feature:home` `HomeScreen.kt` crossfades the reading card and animates the existing Create PDF backdrop blur.
+  Both module READMEs and BUILD_PLAN record the changes.
+- **Follow-ups:** owner build and phone verification.
+- **Phone test:**
+  1. Switch from Home to other bottom tabs and back. Check the subtle rise and fade.
+  2. Open Search or a tool from Home. Check the forward transition and return with Back or a back gesture.
+  3. Open a PDF and return Home to check the reading card crossfade. Tap + and dismiss to check the blur transition.
+  4. Turn on Remove animations and repeat. Navigation and Home state changes should settle immediately.
+- **Commit message:** `P3.1b: Refine navigation and Home motion (session 3E, Codex)`
 
 ### 2026-12-09 — P5.4 Home refresh (session 5D, Codex)
 - **Status:** written, not build-verified.

@@ -37,9 +37,11 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -86,6 +88,7 @@ import com.paperloom.pdf.core.ui.component.SkeletonLoader
 import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
+import com.paperloom.pdf.core.ui.motion.scrollEdgeFade
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import kotlinx.coroutines.launch
 
@@ -408,10 +411,12 @@ private fun LayoutToggle(layout: LibraryLayout, onClick: () -> Unit) {
 /** Vertically scrollable full-size box, so pull to refresh also works on short content. */
 @Composable
 private fun ScrollableBox(content: @Composable () -> Unit) {
+    val scrollState = rememberScrollState()
     Box(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .scrollEdgeFade(scrollState)
+            .verticalScroll(scrollState)
     ) { content() }
 }
 
@@ -447,7 +452,12 @@ private fun FilesHeader(state: FilesUiState, onEvent: (FilesEvent) -> Unit, modi
 
 @Composable
 private fun FilesList(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
-    LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = PaperloomTheme.spacing.lg)) {
+    val scrollState = rememberLazyListState()
+    LazyColumn(
+        modifier = Modifier.fillMaxSize().scrollEdgeFade(scrollState),
+        state = scrollState,
+        contentPadding = PaddingValues(bottom = PaperloomTheme.spacing.lg)
+    ) {
         item(key = FilesScreenConstants.HEADER_KEY) {
             FilesHeader(
                 state = state,
@@ -477,9 +487,11 @@ private fun FilesList(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
 @Composable
 private fun FilesGrid(state: FilesUiState, onEvent: (FilesEvent) -> Unit) {
     val spacing = PaperloomTheme.spacing
+    val scrollState = rememberLazyGridState()
     LazyVerticalGrid(
         columns = GridCells.Fixed(FilesScreenConstants.GRID_COLUMNS),
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().scrollEdgeFade(scrollState),
+        state = scrollState,
         contentPadding = PaddingValues(
             start = spacing.screenHorizontal,
             end = spacing.screenHorizontal,

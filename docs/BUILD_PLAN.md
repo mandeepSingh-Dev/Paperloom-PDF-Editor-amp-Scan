@@ -260,6 +260,8 @@ Write the answers into `docs/decisions/` as short ADRs (Architecture Decision Re
   - `AnimatedMeshGradient` — animated multi-point mesh gradient background (hero headers, paywall, success screen); pauses when off-screen or when animations are disabled; static fallback for low-end devices.
   - `Modifier.shimmer()` for skeletons, `Modifier.shake()` for errors (wrong password, invalid field).
   - Shared enter/exit transitions: screen transitions for NavHost, sheet/dialog transitions, list item appear, `AnimatedCounter` for numbers (sizes, page counts).
+  *As built (3E, 2026-12-09, not build-verified):* Directional stack depth, tab rise, reading card crossfade and animated Home sheet blur.
+  *As built (3F, 2026-12-09, not build-verified):* Motion-aware scroll edge fades on Home, Files, Tools and Settings.
 - **P3.2 Basic components.** `AppTopBar`, `PrimaryButton` (gradient, debounced, press-scale, loading state), `SecondaryButton`, `TextButton`, `IconButton` (debounced), `AppSwitch`, `ChipRow`, `SegmentedControl`, `SliderWithValue`, `PasswordField`, `PageRangeField` (with validation and error text).
 - **P3.3 Containers & feedback.** `AppBottomSheet`, `AppDialog`, `AppSnackbar` host, `StickyBottomCta` (with disabled-reason line), `ProgressRing`, `SkeletonLoader`.
 - **P3.4 Content components.** `ToolTile`, `FileRow`, `FileCard`, `OptionCard`, `EmptyView`, `ErrorView` (renders a `UiMessage` from P2.2).

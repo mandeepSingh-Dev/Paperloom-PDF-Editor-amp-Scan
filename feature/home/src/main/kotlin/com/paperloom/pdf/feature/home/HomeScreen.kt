@@ -13,6 +13,7 @@ package com.paperloom.pdf.feature.home
 
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -25,9 +26,12 @@ import androidx.compose.material3.Text
 import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.unit.dp
 import com.paperloom.pdf.core.model.tool.ToolId
+import com.paperloom.pdf.core.ui.motion.PaperloomCrossfade
 import com.paperloom.pdf.core.ui.motion.debouncedClickable
 import com.paperloom.pdf.core.ui.motion.pressScale
+import com.paperloom.pdf.core.ui.motion.scrollEdgeFade
 import com.paperloom.pdf.core.ui.theme.GradientPair
 import com.paperloom.pdf.core.ui.R as UiR
 import androidx.compose.foundation.background
@@ -157,8 +161,15 @@ fun HomeContent(
     notificationDisclaimer: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
+    val scrollState = rememberScrollState()
     // The modal sheet has its own window, so this layer blurs only Home.
-    val backdrop = if (state.showCreateSheet) Modifier.blur(PaperloomTheme.sizes.homeCreateBlur) else Modifier
+    val motion = PaperloomTheme.motion
+    val blurRadius by animateDpAsState(
+        targetValue = if (state.showCreateSheet) PaperloomTheme.sizes.homeCreateBlur else 0.dp,
+        animationSpec = motion.standard(motion.shortMillis),
+        label = "createSheetBackdrop"
+    )
+    val backdrop = if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier
     Box(
         modifier = modifier
             .fillMaxSize()
@@ -169,7 +180,8 @@ fun HomeContent(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .scrollEdgeFade(scrollState)
+                .verticalScroll(scrollState)
                 .padding(horizontal = spacing.screenHorizontal)
                 // Bottom room so the last chips can scroll clear of the FAB.
                 .padding(top = spacing.lg, bottom = PaperloomTheme.sizes.fab + spacing.xl),
@@ -181,17 +193,7 @@ fun HomeContent(
                 onSearch = { onEvent(HomeEvent.Search) }
             )
             notificationDisclaimer()
-            val item = state.continueReading
-            if (item != null) {
-                HomeContinueCard(item = item, onContinue = { onEvent(HomeEvent.ContinueReading) })
-            } else {
-                ContinueReadingCard(
-                    overline = stringResource(R.string.home_continue_overline),
-                    title = stringResource(R.string.home_continue_first_use),
-                    actionLabel = stringResource(R.string.home_continue_open_pdf),
-                    onOpenPdf = { onEvent(HomeEvent.PickReadingPdf) }
-                )
-            }
+            HomeReadingTransition(item = state.continueReading, onEvent = onEvent)
             HomeQuickActions(
                 onSelect = { onEvent(HomeEvent.QuickActionSelected(it)) },
                 onSelectEditingTool = { onEvent(HomeEvent.ToolSelected(it)) }
@@ -213,6 +215,23 @@ fun HomeContent(
             CreateSheet(
                 onSelect = { onEvent(HomeEvent.CreateSelected(it)) },
                 onDismissRequest = { onEvent(HomeEvent.DismissCreate) }
+            )
+        }
+    }
+}
+
+/** Crossfades first-use and saved-page content in the same reading card footprint. */
+@Composable
+private fun HomeReadingTransition(item: ContinueItem?, onEvent: (HomeEvent) -> Unit, modifier: Modifier = Modifier) {
+    PaperloomCrossfade(targetState = item, modifier = modifier, label = "homeReading") { reading ->
+        if (reading != null) {
+            HomeContinueCard(item = reading, onContinue = { onEvent(HomeEvent.ContinueReading) })
+        } else {
+            ContinueReadingCard(
+                overline = stringResource(R.string.home_continue_overline),
+                title = stringResource(R.string.home_continue_first_use),
+                actionLabel = stringResource(R.string.home_continue_open_pdf),
+                onOpenPdf = { onEvent(HomeEvent.PickReadingPdf) }
             )
         }
     }

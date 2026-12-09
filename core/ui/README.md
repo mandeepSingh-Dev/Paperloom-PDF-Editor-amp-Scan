@@ -86,3 +86,7 @@ Tool grid tiles accept an optional long-press action with an accessibility label
 - **Phase 14 (P14.3, 2026-12-08, not build-verified):** Adds top-bar headings, wrapping quick-action labels, and a Result success foreground token.
 
 - **Phase 5 (P5.4, 2026-12-09, not build-verified):** Adds the first-use reading hero variant and Home sheet blur token.
+
+- **Phase 3 (P3.1b, 2026-12-09, not build-verified):** Refines shared push, pop and bottom-tab transitions with reduced-motion support.
+
+- **Phase 3 (P3.1b, 2026-12-09, not build-verified):** Adds a shared, motion-aware vertical scroll edge fade.

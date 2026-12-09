@@ -43,6 +43,7 @@ import com.paperloom.pdf.core.ui.component.ToolGridCard
 import com.paperloom.pdf.core.ui.component.ToolGridItem
 import com.paperloom.pdf.core.ui.state.CollectEffects
 import com.paperloom.pdf.core.ui.text.asString
+import com.paperloom.pdf.core.ui.motion.scrollEdgeFade
 import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.theme.ToolCategory
 import com.paperloom.pdf.core.ui.tool.labelRes
@@ -102,6 +103,7 @@ fun ToolsHubScreen(
     modifier: Modifier = Modifier,
     onToolInfo: ((ToolId) -> Unit)? = null
 ) {
+    val scrollState = rememberScrollState()
     val colors = PaperloomTheme.colors
     val spacing = PaperloomTheme.spacing
     Box(
@@ -113,7 +115,8 @@ fun ToolsHubScreen(
         Column(
             modifier = Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .scrollEdgeFade(scrollState)
+                .verticalScroll(scrollState)
                 .padding(horizontal = spacing.screenHorizontal)
                 .padding(top = spacing.lg, bottom = spacing.xl),
             verticalArrangement = Arrangement.spacedBy(spacing.md)

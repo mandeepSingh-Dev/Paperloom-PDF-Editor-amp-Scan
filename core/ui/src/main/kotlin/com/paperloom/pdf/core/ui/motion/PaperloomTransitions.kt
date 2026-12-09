@@ -15,6 +15,8 @@ import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
@@ -31,33 +33,59 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 /** Screen-level enter/exit transitions for the NavHost. */
 object PaperloomTransitions {
 
-    /** Forward navigation: new screen slides in slightly from the right and fades in. */
-    fun screenEnter(motion: PaperloomMotion): EnterTransition =
-        fadeIn(motion.enter()) + slideInHorizontally(motion.enter()) { width -> width / SLIDE_FRACTION }
+    /** Pushes a new screen in from the right with a soft settle. */
+    fun screenEnter(motion: PaperloomMotion): EnterTransition = if (motion.reduced) {
+        EnterTransition.None
+    } else {
+        fadeIn(motion.enter()) +
+            slideInHorizontally(motion.enter()) { width -> width / SLIDE_FRACTION } +
+            scaleIn(motion.enter(), initialScale = STACK_ENTER_SCALE)
+    }
 
-    /** Forward navigation: old screen fades out and drifts left. */
-    fun screenExit(motion: PaperloomMotion): ExitTransition =
-        fadeOut(motion.exit()) + slideOutHorizontally(motion.exit()) { width -> -width / SLIDE_FRACTION }
+    /** Moves the covered screen a shorter distance to create depth during a push. */
+    fun screenExit(motion: PaperloomMotion): ExitTransition = if (motion.reduced) {
+        ExitTransition.None
+    } else {
+        fadeOut(motion.standard()) +
+            slideOutHorizontally(motion.standard()) { width -> -width / PARALLAX_FRACTION } +
+            scaleOut(motion.standard(), targetScale = STACK_BACKGROUND_SCALE)
+    }
 
-    /** Back navigation: previous screen returns from the left. */
-    fun screenPopEnter(motion: PaperloomMotion): EnterTransition =
-        fadeIn(motion.enter()) + slideInHorizontally(motion.enter()) { width -> -width / SLIDE_FRACTION }
+    /** Brings the uncovered screen back from the left with the same depth cue. */
+    fun screenPopEnter(motion: PaperloomMotion): EnterTransition = if (motion.reduced) {
+        EnterTransition.None
+    } else {
+        fadeIn(motion.enter()) +
+            slideInHorizontally(motion.enter()) { width -> -width / PARALLAX_FRACTION } +
+            scaleIn(motion.enter(), initialScale = STACK_BACKGROUND_SCALE)
+    }
 
-    /** Back navigation: current screen leaves to the right. */
-    fun screenPopExit(motion: PaperloomMotion): ExitTransition =
-        fadeOut(motion.exit()) + slideOutHorizontally(motion.exit()) { width -> width / SLIDE_FRACTION }
+    /** Slides the top screen to the right during back navigation. */
+    fun screenPopExit(motion: PaperloomMotion): ExitTransition = if (motion.reduced) {
+        ExitTransition.None
+    } else {
+        fadeOut(motion.exit(motion.mediumMillis)) +
+            slideOutHorizontally(motion.standard()) { width -> width / SLIDE_FRACTION } +
+            scaleOut(motion.standard(), targetScale = STACK_ENTER_SCALE)
+    }
 
-    /** Bottom-tab switches: a plain crossfade, since tabs are siblings, not a stack. */
-    fun tabEnter(motion: PaperloomMotion): EnterTransition = fadeIn(motion.standard())
+    /** Fades sibling tabs in with a small rise that does not imply a stack direction. */
+    fun tabEnter(motion: PaperloomMotion): EnterTransition = if (motion.reduced) {
+        EnterTransition.None
+    } else {
+        fadeIn(motion.enter()) +
+            slideInVertically(motion.enter()) { height -> height / TAB_RISE_FRACTION }
+    }
 
-    /** Bottom-tab switches: a plain crossfade. */
-    fun tabExit(motion: PaperloomMotion): ExitTransition = fadeOut(motion.standard(motion.shortMillis))
+    /** Fades the outgoing sibling tab in place. */
+    fun tabExit(motion: PaperloomMotion): ExitTransition =
+        if (motion.reduced) ExitTransition.None else fadeOut(motion.standard(motion.shortMillis))
 
-    /**
-     * A small slide (1/12 of the width) reads as direction without the full-width swipe that
-     * feels slow on large phones.
-     */
     private const val SLIDE_FRACTION = 12
+    private const val PARALLAX_FRACTION = 24
+    private const val TAB_RISE_FRACTION = 100
+    private const val STACK_ENTER_SCALE = 0.99f
+    private const val STACK_BACKGROUND_SCALE = 0.98f
 }
 
 /**
