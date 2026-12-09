@@ -27,7 +27,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asSharedFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -58,8 +57,8 @@ internal class PlayEntitlementRepository @Inject constructor(
     private val errors = MutableSharedFlow<AppError>(extraBufferCapacity = 1)
     private var cachedPro = false
 
-    /** Current cached or verified ownership. */
-    override val entitlement = state.asStateFlow()
+    /** Current tool and ad access. Billing reconciliation keeps the verified state separately. */
+    override val entitlement = DevelopmentPro.observe(state, scope)
 
     /** Catalogue errors from purchase updates or acknowledged purchase processing. */
     override val purchaseErrors = errors.asSharedFlow()

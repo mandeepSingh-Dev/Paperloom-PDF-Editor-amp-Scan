@@ -168,6 +168,7 @@ android {
             buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"ca-app-pub-3940256099942544/1033173712\"")
             buildConfigField("String", "HOME_BANNER_AD_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
             buildConfigField("String", "RESULT_BANNER_AD_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
+            buildConfigField("String", "SEARCH_BANNER_AD_ID", "\"ca-app-pub-3940256099942544/9214589741\"")
         }
         release {
             manifestPlaceholders["crashlyticsCollectionEnabled"] = crashlyticsEnabled.toString()
@@ -180,6 +181,7 @@ android {
             buildConfigField("String", "RESULT_INTERSTITIAL_AD_ID", "\"${resultAdId.productionId()}\"")
             buildConfigField("String", "HOME_BANNER_AD_ID", "\"${homeBannerAdId.productionId()}\"")
             buildConfigField("String", "RESULT_BANNER_AD_ID", "\"${resultBannerAdId.productionId()}\"")
+            buildConfigField("String", "SEARCH_BANNER_AD_ID", "\"${homeBannerAdId.productionId()}\"")
             optimization {
                 enable = true
                 packageScope = setOf("androidx.**", "kotlin.**", "kotlinx.**")

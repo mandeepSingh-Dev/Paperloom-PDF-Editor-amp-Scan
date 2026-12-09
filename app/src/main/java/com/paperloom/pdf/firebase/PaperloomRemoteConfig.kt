@@ -42,6 +42,7 @@ import timber.log.Timber
 internal data class ReleaseConfig(
     val homeNative: Boolean = true,
     val homeBanner: Boolean = true,
+    val searchBanner: Boolean = true,
     val resultBanner: Boolean = true,
     val resultInterstitial: Boolean = true,
     val requiredVersion: Int = 0,
@@ -137,6 +138,7 @@ internal class PaperloomRemoteConfig @Inject constructor(
         val cfg = ReleaseConfig(
             homeNative = config.flag(HOME_NATIVE, fallback = true),
             homeBanner = config.flag(HOME_BANNER, fallback = true),
+            searchBanner = config.flag(SEARCH_BANNER, fallback = true),
             resultBanner = config.flag(RESULT_BANNER, fallback = true),
             resultInterstitial = config.flag(RESULT_INTERSTITIAL, fallback = true),
             requiredVersion = required.takeIf { it > BuildConfig.VERSION_CODE } ?: 0,
@@ -146,7 +148,7 @@ internal class PaperloomRemoteConfig @Inject constructor(
             optionalOpenInterval = interval.coerceAtLeast(0),
             updateUrl = config.getValue(UPDATE_URL).asString().trim()
         )
-        Timber.w("PaperloomRemoteConfig: Applied config -> requiredVersion=${cfg.requiredVersion}, recommendedVersion=${cfg.recommendedVersion}, homeBanner=${cfg.homeBanner}, resultBanner=${cfg.resultBanner}")
+        Timber.w("PaperloomRemoteConfig: Applied config -> requiredVersion=${cfg.requiredVersion}, recommendedVersion=${cfg.recommendedVersion}, homeBanner=${cfg.homeBanner}, searchBanner=${cfg.searchBanner}, resultBanner=${cfg.resultBanner}")
         current.value = cfg
     }
 
@@ -174,6 +176,7 @@ internal class PaperloomRemoteConfig @Inject constructor(
         const val MAX_PLAY_VERSION = 2_100_000_000
         const val HOME_NATIVE = "home_native_enabled"
         const val HOME_BANNER = "home_banner_enabled"
+        const val SEARCH_BANNER = "search_banner_enabled"
         const val RESULT_BANNER = "result_banner_enabled"
         const val RESULT_INTERSTITIAL = "result_interstitial_enabled"
         const val FORCE_UPDATE_MESSAGE = "force_update_message"

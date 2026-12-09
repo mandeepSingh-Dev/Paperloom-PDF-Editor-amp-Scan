@@ -15,15 +15,19 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import com.paperloom.pdf.R
+import com.paperloom.pdf.core.billing.DevelopmentPro
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.component.AppTextButton
+import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
 import com.paperloom.pdf.core.ui.theme.PaperloomMotion
 import com.paperloom.pdf.feature.tools.ToolPickerRoute
@@ -36,7 +40,14 @@ import com.paperloom.pdf.feature.tools.ToolPickerRoute
  */
 @Composable
 fun DebugMenuEntries(onNavigate: (Any) -> Unit, modifier: Modifier = Modifier) {
+    val developmentPro by DevelopmentPro.enabled.collectAsStateWithLifecycle()
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+        AppSwitch(
+            checked = developmentPro,
+            onCheckedChange = DevelopmentPro::setEnabled,
+            label = stringResource(R.string.debug_development_pro),
+            description = stringResource(R.string.debug_development_pro_description)
+        )
         AppTextButton(
             text = stringResource(R.string.debug_gallery_entry),
             onClick = { onNavigate(ComponentGalleryRoute) }

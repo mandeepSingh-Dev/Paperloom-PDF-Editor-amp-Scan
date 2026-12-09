@@ -107,6 +107,7 @@ import com.paperloom.pdf.feature.annotate.navigateToAnnotate
 import com.paperloom.pdf.feature.annotate.navigateToTextHighlight
 import com.paperloom.pdf.feature.files.FilesScreen
 import com.paperloom.pdf.feature.files.search.globalSearchScreen
+import com.paperloom.pdf.feature.files.search.GlobalSearchRoute
 import com.paperloom.pdf.feature.files.search.navigateToGlobalSearch
 import com.paperloom.pdf.feature.home.HomeScreen
 import com.paperloom.pdf.feature.sign.form.formFillScreen
@@ -207,6 +208,7 @@ fun PaperloomNavHost(
     usageAnalytics: UsageAnalytics,
     modifier: Modifier = Modifier,
     homeNativeAdEnabled: Boolean = true,
+    searchBannerEnabled: Boolean = true,
     resultInterstitialEnabled: Boolean = true,
     resultBannerEnabled: Boolean = true,
     onBack: () -> Unit = { navController.popBackStack() },
@@ -240,6 +242,25 @@ fun PaperloomNavHost(
                     val isResult = current?.hasRoute(ToolResultRoute::class) == true ||
                         current?.hasRoute(PdfConversionResultRoute::class) == true
                     currentResultBannerEnabled && isResult
+                }
+            )
+        }
+    }
+    val currentSearchBannerEnabled by rememberUpdatedState(searchBannerEnabled)
+    val searchAd: @Composable () -> Unit = {
+        val host = LocalActivity.current
+        val isSearch = activeEntry?.destination?.hasRoute(GlobalSearchRoute::class) == true
+        if (currentSearchBannerEnabled && host != null && isSearch) {
+            ConsentBannerAd(
+                activity = host,
+                consent = adConsent,
+                placement = BannerPlacement.Search,
+                unitId = BuildConfig.SEARCH_BANNER_AD_ID,
+                freeLoaded = ownership.hasLoaded && !ownership.isPro,
+                isPlacementActive = {
+                    val current = navController.currentDestination
+                    val isSearchActive = current?.hasRoute(GlobalSearchRoute::class) == true
+                    currentSearchBannerEnabled && isSearchActive
                 }
             )
         }
@@ -360,7 +381,8 @@ fun PaperloomNavHost(
             motion = motion,
             onBack = { navController.popBackStack() },
             onOpenPdf = { ref, page -> navController.navigateToViewer(ref, page) },
-            onOpenTool = openTool
+            onOpenTool = openTool,
+            searchAd = searchAd
         )
         composable<ToolsRoute> {
             ToolsHubRoute(onOpenTool = openTool, modifier = padded, onToolInfo = onToolInfo)

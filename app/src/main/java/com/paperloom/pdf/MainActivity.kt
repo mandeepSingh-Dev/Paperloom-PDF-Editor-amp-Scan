@@ -137,6 +137,7 @@ class MainActivity : ComponentActivity() {
                                 usageAnalytics = usageAnalytics,
                                 homeNativeAdEnabled = releaseConfig.homeNative,
                                 homeBannerEnabled = releaseConfig.homeBanner,
+                                searchBannerEnabled = releaseConfig.searchBanner,
                                 resultBannerEnabled = releaseConfig.resultBanner,
                                 resultInterstitialEnabled = releaseConfig.resultInterstitial,
                                 externalOpenViewModel = externalOpenViewModel,

@@ -4,6 +4,9 @@
 > Start a new session with: *"Read CLAUDE.md and PROGRESS.md and continue."*
 
 ## Current status
+- **Latest (2026-12-09, development Pro, Codex):** Added a debug-only Pro and ads master switch under Settings.
+  The switch is process-only and does not write Play ownership. Build and debug/release phone checks pending.
+
 - **Latest (2026-12-09, notification permission follow-up):** Home Not now is persisted. Settings keeps the Allow notifications label and checks Android rationale on tap. Phone verification pending.
 
 - **Latest (2026-12-09, notification permission follow-up):** Settings requests Android notification permission
@@ -794,6 +797,14 @@ Resume at P14.1 when the owner returns to release hardening.
 - [x] P1.7 Logging
 
 ## Log
+
+### 2026-12-09 — Debug-only Pro and ads master switch
+- **Status** Written. Verify the development switch and a Free release build on the phone.
+- **What changed** Debug Settings can simulate Pro for access and ads. Billing purchases, acknowledgement, and
+  cache still use verified Play state. The release variant has no toggle and returns the verified access flow.
+  Production readiness checks are in the checklist at the repo root.
+- **Commit message** Add debug-only Pro and ads master switch
+
 
 ### 2026-12-09 — Home and Settings notification permission (Codex)
 - **Status** Written. No Gradle sync needed. Build and phone checks pending.

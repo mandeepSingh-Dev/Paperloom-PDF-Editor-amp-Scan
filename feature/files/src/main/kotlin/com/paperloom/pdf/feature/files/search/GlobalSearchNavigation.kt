@@ -6,6 +6,7 @@ package com.paperloom.pdf.feature.files.search
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
+import androidx.compose.runtime.Composable
 import com.paperloom.pdf.core.model.pdf.PdfDocumentRef
 import com.paperloom.pdf.core.model.tool.ToolId
 import com.paperloom.pdf.core.ui.motion.PaperloomTransitions
@@ -31,7 +32,8 @@ fun NavGraphBuilder.globalSearchScreen(
     motion: PaperloomMotion,
     onBack: () -> Unit,
     onOpenPdf: (PdfDocumentRef, Int?) -> Unit,
-    onOpenTool: (ToolId) -> Unit
+    onOpenTool: (ToolId) -> Unit,
+    searchAd: @Composable () -> Unit = {}
 ) {
     composable<GlobalSearchRoute>(
         enterTransition = { PaperloomTransitions.screenEnter(motion) },
@@ -39,6 +41,6 @@ fun NavGraphBuilder.globalSearchScreen(
         popEnterTransition = { PaperloomTransitions.screenPopEnter(motion) },
         popExitTransition = { PaperloomTransitions.screenPopExit(motion) }
     ) {
-        GlobalSearchScreen(onBack, onOpenPdf, onOpenTool)
+        GlobalSearchScreen(onBack, onOpenPdf, onOpenTool, searchAd = searchAd)
     }
 }

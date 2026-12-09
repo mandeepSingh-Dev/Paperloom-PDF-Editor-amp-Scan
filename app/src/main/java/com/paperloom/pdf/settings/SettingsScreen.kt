@@ -28,12 +28,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.paperloom.pdf.BuildConfig
 import com.paperloom.pdf.R
 import com.paperloom.pdf.applock.LocalAppLock
-import com.paperloom.pdf.firebase.UpdateNotificationsSwitch
 import com.paperloom.pdf.language.AppLanguages
 import com.paperloom.pdf.language.label
 import com.paperloom.pdf.notifications.NotificationPermissionCard
 import com.paperloom.pdf.core.model.settings.AppSettings
-import com.paperloom.pdf.core.ui.component.AppSwitch
 import com.paperloom.pdf.core.model.settings.SaveLocation
 import com.paperloom.pdf.core.model.settings.ThemeMode
 import com.paperloom.pdf.core.ui.component.AppSnackbarHost

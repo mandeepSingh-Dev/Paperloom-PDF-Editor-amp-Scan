@@ -44,7 +44,7 @@ import com.paperloom.pdf.core.ui.theme.PaperloomTheme
 import com.paperloom.pdf.core.ui.R as UiR
 
 /** Ad placements with independent process-session dismissal state. */
-internal enum class BannerPlacement { Home, Result }
+internal enum class BannerPlacement { Home, Result, Search }
 
 /**
  * Renders an eligible banner spanning full width with a height around 100dp or less.
@@ -67,7 +67,7 @@ internal fun DismissibleBannerAd(
     ) {
         val width = maxWidth.value.toInt()
         if (width > 0) {
-            val size = remember(activity, width) { AdSize.getLargeAnchoredAdaptiveBannerAdSize(activity, width) }
+            val size = remember(activity, width) { AdSize.getCurrentOrientationAnchoredAdaptiveBannerAdSize(activity, width) }
             if (size != AdSize.INVALID) {
                 key(activity, unitId, size) { BannerContent(activity, unitId, size, onDismiss) }
             }

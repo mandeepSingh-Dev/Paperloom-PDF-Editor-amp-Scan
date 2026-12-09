@@ -5,6 +5,7 @@ package com.paperloom.pdf.feature.files.search
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,7 +51,8 @@ internal fun GlobalSearchScreen(
     onBack: () -> Unit,
     onOpenPdf: (PdfDocumentRef, Int?) -> Unit,
     onOpenTool: (ToolId) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    searchAd: @Composable () -> Unit = {}
 ) {
     val model: GlobalSearchViewModel = hiltViewModel()
     val state by model.state.collectAsStateWithLifecycle()
@@ -67,7 +69,7 @@ internal fun GlobalSearchScreen(
         model.onEvent(GlobalSearchEvent.Resumed)
         onPauseOrDispose { model.onEvent(GlobalSearchEvent.Paused) }
     }
-    SearchContent(state, model::onEvent, onBack, onOpenPdf, onOpenTool, modifier)
+    SearchContent(state, model::onEvent, onBack, onOpenPdf, onOpenTool, modifier, searchAd)
 }
 
 @Composable
@@ -77,18 +79,27 @@ private fun SearchContent(
     onBack: () -> Unit,
     onOpenPdf: (PdfDocumentRef, Int?) -> Unit,
     onOpenTool: (ToolId) -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    searchAd: @Composable () -> Unit = {}
 ) {
     val spacing = PaperloomTheme.spacing
     Column(
         modifier = modifier.fillMaxSize().background(PaperloomTheme.colors.background)
-            .statusBarsPadding().navigationBarsPadding().imePadding()
-            .padding(top = spacing.xs),
+            .statusBarsPadding(),
         verticalArrangement = Arrangement.spacedBy(spacing.md)
     ) {
-        SearchHeader(state.query, onEvent, onBack)
-        SearchTabs(state, onEvent, Modifier.padding(horizontal = spacing.screenHorizontal))
-        SearchResults(state, onEvent, onOpenPdf, onOpenTool, Modifier.weight(1f))
+        Column(
+            modifier = Modifier.weight(1f).imePadding()
+                .padding(top = spacing.xs),
+            verticalArrangement = Arrangement.spacedBy(spacing.md)
+        ) {
+            SearchHeader(state.query, onEvent, onBack)
+            SearchTabs(state, onEvent, Modifier.padding(horizontal = spacing.screenHorizontal))
+            SearchResults(state, onEvent, onOpenPdf, onOpenTool, Modifier.weight(1f))
+        }
+        Box(modifier = Modifier.fillMaxWidth().navigationBarsPadding()) {
+            searchAd()
+        }
     }
 }
 
