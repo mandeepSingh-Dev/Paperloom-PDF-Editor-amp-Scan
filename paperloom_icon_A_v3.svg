@@ -1,0 +1,233 @@
+<svg viewBox="0 0 512 512" width="512" height="512" xmlns="http://www.w3.org/2000/svg" xmlns:c2pa="http://c2pa.org/manifest">
+  <title>Paperloom: PDF Editor &amp; Scan</title>
+  <defs>
+    <linearGradient id="bgGradient" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEF1FA"/>
+    </linearGradient>
+    <radialGradient id="bgGlow" cx="256" cy="236" r="230" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#818CF8" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#818CF8" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="groundShadow" cx="250" cy="410" r="130" gradientTransform="translate(0 328) scale(1 0.2)" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#312E81" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#312E81" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="pageBack2" x1="150" y1="104" x2="330" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E0E7FF"/>
+      <stop offset="1" stop-color="#C7D2FE"/>
+    </linearGradient>
+    <linearGradient id="pageBack1" x1="150" y1="104" x2="330" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C7D2FE"/>
+      <stop offset="1" stop-color="#A5B4FC"/>
+    </linearGradient>
+    <linearGradient id="pageFront" x1="150" y1="104" x2="330" y2="392" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#6D6AF8"/>
+      <stop offset="0.55" stop-color="#4F46E5"/>
+      <stop offset="1" stop-color="#3730A3"/>
+    </linearGradient>
+    <linearGradient id="pageSheen" x1="150" y1="104" x2="260" y2="250" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="pageFold" x1="280" y1="154" x2="330" y2="104" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E0E7FF"/>
+      <stop offset="1" stop-color="#A5B4FC"/>
+    </linearGradient>
+    <linearGradient id="beamCore" x1="100" y1="0" x2="380" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0"/>
+      <stop offset="0.14" stop-color="#22D3EE"/>
+      <stop offset="0.5" stop-color="#5EEAD4"/>
+      <stop offset="0.86" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#34D399" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamGlow" x1="0" y1="222" x2="0" y2="290" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2DD4BF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#2DD4BF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#2DD4BF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="beamTrail" x1="0" y1="160" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EEAD4" stop-opacity="0"/>
+      <stop offset="1" stop-color="#5EEAD4" stop-opacity="0.22"/>
+    </linearGradient>
+    <linearGradient id="penBody" x1="-17" y1="-92" x2="17" y2="-20" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FDBA74"/>
+      <stop offset="1" stop-color="#F97316"/>
+    </linearGradient>
+    <linearGradient id="shieldGradient" x1="118" y1="330" x2="182" y2="412" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#34D399"/>
+      <stop offset="1" stop-color="#059669"/>
+    </linearGradient>
+    <linearGradient id="chipOcr" x1="-26" y1="-26" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#38BDF8"/>
+      <stop offset="1" stop-color="#2563EB"/>
+    </linearGradient>
+    <linearGradient id="chipSpeed" x1="-26" y1="-26" x2="26" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FDE047"/>
+      <stop offset="1" stop-color="#F59E0B"/>
+    </linearGradient>
+    <linearGradient id="chipMerge" x1="-22" y1="-22" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F472B6"/>
+      <stop offset="1" stop-color="#DB2777"/>
+    </linearGradient>
+    <linearGradient id="chipCamera" x1="-22" y1="-22" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#C4B5FD"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+    <linearGradient id="chipConvert" x1="-22" y1="-22" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FDBA74"/>
+      <stop offset="1" stop-color="#EA580C"/>
+    </linearGradient>
+    <linearGradient id="chipImage" x1="-22" y1="-22" x2="22" y2="22" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5EEAD4"/>
+      <stop offset="1" stop-color="#0D9488"/>
+    </linearGradient>
+    <linearGradient id="scanFrame" x1="182" y1="196" x2="298" y2="314" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#34D399"/>
+    </linearGradient>
+  </defs>
+
+  <g id="background">
+    <rect id="bg-base" x="0" y="0" width="512" height="512" rx="115" fill="url(#bgGradient)"/>
+    <rect id="bg-glow" x="0" y="0" width="512" height="512" rx="115" fill="url(#bgGlow)"/>
+  </g>
+
+  <g id="icon-mark" transform="translate(-6 4)">
+    <ellipse id="ground-shadow" cx="250" cy="410" rx="130" ry="26" fill="url(#groundShadow)"/>
+
+    <!-- Layered pages -->
+    <g id="paper-stack">
+      <rect id="paper-back-2" x="150" y="104" width="180" height="288" rx="26" fill="url(#pageBack2)" transform="rotate(14 240 248)"/>
+      <rect id="paper-back-1" x="150" y="104" width="180" height="288" rx="26" fill="url(#pageBack1)" transform="rotate(7 240 248)"/>
+    </g>
+
+    <!-- Main document -->
+    <g id="paper-layer">
+      <path id="paper-sheet" d="M174 104 H280 L330 154 V368 Q330 392 306 392 H174 Q150 392 150 368 V128 Q150 104 174 104 Z" fill="url(#pageFront)"/>
+      <path id="paper-sheen" d="M174 104 H280 L300 124 L150 300 V128 Q150 104 174 104 Z" fill="url(#pageSheen)"/>
+      <path id="paper-fold" d="M280 104 V136 Q280 154 298 154 H330 Z" fill="url(#pageFold)"/>
+      <g id="text-lines" stroke-linecap="round">
+        <path id="line-1" d="M182 146 H234" stroke="#FFFFFF" stroke-width="12" stroke-opacity="0.95"/>
+        <path id="line-2" d="M182 172 H262" stroke="#FBBF24" stroke-width="10"/>
+      </g>
+    </g>
+
+    <!-- QR / barcode scanner -->
+    <g id="qr-scanner">
+      <rect id="qr-card" x="192" y="206" width="97" height="97" rx="14" fill="#FFFFFF"/>
+      <g id="qr-code">
+        <g id="qr-finder-1">
+          <rect x="201.5" y="215.5" width="24" height="24" rx="6" fill="none" stroke="#312E81" stroke-width="3"/>
+          <rect x="208" y="222" width="11" height="11" rx="3" fill="#312E81"/>
+        </g>
+        <g id="qr-finder-2">
+          <rect x="255.5" y="215.5" width="24" height="24" rx="6" fill="none" stroke="#312E81" stroke-width="3"/>
+          <rect x="262" y="222" width="11" height="11" rx="3" fill="#312E81"/>
+        </g>
+        <g id="qr-finder-3">
+          <rect x="201.5" y="269.5" width="24" height="24" rx="6" fill="none" stroke="#312E81" stroke-width="3"/>
+          <rect x="208" y="276" width="11" height="11" rx="3" fill="#312E81"/>
+        </g>
+        <g id="qr-modules" fill="#4338CA">
+          <rect x="237" y="215" width="7" height="7" rx="2"/>
+          <rect x="237" y="233" width="7" height="7" rx="2"/>
+          <rect x="237" y="251" width="7" height="7" rx="2"/>
+          <rect x="246" y="251" width="7" height="7" rx="2"/>
+          <rect x="255" y="251" width="7" height="7" rx="2"/>
+          <rect x="264" y="251" width="7" height="7" rx="2"/>
+          <rect x="246" y="260" width="7" height="7" rx="2"/>
+          <rect x="255" y="260" width="7" height="7" rx="2"/>
+          <rect x="273" y="260" width="7" height="7" rx="2"/>
+          <rect x="246" y="269" width="7" height="7" rx="2"/>
+          <rect x="255" y="269" width="7" height="7" rx="2"/>
+          <rect x="264" y="269" width="7" height="7" rx="2"/>
+          <rect x="237" y="278" width="7" height="7" rx="2"/>
+          <rect x="255" y="278" width="7" height="7" rx="2"/>
+          <rect x="264" y="278" width="7" height="7" rx="2"/>
+          <rect x="273" y="278" width="7" height="7" rx="2"/>
+          <rect x="237" y="287" width="7" height="7" rx="2"/>
+          <rect x="246" y="287" width="7" height="7" rx="2"/>
+          <rect x="255" y="287" width="7" height="7" rx="2"/>
+          <rect x="264" y="287" width="7" height="7" rx="2"/>
+        </g>
+      </g>
+      <g id="qr-frame" fill="none" stroke="url(#scanFrame)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round">
+        <path id="qr-frame-tl" d="M178 212 V192 H198"/>
+        <path id="qr-frame-tr" d="M283 192 H303 V212"/>
+        <path id="qr-frame-bl" d="M178 297 V317 H198"/>
+        <path id="qr-frame-br" d="M283 317 H303 V297"/>
+      </g>
+    </g>
+
+    <!-- Scan beam -->
+    <g id="scan-beam">
+      <rect id="beam-trail" x="192" y="206" width="97" height="50" fill="url(#beamTrail)" opacity="0.6"/>
+      <rect id="beam-glow" x="150" y="222" width="180" height="68" fill="url(#beamGlow)"/>
+      <rect id="beam-core" x="100" y="250" width="280" height="10" rx="5" fill="url(#beamCore)"/>
+      <circle id="beam-node-left" cx="150" cy="255" r="7" fill="#FFFFFF" stroke="#22D3EE" stroke-width="4"/>
+      <circle id="beam-node-right" cx="330" cy="255" r="7" fill="#FFFFFF" stroke="#34D399" stroke-width="4"/>
+    </g>
+
+    <!-- Signature + check -->
+    <g id="signature-check" transform="translate(4 30)" fill="none" stroke="#FFFFFF" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+      <path id="signature-path" d="M196 334 C202 318 214 315 212 327 C211 336 203 339 208 333 C214 324 223 321 226 330 L232 336 L254 314"/>
+    </g>
+
+    <!-- Pen -->
+    <g id="pen-stroke" transform="translate(352 340) rotate(45)" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round">
+      <rect id="pen-body" x="-17" y="-92" width="34" height="72" rx="11" fill="url(#penBody)"/>
+      <rect id="pen-collar" x="-17" y="-26" width="34" height="12" fill="#EA580C"/>
+      <path id="pen-nib" d="M-17 -14 H17 L0 24 Z" fill="#1E1B4B"/>
+    </g>
+
+    <!-- Security shield -->
+    <g id="shield-badge">
+      <path id="shield-body" d="M146 328 L182 341 V368 Q182 397 146 414 Q110 397 110 368 V341 Z" fill="url(#shieldGradient)" stroke="#FFFFFF" stroke-width="7" stroke-linejoin="round"/>
+      <path id="lock-shackle" d="M138 368 V362 A8 8 0 0 1 154 362 V368" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round"/>
+      <rect id="lock-body" x="133" y="366" width="26" height="20" rx="5" fill="#FFFFFF"/>
+      <circle id="lock-keyhole" cx="146" cy="375" r="3" fill="#059669"/>
+    </g>
+
+    <!-- Feature badges -->
+    <g id="feature-badges" stroke="#FFFFFF" stroke-linejoin="round" stroke-linecap="round">
+      <g id="badge-ocr" transform="translate(108 150)">
+        <circle id="badge-ocr-bg" r="27" fill="url(#chipOcr)" stroke-width="6"/>
+        <path id="badge-ocr-frame" d="M-12 -5 V-12 H-5 M5 -12 H12 V-5 M12 5 V12 H5 M-5 12 H-12 V5" fill="none" stroke-width="3.5"/>
+        <path id="badge-ocr-text" d="M-6 -5 H6 M0 -5 V7" fill="none" stroke-width="3.5"/>
+      </g>
+      <g id="badge-speed" transform="translate(394 136)">
+        <circle id="badge-speed-bg" r="27" fill="url(#chipSpeed)" stroke-width="6"/>
+        <path id="badge-speed-bolt" d="M4 -14 L-9 3 H1 L-4 14 L9 -3 H-1 Z" fill="#FFFFFF" stroke-width="1.5"/>
+      </g>
+      <g id="badge-merge" transform="translate(404 214)">
+        <circle id="badge-merge-bg" r="22" fill="url(#chipMerge)" stroke-width="5"/>
+        <rect id="badge-merge-page-1" x="-9" y="-10" width="12" height="15" rx="3" fill="none" stroke-width="3"/>
+        <rect id="badge-merge-page-2" x="-3" y="-5" width="12" height="15" rx="3" fill="#DB2777" stroke-width="3"/>
+      </g>
+      <g id="badge-camera" transform="translate(72 262)">
+        <circle id="badge-camera-bg" r="22" fill="url(#chipCamera)" stroke-width="5"/>
+        <path id="badge-camera-body" d="M-11 -5 Q-11 -8 -8 -8 H-5 L-3 -11 H3 L5 -8 H8 Q11 -8 11 -5 V7 Q11 10 8 10 H-8 Q-11 10 -11 7 Z" fill="none" stroke-width="3"/>
+        <circle id="badge-camera-lens" cx="0" cy="1" r="4.5" fill="none" stroke-width="3"/>
+      </g>
+      <g id="badge-convert" transform="translate(414 404)">
+        <circle id="badge-convert-bg" r="22" fill="url(#chipConvert)" stroke-width="5"/>
+        <path id="badge-convert-arrows" d="M-9 -2 A9 9 0 0 1 7 -6 M8 -12 V-5 H1 M9 2 A9 9 0 0 1 -7 6 M-8 12 V5 H-1" fill="none" stroke-width="3"/>
+      </g>
+      <g id="badge-image" transform="translate(242 58)">
+        <circle id="badge-image-bg" r="22" fill="url(#chipImage)" stroke-width="5"/>
+        <rect id="badge-image-frame" x="-11" y="-9" width="22" height="18" rx="4" fill="none" stroke-width="3"/>
+        <path id="badge-image-hills" d="M-8 6 L-3 0 L1 4 L4 1 L8 6" fill="none" stroke-width="2.5"/>
+        <circle id="badge-image-sun" cx="4" cy="-3" r="2.5" fill="#FFFFFF" stroke-width="0"/>
+      </g>
+    </g>
+
+    <!-- Accent sparkles -->
+    <g id="accent-sparkles">
+      <path id="spark-1" d="M376 70 Q378 80 388 82 Q378 84 376 94 Q374 84 364 82 Q374 80 376 70 Z" fill="#F472B6"/>
+      <circle id="dot-1" cx="64" cy="188" r="4.5" fill="#34D399"/>
+      <circle id="dot-2" cx="128" cy="96" r="4" fill="#FB923C"/>
+      <circle id="dot-3" cx="96" cy="430" r="4.5" fill="#818CF8"/>
+    </g>
+  </g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo3OTE2MWRlMi02MmU2LTRkZTktYTJmMi0zOGJkYjY2YTA3MGYAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaB7ehs+N5zP68iEbgPX8HcUAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDphZDQwODhiYy1jZWVhLTRhY2ItOTQ4OS1kNDI0MjQ4ODM2NmFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoStReWGCtcsozNuYjBq8HeAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggmpMMxQqFtcePTDIuvrVa6QAZ1gZMH+mt/TFfaGJ1co+kZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaLh0HvJsNjxWgqG0bUHoHdMAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIDb+T7p/Xd3bmtr5HXLVy81oiEkEkU4k9jFm303zYzSHZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GTTXZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjc5MTYxZGUyLTYyZTYtNGRlOS1hMmYyLTM4YmRiNjZhMDcwZi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjU2MDY4MzZmLTZjM2EtNDUzZS1hNWMwLTZhZTJiNTVhNTM3OHJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCakwzFCoW1x49MMi6+tVrpABnWBkwf6a39MV9oYnVyj6JjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggnJMuaF6z2YQf1vbG4UN1roHJmdZH9ehsh7P2WmJclg2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggApbodz+AezJe+hSAdH9+P9MEgKn7IV+H7KsCnuc/WjR0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQHIGbj1cwm8pDTIwIK5jW24k8JZF4LrxrNjLXrGxnqD7mNOATckNXMQdzCo4tIfGnTgtls/GqqxbZALH72u1sWU=</c2pa:manifest></metadata></svg>
